@@ -72,7 +72,7 @@
 
 		<module>../com.reflexit.unittesting</module>
 		<module>../com.reflexit.magiccards.core.test</module>
-		<module>../com.reflexit.magicassistant.ui.tests</module>
+		<module>../com.reflexit.magiccards.ui.tests</module>
 		<module>../com.reflexit.mtgtournament.core.tests</module>
 		<module>../com.reflexit.magiccards.product</module>
 
