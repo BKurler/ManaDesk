@@ -29,7 +29,8 @@
  *                         (UnsortedCopyPositionTest, PrintOrderSortTest, ...).
  *     Rémi Dutil (2026) - registered ForTradeCountColumnTest, ForTradeImportNoteTest, PreviewPopulatedColumnsTest
  *     Rémi Dutil (2026) - registered DeclaredLanguageOrderTest, ErrorTextOrderTest, MismatchPickTest, PreviewTableViewerSortTest, PreviewCommentColumnTest
- *     Rémi Dutil (2026) - registered GalleryHtmlBuilderTest, ProgressColumnTest, ContentProvidersTest, ColumnCollectionTest, UtilsTest, ImageCacheTest, StatusDotsTest, SymbolRendererTest, MagicCardTransferTest and MagicDeckTransferTest (moved from com.reflexit.magicassistant.ui.tests)
+ *     Rémi Dutil (2026) - registered GalleryHtmlBuilderTest, ProgressColumnTest, ContentProvidersTest, ColumnCollectionTest, UtilsTest, ImageCacheTest, StatusDotsTest, SymbolRendererTest, MagicCardTransferTest and MagicDeckTransferTest (moved from the former ui.tests module)
+ *     Rémi Dutil (2026) - registered UpdateSiteOverrideTest
  */
 
 package com.reflexit.magiccards.ui.tests;
@@ -81,6 +82,7 @@ import com.reflexit.magiccards.ui.views.lib.ListViewSettingsTest;
 		GalleryHtmlBuilderTest.class, ProgressColumnTest.class, ContentProvidersTest.class, ColumnCollectionTest.class, UtilsTest.class,
 		ImageCacheTest.class, StatusDotsTest.class, SymbolRendererTest.class, MagicCardTransferTest.class,
 		MagicDeckTransferTest.class,
+		UpdateSiteOverrideTest.class,
 		BrowseWebsiteLiveTest.class })
 public class AllTests {
 }

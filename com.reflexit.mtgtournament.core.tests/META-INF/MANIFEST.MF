@@ -5,7 +5,7 @@ Bundle-Name: Tests Plug-in
 Bundle-SymbolicName: com.reflexit.mtgtournament.core.tests
 Bundle-Version: 0.9.8.qualifier
 Bundle-Activator: com.reflexit.mtgtournament.core.tests.Activator
-Bundle-Vendor: Alena Laskavaia
+Bundle-Vendor: Rémi Dutil
 Require-Bundle: org.eclipse.core.runtime,
  org.junit,
  com.reflexit.mtgtournament.core,

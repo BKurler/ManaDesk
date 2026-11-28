@@ -43,7 +43,7 @@
 	<dependencies>
 		<dependency>
 			<groupId>com.reflexit.magiccards</groupId>
-			<artifactId>com.reflexit.magicassistant.p2</artifactId>
+			<artifactId>com.manadesk.p2</artifactId>
 			<version>0.9.8-SNAPSHOT</version>
 		</dependency>
 	</dependencies>

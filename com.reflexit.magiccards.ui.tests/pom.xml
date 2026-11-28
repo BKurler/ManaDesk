@@ -16,6 +16,10 @@
 
 	<artifactId>com.reflexit.magiccards.ui.tests</artifactId>
 	<packaging>eclipse-test-plugin</packaging>
+	<properties>
+		<!-- -DskipUiTests=true: skip these UI tests (they need a display: a headless Linux build) -->
+		<skipUiTests>false</skipUiTests>
+	</properties>
 	
 	
 	<build>
@@ -24,8 +28,9 @@
 				<groupId>org.eclipse.tycho</groupId>
 				<artifactId>tycho-surefire-plugin</artifactId>
 				<configuration>
+					<skipTests>${skipUiTests}</skipTests>
 					<useUIHarness>true</useUIHarness>
-					<useUIThread>false</useUIThread>
+					<useUIThread>true</useUIThread>
 					<includes>
 						<include>**/AllTests.*</include>
 					</includes>

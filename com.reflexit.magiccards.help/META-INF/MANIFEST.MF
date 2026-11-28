@@ -4,7 +4,7 @@ Bundle-Name: ManaDesk Help Plug-in
 Bundle-SymbolicName: com.reflexit.magiccards.help;singleton:=true
 Bundle-Version: 0.9.8.qualifier
 Bundle-Activator: com.reflexit.magiccards.help.Activator
-Bundle-Vendor: Alena Laskavaia
+Bundle-Vendor: Rémi Dutil
 Bundle-Localization: plugin
 Require-Bundle: org.eclipse.ui,
  org.eclipse.core.runtime,

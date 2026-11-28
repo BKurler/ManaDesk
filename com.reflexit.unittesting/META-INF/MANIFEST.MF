@@ -4,7 +4,7 @@ Automatic-Module-Name: com.reflexit.unittesting
 Bundle-Name: Unit Testing Dependencies
 Bundle-SymbolicName: com.reflexit.unittesting;singleton:=true
 Bundle-Version: 1.0.0.qualifier
-Bundle-Vendor: Alena Laskavaia
+Bundle-Vendor: Rémi Dutil
 Bundle-RequiredExecutionEnvironment: JavaSE-17
 Bundle-ActivationPolicy: lazy
 Bundle-ClassPath: .

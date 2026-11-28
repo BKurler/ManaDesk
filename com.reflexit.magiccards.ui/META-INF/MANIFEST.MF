@@ -4,7 +4,7 @@ Bundle-Name: ManaDesk Card Organizer
 Bundle-SymbolicName: com.reflexit.magiccards.ui;singleton:=true
 Bundle-Version: 0.9.8.qualifier
 Bundle-Activator: com.reflexit.magiccards.ui.MagicUIActivator
-Bundle-Vendor: Alena Laskavaia
+Bundle-Vendor: Rémi Dutil
 Bundle-Localization: plugin
 Bundle-ActivationPolicy: lazy
 Eclipse-BundleShape: dir
@@ -15,7 +15,7 @@ Require-Bundle: com.reflexit.magiccards.core,
  org.eclipse.ui.net,
  org.eclipse.core.expressions,
  com.reflexit.magiccards.ui.chart,
- com.reflexit.magicassistant.p2,
+ com.manadesk.p2,
  org.eclipse.core.filesystem,
  org.eclipse.ui.browser,
  org.eclipse.ui.forms,

@@ -1,5 +1,6 @@
 # Contributors:
 #     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+#     Rémi Dutil (2026) - the UI tests (they need a display) are skipped unless -u is given
 # 	  Jason Grammenos (2026) - merged in change_version.sh
 #!/bin/bash
 show_help(){
@@ -9,7 +10,8 @@ show_help(){
 	echo "------"
 	echo "-v set new version number"
 	echo "-r create a new release"
-	echo "-t skip tests"
+	echo "-t skip all tests"
+	echo "-u also run the UI tests (they need a display; by default only the local, offline tests run)"
 }
 change_version (){
 	local OLD_VERSION=$1
@@ -36,8 +38,9 @@ write_current_version(){
 version=0.9.0
 release=false
 skip_test=false
+skip_ui_tests=true
 skip_test_parameter=""
-while getopts "h?v:rt" opt; do
+while getopts "h?v:rtu" opt; do
   case "$opt" in
     h|\?)
       show_help
@@ -48,6 +51,8 @@ while getopts "h?v:rt" opt; do
     r)  release=true
       ;;
     t)  skip_test=true
+      ;;
+    u)  skip_ui_tests=false
       ;;
   esac
 done
@@ -65,7 +70,7 @@ fi
 if [ "$skip_test" = true ] ; then
 	skip_test_parameter="-Dmaven.test.skip=true"
 fi
-mvn -f com.reflexit.magiccards.parent/pom.xml $skip_test_parameter clean verify
+mvn -f com.reflexit.magiccards.parent/pom.xml $skip_test_parameter -DskipUiTests=$skip_ui_tests clean verify
 if [ "$release" = true ] ; then
 	# setup release files for self update
 	echo "Creating Release version ${version}"
@@ -98,8 +103,8 @@ if [ "$release" = true ] ; then
 	write_current_version "${version}"
 fi
 #This adds java to bundles, java runtime (1.8 +) has to be downloaded and extracted in $JAVADIR using this convention
-# linux.gtk.x86_64/MagicAssistant/jre/
-# win32.win32.x86_64/MagicAssistant/jre
+# linux.gtk.x86_64/ManaDesk/jre/
+# win32.win32.x86_64/ManaDesk/jre
 # run script download_jre.sh to get it
 JAVADIR=$HOME/java
 cd com.reflexit.magiccards.product/target/products/
@@ -109,14 +114,14 @@ for i in *.zip; do
 	TIMESTAMP=$(echo $i | sed -e 's/.*\.\([0-9]\+\)-.*/\1/')
 	PLATFORM=$(echo $i | sed -e 's/.*-\(.*\)\.zip/\1/')
 	#echo $PLATFORM
-	JRE=$JAVADIR/$PLATFORM/MagicAssistant/jre
+	JRE=$JAVADIR/$PLATFORM/ManaDesk/jre
 	if [ -d "$JRE" ]; then
 		NEWZIP=$(echo $(basename $i .zip)-withjava.zip)
 		cp $i $NEWZIP
 		NEWZIP=$PWD/$NEWZIP
 		(
 		cd $JAVADIR/$PLATFORM
-		zip -qq -u $NEWZIP -r MagicAssistant/jre || rm $NEWZIP
+		zip -qq -u $NEWZIP -r ManaDesk/jre || rm $NEWZIP
 		test -f $NEWZIP && echo "Updated: $NEWZIP"
 	)
         else
@@ -128,7 +133,7 @@ for i in *.tar.gz; do
 	TIMESTAMP=$(echo $i | sed -e 's/.*\.\([0-9]\+\)-.*/\1/')
 	PLATFORM=$(echo $i | sed -e 's/.*-\(.*\)\.tar.gz/\1/')
 	#echo $PLATFORM
-	JRE=$JAVADIR/$PLATFORM/MagicAssistant/jre
+	JRE=$JAVADIR/$PLATFORM/ManaDesk/jre
 	if [ -d "$JRE" ]; then
 		NEWZIP=$(echo $(basename $i .tar.gz)-withjava.tar.gz)
 		NEWZIP=$PWD/$NEWZIP
@@ -137,7 +142,7 @@ for i in *.tar.gz; do
 		(
 		gunzip $NEWZIP
 		cd $JAVADIR/$PLATFORM
-		tar uf $NEWTAR  MagicAssistant/jre && gzip -9 $NEWTAR || rm $NEWTAR $NEWZIP
+		tar uf $NEWTAR  ManaDesk/jre && gzip -9 $NEWTAR || rm $NEWTAR $NEWZIP
 		test -f $NEWZIP && echo "Updated: $NEWZIP"
 		)
         else

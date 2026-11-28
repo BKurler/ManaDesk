@@ -70,6 +70,10 @@ Every change must work on all three. In particular:
 - Line endings: Git uses `core.autocrlf=true` on the Windows machine, so working
   files there are **CRLF** - write CRLF when editing them. `*.sh` files are
   **always LF** (`.gitattributes`); a CRLF launcher script does not run on Linux.
+  Bulk edits (`sed -i`, scripted rewrites) can silently turn CRLF into LF: after one,
+  check `git diff --stat` for whole-file changes and `git ls-files --eol`, and restore
+  CRLF (not on `*.sh`). A file whose line endings changed shows as modified in Git Gui
+  and a rescan never clears it.
 - Linux and macOS launchers in the release archives must stay executable
   (`com.reflexit.magiccards.product/FixTarModes.java`, run by `releases.xml`).
 
@@ -96,6 +100,20 @@ Every change must work on all three. In particular:
   touch real user settings or files: unique preference ids / temp folders,
   cleaned up in `tearDown`.
 - Report results faithfully, including failures and tests that could not be run.
+
+## Testing the self-update
+
+- Installed copies update from the p2 site in `magic.p2.inf` (GitHub). To test an upgrade without
+  publishing: build (`mvn verify`, no `clean` afterwards - it wipes the repository), unzip an **older**
+  release from `releases/` to a short path, and add under `-vmargs` in its `manadesk.ini`:
+  `-Dma.repo=<com.reflexit.magiccards.product/target/repository>` (a folder or a web address) and
+  `-Dosgi.instance.area=file:/C:/temp/manadesk-test-ws/` (never the real workspace). Then run
+  Help > Check for Software Updates... (`UpdateSiteOverride`, p2 plug-in).
+- The `-Dma.repo` support exists only in builds that contain it: for a release older than that, edit the
+  `org.eclipse.equinox.p2.*.repository.prefs` files under `p2/org.eclipse.equinox.p2.engine/` of the unzipped
+  copy to replace the GitHub site by the local folder.
+- The product ID (`com.reflexit.magiccards_rcp.product`), the RCP feature ID and the update site address are
+  what installed copies track: renaming any of them breaks the update for existing users.
 
 ## What's New and the help - part of every user-visible change
 

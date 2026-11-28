@@ -7,20 +7,20 @@
       id="com.reflexit.magiccards.feature"
       label="Magic Card Organizer"
       version="0.9.8.qualifier"
-      provider-name="Alena Laskavaia"
+      provider-name="Rémi Dutil"
       plugin="com.reflexit.magiccards.ui">
 
-   <description url="http://mtgbrowser.sourceforge.net/wiki/index.php/Main_Page">
+   <description url="https://github.com/BKurler/ManaDesk">
       ManaDesk
    </description>
 
-   <copyright url="http://mtgbrowser.wiki.sourceforge.net/copyright">
-      Copyright (c) 2008,2013 Alena Laskavaia.
+   <copyright url="https://github.com/BKurler/ManaDesk">
+      Copyright (c) 2026 Rémi Dutil.
+      Based on Magic Assistant, Copyright (c) 2008-2016 Alena Laskavaia.
 All rights reserved. This program and the accompanying materials
 are made available under the terms of the Eclipse Public License
-v1.0
-which accompanies this distribution, and is available at
-http://www.eclipse.org/legal/epl-v10.html
+v2.0 which accompanies this distribution, and is available at
+https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
    </copyright>
 
    <license url="http://www.eclipse.org/legal/epl-v10.html">
@@ -32,7 +32,7 @@ http://www.eclipse.org/legal/epl-v10.html
    </license>
 
    <url>
-      <update label="ManaDesk" url="http://mtgbrowser.sourceforge.net/updatefork/1.5"/>
+      <update label="ManaDesk" url="https://github.com/BKurler/ManaDesk"/>
    </url>
 
    <requires>

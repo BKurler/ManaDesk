@@ -5,7 +5,7 @@ Bundle-Name: ManaDesk Chart Plugin
 Bundle-SymbolicName: com.reflexit.magiccards.ui.chart;singleton:=true
 Bundle-Version: 0.9.8.qualifier
 Bundle-Activator: com.reflexit.magiccards.ui.chart.Activator
-Bundle-Vendor: Alena Laskavaia
+Bundle-Vendor: Rémi Dutil
 Require-Bundle: org.eclipse.ui,
  org.eclipse.core.runtime,
  org.eclipse.birt.chart.device.swt;bundle-version="2.3.1",

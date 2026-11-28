@@ -3,7 +3,7 @@ Bundle-ManifestVersion: 2
 Bundle-Name: ManaDesk Localization Pack
 Bundle-SymbolicName: com.reflexit.magiccards.core.nl1
 Bundle-Version: 0.9.8.qualifier
-Bundle-Vendor: Alena Laskavaia
+Bundle-Vendor: Rémi Dutil
 Fragment-Host: com.reflexit.magiccards.core
 Bundle-RequiredExecutionEnvironment: JavaSE-17
 Bundle-ClassPath: $nl$,

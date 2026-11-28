@@ -16,7 +16,7 @@ Now it be updating from local disk.
 
 Sample shell script
 
-bc. cd ~/MagicAssistant;
+bc. cd ~/ManaDesk;
 wget http://sourceforge.net/projects/mtgbrowser/files/Patches/p2repo.zip;
 unzip p2repo.zip;
 

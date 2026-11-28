@@ -7,6 +7,7 @@
  *                         card-database update, instead of that needing (or
  *                         this app having) a second, separate backup
  *                         mechanism of its own
+ *     Rémi Dutil (2026) - renamed Magic Assistant references to ManaDesk
  */
 package com.reflexit.magiccards.ui.commands;
 
@@ -33,7 +34,7 @@ import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.handlers.HandlerUtil;
 
-import com.reflexit.magicassistant.p2.Activator;
+import com.manadesk.p2.Activator;
 import com.reflexit.magiccards.core.FileUtils;
 import com.reflexit.magiccards.ui.widgets.Toast;
 
@@ -120,7 +121,7 @@ public class BackupHandler extends AbstractHandler {
 		if (str != null) {
 			return new File(str.replaceFirst("^file:", ""));
 		} else {
-			return new File(System.getProperty("user.home"), "MagicAssistant");
+			return new File(System.getProperty("user.home"), "ManaDesk");
 		}
 	}
 }

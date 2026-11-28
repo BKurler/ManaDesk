@@ -55,6 +55,7 @@
  *     Rémi Dutil (2026) - ViewZones.apply() at startup, after a Reset
  *                         Perspective and when the perspective is activated:
  *                         every ManaDesk view opens in its zone
+ *     Rémi Dutil (2026) - renamed the Magic Assistant p2 package import to ManaDesk
  */
 
 package com.reflexit.magiccards_rcp;
@@ -91,7 +92,7 @@ import org.eclipse.ui.application.IActionBarConfigurer;
 import org.eclipse.ui.application.IWorkbenchWindowConfigurer;
 import org.eclipse.ui.application.WorkbenchWindowAdvisor;
 
-import com.reflexit.magicassistant.p2.P2Util;
+import com.manadesk.p2.P2Util;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.commands.CheckForUpdateDbHandler;
 import com.reflexit.magiccards.ui.commands.UpdateHandler;
