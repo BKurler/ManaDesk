@@ -48,6 +48,7 @@
  *                         Gallery and Linux entries
  *     Rémi Dutil (2026) - "Digital cards" entry
  *     Rémi Dutil (2026) - "Sets coming soon" entry
+ *     Rémi Dutil (2026) - "Java included" entry (bundled runtime, Apple Silicon build)
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -308,6 +309,8 @@ final class WhatsNew {
 					+ " in English although the file gave another language keeps that language in its Special tags, as lang=French. A condition the file gives that ManaDesk does not know is"
 					+ " left empty, on a yellow background, with a warning.",
 					null),
+			new Feature(2, MAJOR, GENERAL, "Java included", "ManaDesk now brings its own Java, so there is nothing else to install"
+					+ " on Windows, Linux or macOS, and there is a native download for Macs with an Apple chip.", null),
 			new Feature(2, MINOR, CARDS, "Proxy sort", "Sorting by the Proxy column now lists the genuine copies"
 					+ " first, then the proxies.", null), };
 

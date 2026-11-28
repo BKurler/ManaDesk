@@ -2,6 +2,7 @@
 <!--
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - changelog injection removed; the JustJ Java runtime repository added
 -->
 <project
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
@@ -22,8 +23,32 @@
     <tycho.compiler.target>17</tycho.compiler.target>
 </properties>
 
+	<!-- The Java runtime bundled in every download (JustJ, Java 17, pinned): the stripped "full" JRE -
+	     "full" because ManaDesk uses java.awt.Desktop (opens the browser), which the base JRE lacks.
+	     Here and not in the target platform: its JRE says it provides a.jre.javase, which the
+	     planner of the target platform finds in conflict with the JRE the build itself runs on. -->
+	<repositories>
+		<repository>
+			<id>justj-jre-17</id>
+			<layout>p2</layout>
+			<url>https://download.eclipse.org/justj/jres/17/updates/release/17.0.21/</url>
+		</repository>
+	</repositories>
+
 	<build>
 		<plugins>
+			<!-- The bundled JRE provides a.jre.javase itself: without this, Tycho also adds the
+			     JavaSE-17 execution environment as a.jre.javase, and the two conflict. Only the
+			     product (what gets installed) is resolved this way; the plug-ins still compile
+			     against JavaSE-17. -->
+			<plugin>
+				<groupId>org.eclipse.tycho</groupId>
+				<artifactId>target-platform-configuration</artifactId>
+				<version>${tycho.version}</version>
+				<configuration>
+					<resolveWithExecutionEnvironmentConstraints>false</resolveWithExecutionEnvironmentConstraints>
+				</configuration>
+			</plugin>
 			<plugin>
 				<groupId>org.eclipse.tycho</groupId>
 				<artifactId>tycho-p2-repository-plugin</artifactId>
