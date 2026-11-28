@@ -8,6 +8,8 @@
  *                         activityPatternBinding below already scopes it to
  *                         just this plugin, so this alone hides Tournament
  *                         Navigator/Tournament/Players/Timer from Show View
+ *     Rémi Dutil (2026) - no category on the activity: no longer listed in
+ *                         Preferences > General > Capabilities
 -->
 <?eclipse version="3.2"?>
 <plugin>
@@ -96,9 +98,8 @@
             pattern="com\.reflexit\.mtgtournament\..*/.*">
       </activityPatternBinding>
 
-      <categoryActivityBinding
-            activityId="com.reflexit.magiccards.activity.tournament"
-            categoryId="com.reflexit.magiccards.activity.category">
-      </categoryActivityBinding>
+      <!-- No categoryActivityBinding on purpose: an activity without a category is
+           not listed in Preferences > General > Capabilities, but it stays defined
+           (and disabled), so the pattern binding above keeps the views hidden. -->
    </extension>
 </plugin>

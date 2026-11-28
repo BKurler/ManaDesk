@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
  * Contributors:
+ *     Rémi Dutil (2026) - removed the "Extending Card Database" activity (feature dropped)
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - registered the Proxier view + its Show In entry
  *     Rémi Dutil (2026) - DeckViewPreferencePage renamed "View: Deck/Cards" ->
@@ -948,22 +949,6 @@ id="org.eclipse.ui.views.ProgressView">
       <defaultEnablement
             id="com.reflexit.magiccards.activity.cardorganizer">
       </defaultEnablement>
-   </extension>
-     <extension point="org.eclipse.ui.activities">
-      <activity
-            id="com.reflexit.magiccards.activity.dbextend"
-            name="Extending Card Database">
-      </activity>
-
-      <categoryActivityBinding
-            activityId="com.reflexit.magiccards.activity.dbextend"
-            categoryId="com.reflexit.magiccards.activity.category">
-      </categoryActivityBinding>
-
-      <activityRequirementBinding
- 		 activityId="com.reflexit.magiccards.activity.dbextend"
- 		 requiredActivityId="com.reflexit.magiccards.activity.cardorganizer">
-	</activityRequirementBinding>
    </extension>
      <extension
            point="org.eclipse.core.runtime.adapters">

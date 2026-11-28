@@ -3,6 +3,8 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - reloadImageFromUrl(): no "Work Offline" check; no
  *                         web = keep the current picture, nothing logged.
+ *     Rémi Dutil (2026) - removed the Duplicate / Remove buttons (the dropped
+ *                         "Extending Card Database" activity)
  */
 
 package com.reflexit.magiccards.ui.dialogs;
@@ -37,7 +39,6 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 
 import com.reflexit.magiccards.core.DataManager;
-import com.reflexit.magiccards.core.model.CardGroup;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.MagicCard;
 import com.reflexit.magiccards.core.model.MagicCardField;
@@ -193,10 +194,6 @@ public class EditMagicCardDialog extends MagicDialog {
 	protected void createButtonsForButtonBar(Composite parent) {
 		createButton(parent, 2, "Reload Image", false);
 		createButton(parent, 3, "Restore Defaults", false);
-		if (MagicUIActivator.isActivityEnabled(MagicUIActivator.ACTIVITY_DB_EXTEND)) {
-			createButton(parent, 4, "Duplicate", false);
-			createButton(parent, 5, "Remove", false);
-		}
 		super.createButtonsForButtonBar(parent);
 	}
 
@@ -216,30 +213,6 @@ public class EditMagicCardDialog extends MagicDialog {
 				urlText.setText(store.getString(MagicCardField.IMAGE_URL.name()));
 				collnumText.setText(store.getString(MagicCardField.COLLNUM.name()));
 				reloadImageFromUrl();
-			} else if (buttonId == 4) { // duplicate
-				MagicCard card2 = card.cloneCard();
-				card2.setCardId(card2.syntesizeId());
-				card2.setProperty(MagicCardField.IMAGE_URL, card.getImageUrl());
-				DataManager.getInstance().getMagicDBStore().add(card2);
-				new EditMagicCardDialog(getShell(), card2).open();
-				close();
-			} else if (buttonId == 5) { // remove
-				String id = card.getCardId();
-				String enId = card.getEnglishCardId();
-				if (id == null || id.startsWith("-") || enId != null) {
-					CardGroup realCards = card.getRealCards();
-					if (realCards != null && realCards.size() > 0) {
-						throw new UnsupportedOperationException(
-								"Cannot delete this card, it has instances: " + realCards.size());
-					}
-					if (MessageDialog.openConfirm(getParentShell(), "Delete",
-							"Are you sure you want to delete " + card.getName() + " from database?")) {
-						DataManager.getInstance().getMagicDBStore().remove(card);
-					}
-				} else {
-					throw new UnsupportedOperationException("Cannot delete this card, it is synced to gatherer");
-				}
-				close();
 			} else
 				super.buttonPressed(buttonId);
 		} catch (Exception e) {
