@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - entries can also be given as a regular expression (~...), for the bundled Java runtime
  *******************************************************************************/
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -20,8 +21,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -38,6 +42,13 @@ import java.util.zip.GZIPOutputStream;
  * java FixTarModes.java in.tar.gz out.tar.gz ManaDesk/manadesk ManaDesk/manadesk.sh
  * </pre>
  *
+ * An entry starting with "~" is a regular expression the whole path must match
+ * (the bundled Java runtime sits in a folder whose name carries its version):
+ *
+ * <pre>
+ * java FixTarModes.java in.tar.gz out.tar.gz "~ManaDesk/plugins/org\.eclipse\.justj[^/]*&#47;jre/bin/[^/]+"
+ * </pre>
+ *
  * Exit code 0 on success, 1 on error (the release copy is then left out).
  */
 public class FixTarModes {
@@ -50,14 +61,25 @@ public class FixTarModes {
 		}
 		File in = new File(args[0]);
 		File out = new File(args[1]);
-		Set<String> exec = new HashSet<>(Arrays.asList(args).subList(2, args.length));
+		Set<String> exec = new HashSet<>();
+		List<Pattern> patterns = new ArrayList<>();
+		for (String a : Arrays.asList(args).subList(2, args.length)) {
+			if (a.startsWith("~"))
+				patterns.add(Pattern.compile(a.substring(1)));
+			else
+				exec.add(a);
+		}
 		File tmp = new File(out.getPath() + ".tmp");
 		try {
-			int fixed = copy(in, tmp, exec);
+			Set<String> found = new HashSet<>();
+			boolean[] patternHit = new boolean[patterns.size()];
+			int fixed = copy(in, tmp, exec, patterns, found, patternHit);
 			Files.move(tmp.toPath(), out.toPath(), StandardCopyOption.REPLACE_EXISTING);
-			System.out.println("FixTarModes: " + out.getName() + " - " + fixed + " of " + exec.size()
-					+ " entries made executable");
-			if (fixed < exec.size())
+			System.out.println("FixTarModes: " + out.getName() + " - " + fixed + " entries made executable");
+			boolean missing = found.size() < exec.size();
+			for (boolean hit : patternHit)
+				missing |= !hit;
+			if (missing)
 				System.out.println("FixTarModes: WARNING - not every entry was found in " + in.getName());
 		} catch (IOException e) {
 			tmp.delete();
@@ -66,13 +88,15 @@ public class FixTarModes {
 		}
 	}
 
-	static int copy(File inFile, File outFile, Set<String> exec) throws IOException {
+	static int copy(File inFile, File outFile, Set<String> exec, List<Pattern> patterns, Set<String> found,
+			boolean[] patternHit) throws IOException {
 		int fixed = 0;
 		try (InputStream in = new BufferedInputStream(new GZIPInputStream(new FileInputStream(inFile), 65536));
 				OutputStream out = new GZIPOutputStream(new BufferedOutputStream(new FileOutputStream(outFile)),
 						65536)) {
 			byte[] header = new byte[BLOCK];
 			byte[] buf = new byte[65536];
+			String longPath = null; // from a pax / GNU long-name entry, for the entry that follows
 			while (readBlock(in, header)) {
 				if (allZero(header)) {
 					// end of the archive: the rest (end blocks, padding) as is
@@ -82,10 +106,27 @@ public class FixTarModes {
 					break;
 				}
 				char type = (char) header[156];
+				if (type == 'x' || type == 'L') {
+					// a path longer than 100 characters sits in the data of this entry
+					// (pax "path=" record, or the GNU long name), not in the next header
+					long len = octal(header, 124, 12);
+					if (len > 1 << 20)
+						throw new IOException("extended header too large");
+					byte[] data = new byte[(int) len];
+					readFully(in, data);
+					byte[] pad = new byte[(int) ((BLOCK - len % BLOCK) % BLOCK)];
+					readFully(in, pad);
+					out.write(header);
+					out.write(data);
+					out.write(pad);
+					longPath = type == 'L' ? gnuName(data) : paxPath(data);
+					continue;
+				}
 				String name = string(header, 0, 100);
 				String prefix = string(header, 345, 155); // ustar
-				String path = prefix.isEmpty() ? name : prefix + "/" + name;
-				if ((type == '0' || type == 0) && exec.contains(path)) {
+				String path = longPath != null ? longPath : prefix.isEmpty() ? name : prefix + "/" + name;
+				longPath = null;
+				if ((type == '0' || type == 0) && makeExecutable(path, exec, patterns, found, patternHit)) {
 					setMode(header, "0000755");
 					fixed++;
 				}
@@ -102,6 +143,66 @@ public class FixTarModes {
 			}
 		}
 		return fixed;
+	}
+
+	/** Whether the entry is named, or matched by a pattern; records what was found. */
+	private static boolean makeExecutable(String path, Set<String> exec, List<Pattern> patterns, Set<String> found,
+			boolean[] patternHit) {
+		boolean result = false;
+		if (exec.contains(path)) {
+			found.add(path);
+			result = true;
+		}
+		for (int i = 0; i < patterns.size(); i++) {
+			if (patterns.get(i).matcher(path).matches()) {
+				patternHit[i] = true;
+				result = true;
+			}
+		}
+		return result;
+	}
+
+	private static void readFully(InputStream in, byte[] b) throws IOException {
+		int off = 0;
+		while (off < b.length) {
+			int n = in.read(b, off, b.length - off);
+			if (n < 0)
+				throw new IOException("truncated archive");
+			off += n;
+		}
+	}
+
+	/** The name stored by a GNU long-name entry (ends with a NUL). */
+	static String gnuName(byte[] data) {
+		int end = data.length;
+		while (end > 0 && data[end - 1] == 0)
+			end--;
+		return new String(data, 0, end, StandardCharsets.UTF_8);
+	}
+
+	/** The "path" of a pax extended header ("length key=value" lines), or null. */
+	static String paxPath(byte[] data) throws IOException {
+		int pos = 0;
+		while (pos < data.length) {
+			int space = pos;
+			while (space < data.length && data[space] != ' ')
+				space++;
+			int len;
+			try {
+				len = Integer.parseInt(new String(data, pos, space - pos, StandardCharsets.US_ASCII));
+			} catch (NumberFormatException e) {
+				throw new IOException("bad pax header");
+			}
+			if (len <= 0 || pos + len > data.length || space + 1 > pos + len)
+				throw new IOException("bad pax header");
+			String record = new String(data, space + 1, pos + len - space - 1, StandardCharsets.UTF_8);
+			if (record.endsWith("\n"))
+				record = record.substring(0, record.length() - 1);
+			if (record.startsWith("path="))
+				return record.substring("path=".length());
+			pos += len;
+		}
+		return null;
 	}
 
 	private static boolean readBlock(InputStream in, byte[] block) throws IOException {

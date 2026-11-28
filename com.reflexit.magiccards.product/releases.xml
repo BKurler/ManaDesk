@@ -12,17 +12,20 @@
 
   The .tar.gz copies get their launchers made executable (FixTarModes.java): built
   on Windows, the archives lose the executable flag (Windows has none), so on Linux /
-  macOS "manadesk" would not start. Only the copies in releases/ are changed -
+  macOS "manadesk" would not start - nor the bundled Java runtime (JustJ, in plugins/), whose
+  bin/ files and jspawnhelper lose it too. Only the copies in releases/ are changed -
   target/products stays as Tycho made it.
 -->
 <project name="releases" default="releases">
 	<property name="releases.dir" location="${basedir}/../releases" />
 	<property name="linux.tar" value="manadesk-${version}-linux.gtk.x86_64.tar.gz" />
 	<property name="mac.tar" value="manadesk-${version}-macosx.cocoa.x86_64.tar.gz" />
+	<property name="macarm.tar" value="manadesk-${version}-macosx.cocoa.aarch64.tar.gz" />
 	<available property="linux.present" file="${products.dir}/${linux.tar}" />
 	<available property="mac.present" file="${products.dir}/${mac.tar}" />
+	<available property="macarm.present" file="${products.dir}/${macarm.tar}" />
 
-	<target name="releases" depends="zips, linux, mac" />
+	<target name="releases" depends="zips, linux, mac, macarm" />
 
 	<!-- the Windows zip: as is -->
 	<target name="zips">
@@ -44,6 +47,8 @@
 			<arg file="${releases.dir}/${linux.tar}" />
 			<arg value="ManaDesk/manadesk" />
 			<arg value="ManaDesk/manadesk.sh" />
+			<arg value="~ManaDesk/plugins/org\.eclipse\.justj[^/]*/jre/bin/[^/]+" />
+			<arg value="~ManaDesk/plugins/org\.eclipse\.justj[^/]*/jre/lib/(jexec|jspawnhelper)" />
 		</exec>
 	</target>
 
@@ -53,6 +58,19 @@
 			<arg file="${products.dir}/${mac.tar}" />
 			<arg file="${releases.dir}/${mac.tar}" />
 			<arg value="ManaDesk.app/Contents/MacOS/manadesk" />
+			<arg value="~ManaDesk\.app/Contents/Eclipse/plugins/org\.eclipse\.justj[^/]*/jre/bin/[^/]+" />
+			<arg value="~ManaDesk\.app/Contents/Eclipse/plugins/org\.eclipse\.justj[^/]*/jre/lib/jspawnhelper" />
+		</exec>
+	</target>
+
+	<target name="macarm" if="macarm.present">
+		<exec executable="${java.home}/bin/java" dir="${basedir}" failonerror="false">
+			<arg value="FixTarModes.java" />
+			<arg file="${products.dir}/${macarm.tar}" />
+			<arg file="${releases.dir}/${macarm.tar}" />
+			<arg value="ManaDesk.app/Contents/MacOS/manadesk" />
+			<arg value="~ManaDesk\.app/Contents/Eclipse/plugins/org\.eclipse\.justj[^/]*/jre/bin/[^/]+" />
+			<arg value="~ManaDesk\.app/Contents/Eclipse/plugins/org\.eclipse\.justj[^/]*/jre/lib/jspawnhelper" />
 		</exec>
 	</target>
 </project>

@@ -80,6 +80,7 @@
 
    <features>
       <feature id="com.reflexit.magiccards.feature.rcp" version="0.9.8.qualifier"/>
+      <feature id="org.eclipse.justj.openjdk.hotspot.jre.full.stripped"/>
    </features>
 
    <configurations>
