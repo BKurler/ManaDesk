@@ -2,6 +2,9 @@
 <!--
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - removed the General > Capabilities and Label
+ *                         Decorations preference pages; hid Security and Web
+ *                         Browser (hiddenpages activity)
 -->
 <?eclipse version="3.2"?>
 <plugin>
@@ -103,13 +106,6 @@
          <keywordReference id="org.eclipse.ui.ide.appearance"/>
          <keywordReference id="org.eclipse.ui.ide.themes"/>
       </page>
-      <page
-            name="%PreferencePages.Decorators"
-            category="org.eclipse.ui.preferencePages.Views"
-            class="org.eclipse.ui.ExtensionFactory:decoratorsPreferencePage"
-            id="org.eclipse.ui.preferencePages.Decorators">
-         <keywordReference id="org.eclipse.ui.ide.appearance"/>
-      </page>
       
       
       <page
@@ -118,15 +114,6 @@
             class="org.eclipse.ui.ExtensionFactory:newKeysPreferencePage"
             id="org.eclipse.ui.preferencePages.Keys">
          <keywordReference id="org.eclipse.ui.ide.keys"/>
-      </page>
-      <page
-            name="%PreferencePages.Capabilities"
-            category="org.eclipse.ui.preferencePages.Workbench"
-        
-            id="org.eclipse.sdk.capabilities">
-            <class     class="org.eclipse.ui.activities.ActivityCategoryPreferencePage">
-             <parameter name="allowAdvanced" value="true"/>
-            </class>
       </page>
    </extension>
  <extension
@@ -181,6 +168,22 @@
 
       </category>
 
+      <!-- Eclipse preference pages that mean nothing to ManaDesk. The activity has no
+           category (so it is not listed anywhere) and is never enabled: the patterns
+           (<plug-in id>/<page id>) make the workbench filter those pages out of
+           Window > Preferences. -->
+      <activity
+            id="com.reflexit.magiccards.activity.hiddenpages"
+            name="Hidden Eclipse preference pages">
+      </activity>
+      <activityPatternBinding
+            activityId="com.reflexit.magiccards.activity.hiddenpages"
+            pattern="org\.eclipse\.equinox\.security\.ui/.*">
+      </activityPatternBinding>
+      <activityPatternBinding
+            activityId="com.reflexit.magiccards.activity.hiddenpages"
+            pattern="org\.eclipse\.ui\.browser/org\.eclipse\.ui\.browser\.preferencePage">
+      </activityPatternBinding>
 
    </extension>
 </plugin>

@@ -337,8 +337,6 @@ public class MagicUIActivator extends AbstractUIPlugin {
 		return preferenceStoreCore;
 	}
 
-	public static String ACTIVITY_DB_EXTEND = "com.reflexit.magiccards.activity.dbextend";
-
 	public static boolean isActivityEnabled(String id) {
 		IWorkbenchActivitySupport activitySupport = PlatformUI.getWorkbench().getActivitySupport();
 		IActivityManager activityManager = activitySupport.getActivityManager();
