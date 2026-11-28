@@ -4,7 +4,7 @@ Bundle-Name: ManaDesk Core Test
 Bundle-SymbolicName: com.reflexit.magiccards.core.test
 Automatic-Module-Name: com.reflexit.magiccards.core.test
 Bundle-Version: 1.0.0
-Bundle-Vendor: Alena Laskavaia
+Bundle-Vendor: Rémi Dutil
 Bundle-RequiredExecutionEnvironment: JavaSE-17
 Require-Bundle: com.reflexit.magiccards.core,
  com.reflexit.magiccards.db,

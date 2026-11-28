@@ -5,7 +5,7 @@ Bundle-Name: ManaDesk
 Bundle-SymbolicName: com.reflexit.magiccards_rcp;singleton:=true
 Bundle-Version: 0.9.8.qualifier
 Bundle-Activator: com.reflexit.magiccards_rcp.Activator
-Bundle-Vendor: Alena Laskavaia
+Bundle-Vendor: Rémi Dutil
 Bundle-Localization: plugin
 Require-Bundle: org.eclipse.ui;bundle-version="3.4.0",
  org.eclipse.core.runtime,
@@ -13,7 +13,7 @@ Require-Bundle: org.eclipse.ui;bundle-version="3.4.0",
  com.reflexit.magiccards.help;bundle-version="0.0.1",
  com.reflexit.magiccards.ui;bundle-version="0.0.1",
  com.reflexit.mtgtournament.ui;bundle-version="0.0.5";resolution:=optional,
- com.reflexit.magicassistant.p2,
+ com.manadesk.p2,
  org.eclipse.equinox.p2.core;bundle-version="2.1.0",
  org.eclipse.equinox.p2.operations;bundle-version="2.1.0",
  org.eclipse.core.resources,

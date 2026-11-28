@@ -40,6 +40,8 @@
  *                         sort and filter
  *     Rémi Dutil (2026) - 0.9.9 (FEATURES_VERSION 2): "Proxy sort" fix entry; the upgrade
  *                         popup shows the release headings when it spans several releases
+ *     Rémi Dutil (2026) - the import/export and For Trade entries added after 0.9.8 shipped moved
+ *                         from the 0.9.8 heading (since 1) to 0.9.9 (since 2)
  *     Rémi Dutil (2026) - Filters and sorting (several levels, each deck and
  *                         collection keeps its own), Collector (faster), new
  *                         Gallery and Linux entries
@@ -182,10 +184,6 @@ final class WhatsNew {
 			new Feature(1, MAJOR, DECKS, "Collection types", "Each collection is Standard, For Trade or Wishlist/To"
 					+ " Print. Wishlist/To Print holds the cards to buy or the proxies to print; moving one to a"
 					+ " Standard collection marks it as owned.", null),
-			new Feature(1, MAJOR, DECKS, "For Trade", "A pile is for trade when it has the fortrade Special tag; the"
-					+ " For Trade column is now read-only and only shows it. A For Trade collection gives the tag to every card"
-					+ " that comes in, or is already in it when opened, and keeps it (it cannot be removed), and refuses proxies, which"
-					+ " can't be traded. Importing into one warns, in red, that every card gets the tag - and that a Deckbox Inventory's Tradelist Count is ignored.", null),
 			new Feature(1, MAJOR, DECKS, "Formats and legality", "Pick a deck's format: legality now covers every"
 					+ " format (Brawl, Oathbreaker, Pauper Commander, Old School...), and commander decks are"
 					+ " checked against the commander's color identity. The Legality tab shows its verdict in"
@@ -220,28 +218,6 @@ final class WhatsNew {
 					+ " collection: each card keeps its exact printing, finish, condition,"
 					+ " purchase price, proxy and misprint / altered / signed marks, and its language when"
 					+ " ManaDesk knows that printing. Decks and collections can also be exported for ManaBox.",
-					null),
-			new Feature(1, MAJOR, IMPORT, "Deckbox", "Already using Deckbox? Import its Inventory and Wishlist CSV files into a"
-					+ " collection: count, cards for trade, condition (a \"Proxy\" becomes a proxy copy), foil, price and the"
-					+ " signed / proof / altered / misprint marks come across. Decks and collections can also be exported as a Deckbox Inventory or"
-					+ " Wishlist CSV, with the columns Deckbox needs (including the Scryfall ID, Tags and Proxy condition).", null),
-			new Feature(1, MAJOR, IMPORT, "Cockatrice", "Already playing on Cockatrice? Import its .cod deck files (the main"
-					+ " zone becomes the deck, the side zone its sideboard), and export a deck as a Cockatrice deck."
-					+ " Cockatrice only knows card names, so ManaDesk picks the printing.", null),
-			new Feature(1, MAJOR, IMPORT, "Moxfield", "Already using Moxfield? Import the deck text of \"Copy for Moxfield\""
-					+ " (each card keeps its printing and foil, the sideboard goes to the sideboard) and your collection CSV, and export a"
-					+ " deck or a collection for Moxfield's own import.", null),
-			new Feature(1, MAJOR, IMPORT, "Deckstats", "Already using Deckstats? Import its deck text (each card keeps its printing,"
-					+ " the sideboard section becomes the sideboard) and your collection CSV, and export a deck or a collection for"
-					+ " Deckstats' own import.", null),
-			new Feature(1, MAJOR, IMPORT, "TappedOut", "Already using TappedOut? Import its deck CSV (the sideboard goes to the"
-					+ " sideboard) and export a deck for TappedOut's own import.", null),
-			new Feature(1, MINOR, IMPORT, "Import preview", "Sorting by Language puts the cards imported as English although"
-					+ " the file gave another language together, and sorting by Error works. A card with no set no longer shows"
-					+ " a made-up set. \"Auto complete using first match\" also fixes the \"Mismatched info\" rows from the"
-					+ " file's name and set. A set code (any case) is used before the set name when the file has no Scryfall id. A card imported"
-					+ " in English although the file gave another language keeps that language in its Special tags, as lang=French. A condition the file gives that ManaDesk does not know is"
-					+ " left empty, on a yellow background, with a warning.",
 					null),
 			new Feature(1, MINOR, IMPORT, "Export", "Several decks at once, in one file or one per deck, a printable"
 					+ " sideboard list, and export formats you can edit with a live preview. Proxies and"
@@ -301,7 +277,33 @@ final class WhatsNew {
 					+ " and ManaDesk opens the report on GitHub, ready to submit - or, without a GitHub account, as"
 					+ " an email to the developer, in your mail app or in Gmail / Outlook.com. For a bug, ManaDesk"
 					+ " prepares its log as a file to attach.", null),
-			// --- since 0.9.8
+			// --- since 0.9.8 (announced as "New in ManaDesk 0.9.9")
+			new Feature(2, MAJOR, DECKS, "For Trade", "A pile is for trade when it has the fortrade Special tag; the"
+					+ " For Trade column is now read-only and only shows it. A For Trade collection gives the tag to every card"
+					+ " that comes in, or is already in it when opened, and keeps it (it cannot be removed), and refuses proxies, which"
+					+ " can't be traded. Importing into one warns, in red, that every card gets the tag - and that a Deckbox Inventory's Tradelist Count is ignored.", null),
+			new Feature(2, MAJOR, IMPORT, "Deckbox", "Already using Deckbox? Import its Inventory and Wishlist CSV files into a"
+					+ " collection: count, cards for trade, condition (a \"Proxy\" becomes a proxy copy), foil, price and the"
+					+ " signed / proof / altered / misprint marks come across. Decks and collections can also be exported as a Deckbox Inventory or"
+					+ " Wishlist CSV, with the columns Deckbox needs (including the Scryfall ID, Tags and Proxy condition).", null),
+			new Feature(2, MAJOR, IMPORT, "Cockatrice", "Already playing on Cockatrice? Import its .cod deck files (the main"
+					+ " zone becomes the deck, the side zone its sideboard), and export a deck as a Cockatrice deck."
+					+ " Cockatrice only knows card names, so ManaDesk picks the printing.", null),
+			new Feature(2, MAJOR, IMPORT, "Moxfield", "Already using Moxfield? Import the deck text of \"Copy for Moxfield\""
+					+ " (each card keeps its printing and foil, the sideboard goes to the sideboard) and your collection CSV, and export a"
+					+ " deck or a collection for Moxfield's own import.", null),
+			new Feature(2, MAJOR, IMPORT, "Deckstats", "Already using Deckstats? Import its deck text (each card keeps its printing,"
+					+ " the sideboard section becomes the sideboard) and your collection CSV, and export a deck or a collection for"
+					+ " Deckstats' own import.", null),
+			new Feature(2, MAJOR, IMPORT, "TappedOut", "Already using TappedOut? Import its deck CSV (the sideboard goes to the"
+					+ " sideboard) and export a deck for TappedOut's own import.", null),
+			new Feature(2, MINOR, IMPORT, "Import preview", "Sorting by Language puts the cards imported as English although"
+					+ " the file gave another language together, and sorting by Error works. A card with no set no longer shows"
+					+ " a made-up set. \"Auto complete using first match\" also fixes the \"Mismatched info\" rows from the"
+					+ " file's name and set. A set code (any case) is used before the set name when the file has no Scryfall id. A card imported"
+					+ " in English although the file gave another language keeps that language in its Special tags, as lang=French. A condition the file gives that ManaDesk does not know is"
+					+ " left empty, on a yellow background, with a warning.",
+					null),
 			new Feature(2, MINOR, CARDS, "Proxy sort", "Sorting by the Proxy column now lists the genuine copies"
 					+ " first, then the proxies.", null), };
 

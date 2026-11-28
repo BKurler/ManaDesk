@@ -54,7 +54,7 @@
 		
 		<module>../com.reflexit.magiccards.core</module>
 		<module>../com.reflexit.magiccards.core.nl1</module>
-		<module>../com.reflexit.magicassistant.p2</module>
+		<module>../com.manadesk.p2</module>
 		<module>../com.reflexit.magiccards.help</module>
 		<module>../com.reflexit.magiccards.ui</module>
 		<module>../com.reflexit.magiccards.ui.chart</module>
@@ -65,7 +65,7 @@
 
 		<module>../com.reflexit.magiccards_rcp</module>
 		<module>../com.reflexit.mtgtournament.feature</module>
-		<module>../com.reflexit.magicassistant.p2.feature</module>
+		<module>../com.manadesk.p2.feature</module>
 		<module>../com.reflexit.magiccards.feature</module>
 		<module>../com.reflexit.magiccards.feature.rcp</module>
 

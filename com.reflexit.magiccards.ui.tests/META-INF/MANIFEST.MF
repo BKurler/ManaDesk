@@ -3,7 +3,7 @@ Bundle-ManifestVersion: 2
 Bundle-Name: ManaDesk Card Organizer UI Test
 Bundle-SymbolicName: com.reflexit.magiccards.ui.tests
 Bundle-Version: 0.9.8.qualifier
-Bundle-Vendor: REFLEXIT
+Bundle-Vendor: Rémi Dutil
 Fragment-Host: com.reflexit.magiccards.ui
 Bundle-RequiredExecutionEnvironment: JavaSE-17
 Require-Bundle: com.reflexit.unittesting

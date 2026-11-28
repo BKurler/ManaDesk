@@ -4,7 +4,7 @@ Bundle-Name: ManaDesk Core Plug-in
 Bundle-SymbolicName: com.reflexit.magiccards.core;singleton:=true
 Bundle-Version: 0.9.8.qualifier
 Bundle-Activator: com.reflexit.magiccards.core.Activator
-Bundle-Vendor: Alena Laskavaia
+Bundle-Vendor: Rémi Dutil
 Bundle-Localization: plugin
 Bundle-ActivationPolicy: lazy
 Require-Bundle: 

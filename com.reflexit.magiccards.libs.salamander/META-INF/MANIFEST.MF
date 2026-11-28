@@ -3,7 +3,7 @@ Bundle-ManifestVersion: 2
 Bundle-Name: SVG Salamander
 Bundle-SymbolicName: com.reflexit.magiccards.libs.salamander
 Bundle-Version: 1.0.0.qualifier
-Bundle-Vendor: Reflexit
+Bundle-Vendor: Rémi Dutil
 Bundle-RequiredExecutionEnvironment: JavaSE-17
 Bundle-ClassPath: .,
  lib/salamander.jar

@@ -75,30 +75,6 @@
 				<artifactId>maven-antrun-plugin</artifactId>
 				<version>1.6</version>
 				<executions>
-					<execution>
-						<id>prepare-package</id>
-						<phase>prepare-package</phase>
-						<configuration>
-							<target>
-								<!-- Add change log into update description -->
-								<loadfile property="changeLog"
-									srcFile="../com.reflexit.magiccards_rcp/build/changelog_1_5.txt">
-									<filterchain>
-										<suffixlines suffix="\\\\n\\\\" />
-										<!-- <striplinebreaks /> -->
-									</filterchain>
-								</loadfile>
-								<replaceregexp file="magic.p2.inf"
-									match="properties.0.value =.*end = end" flags="gis"
-									replace="properties.0.value = ManaDesk ${qualifiedVersion}\\\\nSee what is new at http://www.magicfork.ca/ChangeLog.html\\\\n\\\\${line.separator}${changeLog}${line.separator}end = end"
-									byline="false" />
-
-							</target>
-						</configuration>
-						<goals>
-							<goal>run</goal>
-						</goals>
-					</execution>
 					<!-- Keep a copy of the finished archives outside target/, in
 					     <repository>/releases: an Eclipse (m2e) rebuild of this project, or
 					     any clean, wipes target/ - and the release archives with it -->
@@ -113,22 +89,6 @@
 									<property name="products.dir" value="${project.build.directory}/products" />
 									<property name="version" value="${qualifiedVersion}" />
 								</ant>
-							</target>
-						</configuration>
-						<goals>
-							<goal>run</goal>
-						</goals>
-					</execution>
-					<!-- Restore previous value -->
-					<execution>
-						<id>package</id>
-						<phase>package</phase>
-						<configuration>
-							<target>
-								<replaceregexp file="magic.p2.inf"
-									match="properties.0.value =.*end = end" flags="gis"
-									replace="properties.0.value = ManaDesk\\\\nSee what is new at http://www.magicfork.ca/ChangeLog.html\\\\n\\\\${line.separator}end = end"
-									byline="false" />
 							</target>
 						</configuration>
 						<goals>

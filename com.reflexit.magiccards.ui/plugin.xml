@@ -570,7 +570,7 @@
       <command
             categoryId="com.reflexit.magiccards.ui.commands.category"
             defaultHandler="com.reflexit.magiccards.ui.commands.BackupHandler"
-            id="com.reflexit.magicassistant.command.backup"
+            id="com.manadesk.command.backup"
             name="Backup">
       </command>
 
@@ -708,9 +708,9 @@
        <menuContribution
             locationURI="menu:file?after=additions">
             <command
-                  commandId="com.reflexit.magicassistant.command.backup"
+                  commandId="com.manadesk.command.backup"
             	  mnemonic="B"
-                  id="com.reflexit.magicassistant.menu.backup">
+                  id="com.manadesk.menu.backup">
             </command>
                         
       </menuContribution>
@@ -729,7 +729,7 @@
      <extension
          point="org.eclipse.ui.commands">
       <command
-            id="com.reflexit.magicassistant.command.update"
+            id="com.manadesk.command.update"
             name="Check for Software Updates...">
       </command>
 
@@ -737,7 +737,7 @@
    <extension
          point="org.eclipse.ui.handlers">
       <handler
-            commandId="com.reflexit.magicassistant.command.update"
+            commandId="com.manadesk.command.update"
             class="com.reflexit.magiccards.ui.commands.UpdateHandler">
       </handler>
    </extension>
@@ -746,9 +746,9 @@
       <menuContribution
             locationURI="menu:help?after=additions">
             <command
-                  commandId="com.reflexit.magicassistant.command.update"
+                  commandId="com.manadesk.command.update"
             	  mnemonic="U"
-                  id="com.reflexit.magicassistant.menu.update">
+                  id="com.manadesk.menu.update">
             </command>
       </menuContribution>
    </extension>

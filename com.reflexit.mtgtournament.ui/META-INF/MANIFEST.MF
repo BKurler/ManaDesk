@@ -4,7 +4,7 @@ Bundle-Name: ManaDesk Tournament Organizer
 Bundle-SymbolicName: com.reflexit.mtgtournament.ui;singleton:=true
 Bundle-Version: 0.9.8.qualifier
 Bundle-Activator: com.reflexit.mtgtournament.ui.tour.Activator
-Bundle-Vendor: Alena Laskavaia
+Bundle-Vendor: Rémi Dutil
 Require-Bundle: org.eclipse.ui,
  org.eclipse.core.runtime,
  com.reflexit.mtgtournament.core,

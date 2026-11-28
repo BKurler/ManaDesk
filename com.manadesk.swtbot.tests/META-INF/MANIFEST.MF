@@ -1,0 +1,14 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Automatic-Module-Name: com.manadesk.swtbot.tests
+Bundle-Name: Swt Bot Tests
+Bundle-SymbolicName: com.manadesk.swtbot.tests;singleton:=true
+Bundle-Version: 1.0.0.qualifier
+Bundle-ActivationPolicy: lazy
+Bundle-Vendor: Rémi Dutil
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Require-Bundle: org.eclipse.swtbot.go,
+ com.reflexit.magiccards.ui,
+ com.reflexit.magiccards.core,
+ com.reflexit.magiccards_rcp,
+ org.slf4j.api

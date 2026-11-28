@@ -20,7 +20,7 @@
 	<property name="ainstaller" value="C:/Program Files (x86)/Caphyon/Advanced Installer 11.6.1/bin/x86/AdvancedInstaller.com"/>
 	<property name="msi.src" value="${orig.workspace.root}/com.reflexit.magiccards_rcp/msi"/>
 	<property name="msi.dir" value="${master.dir}/msi"/>
-	<property name="msiout" value="${master.dir}/msi/magicassistant-SetupFiles"/>
+	<property name="msiout" value="${master.dir}/msi/manadesk-SetupFiles"/>
 	<property name="rsa.key" value="${user.home}/.ssh/id_rsa"/>
 	<property name="jre.home" value="C:/Program Files/Java/jre8"/>
 	<condition property="is_windows">
@@ -28,45 +28,45 @@
 	</condition>
 	<!-- 
 	Create a self extracting archive using 7zip
-	c:\Develop\magic\export\1.2.6.7>"c:\Program Files\7-Zip\7z.exe" a -t7z -mx5 -sfx7z.sfx archive.exe MagicAssistant
+	c:\Develop\magic\export\1.2.6.7>"c:\Program Files\7-Zip\7z.exe" a -t7z -mx5 -sfx7z.sfx archive.exe ManaDesk
 	-->
 
 
 	<target name="add.jre">
-		<!-- <zip update="true" destfile="${bins.dir}/magicassistant-${buildId}-linux.gtk.x86_64.zip">
+		<!-- <zip update="true" destfile="${bins.dir}/manadesk-${buildId}-linux.gtk.x86_64.zip">
 			<mappedresources>
 				<tarfileset src="/home/elaskavaia/Downloads/jre-8u20-linux-x64.tar"
 				filemode="755"/>
-				<globmapper from="jre1.8.0_20/*" to="MagicAssistant/jre/*" /> 
+				<globmapper from="jre1.8.0_20/*" to="ManaDesk/jre/*" /> 
 			</mappedresources> 
 			 <zipfileset dir="/home/elaskavaia/Develop/magic/build/java/jre_linux.gtk.x86_64/jre" 
-				prefix="MagicAssistant/jre"/> 
+				prefix="ManaDesk/jre"/> 
 		</zip> 
 		-->
-		<copy file="${bins.dir}/magicassistant-${buildId}-linux.gtk.x86.zip" tofile="${bins.dir}/magicassistant-${buildId}-linux.gtk.x86-withjava.zip"/>
+		<copy file="${bins.dir}/manadesk-${buildId}-linux.gtk.x86.zip" tofile="${bins.dir}/manadesk-${buildId}-linux.gtk.x86-withjava.zip"/>
 	    <exec dir="${master.dir}/java/linux.gtk.x86/" executable="zip">
 	        <arg value="-u"/>
-	        <arg value="${bins.dir}/magicassistant-${buildId}-linux.gtk.x86-withjava.zip"/>
+	        <arg value="${bins.dir}/manadesk-${buildId}-linux.gtk.x86-withjava.zip"/>
 	        <arg value="-r"/>
-	        <arg value="MagicAssistant/jre"/>
+	        <arg value="ManaDesk/jre"/>
 	    </exec>
 
 		
-		<copy file="${bins.dir}/magicassistant-${buildId}-linux.gtk.x86_64.zip" tofile="${bins.dir}/magicassistant-${buildId}-linux.gtk.x86_64-withjava.zip"/>
+		<copy file="${bins.dir}/manadesk-${buildId}-linux.gtk.x86_64.zip" tofile="${bins.dir}/manadesk-${buildId}-linux.gtk.x86_64-withjava.zip"/>
 	    <exec dir="${master.dir}/java/linux.gtk.x86_64/" executable="zip">
 	        <arg value="-u"/>
-	        <arg value="${bins.dir}/magicassistant-${buildId}-linux.gtk.x86_64-withjava.zip"/>
+	        <arg value="${bins.dir}/manadesk-${buildId}-linux.gtk.x86_64-withjava.zip"/>
 	        <arg value="-r"/>
-	        <arg value="MagicAssistant/jre"/>
+	        <arg value="ManaDesk/jre"/>
 	    </exec>
 
 
-	    <copy file="${bins.dir}/magicassistant-${buildId}-win32.win32.x86_64.zip" tofile="${bins.dir}/magicassistant-${buildId}-win32.win32.x86_64-withjava.zip"/>
+	    <copy file="${bins.dir}/manadesk-${buildId}-win32.win32.x86_64.zip" tofile="${bins.dir}/manadesk-${buildId}-win32.win32.x86_64-withjava.zip"/>
 	    <exec executable="zip" dir="${master.dir}/java/win32.win32.x86_64/">
 	        <arg value="-u"/>
-	        <arg value="${bins.dir}/magicassistant-${buildId}-win32.win32.x86_64-withjava.zip"/>
+	        <arg value="${bins.dir}/manadesk-${buildId}-win32.win32.x86_64-withjava.zip"/>
 	        <arg value="-r"/>
-	        <arg value="MagicAssistant/jre"/>
+	        <arg value="ManaDesk/jre"/>
 	    </exec>
 	    <!--
 		<taskdef resource="net/sf/antcontrib/antlib.xml"/>
@@ -84,7 +84,7 @@
 		        <arg value="-u"/>
 		        <arg value="@{file}"/>
 		        <arg value="-r"/>
-		        <arg value="MagicAssistant/jre"/>
+		        <arg value="ManaDesk/jre"/>
 		    </exec>
 		  </sequential>
 		</for>
@@ -94,7 +94,7 @@
 	<target name="install">
 		<!-- Use command line unzip to keep file permissions -->
 		<exec executable="unzip" spawn="true">
-		    <arg line="-o ${bins.dir}/magicassistant-${buildId}-${baseos}.${basews}.${basearch}.zip -d ${repack.dir}" />
+		    <arg line="-o ${bins.dir}/manadesk-${buildId}-${baseos}.${basews}.${basearch}.zip -d ${repack.dir}" />
 		</exec>
 	</target>
 
@@ -109,15 +109,15 @@
 				</fileset>
 			</copy>
 		<exec executable="${ainstaller}">
-			<arg line="/edit ${msi.dir}/magicassistant.aip /SetVersion ${ma.version}" />
+			<arg line="/edit ${msi.dir}/manadesk.aip /SetVersion ${ma.version}" />
 		</exec>
 		<echo message="Install dir ${msi.dir}/../install"/>
 		<exec executable="${ainstaller}" dir="${msi.dir}">
 			<env key="EXPORT_DIR" file="${msi.dir}/../install"/>
-			<arg line="/execute ${msi.dir}/magicassistant.aip ${msi.dir}/reimport.aic" />
+			<arg line="/execute ${msi.dir}/manadesk.aip ${msi.dir}/reimport.aic" />
 		</exec>
 		<exec executable="${ainstaller}" dir="${msi.dir}">
-			<arg line="/build ${msi.dir}/magicassistant.aip" />
+			<arg line="/build ${msi.dir}/manadesk.aip" />
 		</exec>
 		<copy todir="${bins.dir}"  includeEmptyDirs="true" overwrite="true">
 			<fileset dir="${msiout}">
@@ -126,7 +126,7 @@
 		</copy>
 	</target>
 	<target name="7z">
-		<!-- 7z.exe a -t7z -mx5 -sfx7z.sfx $RESULT/magicassistant-intaller-$RELEASE-win32.exe MagicAssistant -->
+		<!-- 7z.exe a -t7z -mx5 -sfx7z.sfx $RESULT/manadesk-intaller-$RELEASE-win32.exe ManaDesk -->
 		<exec executable="C:/Program Files/7-Zip/7z.exe" dir="${dir}">
 			<arg value="a" />
 			<arg value="-t7z" />
@@ -138,15 +138,15 @@
 	</target>
 
 	<target name="run.win" depends="install" if="is_windows">
-		<exec executable="${repack.dir}/${archivePrefix}/magicassistant.exe" dir="${repack.dir}/${archivePrefix}">
+		<exec executable="${repack.dir}/${archivePrefix}/manadesk.exe" dir="${repack.dir}/${archivePrefix}">
 			<arg value="-data" />
 			<arg value="data" />
 		</exec>
 	</target>
 
 	<target name="run.notwin" depends="install" unless="is_windows">
-		<chmod file="${repack.dir}/${archivePrefix}/magicassistant" perm="+x"/>
-		<exec executable="${repack.dir}/${archivePrefix}/magicassistant" dir="${repack.dir}/${archivePrefix}">
+		<chmod file="${repack.dir}/${archivePrefix}/manadesk" perm="+x"/>
+		<exec executable="${repack.dir}/${archivePrefix}/manadesk" dir="${repack.dir}/${archivePrefix}">
 			<arg value="-data" />
 			<arg value="data" />
 		</exec>

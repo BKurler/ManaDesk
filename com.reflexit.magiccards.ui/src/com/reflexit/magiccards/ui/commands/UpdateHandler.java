@@ -7,13 +7,14 @@
  *
  * Contributors:
  *     IBM Corporation - initial API and implementation
+ *     Rémi Dutil (2026) - renamed Magic Assistant references to ManaDesk
  *******************************************************************************/
 package com.reflexit.magiccards.ui.commands;
 
 import org.eclipse.core.commands.AbstractHandler;
 import org.eclipse.core.commands.ExecutionEvent;
 
-import com.reflexit.magicassistant.p2.UpdateHandlerP2;
+import com.manadesk.p2.UpdateHandlerP2;
 
 /**
  * UpdateHandler invokes the check for updates UI
