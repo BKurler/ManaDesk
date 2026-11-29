@@ -6,7 +6,7 @@
 <feature
       id="com.manadesk.p2.feature"
       label="ManaDesk Software Update"
-      version="0.9.8.qualifier"
+      version="0.9.9.qualifier"
       provider-name="Rémi Dutil">
 
    <description url="https://github.com/BKurler/ManaDesk">
