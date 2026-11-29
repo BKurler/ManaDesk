@@ -6,7 +6,7 @@
 <feature
       id="com.reflexit.magiccards.feature"
       label="Magic Card Organizer"
-      version="0.9.8.qualifier"
+      version="0.9.9.qualifier"
       provider-name="Rémi Dutil"
       plugin="com.reflexit.magiccards.ui">
 
