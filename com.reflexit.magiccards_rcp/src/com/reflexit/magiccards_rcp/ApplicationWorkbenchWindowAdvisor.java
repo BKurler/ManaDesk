@@ -55,6 +55,7 @@
  *     Rémi Dutil (2026) - ViewZones.apply() at startup, after a Reset
  *                         Perspective and when the perspective is activated:
  *                         every ManaDesk view opens in its zone
+ *     Rémi Dutil (2026) - views the user moved stay there until closed (ViewZones moves back closed ones only)
  *     Rémi Dutil (2026) - renamed the Magic Assistant p2 package import to ManaDesk
  */
 
@@ -80,6 +81,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.ui.IPartListener2;
 import org.eclipse.ui.IPerspectiveDescriptor;
 import org.eclipse.ui.IPerspectiveListener;
 import org.eclipse.ui.IViewReference;
@@ -151,7 +153,20 @@ public class ApplicationWorkbenchWindowAdvisor extends WorkbenchWindowAdvisor {
 				// Perspective completes - see the header comment above.
 				// addPerspectiveListener() lives on IWorkbenchWindow (via
 				// IPageService), not on IWorkbenchPage.
-				window.addPerspectiveListener(new IPerspectiveListener() {
+				page.addPartListener(new IPartListener2() {
+						@Override
+						public void partClosed(IWorkbenchPartReference partRef) {
+							// a view closed after the user moved it goes back to its zone
+							if (partRef instanceof IViewReference) {
+								Display d = PlatformUI.getWorkbench().getDisplay();
+								d.asyncExec(() -> {
+									if (!d.isDisposed())
+										ViewZones.apply(PlatformUI.getWorkbench().getActiveWorkbenchWindow());
+								});
+							}
+						}
+					});
+					window.addPerspectiveListener(new IPerspectiveListener() {
 					@Override
 					public void perspectiveActivated(IWorkbenchPage activatedPage, IPerspectiveDescriptor perspective) {
 						ViewZones.apply(activatedPage.getWorkbenchWindow());
