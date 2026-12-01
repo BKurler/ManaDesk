@@ -96,6 +96,11 @@ Every change must work on all three. In particular:
 - Tests that need the Eclipse runtime (preferences, workbench) only run as a
   JUnit Plug-in Test or under Maven/Tycho (`eclipse-test-plugin`); pure-logic
   tests also run as plain JUnit. Say which kind each new test is.
+- **Every new test class is registered in an existing suite that has a launcher and runs under Maven** - never
+  left standalone: core -> `AllLocalTests` (offline) or `AllOnlineTests` (network), launched by `AllCoreTests.launch`;
+  UI -> `com.reflexit.magiccards.ui.tests/.../AllTests.java`, launched by `AllUiTests.launch`. A new suite gets its own
+  `.launch` and a pom include. Say which launcher to run. (The rcp plug-in has no test project: put testable logic in a
+  plug-in that has one, or ask.)
 - Tests use JUnit (`junit.framework.TestCase` style, as the existing ones). Never
   touch real user settings or files: unique preference ids / temp folders,
   cleaned up in `tearDown`.

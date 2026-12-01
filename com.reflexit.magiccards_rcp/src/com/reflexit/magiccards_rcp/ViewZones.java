@@ -52,8 +52,10 @@ import com.reflexit.magiccards.ui.views.printings.PrintingsView;
  * with no reserved place (added to ManaDesk after that layout was first saved)
  * goes to whatever stack was used last - which looks random. {@link #apply}
  * gives each view a (closed) place in its zone when it has none, and moves back
- * a view found outside its zone, so every way of opening it (Window menu,
- * links, code) lands in the right place. It also reopens a deck tab saved
+ * a <em>closed</em> view found outside its zone, so every way of opening it
+ * (Window menu, links, code) lands in the right place. An open view the user
+ * dragged elsewhere stays there (also across restarts) until it is closed.
+ * It also reopens a deck tab saved
  * under the main collection's old id ("Collections/main").
  */
 public final class ViewZones {
@@ -216,11 +218,19 @@ public final class ViewZones {
 		return ph.getParent();
 	}
 
-	private static void moveInto(EModelService ms, MPlaceholder ph, MPartStack stack) {
+	/**
+	 * Moves a <em>closed</em> view's place into {@code stack}; an open view stays where
+	 * the user put it. Public only so the test bundle (com.manadesk.swtbot.tests) can test it.
+	 *
+	 * @return true when the place was moved
+	 */
+	public static boolean moveInto(EModelService ms, MPlaceholder ph, MPartStack stack) {
 		MElementContainer<MUIElement> parent = ph.getParent();
 		Object p = parentOf(ph);
 		if (p == null || p == stack || !(p instanceof MPartStack))
-			return; // already there (or minimized / in a sash - leave it)
+			return false; // already there (or minimized / in a sash - leave it)
+		if (ph.isToBeRendered())
+			return false; // open: keep where the user put it, until the view is closed
 		if (parent.getSelectedElement() == ph) {
 			// hand the old stack's selection to another open tab
 			MUIElement next = null;
@@ -232,5 +242,6 @@ public final class ViewZones {
 			parent.setSelectedElement(next);
 		}
 		ms.move(ph, stack);
+		return true;
 	}
 }
