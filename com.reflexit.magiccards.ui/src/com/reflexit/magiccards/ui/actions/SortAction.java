@@ -14,10 +14,17 @@ public class SortAction extends Action {
 	private SortOrder sortOrder;
 	private Consumer<SortOrder> callback;
 	private GroupOrder groupOrder;
+	/** For the "Unsorted" entries (no sort field): show the entry order backwards. */
+	protected boolean newestFirst;
 
 	public SortAction(String name, ICardField sortField, SortOrder porder, GroupOrder primary,
 			Consumer<SortOrder> run) {
-		super(name, Action.AS_PUSH_BUTTON);
+		this(name, sortField, porder, primary, run, Action.AS_PUSH_BUTTON);
+	}
+
+	protected SortAction(String name, ICardField sortField, SortOrder porder, GroupOrder primary,
+			Consumer<SortOrder> run, int style) {
+		super(name, style);
 		this.sortField = sortField;
 		this.name = name;
 		this.sortOrder = porder == null ? new SortOrder() : porder;
@@ -40,14 +47,18 @@ public class SortAction extends Action {
 
 	@Override
 	public void run() {
-		if (sortField == null)
+		if (sortField == null) {
 			sortOrder.clear();
-		else {
+			if (newestFirst)
+				sortOrder.setNewestFirst(true);
+		} else {
 			boolean newOrder = !sortOrder.isAccending(sortField);
 			sortOrder.setSortField(sortField, newOrder);
 		}
 		if (groupOrder != null)
 			groupOrder.sortByGroupOrder(sortOrder);
+		if (sortField == null && newestFirst && sortOrder.isEmpty())
+			sortOrder.setNewestFirst(true);
 		if (getCallback() != null)
 			getCallback().accept(sortOrder);
 	}

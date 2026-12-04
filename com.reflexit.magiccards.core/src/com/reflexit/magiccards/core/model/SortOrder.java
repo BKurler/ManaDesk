@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - newestFirst flag: "Unsorted (newest first)", saved as NEWEST
  */
 
 package com.reflexit.magiccards.core.model;
@@ -14,8 +15,12 @@ import com.reflexit.magiccards.core.model.abs.ICardField;
 public class SortOrder implements Comparator {
 	private static final int MAX = 9;
 	private static final int MIN = 2;
+	/** The saved form of "unsorted, newest first" (an empty string is "unsorted, oldest first"). */
+	public static final String NEWEST_TOKEN = "NEWEST";
 	private final MagicCardComparator order[] = new MagicCardComparator[MAX];
 	private int curSize;
+	/** Only meaningful with no column sort: show the entry order backwards (newest card first). */
+	private boolean newestFirst;
 
 	public SortOrder() {
 		// Always-present tie-breakers, lowest priority last. compare() walks
@@ -60,6 +65,7 @@ public class SortOrder implements Comparator {
 
 	public synchronized void setFrom(SortOrder other) {
 		curSize = other.curSize;
+		newestFirst = other.newestFirst;
 		for (int i = MIN; i < MAX; i++) {
 			order[i] = other.order[i];
 		}
@@ -67,6 +73,7 @@ public class SortOrder implements Comparator {
 
 	public synchronized void setSortField(ICardField sortField, boolean accending) {
 		MagicCardComparator elem = new MagicCardComparator(sortField, accending);
+		newestFirst = false; // a column sort replaces the unsorted order
 		for (int i = MIN; i < curSize; i++) {
 			if (elem.equals(order[i])) {
 				remove(i);
@@ -135,11 +142,23 @@ public class SortOrder implements Comparator {
 		return true;
 	}
 
+	public synchronized boolean isNewestFirst() {
+		return newestFirst;
+	}
+
+	/** Unsorted, newest first: clears any column sort. */
+	public synchronized void setNewestFirst(boolean value) {
+		if (value)
+			clear();
+		newestFirst = value;
+	}
+
 	public synchronized boolean isEmpty() {
 		return curSize <= MIN;
 	}
 
 	public synchronized void clear() {
+		newestFirst = false;
 		for (; curSize > MIN; curSize--) {
 			order[curSize - 1] = null;
 		}
@@ -167,6 +186,7 @@ public class SortOrder implements Comparator {
 		final int prime = 31;
 		int result = 1;
 		result = prime * result + curSize;
+		result = prime * result + (newestFirst ? 1 : 0);
 		result = prime * result + Arrays.hashCode(order);
 		return result;
 	}
@@ -180,6 +200,8 @@ public class SortOrder implements Comparator {
 		if (!(obj instanceof SortOrder))
 			return false;
 		SortOrder other = (SortOrder) obj;
+		if (newestFirst != other.newestFirst)
+			return false;
 		if (curSize != other.curSize)
 			return false;
 		if (!Arrays.equals(order, other.order))
@@ -190,6 +212,8 @@ public class SortOrder implements Comparator {
 	}
 
 	public synchronized String getStringValue() {
+		if (newestFirst && curSize <= MIN)
+			return NEWEST_TOKEN + "/";
 		String res = "";
 		for (int index = curSize - 1; index >= MIN; index--) {
 			res += order[index] + "/";
@@ -202,8 +226,13 @@ public class SortOrder implements Comparator {
 		if (value == null || value.trim().isEmpty())
 			return res;
 		String elems[] = value.split("/");
+		boolean newest = false;
 		for (int i = elems.length - 1; i >= 0; i--) {
 			String string = elems[i].trim();
+			if (NEWEST_TOKEN.equals(string)) {
+				newest = true;
+				continue;
+			}
 			if (string.isEmpty())
 				continue;
 			if (string.endsWith("^")) {
@@ -214,6 +243,8 @@ public class SortOrder implements Comparator {
 				res.setSortField(MagicCardField.valueOf(string), true);
 			}
 		}
+		if (newest && res.isEmpty())
+			res.setNewestFirst(true);
 		return res;
 	}
 }

@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - ignores the Cards tab's "Unsorted (newest first)" (it would reverse the section order)
  *     Rémi Dutil (2026) - Filter / Reset Filter / Unsort like the Cards tab; the
  *                         sort and filter ARE the Cards tab's (shared both ways),
  *                         so Save As exports the list as the Cards tab shows it
@@ -20,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -288,7 +290,7 @@ public class ExportDeckPage extends AbstractDeckPage {
 		// no store given: the menu edits sortHolder in place, saveSort() persists it
 		this.actionSort = new SortByAction(new MagicColumnCollection(null), sortHolder, null, this::saveSort);
 		this.actionUnsort = new ImageAction("Unsort", "icons/clcl16/unsort.png",
-				"Clear the sort (main deck, sideboard, extra - each by name)", () -> {
+				"Clear the sort (main deck, sideboard, extra - each in the list's own order)", () -> {
 					sortHolder.getSortOrder().clear();
 					saveSort();
 				});
@@ -515,9 +517,12 @@ public class ExportDeckPage extends AbstractDeckPage {
 			}
 		}
 
-		// Always emit main deck first, then sideboard, then extra - name-sorted
-		// within each section. With no sort, fstore keeps this order.
-		SortOrder nameSort = new SortOrder();
+		// Always emit main deck first, then sideboard, then extra, each section in the
+		// order of the Cards tab: the sort applies below; with no sort, fstore keeps this
+		// insertion order - the list's own (entry) order, reversed for "Unsorted (newest first)".
+		IPersistentPreferenceStore sortStore = getCardsSortStore();
+		String sortStr = sortStore != null ? sortStore.getString(PreferenceConstants.SORT_ORDER) : "";
+		boolean newestFirst = isNewestFirstExport(sortStr);
 		int sections = 0;
 		for (Location l : new Location[] { main, sb, ex }) {
 			if (!want.contains(l))
@@ -526,7 +531,7 @@ public class ExportDeckPage extends AbstractDeckPage {
 			if (s == null)
 				continue;
 			List<IMagicCard> group = new ArrayList<>(s.getCards());
-			group.sort(nameSort);
+			orderSection(group, newestFirst);
 			fstore.getCardStore().addAll(group);
 			sections++;
 		}
@@ -535,20 +540,39 @@ public class ExportDeckPage extends AbstractDeckPage {
 		// the Cards tab's filter + sort: export what that list shows
 		IPersistentPreferenceStore filterStore = getCardsFilterStore();
 		filter.update(filterStore != null ? storeToMap(filterStore) : new HashMap<String, String>());
-		IPersistentPreferenceStore sortStore = getCardsSortStore();
-		String sortStr = sortStore != null ? sortStore.getString(PreferenceConstants.SORT_ORDER) : "";
 		sortHolder.setSortOrder(SortOrder.valueOf(sortStr));
-		SortOrder effective = SortOrder.valueOf(sortStr);
-		if (!effective.isEmpty() && sections > 1) {
-			// keep main deck -> sideboard -> extra; the user sort applies inside
-			// each section. Last setSortField() = primary
-			effective.setSortField(MagicCardField.SIDEBOARD, true);
-			effective.setSortField(MagicCardField.EXTRA, true);
-		}
-		filter.setSortOrder(effective);
+		filter.setSortOrder(exportSortOrder(sortStr, sections));
 		updateSecondaryActionLabels();
 		syncActionState();
 		fstore.update();
+	}
+
+	/** True when the Cards tab is "Unsorted (newest first)": each section is then listed newest first. */
+	static boolean isNewestFirstExport(String sortStr) {
+		SortOrder order = SortOrder.valueOf(sortStr);
+		return order.isEmpty() && order.isNewestFirst();
+	}
+
+	/** One section (main deck, sideboard or extra) in the list's own entry order, reversed when newest first. */
+	static void orderSection(List<IMagicCard> section, boolean newestFirst) {
+		if (newestFirst)
+			Collections.reverse(section);
+	}
+
+	/**
+	 * The sort the exported list uses: the Cards tab's sort. With several sections the main deck, the sideboard
+	 * and the extra list stay one after the other (the user's sort applies inside each one: the last
+	 * setSortField() is the primary). "Newest first" is never kept: it was applied per section, reversing the
+	 * whole list would put the extra list and the sideboard before the main deck.
+	 */
+	static SortOrder exportSortOrder(String sortStr, int sections) {
+		SortOrder effective = SortOrder.valueOf(sortStr);
+		if (!effective.isEmpty() && sections > 1) {
+			effective.setSortField(MagicCardField.SIDEBOARD, true);
+			effective.setSortField(MagicCardField.EXTRA, true);
+		}
+		effective.setNewestFirst(false);
+		return effective;
 	}
 
 	private ICardStore<IMagicCard> getCardStore(Location loc) {

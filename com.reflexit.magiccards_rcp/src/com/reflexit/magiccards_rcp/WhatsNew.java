@@ -39,6 +39,8 @@
  *                         and sorting, Printings and Instances entries updated
  *     Rémi Dutil (2026) - Export entry: the Export tab follows the Cards tab's
  *                         sort and filter
+ *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Newest cards first" and "Tabs stay where you put them" entries
+ *     Rémi Dutil (2026) - FEATURES_VERSION 3: sorts remembered, Collector by set, export order and Gallery entries
  *     Rémi Dutil (2026) - 0.9.9 (FEATURES_VERSION 2): "Proxy sort" fix entry; the upgrade
  *                         popup shows the release headings when it spans several releases
  *     Rémi Dutil (2026) - the import/export and For Trade entries added after 0.9.8 shipped moved
@@ -98,9 +100,10 @@ import com.reflexit.magiccards.ui.utils.WaitUtils;
  */
 final class WhatsNew {
 	/** Bump whenever {@link #FEATURES} gets new entries. */
-	static final int FEATURES_VERSION = 2;
+	static final int FEATURES_VERSION = 3;
 	/** The heading of each features version, index = version - 1. */
-	private static final String[] RELEASES = { "New in ManaDesk 0.9.8 (since 0.9.7)", "New in ManaDesk 0.9.9" };
+	private static final String[] RELEASES = { "New in ManaDesk 0.9.8 (since 0.9.7)", "New in ManaDesk 0.9.9",
+			"New in ManaDesk 0.9.10" };
 	private static final String SEEN_KEY = "whatsNew.seenVersion";
 
 	private static final String PROXIER_VIEW = "com.reflexit.magiccards.ui.views.proxier.ProxierView";
@@ -312,7 +315,28 @@ final class WhatsNew {
 			new Feature(2, MAJOR, GENERAL, "Java included", "ManaDesk now brings its own Java, so there is nothing else to install"
 					+ " on Windows, Linux or macOS, and there is a native download for Macs with an Apple chip.", null),
 			new Feature(2, MINOR, CARDS, "Proxy sort", "Sorting by the Proxy column now lists the genuine copies"
-					+ " first, then the proxies.", null), };
+					+ " first, then the proxies.", null),
+			// --- since 0.9.9 (announced as "New in ManaDesk 0.9.10")
+			new Feature(3, MINOR, DECKS, "Newest cards first", "In a deck or collection, Sort By now offers"
+					+ " \"Unsorted (oldest first)\" and \"Unsorted (newest first)\": the newest cards at the top."
+					+ " Each list remembers its choice. Everywhere else (Scryfall Database, My Cards, Gallery,"
+					+ " Collector, Printings, Instances) Unsort is now \"Default order\": back to the list's usual order - by name, release"
+					+ " date, set and number in the database; by location first in My Cards and Instances.", null),
+			new Feature(3, MINOR, GENERAL, "Tabs stay where you put them", "A tab you drag to another area stays there,"
+					+ " also after a restart, until you close it; opening it again puts it back in its usual area.", null),
+			new Feature(3, MINOR, CARDS, "Your sorts are remembered", "The sort you choose in a list is now saved at once"
+					+ " and is still there after a restart. Clicking a column header keeps the other sort levels"
+					+ " instead of replacing them.", null),
+			new Feature(3, MINOR, CARDS, "Collector by set", "The Collector lists each set by collector number,"
+					+ " without grouping the cards of the same name.", null),
+			new Feature(3, MINOR, DECKS, "Export in the order you see", "Exporting a deck or collection from its"
+					+ " Export tab follows the sort of its Cards tab: the main deck, the sideboard and the extra list"
+					+ " stay one after the other, each in that order.", null),
+			new Feature(3, MINOR, CARDS, "Gallery", "The Gallery has its own filter and sort, no longer shared with"
+					+ " the Scryfall Database, and the same right-click menu and keys (add to the active deck or"
+					+ " collection). Adding a card no longer makes it flicker, and a selected card far down the list is"
+					+ " shown right away after a sort or a filter, with a bar at the top to go back to the first card.",
+					null), };
 
 	private WhatsNew() {
 	}

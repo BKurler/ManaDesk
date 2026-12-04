@@ -31,6 +31,8 @@
  *     Rémi Dutil (2026) - registered DeclaredLanguageOrderTest, ErrorTextOrderTest, MismatchPickTest, PreviewTableViewerSortTest, PreviewCommentColumnTest
  *     Rémi Dutil (2026) - registered GalleryHtmlBuilderTest, ProgressColumnTest, ContentProvidersTest, ColumnCollectionTest, UtilsTest, ImageCacheTest, StatusDotsTest, SymbolRendererTest, MagicCardTransferTest and MagicDeckTransferTest (moved from the former ui.tests module)
  *     Rémi Dutil (2026) - registered UpdateSiteOverrideTest
+ *     Rémi Dutil (2026) - registered UnsortActionDefaultOrderTest
+ *     Rémi Dutil (2026) - registered PreferenceInitializerSaveNowTest and ExportDeckSortTest
  */
 
 package com.reflexit.magiccards.ui.tests;
@@ -39,6 +41,9 @@ import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
 import org.junit.runners.Suite.SuiteClasses;
 
+import com.reflexit.magiccards.ui.actions.UnsortActionDefaultOrderTest;
+import com.reflexit.magiccards.ui.preferences.PreferenceInitializerSaveNowTest;
+import com.reflexit.magiccards.ui.views.analyzers.ExportDeckSortTest;
 import com.reflexit.magiccards.ui.dnd.MagicCardTransferTest;
 import com.reflexit.magiccards.ui.gallery.GalleryHtmlBuilderTest;
 import com.reflexit.magiccards.ui.views.nav.MagicDeckTransferTest;
@@ -82,7 +87,8 @@ import com.reflexit.magiccards.ui.views.lib.ListViewSettingsTest;
 		GalleryHtmlBuilderTest.class, ProgressColumnTest.class, ContentProvidersTest.class, ColumnCollectionTest.class, UtilsTest.class,
 		ImageCacheTest.class, StatusDotsTest.class, SymbolRendererTest.class, MagicCardTransferTest.class,
 		MagicDeckTransferTest.class,
-		UpdateSiteOverrideTest.class,
+		UpdateSiteOverrideTest.class, UnsortActionDefaultOrderTest.class,
+		PreferenceInitializerSaveNowTest.class, ExportDeckSortTest.class,
 		BrowseWebsiteLiveTest.class })
 public class AllTests {
 }

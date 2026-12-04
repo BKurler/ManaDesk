@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - sort by the PROXY flag
+ *     Rémi Dutil (2026) - sort by LOCATION in the Cards Navigator's order (sideboard, extra after their deck)
  *     Rémi Dutil (2026) - PROXY: a copy without the flag (null) is a genuine copy and sorts first,
  *                         it was treated as a missing value and sorted after the proxies
  */
@@ -208,6 +209,13 @@ public class MagicCardComparator implements Comparator {
 						if (d == 0)
 							generic = true;
 					}
+					break;
+				case LOCATION:
+					// the Cards Navigator's order: a deck's sideboard and extra list follow the deck
+					if (a1 instanceof Location && a2 instanceof Location)
+						d = ((Location) a1).compareNavigatorOrder((Location) a2);
+					else
+						generic = true;
 					break;
 				case LEGALITY:
 					if (a1 != a2) {

@@ -1,5 +1,6 @@
 /*
  * Contributors:
+ *     Rémi Dutil (2026) - the table part keeps the model's whole sort (no one-column viewer comparator)
  *     Rémi Dutil (2026) - doGetColumnCollection(): drop Sideboard/Extra/Date/
  *                         User Price/Ownership/Count/Location/Condition/
  *                         Proxy/Comment/Special/For Trade - this is the
@@ -99,7 +100,13 @@ public class SplitViewer implements IMagicColumnViewer {
 				return super.translateSelection(selection, expansionLevel);
 			}
 		};
-		viewer = new SimpleTableViewer(comp, doGetColumnCollection(id));
+		viewer = new SimpleTableViewer(comp, doGetColumnCollection(id)) {
+			/** The model already sorts the rows by every level of the list's sort; a viewer comparator would keep one. */
+			@Override
+			protected boolean sortsInViewer() {
+				return false;
+			}
+		};
 		viewer.getTable().setLayoutData(null);
 		viewer.setSorter(null);
 		viewer.setContentProvider(new ExpandContentProvider(true));

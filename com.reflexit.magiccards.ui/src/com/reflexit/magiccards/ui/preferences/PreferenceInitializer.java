@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - default sorts: Scryfall Database and Gallery by name, release date, set, number; My Cards by location first; Collector by set, number
  *     Rémi Dutil (2026) - Proxy column defaults + collector "count proxies" default
  *     Rémi Dutil (2026) - dropped the stale "-Rating" token from every default
  *                         column-order string - the column itself no longer
@@ -105,7 +106,9 @@ import com.reflexit.magiccards.core.FileUtils;
 import com.reflexit.magiccards.core.model.FilterField;
 import com.reflexit.magiccards.core.model.GroupOrder;
 import com.reflexit.magiccards.core.model.MagicCardField;
+import com.reflexit.magiccards.core.model.abs.ICardField;
 import com.reflexit.magiccards.ui.MagicUIActivator;
+import com.reflexit.magiccards.ui.actions.UnsortAction;
 import com.reflexit.magiccards.ui.gallery.GalleryPreferencePage;
 import com.reflexit.magiccards.ui.views.Presentation;
 import com.reflexit.magiccards.ui.views.instances.InstancesView;
@@ -121,6 +124,19 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 	private static IPreferenceStore mdbStore;
 	private static IPreferenceStore collectorStore;
 	private static final String MY_CARRDS_PP_ID = LibViewPreferencePage.PPID;
+
+	/**
+	 * The default order of the lists (all ascending, the first column is the main sort): it is both the
+	 * stored default sort and what the "Default order" button restores.
+	 * Scryfall Database and Gallery: name, oldest printing first, set, collector number.
+	 */
+	public static final ICardField[] DB_DEFAULT_SORT = { MagicCardField.NAME, MagicCardField.SET_RELEASE,
+			MagicCardField.SET, MagicCardField.COLLNUM };
+	/** My Cards: location (the Cards Navigator's order), then like the database. */
+	public static final ICardField[] LIB_DEFAULT_SORT = { MagicCardField.LOCATION, MagicCardField.NAME,
+			MagicCardField.SET_RELEASE, MagicCardField.SET, MagicCardField.COLLNUM };
+	/** Collector: set, collector number. */
+	public static final ICardField[] COLLECTOR_DEFAULT_SORT = { MagicCardField.SET, MagicCardField.COLLNUM };
 	private static final String DECK_VIEW_PP_ID = DeckViewPreferencePage.PPID;
 	private static final String COLLECTION_VIEW_PP_ID = CollectionViewPreferencePage.PPID;
 	private static final String DB_PP_ID = MagicDbViewPreferencePage.PPID;
@@ -159,7 +175,7 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 		getMdbStore().setDefault(PreferenceConstants.LOCAL_SHOW_QUICKFILTER, true);
 		// !!! RD getMdbStore().setDefault(PreferenceConstants.GROUP_FIELD,
 		// GroupOrder.createGroupKey(MagicCardField.SET));
-		getMdbStore().setDefault(PreferenceConstants.SORT_ORDER, MagicCardField.NAME.name());
+		getMdbStore().setDefault(PreferenceConstants.SORT_ORDER, UnsortAction.defaultSortString(DB_DEFAULT_SORT));
 		// !!! RD getMdbStore().setDefault(PreferenceConstants.PRESENTATION_VIEW,
 		// Presentation.SPLITTREE.key());
 		getMdbStore().setDefault(PreferenceConstants.PRESENTATION_VIEW, Presentation.TABLE.key());
@@ -170,6 +186,8 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 						+ "-Color Identity,-Extended Color Identity,-Artist,-Language,-Multiverse ID,-TCGplayer ID,"
 						+ "Location,-Legality,-Text,-Oracle Text,-Sideboard,-Extra,-For Trade,-Date,-Release Date");
 		getLibStore().setDefault(PreferenceConstants.LOCAL_SHOW_QUICKFILTER, true);
+		// My Cards starts in its "Default order" (by name), as the Scryfall Database does
+		getLibStore().setDefault(PreferenceConstants.SORT_ORDER, UnsortAction.defaultSortString(LIB_DEFAULT_SORT));
 		// !!! RD getLibStore().setDefault(PreferenceConstants.GROUP_FIELD,
 		// GroupOrder.createGroupKey(MagicCardField.LOCATION));
 		// !!! RD getLibStore().setDefault(PreferenceConstants.PRESENTATION_VIEW,
@@ -214,7 +232,7 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 		// grouped by set, sets in alphabetical order (the "Set" Group By entry)
 		getCollectorStore().setDefault(PreferenceConstants.GROUP_FIELD,
 				new GroupOrder(MagicCardField.SET).getKey());
-		getCollectorStore().setDefault(PreferenceConstants.SORT_ORDER, MagicCardField.SET.name());
+		getCollectorStore().setDefault(PreferenceConstants.SORT_ORDER, UnsortAction.defaultSortString(COLLECTOR_DEFAULT_SORT));
 		// !!! RD getCollectorStore().setDefault(PreferenceConstants.PRESENTATION_VIEW,
 		// Presentation.TREE.key());
 		getCollectorStore().setDefault(PreferenceConstants.PRESENTATION_VIEW, Presentation.TABLE.key());
@@ -224,7 +242,7 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 		gallerySettings.setDefault(PreferenceConstants.LOCAL_SHOW_QUICKFILTER, true);
 		// !!! RD gallerySettings.setDefault(PreferenceConstants.GROUP_FIELD,
 		// GroupOrder.createGroupKey(MagicCardField.SET));
-		gallerySettings.setDefault(PreferenceConstants.SORT_ORDER, MagicCardField.NAME.name());
+		gallerySettings.setDefault(PreferenceConstants.SORT_ORDER, UnsortAction.defaultSortString(DB_DEFAULT_SORT));
 
 		// printings - card-database columns only; no SORT_ORDER default so the
 		// list stays in oldest-print-first order until the user sorts a column
@@ -379,6 +397,17 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 	 * app later closes cleanly is not really reset yet, and every caller of
 	 * this method already treats it as an immediate, final action.
 	 */
+	/** Writes a view setting (sort, grouping) to disk now: it must survive a restart even if the application is not closed normally. */
+	public static void saveNow(IPreferenceStore store) {
+		if (store instanceof IPersistentPreferenceStore && !(store instanceof org.eclipse.jface.preference.PreferenceStore)) {
+			try {
+				((IPersistentPreferenceStore) store).save();
+			} catch (java.io.IOException e) {
+				MagicUIActivator.log(e);
+			}
+		}
+	}
+
 	public static void setToDefault(IPreferenceStore store) {
 		for (String id : FilterField.getAllIds()) {
 			store.setValue(id, store.getDefaultString(id));

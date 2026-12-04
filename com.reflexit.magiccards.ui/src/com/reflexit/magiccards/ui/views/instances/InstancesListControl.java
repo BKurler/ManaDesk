@@ -1,10 +1,13 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - reload the instance list on any add/remove/update of the shown card
+ *     Rémi Dutil (2026) - isDefaultOrderLabelled(): Unsort is called "Default order"
+ *     Rémi Dutil (2026) - default order = My Cards': location (Cards Navigator order), name, release date, set, number
  */
 package com.reflexit.magiccards.ui.views.instances;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -23,13 +26,17 @@ import com.reflexit.magiccards.core.model.Location;
 import com.reflexit.magiccards.core.model.MagicCard;
 import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
+import com.reflexit.magiccards.core.model.SortOrder;
 import com.reflexit.magiccards.core.model.abs.ICardCountable;
+import com.reflexit.magiccards.core.model.abs.ICardField;
 import com.reflexit.magiccards.core.model.events.CardEvent;
 import com.reflexit.magiccards.core.model.storage.ICardStore;
 import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
 import com.reflexit.magiccards.core.model.storage.MemoryFilteredCardStore;
 import com.reflexit.magiccards.ui.MagicUIActivator;
+import com.reflexit.magiccards.ui.actions.UnsortAction;
 import com.reflexit.magiccards.ui.preferences.CustomGroupsPreferencePage;
+import com.reflexit.magiccards.ui.preferences.PreferenceInitializer;
 import com.reflexit.magiccards.ui.views.AbstractMagicCardsListControl;
 import com.reflexit.magiccards.ui.views.IMagicColumnViewer;
 
@@ -41,18 +48,30 @@ public class InstancesListControl extends AbstractMagicCardsListControl {
 	private IMagicCard card;
 
 	/**
-	 * Default order of the instance list: grouped by the collection / deck the
-	 * copy lives in. Null-safe - a copy with no location sorts last instead of
+	 * Default order of the instance list, the same as My Cards: grouped by the
+	 * collection / deck the copy lives in (the Cards Navigator's order), then card
+	 * name, release date (oldest first), set name and collector number.
+	 * Null-safe - a copy with no location sorts last instead of
 	 * throwing and killing the whole sort. Applied at the model level (in
 	 * {@link #populateStore}) so it survives a plain refresh and a SWT.VIRTUAL
-	 * tree; the user can still re-sort any column and Unsort returns here.
+	 * tree; the user can still re-sort any column and Default order returns here.
 	 */
-	public static final Comparator<IMagicCard> BY_LOCATION = (a, b) -> compareLocation(locationName(a), locationName(b));
+	public static final Comparator<IMagicCard> BY_LOCATION = (a, b) -> {
+		int d = compareLocation(locationName(a), locationName(b));
+		return d != 0 ? d : InstancesListControl.AFTER_LOCATION.compare(a, b);
+	};
+
+	/** What follows the location: the rest of My Cards' default sort (name, release date, set, number). */
+	private static final SortOrder AFTER_LOCATION = new SortOrder();
+	static {
+		ICardField[] lib = PreferenceInitializer.LIB_DEFAULT_SORT;
+		UnsortAction.applyDefaultSort(AFTER_LOCATION, Arrays.copyOfRange(lib, 1, lib.length));
+	}
 
 	/**
 	 * Pure location comparison (extracted so it can be unit tested without a card
-	 * store): {@code null} location sorts last, otherwise alphabetical by
-	 * location path.
+	 * store): {@code null} location sorts last, otherwise the Cards Navigator's order -
+	 * alphabetical by location path, a deck's sideboard and extra list right after the deck.
 	 */
 	public static int compareLocation(String a, String b) {
 		if (a == null && b == null)
@@ -61,7 +80,7 @@ public class InstancesListControl extends AbstractMagicCardsListControl {
 			return 1;
 		if (b == null)
 			return -1;
-		return a.compareTo(b);
+		return Location.valueOf(a).compareNavigatorOrder(Location.valueOf(b));
 	}
 
 	private static String locationName(IMagicCard c) {
@@ -137,6 +156,11 @@ public class InstancesListControl extends AbstractMagicCardsListControl {
 			return "No card";
 		}
 		return card.getName() + ": " + getStatusMessage1();
+	}
+
+	@Override
+	protected boolean isDefaultOrderLabelled() {
+		return true; // no column sort = by location (applied by the model)
 	}
 
 	@Override

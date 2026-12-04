@@ -1,6 +1,8 @@
 /*
  * Contributors:
+ *     Rémi Dutil (2026) - isNameGroupping(): no name sub-groups, a set is sorted by collector number
  *     Rémi Dutil (2026) - adjustFilterMap(): Collector is paper or digital (the D button), whatever the stored filter says
+ *     Rémi Dutil (2026) - getDefaultSortFields(): "Default order" (set, collector number) replaces Unsort
  */
 package com.reflexit.magiccards.ui.views.collector;
 
@@ -56,6 +58,12 @@ public class CollectorListControl extends AbstractMagicCardsListControl {
 		res.add(new GroupOrder(MagicCardField.SET, MagicCardField.OWN_COUNT));
 		res.addAll(new CustomGroupsPreferencePage().getCurrentValue());
 		return res;
+	}
+
+	/** A set lists its cards by collector number: no name sub-group (the finishes of a card stay separate rows). */
+	@Override
+	protected boolean isNameGroupping() {
+		return false;
 	}
 
 	/** Paper or digital, never both: the D button decides, not the stored filter (a Reset Filter must not mix them). */
@@ -140,6 +148,12 @@ public class CollectorListControl extends AbstractMagicCardsListControl {
 	 * if (!cardStore.contains(card)) { cardStore.add(card); } } }
 	 * getFilteredStore().update(); }
 	 */
+
+	/** The Collector starts sorted by set, then collector number (see PreferenceInitializer): that is its "Default order". */
+	@Override
+	protected ICardField[] getDefaultSortFields() {
+		return com.reflexit.magiccards.ui.preferences.PreferenceInitializer.COLLECTOR_DEFAULT_SORT;
+	}
 
 	@Override
 	protected String getPreferencePageId() {

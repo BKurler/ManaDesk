@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - proxy copies rendered greyed with a "Proxy" stamp
+ *     Rémi Dutil (2026) - a selected card deep in the list is reached by loading pages in small steps (no freeze)
  *     Rémi Dutil (2026) - card images fall back to the "image not available"
  *                         picture (onerror + NOT_FOUND) when neither cached
  *                         nor downloadable.
@@ -139,6 +140,8 @@ public final class GalleryHtmlBuilder {
 		sb.append("</head><body>");
 
 		// Same structure as your old gallery: a <div class='gallery'>
+		sb.append("<div id='above' onclick='__showFromStart()' style='display:none;cursor:pointer;padding:6px 8px;"
+				+ "background:#eef;font-family:sans-serif;font-size:12px;color:#224'></div>");
 		sb.append("<div class='gallery' id='gallery'></div>");
 
 		sb.append("<script>");
@@ -150,6 +153,7 @@ public final class GalleryHtmlBuilder {
 		sb.append("window.totalCards=").append(totalCards).append(";");
 		sb.append("var pageSize=80;");
 		sb.append("var loadedUntil=0;");
+		sb.append("var loadedFrom=0;");
 		sb.append("var loading=false;");
 		// timestamps used to swallow stray clicks while the view is still
 		// streaming/reflowing after an auto-select move (a card slides under the
@@ -272,16 +276,70 @@ public final class GalleryHtmlBuilder {
 		// WebKit (Linux) ignores scrollIntoView while a freshly rendered page is
 		// still laying out (scrollY stays 0) - retry briefly until the card is
 		// actually on screen. Edge scrolls on the first try, so this is a no-op there.
+		// TRACE_PERF: where the card is shortly after the scroll (did something move it away?)
+		sb.append("function __watch(card,ms){");
+		sb.append(" setTimeout(function(){ try{ var r=card.getBoundingClientRect(), s=__scroller();");
+		sb.append("  var g=document.getElementById('gallery'), cs=g.children, perRow=0, im=card.querySelector('img');");
+		sb.append("  for(var k=1;k<cs.length;k++){ if(cs[k].offsetTop!==cs[0].offsetTop){ perRow=k; break; } }");
+		sb.append("  var odd=0, oddSample=''; for(var k=0;k<cs.length;k++){ if(cs[k].offsetHeight!==331){ odd++; if(odd<4) oddSample+=' #'+k+':h='+cs[k].offsetHeight+'/img='+cs[k].querySelector('img').offsetHeight; } }");
+		sb.append("  jlog('  cards='+cs.length+' with a height other than 331: '+odd+oddSample);");
+		sb.append("  jlog('  layout: gallery width='+g.clientWidth+' cards per row='+perRow+' card h='+card.offsetHeight+' img h='+(im?im.offsetHeight:-1)+' img w='+(im?im.offsetWidth:-1)+' natural='+(im?im.naturalWidth+'x'+im.naturalHeight:'-')+' complete='+(im?im.complete:'-')+' viewport w='+window.innerWidth);");
+		sb.append("  jlog('  after '+ms+' ms: card top='+Math.round(r.top)+' sel='+card.classList.contains('sel')+' inDom='+document.body.contains(card)+' scrollTop='+Math.round(s.scrollTop)+' scrollHeight='+s.scrollHeight+' loaded='+loadedFrom+'-'+loadedUntil); }catch(e){ jlog('  watch failed '+e); } },ms);");
+		sb.append("}");
 		sb.append("function __rescroll(card,n){");
 		sb.append(" var r=card.getBoundingClientRect();");
 		sb.append(" if(r.bottom>0 && r.top<window.innerHeight) return;");
 		sb.append(" if(n>=20 || !card.classList.contains('sel')) return;");
 		sb.append(" setTimeout(function(){ try{card.scrollIntoView({block:'center'});}catch(e){} __rescroll(card,n+1); },50);");
 		sb.append("}");
+		// The loaded part of the list starts at loadedFrom (0 = the top). The cards before it are not
+		// in the page: a banner above the cards says how many, and a click goes back to the start.
+		sb.append("function __banner(){");
+		sb.append(" var a=document.getElementById('above'); if(!a) return;");
+		sb.append(" if(loadedFrom>0){ a.textContent='\\u25B2 '+loadedFrom+' cards above \\u2013 click to show the list from the start'; a.style.display='block'; }");
+		sb.append(" else a.style.display='none';");
+		sb.append("}");
+		sb.append("function __restartAt(s){");
+		sb.append(" jlog('__restartAt '+s+' (loadedFrom='+loadedFrom+' loadedUntil='+loadedUntil+')');");
+		sb.append(" document.getElementById('gallery').innerHTML='';");
+		sb.append(" loadedFrom=s; loadedUntil=s; loading=false; window.__selectedId=null;");
+		sb.append(" __banner(); var el=__scroller(); el.scrollTop=0;");
+		sb.append(" loadNextPage();");
+		sb.append("}");
+		sb.append("function __jumpTo(wi){ __restartAt(Math.max(0,(Math.floor(wi/pageSize)-1)*pageSize)); }");
+		sb.append("function __showFromStart(){ __restartAt(0); fillViewport(); }");
+		sb.append("function __loadStep(id){");
+		sb.append(" jlog('__loadStep id='+id+' loadedFrom='+loadedFrom+' loadedUntil='+loadedUntil+' wantIndex='+window.__wantIndex);");
+		sb.append(" var n=0;");
+		sb.append(" while(n++<3 && loadedUntil<window.totalCards && !document.querySelector(\".card[data-id='\"+id+\"']\")){");
+		sb.append("  var before=loadedUntil; loading=false; loadNextPage();");
+		sb.append("  if(loadedUntil===before) break;");
+		sb.append(" }");
+		// another card was asked for meanwhile: that request does its own loading
+		sb.append(" if(window.__wantSelect!==id){ window.__loadingFor=null; return; }");
+		// unknown position and still not found after a reasonable amount: give up
+		sb.append(" if(loadedUntil-loadedFrom>1500+pageSize &&!document.querySelector(\".card[data-id='\"+id+\"']\")){ window.__loadingFor=null; window.__wantSelect=null; return; }");
+		sb.append(" if(document.querySelector(\".card[data-id='\"+id+\"']\") || loadedUntil>=window.totalCards){");
+		sb.append("  window.__loadingFor=null; __applySelect(); return;");
+		sb.append(" }");
+		sb.append(" setTimeout(function(){ __loadStep(id); },0);");
+		sb.append("}");
 		sb.append("function __applySelect(){");
 		sb.append(" var id=window.__wantSelect; if(!id) return;");
 		// too early to load pages - keep __wantSelect, __start applies it
 		sb.append(" if(typeof window.loadCardRange!=='function') return;");
+		// A card deep in the list (the selection kept across a sort or a filter): load the pages
+		// in small steps, giving the application back its events in between, instead of one
+		// uninterrupted run of thousands of pages that freezes it.
+		sb.append(" if(!document.querySelector(\".card[data-id='\"+id+\"']\") && loadedUntil<window.totalCards){");
+		sb.append("  if(window.__loadingFor===id) return;");
+		// Far from what is loaded (before it, or thousands of cards after it): every page loaded makes
+		// the browser slower (125 000 cards = minutes). Start the loaded part just before the card.
+		sb.append("  var wi=window.__wantIndex;");
+		sb.append("  if(typeof wi==='number' && wi>=0 && (wi<loadedFrom || wi-loadedUntil>400)) __jumpTo(wi);");
+		sb.append("  else if(!(typeof wi==='number' && wi>=0) && loadedUntil-loadedFrom>1500){ jlog('__applySelect: position unknown, not loaded id='+id); window.__wantSelect=null; return; }");
+		sb.append("  window.__loadingFor=id; __loadStep(id); return;");
+		sb.append(" }");
 		sb.append(" __ensureLoadedFor(id, window.__wantIndex);");
 		sb.append(" var card=document.querySelector(\".card[data-id='\"+id+\"']\");");
 		sb.append(" jlog('__applySelect id='+id+' found='+(!!card)+' loaded='+loadedUntil+'/'+window.totalCards+' tries='+window.__selTries+' scrollY='+window.scrollY);");
@@ -295,7 +353,7 @@ public final class GalleryHtmlBuilder {
 		sb.append("   var r=card.getBoundingClientRect();");
 		sb.append("   var off=(r.bottom<=0 || r.top>=window.innerHeight);");
 		sb.append("   jlog('  card rect top='+Math.round(r.top)+' bottom='+Math.round(r.bottom)+' innerH='+window.innerHeight+' offscreen='+off);");
-		sb.append("   if(off){ try{card.scrollIntoView({block:'center'});}catch(e){} jlog('  scrolled, scrollY now '+window.scrollY); __rescroll(card,0); }");
+		sb.append("   if(off){ try{card.scrollIntoView({block:'center'});}catch(e){} jlog('  scrolled, scrollTop now '+Math.round(__scroller().scrollTop)); if(window.javaLog){ __watch(card,300); __watch(card,1500); __watch(card,4000); } __rescroll(card,0); }");
 		sb.append("  }");
 		sb.append("  window.__selectedId=id; window.__wantSelect=null;");
 		sb.append(" } else {");
@@ -379,7 +437,10 @@ public final class GalleryHtmlBuilder {
 			+ "  color: black;" + "  font-family: sans-serif;" + "  width: 100%;" + "}" + ".card {"
 			+ "  position: relative;" + "  display: inline-block;" + "  margin: 6px;" + "  cursor: pointer;"
 			+ "  vertical-align: top;" + "}" + ".card-inner {" + "  position: relative;" + "  width: 220px;" + "}"
-			+ ".card img {" + "  width: 100%;" + "  border-radius: 4px;" + "  box-shadow: 0 0 4px #000;"
+			// aspect-ratio: the height of a card before its image is loaded - without it the cards grow
+			// as the images arrive and push a card revealed by a scroll away from the screen
+			+ ".card img {" + "  width: 100%;" + "  height: 307px;" + "  object-fit: contain;"
+			+ "  border-radius: 4px;" + "  box-shadow: 0 0 4px #000;"
 			+ "  display: block;" + "}"
 			// badges row UNDER the image - never drawn on the card image itself
 			// (Scryfall image guidelines: no stamps/overlays, keep the artist &

@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - proxy flag in the gallery card JSON
+ *     Rémi Dutil (2026) - TRACE_PERF traces (flatten, render, pages loaded)
  *******************************************************************************/
 package com.reflexit.magiccards.ui.gallery;
 
@@ -37,6 +38,7 @@ import org.eclipse.ui.IWorkbenchPartSite;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.abs.ICardGroup;
 import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
+import com.reflexit.magiccards.ui.views.AbstractMagicCardsListControl;
 import com.reflexit.magiccards.ui.views.IColumnSortAction;
 import com.reflexit.magiccards.ui.views.IMagicViewer;
 
@@ -69,6 +71,9 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 	 * for a 5,378-card filter. It stays pending; 'completed' applies it.
 	 */
 	private boolean pageReady;
+	/** {@link AbstractMagicCardsListControl#TRACE_PERF}: when the page was last rendered, and the pages it loaded since. */
+	private long renderedAt = System.nanoTime();
+	private int pagesLoaded;
 
 	public BrowserGalleryViewer(Composite parent, int style) {
 
@@ -84,6 +89,7 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 			@Override
 			public void completed(org.eclipse.swt.browser.ProgressEvent event) {
 				pageReady = true;
+				AbstractMagicCardsListControl.ptrace("gallery page completed (since render)", renderedAt);
 				applyPendingSelect();
 			}
 		});
@@ -99,11 +105,15 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 		// JS -> Java debug log (visible on -consoleLog). The JS side guards every
 		// call with `if (window.javaLog)`, so when DEBUG is off we simply don't
 		// register it and the trace calls become no-ops.
-		if (DEBUG) {
+		if (DEBUG || AbstractMagicCardsListControl.TRACE_PERF) {
 			new BrowserFunction(browser, "javaLog") {
 				@Override
 				public Object function(Object[] args) {
-					System.out.println("[gallery-js] " + (args != null && args.length > 0 ? args[0] : ""));
+					String msg = "[gallery-js] " + (args != null && args.length > 0 ? args[0] : "");
+					if (AbstractMagicCardsListControl.TRACE_PERF)
+						com.reflexit.magiccards.core.MagicLogger.log("[perf] " + msg);
+					else
+						System.out.println(msg);
 					return null;
 				}
 			};
@@ -123,7 +133,14 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 				int end = Math.max(start, Math.min(start + count, flatInput.size()));
 				List<IMagicCard> slice = flatInput.subList(start, end);
 
+				long tj = System.nanoTime();
 				String json = cardsToJson(slice);
+				pagesLoaded++;
+				// every 25th page only: a deep selection loads thousands
+				if (AbstractMagicCardsListControl.TRACE_PERF && pagesLoaded % 25 == 0)
+					AbstractMagicCardsListControl.ptrace("gallery loadCardRange: page #" + pagesLoaded + " (start "
+							+ start + ") built in " + (System.nanoTime() - tj) / 1000000 + " ms, total since render",
+							renderedAt);
 				// Percent-encoded, decoded by the page (decodeURIComponent). SWT's
 				// WebKit bridge (Linux) passes a return value back wrapped in its
 				// own JSON without escaping it: any backslash - i.e. every \" of a
@@ -169,7 +186,9 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 		this.input = input;
 
 		// cache the flattened list used everywhere else
+		long t0 = System.nanoTime();
 		this.flatInput = flatten(input);
+		AbstractMagicCardsListControl.ptrace("gallery setInput: flatten (" + flatInput.size() + " cards)", t0);
 
 		// notify with the flattened input
 		inputChanged(flatInput, old);
@@ -260,6 +279,9 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 	}
 
 	private void applyPendingSelect() {
+		if (AbstractMagicCardsListControl.TRACE_PERF)
+			com.reflexit.magiccards.core.MagicLogger.log("[perf] gallery applyPendingSelect: id=" + pendingSelectId
+					+ " pageReady=" + pageReady);
 		if (pendingSelectId == null || browser == null || browser.isDisposed())
 			return;
 		if (!pageReady)
@@ -325,6 +347,11 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 		if (selIdx < 0)
 			pendingSelectId = null;
 		String html = GalleryHtmlBuilder.buildVirtualGalleryHtml(total, pendingSelectId, selIdx);
+		if (AbstractMagicCardsListControl.TRACE_PERF)
+			com.reflexit.magiccards.core.MagicLogger.log("[perf] gallery render: " + total + " cards, selected id="
+					+ pendingSelectId + " at index " + selIdx);
+		renderedAt = System.nanoTime();
+		pagesLoaded = 0;
 
 		pageReady = false;
 		browser.setText(html, true);

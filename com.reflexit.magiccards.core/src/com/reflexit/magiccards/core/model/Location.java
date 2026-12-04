@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *    Rémi Dutil (2026) - compareNavigatorOrder(): sort in the Cards Navigator's order
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
@@ -116,6 +117,26 @@ public class Location implements Comparable<Location> {
 	@Override
 	public int compareTo(Location o) {
 		return path.compareTo(o.path);
+	}
+
+	/**
+	 * The Cards Navigator's order: alphabetical (ignoring case) by main deck, and a deck's own
+	 * sideboard and extra list right after it (main, then sideboard, then extra) - plain
+	 * alphabetical order would put "-extra" before "-sideboard".
+	 */
+	public int compareNavigatorOrder(Location o) {
+		int c = toMainDeck().path.compareToIgnoreCase(o.toMainDeck().path);
+		if (c != 0)
+			return c;
+		return navigatorRank() - o.navigatorRank();
+	}
+
+	private int navigatorRank() {
+		if (isSideboard())
+			return 1;
+		if (isExtra())
+			return 2;
+		return 0;
 	}
 
 	public boolean isSideboard() {

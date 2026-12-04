@@ -5,6 +5,8 @@
  *                         its lone card live, once a filter leaves it with
  *                         only one visible printing - see
  *                         collapseSingleNameChildren()'s own header
+ *     Rémi Dutil (2026) - getChildren(): an unsorted list marked newest first is shown reversed
+ *     Rémi Dutil (2026) - TRACE_SORT: logs the sort and first rows of a big sorted list
  */
 
 /*******************************************************************************
@@ -18,6 +20,7 @@ package com.reflexit.magiccards.core.model;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -43,6 +46,23 @@ public final class CardGroup extends MagicCardHash implements ICardGroup, Iterab
 	private MagicCardFilter filter;
 	private ICard[] visibleElements;
 	private CardGroup parent;
+
+	/** Debug: logs the sort and the first rows of every big list sorted (flip to diagnose a wrong order). */
+	public static boolean TRACE_SORT = false;
+
+	private static void traceSort(SortOrder sortOrder, ICard[] result, long millis) {
+		StringBuilder sb = new StringBuilder("[sort] " + result.length + " rows in " + millis + " ms, sort='"
+				+ sortOrder.getStringValue()
+				+ "' size=" + sortOrder.size() + " first rows (name | set | num | numId):");
+		for (int i = 0; i < Math.min(40, result.length); i++) {
+			ICard c = result[i];
+			sb.append("\n   ").append(c.get(MagicCardField.NAME)).append(" | ").append(c.get(MagicCardField.SET))
+					.append(" | ").append(c.get(MagicCardField.COLLNUM));
+			if (c instanceof IMagicCard)
+				sb.append(" | ").append(((IMagicCard) c).getCollectorNumberId());
+		}
+		com.reflexit.magiccards.core.MagicLogger.log(sb.toString());
+	}
 
 	public static final class NonGroupPredicate implements Predicate<Object> {
 		@Override
@@ -110,7 +130,13 @@ public final class CardGroup extends MagicCardHash implements ICardGroup, Iterab
 				SortOrder sortOrder = filter.getSortOrder();
 				if (!sortOrder.isEmpty()) {
 					Comparator<ICard> comparator = sortOrder.getComparator();
+					long t0 = System.nanoTime();
 					Arrays.sort(result, comparator);
+					if (TRACE_SORT && result.length > 1000)
+						traceSort(sortOrder, result, (System.nanoTime() - t0) / 1000000);
+				} else if (sortOrder.isNewestFirst()) {
+					// unsorted, newest first: the entry order backwards
+					Collections.reverse(Arrays.asList(result));
 				}
 			}
 			visibleElements = collapseSingleNameChildren(result);

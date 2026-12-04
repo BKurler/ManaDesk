@@ -9,6 +9,7 @@
  *                         tab, presentation, grouping and sort are kept per
  *                         list (its own store); columns stay shared
  *     Rémi Dutil (2026) - no Group By Location (groupsByLocation()): a deck or a collection is one list
+ *     Rémi Dutil (2026) - isNewestFirstSupported(): Sort By offers Unsorted (oldest / newest first)
  */
 package com.reflexit.magiccards.ui.views.lib;
 
@@ -33,6 +34,12 @@ public class DeckListControl extends MyCardsListControl implements IDeckPage {
 	@Override
 	protected boolean groupsByLocation() {
 		return false; // one deck or collection: every card is in the same place
+	}
+
+	/** A deck / collection can show its unsorted order newest first. */
+	@Override
+	protected boolean isNewestFirstSupported() {
+		return true;
 	}
 
 	@Override
