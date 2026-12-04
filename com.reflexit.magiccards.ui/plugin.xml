@@ -671,6 +671,12 @@
         <command  commandId="com.reflexit.magiccards.ui.commands.increaseCount" label="Add to Active Collection"/>
        
      </menuContribution>
+     <!-- the Gallery shows the same cards as the Scryfall Database: same entries -->
+     <menuContribution
+           locationURI="popup:com.reflexit.magiccards.ui.gallery.GalleryView">
+        <command  commandId="com.reflexit.magiccards.ui.commands.addToLib" />
+        <command  commandId="com.reflexit.magiccards.ui.commands.increaseCount" label="Add to Active Collection"/>
+     </menuContribution>
      <menuContribution
            locationURI="popup:com.reflexit.magiccards.ui.views.lib.MyCardsView">
         <command  commandId="com.reflexit.magiccards.ui.commands.addToDeck" label="Copy to Active Collection"/>    

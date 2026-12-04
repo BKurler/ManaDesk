@@ -14,6 +14,7 @@ import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.MagicCardFilter;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.preferences.PreferenceConstants;
+import com.reflexit.magiccards.ui.preferences.PreferenceInitializer;
 
 public class GroupByAction extends Action {
 	private Runnable reload;
@@ -87,6 +88,7 @@ public class GroupByAction extends Action {
 			order.sortByGroupOrder(filter.getSortOrder());
 			store.setValue(PreferenceConstants.SORT_ORDER, filter.getSortOrder().getStringValue());
 		}
+		PreferenceInitializer.saveNow(store);
 		reload();
 	}
 

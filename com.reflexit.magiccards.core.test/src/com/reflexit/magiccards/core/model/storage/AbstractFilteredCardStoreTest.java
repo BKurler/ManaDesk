@@ -12,6 +12,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - test of the flat set list (name grouping off)
  */
 
 package com.reflexit.magiccards.core.model.storage;
@@ -126,6 +127,27 @@ public class AbstractFilteredCardStoreTest extends TestCase {
 		// index 1: the surviving 2-member Beta name group
 		assertTrue(kids[1] instanceof CardGroup);
 		assertEquals(2, ((CardGroup) kids[1]).size());
+	}
+
+	/**
+	 * The Collector lists a set flat (name grouping off): two cards of the same name stay two rows of
+	 * the set, in the sort's order, instead of becoming a name sub-group.
+	 */
+	@Test
+	public void testNoNameSubGroupsWhenNameGroupingIsOff() {
+		addCard(BLACK_COST, ARTIFACT, "Alpha");
+		addCard(BLACK_COST, ARTIFACT, "Beta");
+		addCard(BLACK_COST, ARTIFACT, "Beta");
+		this.filter.setNameGroupping(false);
+		this.filter.setGroupFields(MagicCardField.COST);
+		this.deck.update();
+
+		Object[] roots = this.deck.getCardGroupRoot().getChildren();
+		assertEquals(1, roots.length);
+		Object[] kids = ((CardGroup) roots[0]).getChildren();
+		assertEquals("three cards, no name group", 3, kids.length);
+		for (Object kid : kids)
+			assertFalse("name sub-group", kid instanceof CardGroup);
 	}
 
 	protected MagicCard[] getFilteredCards() {

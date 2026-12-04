@@ -49,10 +49,18 @@ public class PrintOrderSortTest extends TestCase {
 		assertTrue("unknown date must come after known", cmp(null, 1, "Z", d(1999, 1, 1), 5, "A") > 0);
 	}
 
-	public void testBothNullFallBackToCollectorNumberThenSet() {
-		assertTrue(cmp(null, 3, "A", null, 10, "A") < 0);
+	public void testBothNullFallBackToSetThenCollectorNumber() {
+		assertTrue(cmp(null, 3, "A", null, 10, "A") < 0); // same set -> lower number
 		assertTrue(cmp(null, 10, "A", null, 3, "A") > 0);
 		assertTrue(cmp(null, 7, "AAA", null, 7, "ZZZ") < 0); // same number -> set name
+		assertTrue(cmp(null, 99, "AAA", null, 1, "ZZZ") < 0); // the set comes before the number
+	}
+
+	public void testSameReleaseDateSetNameBeforeCollectorNumber() {
+		Date same = d(2015, 6, 1);
+		// two sets released the same day: the set name decides, not the (higher) collector number
+		assertTrue(cmp(same, 200, "AAA", same, 12, "ZZZ") < 0);
+		assertTrue(cmp(same, 12, "ZZZ", same, 200, "AAA") > 0);
 	}
 
 	public void testSameReleaseDateLowerCollectorNumberFirst() {

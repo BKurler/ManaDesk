@@ -6,6 +6,7 @@
  *     Rémi Dutil (2026) - the list control names the database column set itself
  *                         (the split-tree viewer now takes its list's own columns)
  *     Rémi Dutil (2026) - no Group By Condition / Proxy / Ownership for printings (showsCopies())
+ *     Rémi Dutil (2026) - getDefaultSortFields(): "Default order" (name, release date, set, number) replaces Unsort
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -67,6 +68,12 @@ public class MagicDbView extends AbstractSingleControlCardsView {
 		@Override
 		protected boolean showsCopies() {
 			return false; // printings: no Condition, Proxy or Ownership to group by
+		}
+
+		/** The database has no entry order worth restoring: "Unsort" becomes "Default order" (name, release date, set, number). */
+		@Override
+		protected com.reflexit.magiccards.core.model.abs.ICardField[] getDefaultSortFields() {
+			return com.reflexit.magiccards.ui.preferences.PreferenceInitializer.DB_DEFAULT_SORT;
 		}
 
 		@Override

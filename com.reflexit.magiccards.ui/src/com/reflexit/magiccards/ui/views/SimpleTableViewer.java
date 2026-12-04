@@ -1,5 +1,6 @@
 /*
  * Contributors:
+ *     Rémi Dutil (2026) - sortsInViewer(): a viewer fed sorted rows keeps the model's whole sort
  *     Rémi Dutil (2026) - createSortComparator(): a viewer can sort a column with its own comparator, without
  *                         the shared sort order being installed (and refreshing the table) first
  */
@@ -21,12 +22,21 @@ public class SimpleTableViewer extends ExtendedTableViewer {
 	@Override
 	public void setSortColumn(int index, int direction) {
 		super.setSortColumn(index, direction);
-		if (index >= 0) {
+		if (index >= 0 && sortsInViewer()) {
 			AbstractColumn man = (AbstractColumn) getColumnViewer().getLabelProvider(index);
 			getColumnViewer().setComparator(createSortComparator(index, man, getSortDirection() == SWT.UP));
 		} else {
 			getColumnViewer().setComparator(null);
 		}
+	}
+
+	/**
+	 * True (the default) when the viewer orders its rows itself, by the clicked column only. A viewer whose
+	 * rows already come sorted by the model (all the levels of the list's sort) returns false: a viewer
+	 * comparator would re-sort them by that one column and lose the other levels.
+	 */
+	protected boolean sortsInViewer() {
+		return true;
 	}
 
 	/**

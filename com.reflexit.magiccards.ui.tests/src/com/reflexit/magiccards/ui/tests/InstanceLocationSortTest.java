@@ -38,6 +38,14 @@ public class InstanceLocationSortTest extends TestCase {
 		assertEquals(0, cmp("Decks/Zoo", "Decks/Zoo"));
 	}
 
+	public void testFollowsTheCardNavigatorOrder() {
+		// case is ignored, and a deck's sideboard then extra list come right after the deck
+		assertTrue(cmp("Decks/alpha", "Decks/Beta") < 0);
+		assertTrue(cmp("Decks/zoo", "Decks/zoo-sideboard") < 0);
+		assertTrue(cmp("Decks/zoo-sideboard", "Decks/zoo-extra") < 0);
+		assertTrue(cmp("Decks/zoo-extra", "Decks/zoo2") < 0);
+	}
+
 	public void testNullLocationSortsLast() {
 		assertTrue("a known location comes before an unknown one", cmp("Collections/Main", null) < 0);
 		assertTrue("an unknown location comes after a known one", cmp(null, "Collections/Main") > 0);

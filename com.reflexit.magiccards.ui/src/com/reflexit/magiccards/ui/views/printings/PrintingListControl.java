@@ -3,6 +3,8 @@
  *     Rémi Dutil (2026) - null-safe oldest-print-first sort applied at the model level
  *     Rémi Dutil (2026) - printings found by Scryfall's oracle id (name only as the fallback)
  *     Rémi Dutil (2026) - no Group By Condition / Proxy / Ownership for printings (showsCopies())
+ *     Rémi Dutil (2026) - isDefaultOrderLabelled(): Unsort is called "Default order"
+ *     Rémi Dutil (2026) - oldest print first, then set name, then collector number (was number before set)
  */
 package com.reflexit.magiccards.ui.views.printings;
 
@@ -45,15 +47,15 @@ public class PrintingListControl extends AbstractMagicCardsListControl {
 	 * Oldest print first. Null-safe: an edition with no known release date (a
 	 * fake / not-yet-downloaded set) sorts last instead of throwing and killing
 	 * the whole sort - which is why the view stopped being ordered. Ties break
-	 * on collector number then set name.
+	 * on set name then collector number.
 	 */
 	public static final Comparator<IMagicCard> BY_PRINT_ORDER = (a, b) -> comparePrintOrder(releaseDate(a), collNum(a),
 			safe(setOf(a)), releaseDate(b), collNum(b), safe(setOf(b)));
 
 	/**
 	 * Pure print-order comparison (extracted so it can be unit tested without a
-	 * card DB): oldest {@code release} first (null = unknown = last), then lower
-	 * {@code collNum}, then {@code set} name.
+	 * card DB): oldest {@code release} first (null = unknown = last), then
+	 * {@code set} name, then lower {@code collNum}.
 	 */
 	public static int comparePrintOrder(Date releaseA, int collNumA, String setA, Date releaseB, int collNumB,
 			String setB) {
@@ -66,10 +68,10 @@ public class PrintingListControl extends AbstractMagicCardsListControl {
 		} else if (releaseB != null) {
 			return 1;
 		}
-		int d = Integer.compare(collNumA, collNumB);
+		int d = safe(setA).compareTo(safe(setB));
 		if (d != 0)
 			return d;
-		return safe(setA).compareTo(safe(setB));
+		return Integer.compare(collNumA, collNumB);
 	}
 
 	private static Date releaseDate(IMagicCard c) {
@@ -144,6 +146,11 @@ public class PrintingListControl extends AbstractMagicCardsListControl {
 			return "No card";
 		}
 		return card.getName() + ": " + getStatusMessage1();
+	}
+
+	@Override
+	protected boolean isDefaultOrderLabelled() {
+		return true; // no column sort = oldest print first (applied by the model)
 	}
 
 	@Override

@@ -24,6 +24,7 @@
  *                         DeckAccessoriesDbTest, CardCacheTest, ScryfallRulingsTest, ScryfallBulkCacheTest,
  *                         DeckAccessoriesPopulatorTest, SvgRasterizerRenderTest,
  *                         SymbolConverterTest, CachedFileTest and EditionFileCacheTest.
+ *     Rémi Dutil (2026) - registered SortOrderNewestFirstTest and LocationNavigatorOrderTest
  */
 
 package com.reflexit.magiccards.core.test;
@@ -137,6 +138,7 @@ public class AllLocalTests {
 		suite.addTest(new JUnit4TestAdapter(PriceSourcesTest.class));
 		suite.addTest(new JUnit4TestAdapter(DeckAccessoriesTest.class));
 		suite.addTest(new JUnit4TestAdapter(com.reflexit.magiccards.core.model.LocationExtraTest.class));
+		suite.addTest(new JUnit4TestAdapter(com.reflexit.magiccards.core.model.LocationNavigatorOrderTest.class));
 		suite.addTestSuite(com.reflexit.magiccards.core.legality.FormatTest.class);
 		// editions
 		suite.addTestSuite(EditionsTest.class);
@@ -176,6 +178,7 @@ public class AllLocalTests {
 		suite.addTestSuite(com.reflexit.magiccards.core.monitor.ProgressMonitorTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.model.CardGroupStructureTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.model.SortOrderStateTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.model.SortOrderNewestFirstTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.model.MagicCardComparatorFieldsTest.class);
 		// legality and deck accessories
 		suite.addTestSuite(com.reflexit.magiccards.core.legality.FormatValidationTest.class);

@@ -125,6 +125,9 @@ Every change must work on all three. In particular:
 - **What's New**: `com.reflexit.magiccards_rcp/src/com/reflexit/magiccards_rcp/WhatsNew.java`
   (`FEATURES` entries: topic, title, one or two plain sentences). Add or update
   the entry for every change a user can see - new features and visible fixes.
+  Entries of a released version are closed: new ones go in the next release - bump
+  `FEATURES_VERSION` by one, add the release heading to `RELEASES`, use that number
+  as `since`. A task is not done without its entry (ask for the heading if unknown).
 - **Help**: `com.reflexit.magiccards.help/html/**`. Update the pages a change
   touches; list the screenshots that must be recaptured
   (`com.reflexit.magiccards.help/SCREENSHOTS.md`).

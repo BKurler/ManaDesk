@@ -89,6 +89,9 @@
  *                         the middle of the shared layout
  *     Rémi Dutil (2026) - Group By: Digital (while the digital cards are enabled)
 $L
+ *     Rémi Dutil (2026) - isNameGroupping(): the Collector lists a set flat, without name sub-groups
+ *     Rémi Dutil (2026) - isNewestFirstSupported(): Sort By offers Unsorted (oldest / newest first) in a deck / collection
+ *     Rémi Dutil (2026) - getDefaultSortFields(): "Default order" replaces Unsort in the Scryfall Database, My Cards, Gallery, Collector, Printings and Instances
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -304,6 +307,18 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	 * releases - never delete these traces.
 	 */
 	public static boolean TRACE_VIEW_RESTORE = false;
+
+	/**
+	 * Debug: logs how long the phases of a list load / refresh take ({@code [perf]} lines), and the
+	 * Gallery's own work. Keep {@code false} for releases - never delete these traces.
+	 */
+	public static boolean TRACE_PERF = false;
+
+	/** A {@link #TRACE_PERF} line: {@code what} took since {@code startNanos}. */
+	public static void ptrace(String what, long startNanos) {
+		if (TRACE_PERF)
+			MagicLogger.log("[perf] " + what + ": " + (System.nanoTime() - startNanos) / 1000000 + " ms");
+	}
 
 	/** A {@link #TRACE_VIEW_RESTORE} line, tagged with this list. */
 	protected void vtrace(String msg) {
@@ -893,7 +908,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	protected void syncToolbarActionState() {
 		MagicCardFilter f = getFilter();
 		if (actionUnsort != null)
-			actionUnsort.setEnabled(f != null && !f.getSortOrder().isEmpty());
+			actionUnsort.setEnabled(f != null && !UnsortAction.isDefaultSort(f.getSortOrder(), getDefaultSortFields()));
 		if (actionResetFilter != null) {
 			String[] names = PreferenceInitializer.preferenceNames(getElementPreferenceStore());
 			actionResetFilter.setEnabled(names != null && names.length > 0);
@@ -1441,8 +1456,16 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 				"Resets the filter to default values", this::runResetFilter);
 		this.actionSortBy = new SortByAction(getSortColumnCollection(), null, getPresentaionPreferenceStore(),
 				this::refresh);
-		this.actionUnsort = new ImageAction("Unsort", "icons/clcl16/unsort.png",
-				"Clear the sort and show cards in their natural (entry) order", () -> {
+		this.actionSortBy.setNewestFirstSupported(isNewestFirstSupported());
+		ICardField[] defaultSort = getDefaultSortFields();
+		boolean defaultLabel = isDefaultOrderLabelled();
+		this.actionSortBy.setDefaultOrder(defaultSort, defaultLabel);
+		this.actionUnsort = new ImageAction(defaultLabel ? UnsortAction.DEFAULT_ORDER : "Unsort",
+				"icons/clcl16/unsort.png",
+				defaultSort != null ? "Back to the default order: sorted by " + UnsortAction.describe(defaultSort)
+						: defaultLabel ? "Back to this list's default order"
+								: "Clear the sort and show cards in their natural (entry) order, oldest first",
+				() -> {
 					unsort();
 					refresh();
 				});
@@ -1714,6 +1737,38 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 		loadData(null);
 	}
 
+	/** A deck / collection list can show its unsorted order newest first (see UnsortAction). */
+	/**
+	 * True (the default) when the cards of a group that share a name are gathered under a name sub-group.
+	 * The Collector turns it off: a set is a flat list of its cards, in the order of the sort.
+	 */
+	protected boolean isNameGroupping() {
+		return true;
+	}
+
+	protected boolean isNewestFirstSupported() {
+		return false;
+	}
+
+	/**
+	 * A list whose entry order means nothing to the user (Scryfall Database, My Cards, Gallery,
+	 * Collector) returns the columns it is sorted by (all ascending, the first is the main one)
+	 * when "Unsort" is chosen, shown as "Default order"; null keeps the plain "Unsort" (the cards
+	 * in their entry order). The same columns are the list's stored default sort
+	 * (see PreferenceInitializer), so the button is greyed out until the user sorts differently.
+	 */
+	protected ICardField[] getDefaultSortFields() {
+		return null;
+	}
+
+	/**
+	 * Unsort is called "Default order": always with {@link #getDefaultSortFields()}, and also for a list
+	 * whose default order comes from the model with no column sort (Printings, Instances).
+	 */
+	protected boolean isDefaultOrderLabelled() {
+		return getDefaultSortFields() != null;
+	}
+
 	public void unsort() {
 		updateSortColumn(-1);
 	}
@@ -1733,6 +1788,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 		HashMap<String, String> map = storeToMap(store);
 		adjustFilterMap(map);
 		filter.update(map);
+		filter.setNameGroupping(isNameGroupping());
 		// !!! RD
 		// filter.setOnlyLastSet(store.getBoolean(EditionsFilterPreferencePage.LAST_SET));
 		IPersistentPreferenceStore viewSettings = getPresentaionPreferenceStore();
@@ -1948,7 +2004,9 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 				}
 			}
 
+			long perfT = System.nanoTime();
 			viewer.setInput(filteredStore);
+			ptrace(getName() + " refreshViewer: viewer.setInput", perfT);
 			lastInput = filteredStore;
 			if (treeViewer != null && expandedElements != null && expandedElements.length > 0) {
 				try {
@@ -1962,13 +2020,17 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 			// group tree with fresh instances a moment later; selecting against a
 			// fresh instance that the widget's cache does not know about is what
 			// makes "reveal the next card" silently fail for duplicate cards.
+			perfT = System.nanoTime();
 			refreshLeafSnapshot = flatLeaves();
+			ptrace(getName() + " refreshViewer: flatLeaves (" + refreshLeafSnapshot.size() + ")", perfT);
 
 			// setInput drops the scroll position - put it back before selecting so
 			// a "select the next row" whose target is still on screen does not
 			// scroll ("jump to top").
+			perfT = System.nanoTime();
 			restoreTopIndex(wantTop);
 			restoreSelection(previousSelection);
+			ptrace(getName() + " refreshViewer: restoreTopIndex + restoreSelection", perfT);
 			// Nothing carried a selection into this control's very first load (a
 			// fresh app start has no in-session previousSelection) - fall back to
 			// whatever was selected here the last time the app ran. A deck tab
@@ -2001,10 +2063,12 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 				restoreTopIndex(wantTop);
 
 			// Nudge the widget to repaint the visible rows after JFace's refresh.
+			perfT = System.nanoTime();
 			redrawViewer();
 
 			updateStatus();
 			syncSortColumnIndicator();
+			ptrace(getName() + " refreshViewer: redraw + status", perfT);
 			trace("refreshViewer done, selection=" + shortSel(getSelection()) + " topIndex=" + savedTopIndex()
 					+ " tableItemCount=" + tableItemCount());
 		} catch (Exception e) {
@@ -2646,8 +2710,12 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 			final IPersistentPreferenceStore sortStore = getPresentaionPreferenceStore();
 			final java.util.function.Consumer<SortOrder> persist = (o) -> {
 				vtrace("header sort: column index " + index + " -> SORT_ORDER='" + o.getStringValue() + "'");
-				if (sortStore != null)
+				if (sortStore != null) {
 					sortStore.setValue(PreferenceConstants.SORT_ORDER, o.getStringValue());
+					// a list without an own store gets a new store object at every call, so nothing
+					// else would write the value to disk before the application is closed
+					PreferenceInitializer.saveNow(sortStore);
+				}
 			};
 			if (index >= 0) {
 				AbstractColumn man = (AbstractColumn) cviewer.getColumnViewer().getLabelProvider(index);
@@ -2664,8 +2732,8 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 			} else {
 				new UnsortAction(getFilter().getSortOrder(), groupOrder, (o) -> {
 					persist.accept(o);
-					cviewer.setSortColumn(-1, 0);
-				}).force();
+					syncSortColumnIndicator(); // no column (plain Unsort) or the default one
+				}, getDefaultSortFields(), isDefaultOrderLabelled()).force();
 			}
 		}
 	}
@@ -3207,7 +3275,9 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 			synchronized (AbstractMagicCardsListControl.this) {
 				if (monitor.isCanceled())
 					return Status.CANCEL_STATUS;
+				long perfT = System.nanoTime();
 				populateStore(monitor);
+				ptrace(getName() + " loadDataInJob: populateStore", perfT);
 				if (monitor.isCanceled())
 					return Status.CANCEL_STATUS;
 				if (getFilteredStore() == null)
@@ -3215,7 +3285,9 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 				monitor.worked(10);
 				Location location = getFilteredStore().getLocation();
 				monitor.setTaskName("Loading cards for " + location);
+				perfT = System.nanoTime();
 				getFilteredStore().update();
+				ptrace(getName() + " loadDataInJob: store.update (filter, group, sort)", perfT);
 			}
 			// refresh ui
 			if (postLoad != null)

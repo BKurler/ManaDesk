@@ -8,6 +8,7 @@ import org.eclipse.jface.action.IMenuCreator;
 import org.eclipse.jface.action.IMenuListener;
 import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.MenuManager;
+import org.eclipse.jface.action.Separator;
 import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Menu;
@@ -18,6 +19,7 @@ import com.reflexit.magiccards.core.model.MagicCardFilter;
 import com.reflexit.magiccards.core.model.SortOrder;
 import com.reflexit.magiccards.core.model.abs.ICardField;
 import com.reflexit.magiccards.ui.preferences.PreferenceConstants;
+import com.reflexit.magiccards.ui.preferences.PreferenceInitializer;
 import com.reflexit.magiccards.ui.views.columns.AbstractColumn;
 import com.reflexit.magiccards.ui.views.columns.ColumnCollection;
 
@@ -26,6 +28,10 @@ public class SortByAction extends ImageAction {
 	private ColumnCollection sortColumns;
 	private Runnable reload;
 	private IPreferenceStore store;
+	/** A deck / collection list offers "Unsorted (oldest first)" and "(newest first)" instead of "Unsort". */
+	private boolean newestFirstSupported;
+	private ICardField[] defaultSortFields;
+	private boolean defaultOrderLabel;
 
 	public SortByAction(ColumnCollection sortColumns, MagicCardFilter filter, IPreferenceStore store, Runnable reload) {
 		super("Sort By", "icons/clcl16/sort.gif", IAction.AS_DROP_DOWN_MENU);
@@ -58,6 +64,20 @@ public class SortByAction extends ImageAction {
 		});
 	}
 
+	public void setNewestFirstSupported(boolean value) {
+		this.newestFirstSupported = value;
+	}
+
+	/**
+	 * Lists with no meaningful entry order: "Default order" (these columns, ascending, the first one is
+	 * the main sort) replaces "Unsort". With no columns and {@code labelled} (Printings, Instances, which
+	 * order their rows themselves) only the label changes.
+	 */
+	public void setDefaultOrder(ICardField[] fields, boolean labelled) {
+		this.defaultSortFields = fields;
+		this.defaultOrderLabel = labelled;
+	}
+
 	public void setFilter(MagicCardFilter filter) {
 		this.filter = filter;
 	}
@@ -68,7 +88,14 @@ public class SortByAction extends ImageAction {
 		if (filter == null)
 			return;
 		GroupOrder groupOrder = null;
-		menuSort.add(new UnsortAction(filter.getSortOrder(), groupOrder, this::sortBy));
+		if (newestFirstSupported) {
+			menuSort.add(new UnsortAction(filter.getSortOrder(), groupOrder, this::sortBy, false));
+			menuSort.add(new UnsortAction(filter.getSortOrder(), groupOrder, this::sortBy, true));
+			menuSort.add(new Separator());
+		} else {
+			menuSort.add(new UnsortAction(filter.getSortOrder(), groupOrder, this::sortBy, defaultSortFields,
+					defaultOrderLabel));
+		}
 		Collection<AbstractColumn> columns = sortColumns.getColumns();
 		for (Iterator<AbstractColumn> iterator = columns.iterator(); iterator.hasNext();) {
 			final AbstractColumn man = iterator.next();
@@ -79,8 +106,10 @@ public class SortByAction extends ImageAction {
 	}
 
 	public void sortBy(SortOrder order) {
-		if (store != null)
+		if (store != null) {
 			store.setValue(PreferenceConstants.SORT_ORDER, order.getStringValue());
+			PreferenceInitializer.saveNow(store);
+		}
 		if (reload != null)
 			reload.run();
 	}

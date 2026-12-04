@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - tests of the far selection (window start, banner) and of the fixed card height
  *******************************************************************************/
 package com.reflexit.magiccards.ui.gallery;
 
@@ -139,6 +140,27 @@ public class GalleryHtmlBuilderTest {
 		String html = GalleryHtmlBuilder.buildVirtualGalleryHtml(10, "a'b<c>", 3);
 		assertFalse("raw markup", html.contains("<c>"));
 		assertTrue("quote dropped, markup escaped", html.contains("window.__wantSelect='ab&lt;c&gt;';"));
+	}
+
+	@Test
+	public void testAFarSelectionStartsTheLoadedPartNearIt() {
+		String html = GalleryHtmlBuilder.buildVirtualGalleryHtml(125000, "77", 120000);
+		// the part of the list before the loaded one is not in the page: a banner says how many cards and a
+		// click goes back to the start
+		assertTrue(html.contains("var loadedFrom=0;"));
+		assertTrue(html.contains("<div id='above'"));
+		assertTrue(html.contains("function __jumpTo(wi)"));
+		assertTrue(html.contains("function __showFromStart()"));
+		assertTrue("a card far from what is loaded restarts there", html.contains("__jumpTo(wi)"));
+		assertTrue("the banner starts hidden", html.contains("id='above' onclick='__showFromStart()' style='display:none;"));
+	}
+
+	@Test
+	public void testTheCardsHaveTheirFinalHeightBeforeTheirImageIsLoaded() {
+		// else the cards above a revealed one grow as the images arrive and push it off the screen
+		String html = GalleryHtmlBuilder.buildVirtualGalleryHtml(10);
+		assertTrue(html.contains("height: 307px;"));
+		assertTrue(html.contains("object-fit: contain;"));
 	}
 
 	@Test

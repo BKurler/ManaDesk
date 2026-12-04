@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - hookContext(): the key bindings context is also active while the cards (browser) have the focus
  */
 
 package com.reflexit.magiccards.ui.gallery;
@@ -209,5 +210,7 @@ public class SplitGalleryViewer implements IMagicColumnViewer {
 	@Override
 	public void hookContext(String id) {
 		viewer.hookContext(id);
+		// the cards themselves (the browser) too: the keys of the menu (Insert, =, -...) work there
+		galleryviewer.getControl().addFocusListener(new com.reflexit.magiccards.ui.widgets.ContextFocusListener(id));
 	}
 }

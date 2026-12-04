@@ -8,6 +8,7 @@
  *                         only view where the quick filter bar's Own/Virtual
  *                         and Collections/Decks toggles make sense (see
  *                         AbstractMagicCardsListControl#showOwnershipKindFilters())
+ *     Rémi Dutil (2026) - getDefaultSortFields(): "Default order" (location first) replaces Unsort
  */
 package com.reflexit.magiccards.ui.views.lib;
 
@@ -57,6 +58,12 @@ public class MyCardsView extends AbstractMyCardsView {
 		@Override
 		protected void makeActions() {
 			super.makeActions();
+		}
+
+		/** All collections together: their load order means nothing, "Unsort" becomes "Default order" (location first). */
+		@Override
+		protected com.reflexit.magiccards.core.model.abs.ICardField[] getDefaultSortFields() {
+			return com.reflexit.magiccards.ui.preferences.PreferenceInitializer.LIB_DEFAULT_SORT;
 		}
 
 		@Override
