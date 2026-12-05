@@ -3,6 +3,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - full deck/collection column set + "Properties..." header menu
+ *     Rémi Dutil (2026) - InstancesColumnCollection: no card face columns
  */
 
 package com.reflexit.magiccards.ui.views.instances;
@@ -25,12 +26,18 @@ import org.eclipse.ui.services.IDisposable;
 import com.reflexit.magiccards.ui.dnd.MagicCardDragListener;
 import com.reflexit.magiccards.ui.dnd.MagicCardTransfer;
 import com.reflexit.magiccards.ui.views.ExtendedTreeViewer;
+import com.reflexit.magiccards.ui.views.columns.ColumnCollection;
 
 public class InstancesViewer extends ExtendedTreeViewer implements IDisposable {
 
 	protected InstancesViewer(String id, Composite parent) {
 		super(parent, id);
 		setComparator(null);
+	}
+
+	@Override
+	protected ColumnCollection doGetColumnCollection(String prefPageId) {
+		return new InstancesColumnCollection(prefPageId);
 	}
 
 	@Override

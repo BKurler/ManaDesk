@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - getSortColumnCollection() falls back to createColumnCollection()
  *     Rémi Dutil (2026) - presentation (View As), grouping and sort read from /
  *                         written to getPresentaionPreferenceStore(), which a
  *                         deck / collection tab keeps per list
@@ -1466,10 +1467,9 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	}
 
 	public ColumnCollection getSortColumnCollection() {
-		if (viewer instanceof IMagicColumnViewer) {
-			return ((IMagicColumnViewer) viewer).getColumnsCollection();
-		}
-		return new MagicColumnCollection("");
+		// the list's own column set, not the current viewer's: Sort By is built once and the
+		// viewer changes with View As (the gallery viewer has a generic set)
+		return createColumnCollection();
 	}
 
 	/**

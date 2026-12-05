@@ -65,6 +65,27 @@ fetches a Forest (see <a href="#identity">below</a>).</td></tr>
 <tr><td>Date</td><td>When the copy was added.</td></tr>
 </table>
 
+<h2 id="views">Which view has which column</h2>
+<p>A column is only offered where it means something. The card face (cost, type, power and toughness, texts, colors,
+legality) is the same on every printing and every copy of a card, so the views of printings and copies (Printings,
+Collector, Instances) leave it out: look it up in Scryfall Database, My Cards or a deck. <b>Sort By</b> lists the
+same columns as the view.</p>
+<table>
+<tr><th>Columns</th><th>Scryfall Database</th><th>My Cards</th><th>Deck</th><th>Collection</th><th>Collector</th><th>Printings</th><th>Instances</th></tr>
+<tr><td>Name, Set, Num, Card Id, Multiverse ID, TCGplayer ID, Rarity, Finish, Artist, Language, Release Date, Online Price</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
+<tr><td>Cost, Type, P, T, Text, Oracle Text, Color, Color Type, Color Identity, Extended Color Identity, Produced Mana, Legality</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td></td><td></td><td></td></tr>
+<tr><td>Traits</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td></td><td>&#10003;</td><td>&#10003;</td></tr>
+<tr><td>Digital, EDHREC Rank</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td></td><td></td><td></td></tr>
+<tr><td>User Price</td><td></td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td></td><td>&#10003;</td></tr>
+<tr><td>Count, Ownership, Condition, Proxy, Comment, Special, For Trade, Date</td><td></td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td></td><td></td><td>&#10003;</td></tr>
+<tr><td>Location</td><td></td><td>&#10003;</td><td></td><td></td><td></td><td></td><td>&#10003;</td></tr>
+<tr><td>Sideboard, Extra</td><td></td><td>&#10003;</td><td></td><td></td><td></td><td></td><td>&#10003;</td></tr>
+<tr><td>Progress, Progress4, Own Count, Own Unique, Own Total</td><td></td><td></td><td></td><td></td><td>&#10003;</td><td></td><td></td></tr>
+</table>
+<p>The Collector's <b>User Price</b> and <b>Online Price</b> add up the copies you own. A deck or a collection has no
+Location, Sideboard or Extra column: every row is in the list you opened. Exporting is not limited to the columns of the view:
+the export offers every column that applies to a card in a deck or a collection.</p>
+
 <h2>Counting columns (Collector, My Cards)</h2>
 <table>
 <tr><th>Column</th><th>Meaning</th></tr>

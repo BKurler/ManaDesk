@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - null-safe oldest-print-first sort applied at the model level
  *     Rémi Dutil (2026) - printings found by Scryfall's oracle id (name only as the fallback)
+ *     Rémi Dutil (2026) - createColumnCollection(): Printings' own column set (Sort By)
  *     Rémi Dutil (2026) - no Group By Condition / Proxy / Ownership for printings (showsCopies())
  */
 package com.reflexit.magiccards.ui.views.printings;
@@ -32,6 +33,8 @@ import com.reflexit.magiccards.core.model.storage.MemoryFilteredCardStore;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.views.AbstractMagicCardsListControl;
 import com.reflexit.magiccards.ui.views.IMagicColumnViewer;
+import com.reflexit.magiccards.ui.views.columns.MagicColumnCollection;
+import com.reflexit.magiccards.ui.views.columns.PrintingsColumnCollection;
 
 public class PrintingListControl extends AbstractMagicCardsListControl {
 	private IMagicCard card;
@@ -113,6 +116,11 @@ public class PrintingListControl extends AbstractMagicCardsListControl {
 	@Override
 	protected String getPreferencePageId() {
 		return getViewPreferencePageId();
+	}
+
+	@Override
+	protected MagicColumnCollection createColumnCollection() {
+		return new PrintingsColumnCollection(getPreferencePageId());
 	}
 
 	@Override

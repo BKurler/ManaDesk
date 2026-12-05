@@ -49,6 +49,7 @@
  *     Rémi Dutil (2026) - "Digital cards" entry
  *     Rémi Dutil (2026) - "Sets coming soon" entry
  *     Rémi Dutil (2026) - "Java included" entry (bundled runtime, Apple Silicon build)
+ *     Rémi Dutil (2026) - Collector / Printings and Instances entries: no card face columns, Sort By follows the view
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -246,11 +247,13 @@ final class WhatsNew {
 					+ " the same for all decks, and for all collections.", null),
 			new Feature(1, MINOR, BROWSING, "Collector", "Opens much faster, grouped by set by default, sets in"
 					+ " alphabetical order; Count Proxies and Count Finishes Separately are also on its preference"
-					+ " page.", null),
+					+ " page. Like Printings, it no longer offers the card face columns (cost, type, texts,"
+					+ " colors, legality).", null),
 			new Feature(1, MINOR, BROWSING, "Gallery", "Scrolls on to the end of long lists without getting stuck,"
 					+ " and keeps the selected card in view.", null),
 			new Feature(1, MINOR, BROWSING, "Printings and Instances", "Sortable, with their own choice of columns;"
-					+ " Instances shows Name, Count, Set, Num and Location first.", null),
+					+ " Instances shows Name, Count, Set, Num and Location first, and no longer offers the card face"
+					+ " columns. Sort By only lists the columns of the view.", null),
 			new Feature(1, MINOR, BROWSING, "Rulings", "Shown formatted, in their own view.", null),
 			new Feature(1, MINOR, BROWSING, "Find", "Next / previous, and * as a wildcard in Find and in the name"
 					+ " filter.", null),

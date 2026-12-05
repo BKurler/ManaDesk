@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - reload the instance list on any add/remove/update of the shown card
+ *     Rémi Dutil (2026) - createColumnCollection(): Instances' own column set
  */
 package com.reflexit.magiccards.ui.views.instances;
 
@@ -32,6 +33,7 @@ import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.preferences.CustomGroupsPreferencePage;
 import com.reflexit.magiccards.ui.views.AbstractMagicCardsListControl;
 import com.reflexit.magiccards.ui.views.IMagicColumnViewer;
+import com.reflexit.magiccards.ui.views.columns.MagicColumnCollection;
 
 public class InstancesListControl extends AbstractMagicCardsListControl {
 	public InstancesListControl() {
@@ -73,6 +75,11 @@ public class InstancesListControl extends AbstractMagicCardsListControl {
 		} catch (RuntimeException e) {
 			return null;
 		}
+	}
+
+	@Override
+	protected MagicColumnCollection createColumnCollection() {
+		return new InstancesColumnCollection(getPreferencePageId());
 	}
 
 	@Override

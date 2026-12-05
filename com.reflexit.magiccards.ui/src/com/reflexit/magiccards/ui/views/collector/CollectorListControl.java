@@ -1,5 +1,6 @@
 /*
  * Contributors:
+ *     Rémi Dutil (2026) - createColumnCollection(): Collector's own column set (Sort By)
  *     Rémi Dutil (2026) - adjustFilterMap(): Collector is paper or digital (the D button), whatever the stored filter says
  */
 package com.reflexit.magiccards.ui.views.collector;
@@ -27,6 +28,7 @@ import com.reflexit.magiccards.ui.views.AbstractMagicCardsListControl;
 import com.reflexit.magiccards.ui.views.ExtendedTreeViewer;
 import com.reflexit.magiccards.ui.views.IMagicColumnViewer;
 import com.reflexit.magiccards.ui.views.Presentation;
+import com.reflexit.magiccards.ui.views.columns.MagicColumnCollection;
 import com.reflexit.magiccards.ui.views.model.RootTreeViewerContentProvider;
 
 public class CollectorListControl extends AbstractMagicCardsListControl {
@@ -35,6 +37,11 @@ public class CollectorListControl extends AbstractMagicCardsListControl {
 
 	public CollectorListControl() {
 		super(Presentation.TREE);
+	}
+
+	@Override
+	protected MagicColumnCollection createColumnCollection() {
+		return new CollectorColumnCollection();
 	}
 
 	@Override

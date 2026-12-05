@@ -89,6 +89,8 @@
  *     Rémi Dutil (2026) - getListViewStore() / resetListViewSettings(): a deck's
  *                         or collection's own presentation, grouping and sort
  *     Rémi Dutil (2026) - removed the unused GATHERER_* defaults
+ *     Rémi Dutil (2026) - Collector / Instances defaults: card face columns no longer exist there
+ *     Rémi Dutil (2026) - Finish now visible by default in Scryfall Database and Deck
  */
 package com.reflexit.magiccards.ui.preferences;
 
@@ -153,7 +155,7 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 		store.setDefault(PreferenceConstants.COLLECTOR_DIGITAL, false);
 		// magic store
 		getMdbStore().setDefault(PreferenceConstants.LOCAL_COLUMNS,
-				"Name,-Card Id,Set,Collector's Number,-Finish,Online Price,Type,Cost,Power,Toughness,-Rarity,-Color,"
+				"Name,-Card Id,Set,Collector's Number,Finish,Online Price,Type,Cost,Power,Toughness,-Rarity,-Color,"
 						+ "-Color Type,-Color Identity,-Extended Color Identity,-Artist,-Language,-Multiverse ID,"
 						+ "-TCGplayer ID,-Legality,-Text,-Oracle Text,Release Date");
 		getMdbStore().setDefault(PreferenceConstants.LOCAL_SHOW_QUICKFILTER, true);
@@ -177,7 +179,7 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 		getLibStore().setDefault(PreferenceConstants.PRESENTATION_VIEW, Presentation.TABLE.key());
 		// deck store
 		getDeckStore().setDefault(PreferenceConstants.LOCAL_COLUMNS,
-				"Count,Name,-Card Id,Set,Collector's Number,Ownership,-Finish,Condition,Proxy,-Online Price,"
+				"Count,Name,-Card Id,Set,Collector's Number,Ownership,Finish,Condition,Proxy,-Online Price,"
 						+ "-User Price,Type,Cost,Power,Toughness,-Rarity,-Special,Comment,-Color,-Color Type,"
 						+ "-Color Identity,-Extended Color Identity,-Artist,-Language,-Multiverse ID,-TCGplayer ID,"
 						+ "-Legality,-Text,-Oracle Text,-For Trade,-Date,-Release Date");
@@ -207,9 +209,8 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 		// offer more than one).
 		getCollectorStore().setDefault(PreferenceConstants.LOCAL_COLUMNS,
 				"Name,Progress,Progress4,Own Count,Own Unique,Own Total,-Card Id,Set,Collector's Number,Finish,"
-						+ "-Online Price,-User Price,-Type,-Cost,-Power,-Toughness,-Rarity,-Color,-Color Type,"
-						+ "-Color Identity,-Extended Color Identity,-Artist,-Language,-Multiverse ID,"
-						+ "-TCGplayer ID,-Legality,-Text,-Oracle Text,-Release Date");
+						+ "-Online Price,-User Price,-Rarity,-Artist,-Language,-Multiverse ID,-TCGplayer ID,"
+						+ "-Release Date");
 		getCollectorStore().setDefault(PreferenceConstants.LOCAL_SHOW_QUICKFILTER, true);
 		// grouped by set, sets in alphabetical order (the "Set" Group By entry)
 		getCollectorStore().setDefault(PreferenceConstants.GROUP_FIELD,
@@ -240,10 +241,8 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 		IPersistentPreferenceStore instancesSettings = getLocalStore(InstancesView.ID);
 		instancesSettings.setDefault(PreferenceConstants.LOCAL_COLUMNS,
 				"Name,Count,Set,Collector's Number,Location,Ownership,Finish,Condition,Proxy,-Card Id,"
-						+ "-Online Price,-User Price,-Type,-Cost,-Power,-Toughness,-Rarity,-Special,Comment,-Color,"
-						+ "-Color Type,-Color Identity,-Extended Color Identity,-Artist,-Language,-Multiverse ID,"
-						+ "-TCGplayer ID,-Legality,-Text,-Oracle Text,-Sideboard,-Extra,-For Trade,"
-						+ "-Date,-Release Date");
+						+ "-Online Price,-User Price,-Rarity,-Special,Comment,-Artist,-Language,-Multiverse ID,"
+						+ "-TCGplayer ID,-Sideboard,-Extra,-For Trade,-Date,-Release Date");
 		instancesSettings.setDefault(PreferenceConstants.LOCAL_SHOW_QUICKFILTER, false);
 		instancesSettings.setDefault(PreferenceConstants.PRESENTATION_VIEW, Presentation.TABLE.key());
 	}
