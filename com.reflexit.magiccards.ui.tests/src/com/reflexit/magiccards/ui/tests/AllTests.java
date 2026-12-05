@@ -4,6 +4,7 @@
  *     Rémi Dutil (2026) - registered DeckExportPageSelectionTest
  *     Rémi Dutil (2026) - registered EditCardsPropertiesDialogFinishTest
  *     Rémi Dutil (2026) - registered DeckColumnCollectionTest
+ *     Rémi Dutil (2026) - registered CollectorColumnCollectionTest and InstancesColumnCollectionTest
  *     Rémi Dutil (2026) - registered DigitalColumnTest, DigitalBlockMessageTest
  *     Rémi Dutil (2026) - registered CardsNavigatorLabelProviderTest
  *     Rémi Dutil (2026) - registered EditCardsPropertiesDialogImageTest
@@ -82,7 +83,7 @@ import com.reflexit.magiccards.ui.views.lib.ListViewSettingsTest;
 		MismatchPickTest.class, PreviewTableViewerSortTest.class, PreviewCommentColumnTest.class, PreviewPopulatedColumnsTest.class,
 		PrintOrderSortTest.class,
 		PrintingsColumnCollectionTest.class, InstanceLocationSortTest.class, DeckExportPageSelectionTest.class,
-		EditCardsPropertiesDialogFinishTest.class, EditCardsPropertiesDialogImageTest.class, EditDeckPropertiesDialogBoxedTest.class, DeckColumnCollectionTest.class, ViewSettingsTest.class, ListViewSettingsTest.class, ContextAssistTest.class,
+		EditCardsPropertiesDialogFinishTest.class, EditCardsPropertiesDialogImageTest.class, EditDeckPropertiesDialogBoxedTest.class, DeckColumnCollectionTest.class, CollectorColumnCollectionTest.class, InstancesColumnCollectionTest.class, ViewSettingsTest.class, ListViewSettingsTest.class, ContextAssistTest.class,
 		DigitalColumnTest.class, ForTradeCountColumnTest.class, ForTradeImportNoteTest.class, DigitalBlockMessageTest.class, CardsNavigatorLabelProviderTest.class,
 		GalleryHtmlBuilderTest.class, ProgressColumnTest.class, ContentProvidersTest.class, ColumnCollectionTest.class, UtilsTest.class,
 		ImageCacheTest.class, StatusDotsTest.class, SymbolRendererTest.class, MagicCardTransferTest.class,
