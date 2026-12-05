@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - groupsByLocation(): Group By Location only where the list spans several (My Cards)
+ *     Rémi Dutil (2026) - Sort By offers this view's own columns only (getSortColumnCollection() override removed, see the base class)
  */
 package com.reflexit.magiccards.ui.views.lib;
 
@@ -20,8 +21,6 @@ import com.reflexit.magiccards.ui.actions.CopyPasteActionGroup;
 import com.reflexit.magiccards.ui.actions.RefreshAction;
 import com.reflexit.magiccards.ui.views.AbstractMagicCardsListControl;
 import com.reflexit.magiccards.ui.views.Presentation;
-import com.reflexit.magiccards.ui.views.columns.ColumnCollection;
-import com.reflexit.magiccards.ui.views.columns.MagicColumnCollection;
 
 public abstract class MyCardsListControl extends AbstractMagicCardsListControl {
 	protected IAction actionRefresh;
@@ -95,11 +94,6 @@ public abstract class MyCardsListControl extends AbstractMagicCardsListControl {
 		if (groupsByLocation())
 			res.add(new GroupOrder(MagicCardField.LOCATION));
 		return res;
-	}
-
-	@Override
-	public ColumnCollection getSortColumnCollection() {
-		return new MagicColumnCollection("");
 	}
 
 	@Override

@@ -51,6 +51,7 @@
  *     Rémi Dutil (2026) - "Digital cards" entry
  *     Rémi Dutil (2026) - "Sets coming soon" entry
  *     Rémi Dutil (2026) - "Java included" entry (bundled runtime, Apple Silicon build)
+ *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Columns of each view" entry (no card face columns in Collector / Instances, Finish, Sort By)
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -336,7 +337,11 @@ final class WhatsNew {
 					+ " the Scryfall Database, and the same right-click menu and keys (add to the active deck or"
 					+ " collection). Adding a card no longer makes it flicker, and a selected card far down the list is"
 					+ " shown right away after a sort or a filter, with a bar at the top to go back to the first card.",
-					null), };
+					null),
+			new Feature(3, MINOR, CARDS, "Columns of each view", "The Collector and Instances views no longer offer the"
+					+ " card face columns (cost, type, texts, colors, legality), like Printings: only what differs between"
+					+ " printings and copies. Finish is now shown by default in the Scryfall Database and in decks, and"
+					+ " Sort By only lists the columns of the view you are in.", null), };
 
 	private WhatsNew() {
 	}
