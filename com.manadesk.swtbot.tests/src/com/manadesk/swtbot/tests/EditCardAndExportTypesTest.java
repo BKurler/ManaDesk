@@ -86,6 +86,37 @@ public class EditCardAndExportTypesTest extends AbstractSwtBotTest {
 		assertEquals("one card is now Lightly Played", 1, countWithCondition(deck, CardCondition.LIGHTLY_PLAYED));
 	}
 
+	/** Every choice of the other fields of the Edit Card dialog (Finish, Proxy, Ownership) can be picked. */
+	@Test
+	public void testEditCardOtherFields() {
+		SWTBotView deckView = bot.viewByTitle("editDeck");
+		deckView.show();
+		deckView.bot().cTabItem("Cards").activate();
+		SWTBotTableItem row = selectFirstRowInViewT(deckView);
+		row.contextMenu("Edit Card...").click();
+		SWTBotShell dialog = bot.shell("Edit Card Properties");
+		dialog.activate();
+		try {
+			for (String label : new String[] { "Finish", "Proxy", "Ownership" }) {
+				SWTBotCombo combo = dialog.bot().comboBoxWithLabel(label);
+				if (!combo.isEnabled()) {
+					trace("the '" + label + "' combo is disabled for this card");
+					continue;
+				}
+				for (String item : combo.items()) {
+					combo.setSelection(item);
+					bot.sleep(100);
+					assertEquals("no error dialog choosing '" + item + "' for " + label, null, errorDialogOpen());
+				}
+			}
+		} finally {
+			if (dialog.isOpen())
+				dialog.bot().button("Cancel").click(); // nothing is saved
+		}
+		assertEquals("no card was graded or changed", 0, countWithCondition(
+				DataManager.getInstance().getModelRoot().findCardCollectionById("editDeck"), CardCondition.LIGHTLY_PLAYED));
+	}
+
 	/** Every export type builds its preview without an error. */
 	@Test
 	public void testEveryExportTypeHasAPreview() {

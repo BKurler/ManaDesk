@@ -34,7 +34,6 @@ import org.eclipse.swtbot.swt.finder.widgets.SWTBotText;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTree;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTreeItem;
 import org.eclipse.swtbot.swt.finder.widgets.TimeoutException;
-import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.BeforeClass;
 
@@ -363,9 +362,6 @@ public abstract class AbstractSwtBotTest {
 		}
 	}
 
-	/** Cards added to the card database for the tests (the test workspace has no downloaded database). */
-	private static final java.util.List<MagicCard> SEEDED = new java.util.ArrayList<MagicCard>();
-
 	/** Name, type, collector number, mana cost, oracle text, keywords of the cards seeded in "Alara Reborn". */
 	private static final String[][] SEED = { //
 			{ "Anathemancer", "Creature \u2014 Zombie Wizard", "42", "{3}{B}", null, null }, //
@@ -385,28 +381,42 @@ public abstract class AbstractSwtBotTest {
 
 	/**
 	 * Puts a few known cards in the card database, so the tests that read rows from it do not depend on a
-	 * downloaded Scryfall database. They are removed again in {@link #removeSeedCards()}.
+	 * downloaded Scryfall database.
+	 * <p>
+	 * They are seeded once and kept for the whole run: a card the test workspace already holds (the same id)
+	 * is reused, not added again. They are never removed in between and added back: the store's
+	 * {@code remove(card)} takes a card out of its id index only, so its name index (what an import resolves
+	 * "Forest" with) would keep the removed card and ignore the next one with the same id.
 	 */
 	protected static void seedCards() {
 		Editions editions = Editions.getInstance();
 		if (editions.getEditionByName("Alara Reborn") == null)
 			editions.addEdition("Alara Reborn", "ARB");
 		IDbCardStore<IMagicCard> db = DataManager.getInstance().getMagicDBStore();
-		// the test workspace persists: cards left by a run that was stopped before its cleanup would
-		// be there twice (same id, same name) and make every import ambiguous
-		java.util.List<IMagicCard> stale = new java.util.ArrayList<IMagicCard>();
-		for (IMagicCard c : db)
-			if (c instanceof MagicCard && ((MagicCard) c).getCardId() != null
-					&& ((MagicCard) c).getCardId().startsWith("swtbot-"))
-				stale.add(c);
-		if (!stale.isEmpty()) {
-			trace("removing " + stale.size() + " seeded cards left by an earlier run");
-			for (IMagicCard c : stale)
-				db.remove(c);
+		java.util.Map<String, MagicCard> existing = new java.util.HashMap<String, MagicCard>();
+		int renamed = 0;
+		for (IMagicCard c : db) {
+			String id = c instanceof MagicCard ? ((MagicCard) c).getCardId() : null;
+			if (id == null)
+				continue;
+			if (id.startsWith("swtbot-"))
+				existing.put(id, (MagicCard) c);
+			else if (id.contains("swtbot-"))
+				renamed++; // "-swtbot-1": the store renamed a duplicate when it loaded the database
 		}
+		if (renamed > 0)
+			throw new IllegalStateException("The test workspace holds " + renamed + " duplicated seeded card(s) from"
+					+ " earlier runs. Delete the 'magiccards' folder of the test workspace (for example"
+					+ " C:/Dev/junit-workspace/magiccards), or run SwtBotTests.launch, which starts from an empty"
+					+ " workspace.");
+		int added = 0;
 		for (int i = 0; i < SEED.length; i++) {
-			MagicCard c = new MagicCard();
-			c.setCardId("swtbot-" + i);
+			MagicCard c = existing.get("swtbot-" + i);
+			boolean isNew = c == null;
+			if (isNew) {
+				c = new MagicCard();
+				c.setCardId("swtbot-" + i);
+			}
 			c.setName(SEED[i][0]);
 			c.setSet("Alara Reborn");
 			c.setType(SEED[i][1]);
@@ -418,18 +428,12 @@ public abstract class AbstractSwtBotTest {
 			if (SEED[i][5] != null)
 				c.setProperty(MagicCardField.KEYWORDS, SEED[i][5]);
 			c.setRarity("Common");
-			db.add(c);
-			SEEDED.add(c);
+			if (isNew) {
+				db.add(c);
+				added++;
+			}
 		}
-		trace("seeded " + SEEDED.size() + " cards");
-	}
-
-	@AfterClass
-	public static void removeSeedCards() {
-		IDbCardStore<IMagicCard> db = DataManager.getInstance().getMagicDBStore();
-		for (MagicCard c : SEEDED)
-			db.remove(c);
-		SEEDED.clear();
+		trace("seeded " + added + " new card(s), " + (SEED.length - added) + " already there");
 	}
 
 	protected void removeAllDecks() {
@@ -542,24 +546,18 @@ public abstract class AbstractSwtBotTest {
 		});
 	}
 
-	/** Opens File > New > Other... > Magic > Deck and fills the name; the wizard stays open. */
+	/**
+	 * Opens the New Deck wizard the way a ManaDesk user does - right-click "Decks" in the Cards Navigator,
+	 * "New Deck..." (the generic File > New > Other... picker of the Eclipse IDE is not part of ManaDesk) - and
+	 * fills the name; the wizard stays open.
+	 */
 	protected SWTBotShell openNewDeckWizard(String deckName) {
 		return openNewDeckWizard(deckName, true);
 	}
 
 	/** Same, with the Virtual checkbox set as asked (an owned deck is not virtual). */
 	protected SWTBotShell openNewDeckWizard(String deckName, boolean wantVirtual) {
-		bot.menu("File").menu("New").menu("Other...").click();
-		SWTBotShell picker = bot.shell("Select a wizard");
-		picker.activate();
-		// scope every lookup to the dialog: the navigator tree is behind it
-		SWTBot dialog = picker.bot();
-		SWTBotTreeItem magic = dialog.tree().getTreeItem("Magic");
-		magic.expand();
-		magic.getNode("Deck").select();
-		dialog.button("Next >").click();
-		SWTBotShell shell = bot.shell("New Deck");
-		shell.activate();
+		SWTBotShell shell = openFromNavigatorMenu(navigatorNode("Decks"), "New Deck\u2026", "New Deck");
 		shell.bot().textWithLabel("Name:").setText(deckName);
 		// the tests need a virtual deck (import is not offered for an owned deck); the wizard remembers
 		// the last choice, so set it explicitly
