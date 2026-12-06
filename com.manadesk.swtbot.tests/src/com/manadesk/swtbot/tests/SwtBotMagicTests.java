@@ -28,6 +28,7 @@ import com.reflexit.magiccards.ui.MagicUIActivator;
 		EnterDeck.class,//
 		AnalysersTest.class, //
 		GalleryTest.class, //
+		NewAndImportDeckTest.class, //
 })
 public class SwtBotMagicTests {
 	{

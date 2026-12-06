@@ -50,7 +50,8 @@ public class RenameDeck extends AbstractSwtBotTest {
 		SWTBotTreeItem decks = tree.getTreeItem("My Cards").getNode("Decks");
 		decks.expand();
 		decks.getNode("bbb (Active)").select();
-		KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.F2);
+		// F2 is a real OS key event (needs the keyboard focus): run the rename command it triggers
+		runCommandAsync("org.eclipse.ui.edit.rename");
 		SWTBotShell sshell = bot.shell("Rename");
 		sshell.activate();
 		bot.text().setText("ccc");

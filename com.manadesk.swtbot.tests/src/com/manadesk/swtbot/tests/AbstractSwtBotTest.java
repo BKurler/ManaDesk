@@ -113,6 +113,26 @@ public abstract class AbstractSwtBotTest {
 		});
 	}
 
+	/**
+	 * Same as {@link #runCommand(String)} for a command that opens a modal dialog: it is started
+	 * asynchronously, so the test can go on and find the dialog.
+	 */
+	protected static void runCommandAsync(final String commandId) {
+		trace("runCommandAsync " + commandId);
+		Display.getDefault().asyncExec(new Runnable() {
+			@Override
+			public void run() {
+				try {
+					org.eclipse.ui.handlers.IHandlerService hs = org.eclipse.ui.PlatformUI.getWorkbench()
+							.getService(org.eclipse.ui.handlers.IHandlerService.class);
+					hs.executeCommand(commandId, null);
+				} catch (Exception e) {
+					trace("command " + commandId + " failed: " + e);
+				}
+			}
+		});
+	}
+
 	/** Closes any dialog left open by a previous test (for example an "Error" message), as it would block this one. */
 	protected void closeStrayDialogs() {
 		for (SWTBotShell sh : bot.shells()) {
