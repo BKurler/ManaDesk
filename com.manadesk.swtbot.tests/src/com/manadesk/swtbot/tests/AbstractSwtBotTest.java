@@ -24,6 +24,7 @@ import org.eclipse.swtbot.swt.finder.results.Result;
 import org.eclipse.swtbot.swt.finder.results.VoidResult;
 import org.eclipse.swtbot.swt.finder.utils.internal.Assert;
 import org.eclipse.swtbot.swt.finder.waits.DefaultCondition;
+import org.eclipse.swtbot.swt.finder.widgets.SWTBotButton;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotCheckBox;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotMenu;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotShell;
@@ -211,6 +212,45 @@ public abstract class AbstractSwtBotTest {
 				return text;
 		}
 		return null;
+	}
+
+	/**
+	 * Presses Finish and waits for the wizard to close. A click on Finish is now and then lost (the page was
+	 * still being laid out): when the wizard is still open after 3 s, nothing is running (Finish is enabled) and
+	 * no dialog has opened, Finish is pressed again. A "Question" dialog (the import could not resolve cards,
+	 * ...) fails the test at once with its text.
+	 */
+	protected void finishWizard(SWTBotShell wizard, int timeoutMs) {
+		long end = System.currentTimeMillis() + timeoutMs;
+		long lastClick = 0;
+		while (wizard.isOpen() && System.currentTimeMillis() < end) {
+			for (final SWTBotShell sh : bot.shells()) {
+				if (sh.isOpen() && "Question".equals(sh.getText())) {
+					String text = UIThreadRunnable.syncExec(new Result<String>() {
+						@Override
+						public String run() {
+							StringBuilder sb = new StringBuilder();
+							collectLabels(sh.widget, sb);
+							return sb.toString();
+						}
+					});
+					throw new AssertionError("the wizard asked a question instead of finishing: " + text);
+				}
+			}
+			if (System.currentTimeMillis() - lastClick > 3000) {
+				SWTBotButton finish = wizard.bot().button("Finish");
+				if (finish.isEnabled()) {
+					if (lastClick != 0)
+						System.err.println("[swtbot] Finish pressed again: the wizard '" + wizard.getText()
+								+ "' did not close after the first click");
+					finish.click();
+					lastClick = System.currentTimeMillis();
+				}
+			}
+			bot.sleep(200);
+		}
+		if (wizard.isOpen())
+			throw new AssertionError("the shell '" + wizard.getText() + "' did not close in " + timeoutMs + " ms");
 	}
 
 	/**
@@ -554,8 +594,7 @@ public abstract class AbstractSwtBotTest {
 		sshell.bot().radio("Import from Clipboard").click();
 		chooseImportFormat(sshell);
 		sshell.bot().button("Next >").click();
-		sshell.bot().button("Finish").click();
-		bot.waitUntil(Conditions.shellCloses(sshell), 10000);
+		finishWizard(sshell, 10000);
 	}
 
 	/** Creates a deck named deckName from a file (New Deck > Import from File). */
@@ -578,8 +617,7 @@ public abstract class AbstractSwtBotTest {
 		bot.sleep(100);
 		chooseImportFormat(sshell);
 		sshell.bot().button("Next >").click();
-		sshell.bot().button("Finish").click();
-		bot.waitUntil(Conditions.shellCloses(sshell), 10000);
+		finishWizard(sshell, 10000);
 	}
 
 	public SWTBotTreeItem getFirstRowInViewTree(SWTBotView view) {

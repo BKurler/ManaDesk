@@ -125,8 +125,7 @@ public class NewAndImportDeckTest extends AbstractSwtBotTest {
 		wizard.bot().radio("Clipboard").click();
 		chooseImportFormat(wizard);
 		wizard.bot().button("Next >").click();
-		wizard.bot().button("Finish").click();
-		waitWizardClosed(wizard, 10000);
+		finishWizard(wizard, 10000);
 
 		assertEquals("every card of the list is in the deck", DECK_TOTAL, totalCount(findDeck("importTarget")));
 	}
