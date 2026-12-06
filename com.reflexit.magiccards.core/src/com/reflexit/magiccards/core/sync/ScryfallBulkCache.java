@@ -134,6 +134,15 @@ public final class ScryfallBulkCache {
 		return useLocalOnce && hasLocalBulk();
 	}
 
+	/**
+	 * The Scryfall {@code updated_at} of the local bulk file (what the pre-download or the last update
+	 * stamped it with); {@code null} when there is no local file or it carries no marker. The card
+	 * database remembers it after a rebuild, to know which file it was built from.
+	 */
+	public static String localUpdatedAt() {
+		return hasLocalBulk() ? readMarker(bulkMetaFile()) : null;
+	}
+
 	/** {@code true} once a Default Cards bulk file has been downloaded (or imported). */
 	public static boolean hasLocalBulk() {
 		File f = bulkFile();
