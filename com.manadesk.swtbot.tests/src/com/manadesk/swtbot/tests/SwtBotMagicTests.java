@@ -30,6 +30,8 @@ import com.reflexit.magiccards.ui.MagicUIActivator;
 		GalleryTest.class, //
 		NewAndImportDeckTest.class, //
 		NavigatorWizardsTest.class, //
+		DeckTabsTest.class, //
+		PreferencePagesTest.class, //
 })
 public class SwtBotMagicTests {
 	{

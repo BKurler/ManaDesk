@@ -273,6 +273,18 @@ public abstract class AbstractSwtBotTest {
 		if (editions.getEditionByName("Alara Reborn") == null)
 			editions.addEdition("Alara Reborn", "ARB");
 		IDbCardStore<IMagicCard> db = DataManager.getInstance().getMagicDBStore();
+		// the test workspace persists: cards left by a run that was stopped before its cleanup would
+		// be there twice (same id, same name) and make every import ambiguous
+		java.util.List<IMagicCard> stale = new java.util.ArrayList<IMagicCard>();
+		for (IMagicCard c : db)
+			if (c instanceof MagicCard && ((MagicCard) c).getCardId() != null
+					&& ((MagicCard) c).getCardId().startsWith("swtbot-"))
+				stale.add(c);
+		if (!stale.isEmpty()) {
+			trace("removing " + stale.size() + " seeded cards left by an earlier run");
+			for (IMagicCard c : stale)
+				db.remove(c);
+		}
 		for (int i = 0; i < SEED.length; i++) {
 			MagicCard c = new MagicCard();
 			c.setCardId("swtbot-" + i);
