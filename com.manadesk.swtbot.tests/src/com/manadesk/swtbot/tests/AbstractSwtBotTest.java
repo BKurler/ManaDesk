@@ -49,6 +49,7 @@ import com.reflexit.magiccards.core.model.nav.CardCollection;
 import com.reflexit.magiccards.core.sync.WebUtils;
 import com.reflexit.magiccards.ui.preferences.MagicDbViewPreferencePage;
 import com.reflexit.magiccards.ui.views.MagicDbView;
+import com.reflexit.magiccards.ui.views.nav.CardsNavigatorView;
 import com.reflexit.magiccards.ui.preferences.PreferenceInitializer;
 import com.reflexit.magiccards.ui.views.lib.DeckView;
 
@@ -88,6 +89,55 @@ public abstract class AbstractSwtBotTest {
 		if (col < 0)
 			throw new WidgetNotFoundException("No column '" + header + "' in " + table.columns());
 		return table.cell(row, col);
+	}
+
+	// ---- Cards Navigator helpers (the wizards and dialogs of the new decks / collections live in its menus) ----
+
+	/** The node My Cards > path[0] > path[1]... of the Cards Navigator, expanded. */
+	protected SWTBotTreeItem navigatorNode(String... path) {
+		SWTBotView navView = bot.viewById(CardsNavigatorView.ID);
+		navView.setFocus();
+		SWTBotTreeItem node = navView.bot().tree().getTreeItem("My Cards");
+		node.expand();
+		for (String name : path) {
+			node = navigatorChild(node, name);
+			node.expand();
+		}
+		return node;
+	}
+
+	/** The child of a navigator node whose label starts with prefix (a deck may be labelled " (Active)"). */
+	protected static SWTBotTreeItem navigatorChild(SWTBotTreeItem parent, String prefix) {
+		for (String name : parent.getNodes())
+			if (name.startsWith(prefix))
+				return parent.getNode(name);
+		throw new WidgetNotFoundException("No node starting with '" + prefix + "' in " + parent.getNodes());
+	}
+
+	/** Selects the node, picks the entry of its context menu and returns the dialog it opens. */
+	protected SWTBotShell openFromNavigatorMenu(SWTBotTreeItem node, String menuLabel, String shellTitle) {
+		node.select();
+		node.contextMenu(menuLabel).click();
+		SWTBotShell shell = bot.shell(shellTitle);
+		shell.activate();
+		return shell;
+	}
+
+	/** The Text widget that follows the given control (a label, a radio) in its parent. */
+	protected SWTBotText textAfter(final Control anchor) {
+		Text text = UIThreadRunnable.syncExec(new Result<Text>() {
+			@Override
+			public Text run() {
+				Control[] kids = anchor.getParent().getChildren();
+				for (int i = 0; i < kids.length - 1; i++)
+					if (kids[i] == anchor && kids[i + 1] instanceof Text)
+						return (Text) kids[i + 1];
+				return null;
+			}
+		});
+		if (text == null)
+			throw new WidgetNotFoundException("No text field after " + anchor);
+		return new SWTBotText(text);
 	}
 
 	/** Command ids the tests run directly (the OS key events of a real keystroke depend on window focus). */
