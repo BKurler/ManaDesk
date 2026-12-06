@@ -2,5 +2,5 @@
 CVS
 
 # build output
-releases/
+/releases/
 .tycho-consumer-pom.xml
