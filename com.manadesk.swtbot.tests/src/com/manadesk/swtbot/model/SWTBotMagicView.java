@@ -27,8 +27,32 @@ public class SWTBotMagicView extends SWTBotView {
 		super(partReference, bot);
 	}
 
+	/** True when the view has a tab folder with a "Cards" tab (a deck or a collection; the card database has none). */
+	private boolean hasCardsTab() {
+		return org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable.syncExec(
+				new org.eclipse.swtbot.swt.finder.results.Result<Boolean>() {
+					@Override
+					public Boolean run() {
+						return findCardsTab(getWidget());
+					}
+				});
+	}
+
+	private static boolean findCardsTab(org.eclipse.swt.widgets.Widget control) {
+		if (control instanceof org.eclipse.swt.custom.CTabFolder)
+			for (org.eclipse.swt.custom.CTabItem item : ((org.eclipse.swt.custom.CTabFolder) control).getItems())
+				if ("Cards".equals(item.getText()))
+					return true;
+		if (control instanceof org.eclipse.swt.widgets.Composite)
+			for (org.eclipse.swt.widgets.Control child : ((org.eclipse.swt.widgets.Composite) control).getChildren())
+				if (findCardsTab(child))
+					return true;
+		return false;
+	}
+
 	public void switchPresentation(Presentation pres) {
-		bot().cTabItem("Cards").activate();
+		if (hasCardsTab())
+			bot().cTabItem("Cards").activate();
 		setFocus();
 		clickToolbarDropDownButtonMenu("View As", pres.getLabel());
 	}

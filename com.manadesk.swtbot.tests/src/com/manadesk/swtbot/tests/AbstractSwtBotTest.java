@@ -141,6 +141,25 @@ public abstract class AbstractSwtBotTest {
 		return new SWTBotText(text);
 	}
 
+	/** The set of every seeded card. */
+	protected static final String SEED_SET = "Alara Reborn";
+
+	/**
+	 * A deck list with the set on each line: "2 Forest" becomes "2 Forest (Alara Reborn)". With the set, the
+	 * importer finds the card by name and set; a bare name has to be matched by name alone, which the import's
+	 * last step cannot do for a card with no set (it asks "cannot resolve N cards"). Most real deck lists name
+	 * the set anyway, and these tests are about the wizards, not about that fallback.
+	 */
+	protected static String withSet(String deckText) {
+		StringBuilder sb = new StringBuilder();
+		for (String line : deckText.split("\r?\n")) {
+			if (line.trim().isEmpty())
+				continue;
+			sb.append(line.trim()).append(" (").append(SEED_SET).append(")").append("\n");
+		}
+		return sb.toString();
+	}
+
 	/** Command ids the tests run directly (the OS key events of a real keystroke depend on window focus). */
 	protected static final String CMD_INCREASE_COUNT = "com.reflexit.magiccards.ui.commands.increaseCount";
 

@@ -144,7 +144,7 @@ public class NavigatorWizardsTest extends AbstractSwtBotTest {
 	/** Export a deck to a CSV file: the file holds the deck's cards. */
 	@Test
 	public void testExportDeckToCsv() throws IOException {
-		syncExec(() -> CopySupport.runCopy(DECK_TEXT));
+		syncExec(() -> CopySupport.runCopy(withSet(DECK_TEXT)));
 		importDeckFromClipboard("exportSrc");
 		File out = new File(System.getProperty("java.io.tmpdir"), "manadesk-swtbot-export-" + System.nanoTime() + ".csv");
 		files.add(out);

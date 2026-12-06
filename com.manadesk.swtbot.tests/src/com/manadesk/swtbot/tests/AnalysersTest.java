@@ -69,7 +69,7 @@ public class AnalysersTest extends AbstractSwtBotTest {
 		}
 		imported = true;
 		removeAllDecks();
-		syncExec(() -> CopySupport.runCopy(getImportData()));
+		syncExec(() -> CopySupport.runCopy(withSet(getImportData())));
 		importDeckFromClipboard("imported");
 		SWTBotMagicView deckView = bot.deck("imported");
 		deckView.switchPresentation(Presentation.TREE);

@@ -52,7 +52,7 @@ public class ImportDeckTest extends AbstractSwtBotTest {
 
 	@Test
 	public void testImportFromClipboard() {
-		syncExec(() -> CopySupport.runCopy(getImportData()));
+		syncExec(() -> CopySupport.runCopy(withSet(getImportData())));
 		importDeckFromClipboard("imported");
 		SWTBotMagicView deckView = bot.deck("imported");
 		deckView.switchPresentation(Presentation.TREE);
@@ -62,7 +62,7 @@ public class ImportDeckTest extends AbstractSwtBotTest {
 	@Test
 	public void testImportFromFile() throws IOException {
 		File newFile = folder.newFile("im1.txt");
-		FileUtils.saveString(getImportData(), newFile);
+		FileUtils.saveString(withSet(getImportData()), newFile);
 		importDeckFromFile("im1", newFile.getPath());
 		SWTBotMagicView deckView = bot.deck("im1");
 		deckView.switchPresentation(Presentation.TREE);

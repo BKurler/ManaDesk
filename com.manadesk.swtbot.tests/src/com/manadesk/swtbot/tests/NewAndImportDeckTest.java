@@ -107,7 +107,7 @@ public class NewAndImportDeckTest extends AbstractSwtBotTest {
 		}
 		createDeck("importTarget"); // an empty virtual deck
 		assertEquals(0, totalCount(findDeck("importTarget")));
-		syncExec(() -> CopySupport.runCopy(DECK_TEXT));
+		syncExec(() -> CopySupport.runCopy(withSet(DECK_TEXT)));
 
 		SWTBotView navView = bot.viewById(CardsNavigatorView.ID);
 		navView.setFocus();

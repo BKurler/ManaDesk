@@ -46,7 +46,7 @@ public class EditCardAndExportTypesTest extends AbstractSwtBotTest {
 	@Before
 	public void importDeck() {
 		removeAllDecks();
-		syncExec(() -> CopySupport.runCopy(DECK_TEXT));
+		syncExec(() -> CopySupport.runCopy(withSet(DECK_TEXT)));
 		importDeckFromClipboard("editDeck");
 	}
 
