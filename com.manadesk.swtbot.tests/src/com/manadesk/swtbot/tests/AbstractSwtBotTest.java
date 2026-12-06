@@ -66,6 +66,7 @@ public abstract class AbstractSwtBotTest {
 
 	@Before
 	public void setUp() {
+		closeStrayDialogs(); // a dialog left by the previous test would block even the workbench reset
 		bot.resetPrefs();
 		closeStrayDialogs();
 		reloadDbView();
@@ -183,18 +184,77 @@ public abstract class AbstractSwtBotTest {
 		});
 	}
 
-	/** Closes any dialog left open by a previous test (for example an "Error" message), as it would block this one. */
-	protected void closeStrayDialogs() {
-		for (SWTBotShell sh : bot.shells()) {
-			String text = sh.getText();
-			if (sh.isOpen() && (text.equals("Error") || text.equals("Warning") || text.equals("Information"))) {
-				trace("closing stray dialog: " + text);
-				try {
-					sh.bot().button("OK").click();
-				} catch (RuntimeException e) {
-					sh.close();
+	/** The title of an "Error" / "Problem Occurred" dialog that is open, or null when there is none. */
+	protected String errorDialogOpen() {
+		for (SWTBotShell shell : bot.shells()) {
+			String text = shell.getText();
+			if (shell.isOpen() && ("Error".equals(text) || text.startsWith("Problem Occurred")))
+				return text;
+		}
+		return null;
+	}
+
+	/**
+	 * Waits for a wizard to close after Finish. If a "Question" dialog (the import could not resolve some
+	 * cards, ...) opens first, the test fails with its text: the wizard would otherwise just never close.
+	 */
+	protected void waitWizardClosed(SWTBotShell wizard, int timeoutMs) {
+		long end = System.currentTimeMillis() + timeoutMs;
+		while (wizard.isOpen() && System.currentTimeMillis() < end) {
+			for (final SWTBotShell sh : bot.shells()) {
+				if (sh.isOpen() && "Question".equals(sh.getText())) {
+					String text = UIThreadRunnable.syncExec(new Result<String>() {
+						@Override
+						public String run() {
+							StringBuilder sb = new StringBuilder();
+							collectLabels(sh.widget, sb);
+							return sb.toString();
+						}
+					});
+					throw new AssertionError("the wizard asked a question instead of finishing: " + text);
 				}
 			}
+			bot.sleep(200);
+		}
+		if (wizard.isOpen())
+			throw new AssertionError("the shell '" + wizard.getText() + "' did not close in " + timeoutMs + " ms");
+	}
+
+	private static void collectLabels(org.eclipse.swt.widgets.Control control, StringBuilder sb) {
+		if (control instanceof org.eclipse.swt.widgets.Label)
+			sb.append(((org.eclipse.swt.widgets.Label) control).getText()).append(" | ");
+		if (control instanceof org.eclipse.swt.widgets.Composite)
+			for (org.eclipse.swt.widgets.Control child : ((org.eclipse.swt.widgets.Composite) control).getChildren())
+				collectLabels(child, sb);
+	}
+
+	/**
+	 * Closes every dialog or wizard left open by a previous test (an error message, a question, a wizard stuck in
+	 * its import), starting with the one in front: it would block this test, and every one after it.
+	 */
+	protected void closeStrayDialogs() {
+		for (int pass = 0; pass < 8; pass++) {
+			org.eclipse.swt.widgets.Shell open = UIThreadRunnable.syncExec(new Result<org.eclipse.swt.widgets.Shell>() {
+				@Override
+				public org.eclipse.swt.widgets.Shell run() {
+					Display display = Display.getDefault();
+					org.eclipse.swt.widgets.Shell active = display.getActiveShell();
+					if (active != null && !active.isDisposed() && active.isVisible() && active.getParent() != null)
+						return active;
+					// a dialog has a parent shell, the workbench window does not
+					for (org.eclipse.swt.widgets.Shell s : display.getShells())
+						if (!s.isDisposed() && s.isVisible() && s.getParent() != null)
+							return s;
+					return null;
+				}
+			});
+			if (open == null)
+				return;
+			SWTBotShell stray = new SWTBotShell(open);
+			trace("closing stray dialog: " + stray.getText());
+			System.err.println("[swtbot] closing a dialog left open by the previous test: '" + stray.getText() + "'");
+			stray.close();
+			bot.sleep(300);
 		}
 	}
 

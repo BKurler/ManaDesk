@@ -97,6 +97,14 @@ public class NewAndImportDeckTest extends AbstractSwtBotTest {
 	/** Right-click a deck in the navigator, Import into..., from the clipboard. */
 	@Test
 	public void testImportIntoExistingDeck() {
+		// the import looks the cards up by name in the card database: each of them must be there exactly once
+		for (String name : new String[] { "Grixis Sojourners", "Jund Hackblade", "Swamp", "Forest" }) {
+			int found = 0;
+			for (IMagicCard card : DataManager.getInstance().getMagicDBStore())
+				if (name.equals(card.getName()))
+					found++;
+			assertEquals("'" + name + "' is in the card database once", 1, found);
+		}
 		createDeck("importTarget"); // an empty virtual deck
 		assertEquals(0, totalCount(findDeck("importTarget")));
 		syncExec(() -> CopySupport.runCopy(DECK_TEXT));
@@ -118,7 +126,7 @@ public class NewAndImportDeckTest extends AbstractSwtBotTest {
 		chooseImportFormat(wizard);
 		wizard.bot().button("Next >").click();
 		wizard.bot().button("Finish").click();
-		bot.waitUntil(Conditions.shellCloses(wizard), 10000);
+		waitWizardClosed(wizard, 10000);
 
 		assertEquals("every card of the list is in the deck", DECK_TOTAL, totalCount(findDeck("importTarget")));
 	}
