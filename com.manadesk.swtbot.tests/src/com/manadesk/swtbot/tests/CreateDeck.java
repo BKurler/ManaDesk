@@ -66,7 +66,7 @@ public class CreateDeck extends AbstractSwtBotTest {
 		createDeck("deckDnd");
 		// drag a drop card in the new deck
 		SWTBotTableItem dbRow = selectFirstRowInDb();
-		String name = dbRow.getText(0);
+		String name = itemText(dbRow, "Name");
 		// add card using DND
 		bot.sleep(1000);
 		UIThreadRunnable.syncExec(() -> {
@@ -94,11 +94,11 @@ public class CreateDeck extends AbstractSwtBotTest {
 		createDeck("deckPlus");
 		// drag a drop card in the new deck
 		SWTBotTableItem row = selectFirstRowInDb();
-		String name = row.getText(0);
+		String name = itemText(row, "Name");
 		// add card using + shortcut (well = actually)
-		KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.toKeys(0, '='));
+		runCommand(CMD_INCREASE_COUNT);
 		bot.sleep(500);
-		assertEquals(name, selectFirstRowInView(deckView).cell(0));
+		assertEquals(name, treeCell(selectFirstRowInView(deckView), "Name"));
 	}
 
 	@Test
@@ -107,30 +107,24 @@ public class CreateDeck extends AbstractSwtBotTest {
 		deckView.switchPresentation(Presentation.GALLERY);
 		// drag a drop card in the new deck
 		SWTBotTableItem row = selectFirstRowInDb();
-		String name = row.getText(0);
+		String name = itemText(row, "Name");
 		// add card using + shortcut (well = actually)
-		KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.toKeys(0, '='));
+		runCommand(CMD_INCREASE_COUNT);
 		bot.sleep(500);
-		selectFirstRowInView(deckView).cell(0);
+		treeCell(selectFirstRowInView(deckView), "Name");
 	}
 
 	@Test
 	public void testCutAndPaste() throws Exception {
 		createDeck("deckPaste");
 		// drag a drop card in the new deck
-		String name = selectFirstRowInDb().getText(0);
+		String name = itemText(selectFirstRowInDb(), "Name");
 		// add card using cut & paste
-		if (Platform.getOS().toLowerCase().contains("mac")) {
-			KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.toKeys(SWT.COMMAND, 'c'));
-			bot.sleep(500);
-			deckView.setFocus();
-			KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.toKeys(SWT.COMMAND, 'v'));
-		} else {
-			KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.toKeys(SWT.CTRL, 'c'));
-			bot.sleep(500);
-			deckView.setFocus();
-			KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.toKeys(SWT.CTRL, 'v'));
-		}
-		assertEquals(name, selectFirstRowInView(deckView).cell(0));
+		bot.menu("Edit").menu("Copy").click();
+		bot.sleep(500);
+		deckView.setFocus();
+		bot.menu("Edit").menu("Paste").click();
+		bot.sleep(500);
+		assertEquals(name, treeCell(selectFirstRowInView(deckView), "Name"));
 	}
 }

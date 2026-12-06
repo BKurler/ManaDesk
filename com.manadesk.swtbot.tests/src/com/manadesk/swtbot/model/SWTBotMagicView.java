@@ -35,10 +35,39 @@ public class SWTBotMagicView extends SWTBotView {
 
 	public void clickToolbarDropDownButtonMenu(String buttolTip, String label) {
 		SWTBotToolbarDropDownButton groupBy = toolbarDropDownButton(buttolTip);
-		final SWTBotMenu menuItem = groupBy.menuItem(label);
+		final SWTBotMenu menuItem;
+		try {
+			menuItem = groupBy.menuItem(label);
+		} catch (RuntimeException e) {
+			// show what the drop-down really contains
+			StringBuilder sb = new StringBuilder();
+			try {
+				for (SWTBotMenu m : groupBy.menuItems(new AnyMenuItem()))
+					sb.append('"').append(m.getText()).append("\" ");
+			} catch (RuntimeException e2) {
+				sb.append("(cannot list: ").append(e2).append(')');
+			}
+			System.out.println("[swtbot] '" + buttolTip + "' enabled=" + groupBy.isEnabled() + ", no item '" + label
+					+ "'; items = " + sb);
+			throw e;
+		}
 		menuItem.setFocus();
+		// clicking the item closes the drop-down: no ESC key press (SWTBot's keyboard needs a layout
+		// file for the OS language, which does not exist for every locale)
 		menuItem.click();
-		groupBy.pressShortcut(esckey);
+	}
+
+	/** Matches every menu item (to list them all). */
+	private static class AnyMenuItem extends org.eclipse.swtbot.swt.finder.matchers.AbstractMatcher<org.eclipse.swt.widgets.MenuItem> {
+		@Override
+		protected boolean doMatch(Object item) {
+			return true;
+		}
+
+		@Override
+		public void describeTo(org.hamcrest.Description description) {
+			description.appendText("any menu item");
+		}
 	}
 
 	public void syncExec(final Runnable runnable) {

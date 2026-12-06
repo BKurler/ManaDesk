@@ -45,7 +45,7 @@ public class ImportDeckTest extends AbstractSwtBotTest {
 		test.deck();
 		String res = "";
 		for (String string : test.deck.keySet()) {
-			res += string + " x" + test.deck.get(string) + "\n";
+			res += test.deck.get(string) + " " + string + "\n";
 		}
 		return res;
 	}
@@ -53,39 +53,19 @@ public class ImportDeckTest extends AbstractSwtBotTest {
 	@Test
 	public void testImportFromClipboard() {
 		syncExec(() -> CopySupport.runCopy(getImportData()));
-		bot.menu("File").menu("Import...").click();
-		SWTBotShell sshell = bot.shell("Import");
-		sshell.activate();
-		bot.text().setText("Import Dec");
-		bot.sleep(300);
-		bot.tree().getTreeItem("Other").getNode("Import Deck or Collection").select();
-		bot.button("Next >").click();
-		bot.radio("Clipboard").click();
-		bot.button("Next >").click();
-		bot.button("Finish").click();
+		importDeckFromClipboard("imported");
 		SWTBotMagicView deckView = bot.deck("imported");
 		deckView.switchPresentation(Presentation.TREE);
-		assertEquals("Grixis Sojourners", getFirstRowInViewTree(deckView).cell(0));
+		assertEquals("Grixis Sojourners", treeCell(getFirstRowInViewTree(deckView), "Name"));
 	}
 
 	@Test
 	public void testImportFromFile() throws IOException {
 		File newFile = folder.newFile("im1.txt");
 		FileUtils.saveString(getImportData(), newFile);
-		bot.menu("File").menu("Import...").click();
-		SWTBotShell sshell = bot.shell("Import");
-		sshell.activate();
-		bot.text().setText("Import Dec");
-		bot.sleep(300);
-		bot.tree().getTreeItem("Other").getNode("Import Deck or Collection").select();
-		bot.button("Next >").click();
-		bot.radio("File").click();
-		bot.text(1).setText(newFile.getPath());
-		bot.sleep(100);
-		bot.button("Next >").click();
-		bot.button("Finish").click();
+		importDeckFromFile("im1", newFile.getPath());
 		SWTBotMagicView deckView = bot.deck("im1");
 		deckView.switchPresentation(Presentation.TREE);
-		assertEquals("Grixis Sojourners", getFirstRowInViewTree(deckView).cell(0));
+		assertEquals("Grixis Sojourners", treeCell(getFirstRowInViewTree(deckView), "Name"));
 	}
 }

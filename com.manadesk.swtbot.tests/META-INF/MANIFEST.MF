@@ -11,4 +11,5 @@ Require-Bundle: org.eclipse.swtbot.go,
  com.reflexit.magiccards.ui,
  com.reflexit.magiccards.core,
  com.reflexit.magiccards_rcp,
+ org.eclipse.ui,
  org.slf4j.api
