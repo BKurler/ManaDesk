@@ -7,6 +7,7 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swtbot.eclipse.finder.widgets.SWTBotView;
 import org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable;
 import org.eclipse.swtbot.swt.finder.junit.SWTBotJunit4ClassRunner;
+import org.eclipse.swtbot.swt.finder.exceptions.AssertionFailedException;
 import org.eclipse.swtbot.swt.finder.keyboard.KeyboardFactory;
 import org.eclipse.swtbot.swt.finder.keyboard.Keystrokes;
 import org.eclipse.swtbot.swt.finder.utils.SWTBotPreferences;
@@ -122,19 +123,35 @@ public class CreateDeck extends AbstractSwtBotTest {
 		// add card using copy & paste: ManaDesk has no Edit menu, a user presses Ctrl+C / Ctrl+V (Cmd on a
 		// Mac). These are real key events: the test window must keep the keyboard focus while it runs
 		int modifier = Platform.getOS().toLowerCase().contains("mac") ? SWT.COMMAND : SWT.CTRL;
-		// a real key event can be lost when the window has not the keyboard focus yet: retry while the deck is empty
-		for (int attempt = 0; attempt < 3; attempt++) {
-			selectFirstRowInDb();
-			KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.toKeys(modifier, 'c'));
-			bot.sleep(500);
-			deckView.setFocus();
-			KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.toKeys(modifier, 'v'));
+		// a real key event can be lost (or refused by the operating system: "Could not post keyevent") when the
+		// window has not the keyboard focus yet: bring it to the front and retry while the deck is empty
+		String lastProblem = null;
+		for (int attempt = 0; attempt < 3 && deckView.bot().tree().rowCount() == 0; attempt++) {
+			try {
+				bot.activeShell().activate();
+				selectFirstRowInDb();
+				pressShortcut(modifier, 'c');
+				bot.sleep(500);
+				deckView.setFocus();
+				pressShortcut(modifier, 'v');
+			} catch (RuntimeException e) {
+				StackTraceElement[] st = e.getStackTrace();
+				lastProblem = e + " at " + (st.length > 0 ? st[0] : "?") + " <- " + (st.length > 1 ? st[1] : "?")
+						+ " <- " + (st.length > 2 ? st[2] : "?");
+				trace("attempt " + (attempt + 1) + ": " + lastProblem);
+				bot.sleep(1500);
+				continue;
+			}
 			for (int i = 0; i < 10 && deckView.bot().tree().rowCount() == 0; i++)
 				bot.sleep(300);
-			if (deckView.bot().tree().rowCount() > 0)
-				break;
-			trace("Ctrl+C / Ctrl+V did not add the card, attempt " + (attempt + 1));
+			if (deckView.bot().tree().rowCount() == 0)
+				trace("Ctrl+C / Ctrl+V did not add the card, attempt " + (attempt + 1));
 		}
+		if (deckView.bot().tree().rowCount() == 0)
+			throw new AssertionError("Ctrl+C / Ctrl+V did not put the card in the deck" + (lastProblem != null
+					? " (the key events were refused: " + lastProblem + "); the test window must be in the foreground,"
+							+ " with the screen unlocked"
+					: ""));
 		assertEquals(name, treeCell(selectFirstRowInView(deckView), "Name"));
 	}
 }

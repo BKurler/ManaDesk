@@ -40,6 +40,8 @@ import com.reflexit.magiccards.ui.MagicUIActivator;
 		MoveCopySplitTest.class, //
 		QuickFilterAndFindTest.class, //
 		CardFollowingViewsTest.class, //
+		RcpMenusTest.class, //
+		MonetizationTest.class, //
 })
 public class SwtBotMagicTests {
 	{

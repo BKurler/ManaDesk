@@ -682,4 +682,138 @@ public abstract class AbstractSwtBotTest {
 		row.setFocus();
 		return row;
 	}
+
+	/**
+	 * The open dialog (a shell with a parent) that holds a button with this label, waiting up to timeoutMs for it.
+	 * Used when the title of the dialog is not known by the test, or can change (the Support dialog title comes
+	 * from the hosted configuration).
+	 */
+	protected SWTBotShell waitForDialogWithButton(String buttonLabel, int timeoutMs) {
+		long end = System.currentTimeMillis() + timeoutMs;
+		while (System.currentTimeMillis() < end) {
+			for (SWTBotShell shell : bot.shells()) {
+				boolean dialog = UIThreadRunnable.syncExec(new Result<Boolean>() {
+					@Override
+					public Boolean run() {
+						return !shell.widget.isDisposed() && shell.widget.getParent() != null;
+					}
+				});
+				if (!dialog || !shell.isOpen())
+					continue;
+				try {
+					shell.bot().button(buttonLabel);
+					return shell;
+				} catch (WidgetNotFoundException e) {
+					// not this one
+				}
+			}
+			bot.sleep(200);
+		}
+		throw new AssertionError("no dialog with a '" + buttonLabel + "' button opened within " + timeoutMs + " ms");
+	}
+
+	/** A menu text without mnemonic, accelerator and the trailing ellipsis (three dots or the ellipsis character). */
+	private static String plainMenuText(String text) {
+		String t = text.replace("&", "");
+		int tab = t.indexOf('\t');
+		if (tab >= 0)
+			t = t.substring(0, tab);
+		t = t.replace("\u2026", "...").trim();
+		if (t.endsWith("..."))
+			t = t.substring(0, t.length() - 3).trim();
+		return t.replace('\u2019', '\'').toLowerCase();
+	}
+
+	/**
+	 * The item at the end of a menu path (Help &gt; What's New..., Window &gt; Show View &gt; Buyer), each label
+	 * matched whatever its mnemonic and ellipsis (the platform adds "..." to some labels). Walks the menu bar of
+	 * every open window and opens each menu on the way (many are filled when they open). A failure
+	 * ({@link WidgetNotFoundException}) lists the items of the menu where the path stopped.
+	 */
+	protected SWTBotMenu menuItem(final String top, final String... path) {
+		final StringBuilder dump = new StringBuilder();
+		final org.eclipse.swt.widgets.MenuItem[] found = new org.eclipse.swt.widgets.MenuItem[1];
+		UIThreadRunnable.syncExec(new VoidResult() {
+			@Override
+			public void run() {
+				for (org.eclipse.swt.widgets.Shell shell : Display.getDefault().getShells()) {
+					Menu bar = shell.isDisposed() || !shell.isVisible() ? null : shell.getMenuBar();
+					if (bar == null)
+						continue;
+					dump.append("\n  [").append(shell.getText()).append("] ");
+					Menu menu = bar;
+					String[] labels = new String[path.length + 1];
+					labels[0] = top;
+					System.arraycopy(path, 0, labels, 1, path.length);
+					org.eclipse.swt.widgets.MenuItem item = null;
+					for (int level = 0; level < labels.length; level++) {
+						item = null;
+						dump.append("[");
+						for (org.eclipse.swt.widgets.MenuItem candidate : menu.getItems()) {
+							dump.append(candidate.getText()).append(" | ");
+							if (item == null && plainMenuText(labels[level]).equals(plainMenuText(candidate.getText())))
+								item = candidate;
+						}
+						dump.append("] ");
+						if (item == null || level == labels.length - 1)
+							break;
+						menu = item.getMenu();
+						if (menu == null) {
+							item = null;
+							break;
+						}
+						menu.notifyListeners(org.eclipse.swt.SWT.Show, new org.eclipse.swt.widgets.Event());
+					}
+					if (item != null) {
+						found[0] = item;
+						return;
+					}
+				}
+			}
+		});
+		if (found[0] == null)
+			throw new WidgetNotFoundException("no menu item " + top + " > " + java.util.Arrays.toString(path)
+					+ ". The menus (by level): " + dump);
+		return new SWTBotMenu(found[0]);
+	}
+
+	/**
+	 * Presses modifier + key like a user. First as a real operating system key event (SWTBot's keyboard); when the
+	 * system refuses it ("Could not post keyevent": locked screen, remote session, another window holding the
+	 * foreground), the same key events are sent inside the application to the focused control, which the
+	 * workbench key bindings handle exactly as they handle a real key press.
+	 */
+	protected void pressShortcut(int modifier, char key) {
+		try {
+			org.eclipse.swtbot.swt.finder.keyboard.KeyboardFactory.getSWTKeyboard()
+					.pressShortcut(org.eclipse.swtbot.swt.finder.keyboard.Keystrokes.toKeys(modifier, key));
+			return;
+		} catch (RuntimeException e) {
+			trace("the system refused the key event (" + e.getMessage() + "): sending it inside the application");
+		}
+		UIThreadRunnable.syncExec(new VoidResult() {
+			@Override
+			public void run() {
+				Control focus = Display.getDefault().getFocusControl();
+				if (focus == null || focus.isDisposed())
+					return;
+				boolean control = (modifier & org.eclipse.swt.SWT.CTRL) != 0;
+				int modifierKey = control ? org.eclipse.swt.SWT.CTRL : org.eclipse.swt.SWT.COMMAND;
+				// a control key press has a control character on Windows and Linux (Ctrl+C = 0x03)
+				char character = control && Character.isLetter(key) ? (char) (Character.toLowerCase(key) - 'a' + 1) : key;
+				send(focus, org.eclipse.swt.SWT.KeyDown, modifierKey, (char) 0, 0);
+				send(focus, org.eclipse.swt.SWT.KeyDown, Character.toLowerCase(key), character, modifier);
+				send(focus, org.eclipse.swt.SWT.KeyUp, Character.toLowerCase(key), character, modifier);
+				send(focus, org.eclipse.swt.SWT.KeyUp, modifierKey, (char) 0, modifier);
+			}
+		});
+	}
+
+	private static void send(Control control, int type, int keyCode, char character, int stateMask) {
+		org.eclipse.swt.widgets.Event event = new org.eclipse.swt.widgets.Event();
+		event.keyCode = keyCode;
+		event.character = character;
+		event.stateMask = stateMask;
+		control.notifyListeners(type, event);
+	}
 }
