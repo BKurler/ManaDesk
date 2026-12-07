@@ -119,12 +119,22 @@ public class CreateDeck extends AbstractSwtBotTest {
 		createDeck("deckPaste");
 		// drag a drop card in the new deck
 		String name = itemText(selectFirstRowInDb(), "Name");
-		// add card using cut & paste
-		bot.menu("Edit").menu("Copy").click();
-		bot.sleep(500);
-		deckView.setFocus();
-		bot.menu("Edit").menu("Paste").click();
-		bot.sleep(500);
+		// add card using copy & paste: ManaDesk has no Edit menu, a user presses Ctrl+C / Ctrl+V (Cmd on a
+		// Mac). These are real key events: the test window must keep the keyboard focus while it runs
+		int modifier = Platform.getOS().toLowerCase().contains("mac") ? SWT.COMMAND : SWT.CTRL;
+		// a real key event can be lost when the window has not the keyboard focus yet: retry while the deck is empty
+		for (int attempt = 0; attempt < 3; attempt++) {
+			selectFirstRowInDb();
+			KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.toKeys(modifier, 'c'));
+			bot.sleep(500);
+			deckView.setFocus();
+			KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.toKeys(modifier, 'v'));
+			for (int i = 0; i < 10 && deckView.bot().tree().rowCount() == 0; i++)
+				bot.sleep(300);
+			if (deckView.bot().tree().rowCount() > 0)
+				break;
+			trace("Ctrl+C / Ctrl+V did not add the card, attempt " + (attempt + 1));
+		}
 		assertEquals(name, treeCell(selectFirstRowInView(deckView), "Name"));
 	}
 }
