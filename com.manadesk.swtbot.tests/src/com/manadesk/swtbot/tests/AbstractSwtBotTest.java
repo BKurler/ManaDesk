@@ -4,6 +4,7 @@
  *     Rémi Dutil (2026) - setWorkOffline(true) renamed
  *                         setSimulateWebDown(true).
  *     Rémi Dutil (2026) - renamed Magic Assistant references to ManaDesk
+ *     Rémi Dutil (2026) - clickAsync / openPreferencePage helpers
  */
 package com.manadesk.swtbot.tests;
 
@@ -544,6 +545,64 @@ public abstract class AbstractSwtBotTest {
 				runnable.run();
 			}
 		});
+	}
+
+	/** The exception that stopped the last parameterized runCommandAsync, or null. */
+	protected static volatile String lastCommandFailure;
+
+	/** {@link #runCommandAsync(String)} for a command with one parameter (e.g. the count of "Move to Active"). */
+	protected static void runCommandAsync(final String commandId, final String parameterId, final String value) {
+		lastCommandFailure = null;
+		trace("runCommandAsync " + commandId + " " + parameterId + "=" + value);
+		Display.getDefault().asyncExec(new Runnable() {
+			@Override
+			public void run() {
+				try {
+					org.eclipse.core.commands.Command command = org.eclipse.ui.PlatformUI.getWorkbench()
+							.getService(org.eclipse.ui.commands.ICommandService.class).getCommand(commandId);
+					// not generateCommand: it returns null for a value the command does not list (the count "0")
+					org.eclipse.core.commands.ParameterizedCommand pc = new org.eclipse.core.commands.ParameterizedCommand(
+							command, new org.eclipse.core.commands.Parameterization[] {
+									new org.eclipse.core.commands.Parameterization(command.getParameter(parameterId),
+											value) });
+					org.eclipse.ui.PlatformUI.getWorkbench().getService(org.eclipse.ui.handlers.IHandlerService.class)
+							.executeCommand(pc, null);
+				} catch (Exception e) {
+					trace("command " + commandId + " failed: " + e);
+					lastCommandFailure = String.valueOf(e);
+				}
+			}
+		});
+	}
+
+	/**
+	 * Presses a push button that opens a modal dialog without blocking the test thread (the dialog's event loop
+	 * runs inside the button's own selection event).
+	 */
+	protected void clickAsync(final SWTBotButton button) {
+		final Button widget = button.widget;
+		Display.getDefault().asyncExec(new Runnable() {
+			@Override
+			public void run() {
+				if (widget.isDisposed() || !widget.isEnabled())
+					return;
+				org.eclipse.swt.widgets.Event event = new org.eclipse.swt.widgets.Event();
+				event.widget = widget;
+				widget.notifyListeners(org.eclipse.swt.SWT.Selection, event);
+			}
+		});
+	}
+
+	/** Window > Preferences, with the ManaDesk page of that name selected; the dialog stays open. */
+	protected SWTBotShell openPreferencePage(String pageName) {
+		bot.menu("Window").menu("Preferences").click();
+		SWTBotShell dialog = bot.shell("Preferences");
+		dialog.activate();
+		SWTBotTreeItem root = dialog.bot().tree().getTreeItem("ManaDesk Preferences");
+		root.expand();
+		root.getNode(pageName).select();
+		bot.sleep(300);
+		return dialog;
 	}
 
 	/**

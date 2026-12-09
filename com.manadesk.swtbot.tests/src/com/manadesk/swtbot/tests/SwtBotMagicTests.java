@@ -35,6 +35,12 @@ import com.reflexit.magiccards.ui.MagicUIActivator;
 		EditCardAndExportTypesTest.class, //
 		ExportFilesTest.class, //
 		DeleteAndBackupTest.class, //
+		ExporterEditorTest.class, //
+		NavigatorMoveToTest.class, //
+		FieldSelectorDialogsTest.class, //
+		EditSeveralCardsTest.class, //
+		WebFavoritesPreferenceTest.class, //
+		DrawPageTest.class, //
 		ViewsSmokeTest.class, //
 		CardCountCommandsTest.class, //
 		ProxierViewTest.class, //
