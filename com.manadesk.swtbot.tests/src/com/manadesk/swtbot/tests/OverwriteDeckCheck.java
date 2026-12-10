@@ -19,10 +19,8 @@ public class OverwriteDeckCheck extends AbstractSwtBotTest {
 		createDeck("deckOverwrite");
 		bot.sleep(1000);
 		// try to create again
-		bot.menu("File").menu("New...").menu("Deck").click();
-		bot.shell("New").activate();
-		bot.text().setText("deckOverwrite");
+		openNewDeckWizard("deckOverwrite").activate();
 		assertTrue(!bot.button("Finish").isEnabled());
-		bot.shell("New").close();
+		bot.shell("New Deck").close();
 	}
 }

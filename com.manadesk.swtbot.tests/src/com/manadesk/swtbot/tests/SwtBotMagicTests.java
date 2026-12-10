@@ -28,6 +28,30 @@ import com.reflexit.magiccards.ui.MagicUIActivator;
 		EnterDeck.class,//
 		AnalysersTest.class, //
 		GalleryTest.class, //
+		NewAndImportDeckTest.class, //
+		NavigatorWizardsTest.class, //
+		DeckTabsTest.class, //
+		PreferencePagesTest.class, //
+		EditCardAndExportTypesTest.class, //
+		ExportFilesTest.class, //
+		DeleteAndBackupTest.class, //
+		ExportOptionsTest.class, //
+		EditPropertiesDialogsTest.class, //
+		ExporterEditorTest.class, //
+		NavigatorMoveToTest.class, //
+		FieldSelectorDialogsTest.class, //
+		EditSeveralCardsTest.class, //
+		WebFavoritesPreferenceTest.class, //
+		DrawPageTest.class, //
+		ViewsSmokeTest.class, //
+		CardCountCommandsTest.class, //
+		ProxierViewTest.class, //
+		PresentationsAndGroupingTest.class, //
+		MoveCopySplitTest.class, //
+		QuickFilterAndFindTest.class, //
+		CardFollowingViewsTest.class, //
+		RcpMenusTest.class, //
+		MonetizationTest.class, //
 })
 public class SwtBotMagicTests {
 	{

@@ -7,6 +7,7 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swtbot.eclipse.finder.widgets.SWTBotView;
 import org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable;
 import org.eclipse.swtbot.swt.finder.junit.SWTBotJunit4ClassRunner;
+import org.eclipse.swtbot.swt.finder.exceptions.AssertionFailedException;
 import org.eclipse.swtbot.swt.finder.keyboard.KeyboardFactory;
 import org.eclipse.swtbot.swt.finder.keyboard.Keystrokes;
 import org.eclipse.swtbot.swt.finder.utils.SWTBotPreferences;
@@ -66,7 +67,7 @@ public class CreateDeck extends AbstractSwtBotTest {
 		createDeck("deckDnd");
 		// drag a drop card in the new deck
 		SWTBotTableItem dbRow = selectFirstRowInDb();
-		String name = dbRow.getText(0);
+		String name = itemText(dbRow, "Name");
 		// add card using DND
 		bot.sleep(1000);
 		UIThreadRunnable.syncExec(() -> {
@@ -94,11 +95,11 @@ public class CreateDeck extends AbstractSwtBotTest {
 		createDeck("deckPlus");
 		// drag a drop card in the new deck
 		SWTBotTableItem row = selectFirstRowInDb();
-		String name = row.getText(0);
+		String name = itemText(row, "Name");
 		// add card using + shortcut (well = actually)
-		KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.toKeys(0, '='));
+		runCommand(CMD_INCREASE_COUNT);
 		bot.sleep(500);
-		assertEquals(name, selectFirstRowInView(deckView).cell(0));
+		assertEquals(name, treeCell(selectFirstRowInView(deckView), "Name"));
 	}
 
 	@Test
@@ -107,30 +108,50 @@ public class CreateDeck extends AbstractSwtBotTest {
 		deckView.switchPresentation(Presentation.GALLERY);
 		// drag a drop card in the new deck
 		SWTBotTableItem row = selectFirstRowInDb();
-		String name = row.getText(0);
+		String name = itemText(row, "Name");
 		// add card using + shortcut (well = actually)
-		KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.toKeys(0, '='));
+		runCommand(CMD_INCREASE_COUNT);
 		bot.sleep(500);
-		selectFirstRowInView(deckView).cell(0);
+		treeCell(selectFirstRowInView(deckView), "Name");
 	}
 
 	@Test
 	public void testCutAndPaste() throws Exception {
 		createDeck("deckPaste");
 		// drag a drop card in the new deck
-		String name = selectFirstRowInDb().getText(0);
-		// add card using cut & paste
-		if (Platform.getOS().toLowerCase().contains("mac")) {
-			KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.toKeys(SWT.COMMAND, 'c'));
-			bot.sleep(500);
-			deckView.setFocus();
-			KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.toKeys(SWT.COMMAND, 'v'));
-		} else {
-			KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.toKeys(SWT.CTRL, 'c'));
-			bot.sleep(500);
-			deckView.setFocus();
-			KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.toKeys(SWT.CTRL, 'v'));
+		String name = itemText(selectFirstRowInDb(), "Name");
+		// add card using copy & paste: ManaDesk has no Edit menu, a user presses Ctrl+C / Ctrl+V (Cmd on a
+		// Mac). These are real key events: the test window must keep the keyboard focus while it runs
+		int modifier = Platform.getOS().toLowerCase().contains("mac") ? SWT.COMMAND : SWT.CTRL;
+		// a real key event can be lost (or refused by the operating system: "Could not post keyevent") when the
+		// window has not the keyboard focus yet: bring it to the front and retry while the deck is empty
+		String lastProblem = null;
+		for (int attempt = 0; attempt < 3 && deckView.bot().tree().rowCount() == 0; attempt++) {
+			try {
+				bot.activeShell().activate();
+				selectFirstRowInDb();
+				pressShortcut(modifier, 'c');
+				bot.sleep(500);
+				deckView.setFocus();
+				pressShortcut(modifier, 'v');
+			} catch (RuntimeException e) {
+				StackTraceElement[] st = e.getStackTrace();
+				lastProblem = e + " at " + (st.length > 0 ? st[0] : "?") + " <- " + (st.length > 1 ? st[1] : "?")
+						+ " <- " + (st.length > 2 ? st[2] : "?");
+				trace("attempt " + (attempt + 1) + ": " + lastProblem);
+				bot.sleep(1500);
+				continue;
+			}
+			for (int i = 0; i < 10 && deckView.bot().tree().rowCount() == 0; i++)
+				bot.sleep(300);
+			if (deckView.bot().tree().rowCount() == 0)
+				trace("Ctrl+C / Ctrl+V did not add the card, attempt " + (attempt + 1));
 		}
-		assertEquals(name, selectFirstRowInView(deckView).cell(0));
+		if (deckView.bot().tree().rowCount() == 0)
+			throw new AssertionError("Ctrl+C / Ctrl+V did not put the card in the deck" + (lastProblem != null
+					? " (the key events were refused: " + lastProblem + "); the test window must be in the foreground,"
+							+ " with the screen unlocked"
+					: ""));
+		assertEquals(name, treeCell(selectFirstRowInView(deckView), "Name"));
 	}
 }

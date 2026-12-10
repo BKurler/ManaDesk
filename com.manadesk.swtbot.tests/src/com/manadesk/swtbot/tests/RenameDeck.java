@@ -32,15 +32,15 @@ public class RenameDeck extends AbstractSwtBotTest {
 		SWTBotView dbView = bot.viewById(MagicDbView.ID);
 		SWTBotTableItem row = selectFirstRowInViewT(dbView);
 		SWTBotPreferences.KEYBOARD_LAYOUT = "EN_US";
-		String name = row.getText(0);
-		String type = row.getText(3);
-		KeyboardFactory.getSWTKeyboard().pressShortcut(KeyStroke.getInstance("="));
+		String name = itemText(row, "Name");
+		String type = itemText(row, "Type");
+		runCommand(CMD_INCREASE_COUNT);
 		// new DndUtil(bot.getDisplay()).dragAndDrop(row, deckView);
 		bot.sleep(200);
 		SWTBotMagicView deckView = bot.deck();
 		deckView.switchPresentation(Presentation.TREE);
-		assertEquals(name, getFirstRowInViewTree(deckView).cell(0));
-		String ntype = getFirstRowInViewTree(deckView).cell(3);
+		assertEquals(name, treeCell(getFirstRowInViewTree(deckView), "Name"));
+		String ntype = treeCell(getFirstRowInViewTree(deckView), "Type");
 		assertEquals(type, ntype);
 		// rename
 		SWTBotView navView = bot.viewById(CardsNavigatorView.ID);
@@ -50,7 +50,8 @@ public class RenameDeck extends AbstractSwtBotTest {
 		SWTBotTreeItem decks = tree.getTreeItem("My Cards").getNode("Decks");
 		decks.expand();
 		decks.getNode("bbb (Active)").select();
-		KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.F2);
+		// F2 is a real OS key event (needs the keyboard focus): run the rename command it triggers
+		runCommandAsync("org.eclipse.ui.edit.rename");
 		SWTBotShell sshell = bot.shell("Rename");
 		sshell.activate();
 		bot.text().setText("ccc");
@@ -58,7 +59,8 @@ public class RenameDeck extends AbstractSwtBotTest {
 		bot.waitUntil(Conditions.shellCloses(sshell), 1000);
 		decks.getNode("ccc (Active)").select();
 		deckView = bot.deck();
-		assertEquals(name, getFirstRowInViewTree(deckView).cell(0));
-		assertEquals(type, getFirstRowInViewTree(deckView).cell(3));
+		deckView.switchPresentation(Presentation.TREE);
+		assertEquals(name, treeCell(getFirstRowInViewTree(deckView), "Name"));
+		assertEquals(type, treeCell(getFirstRowInViewTree(deckView), "Type"));
 	}
 }

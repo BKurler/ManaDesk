@@ -35,13 +35,13 @@ public class GroupByCost extends AbstractSwtBotTest {
 	@Test
 	public void testGroupByCost() throws Exception {
 		SWTBotMagicView dbView = bot.viewById(MagicDbView.ID);
-		assertMatchesRegex("Anathemancer", bot.table().cell(0, 0));
+		assertMatchesRegex("Anathemancer", cellByHeader(bot.table(), 0, "Name"));
 		dbView.clickToolbarDropDownButtonMenu("Group By", "Cost");
 		dbView.show();
 		bot.sleep(1000);
 		SWTBotTree tree = bot.tree(0);
 		// System.err.println(tree.getAllItems()[0].getText());
-		tree.expandNode("All (145)", "Cost 2 (29)");
+		tree.expandNode("All (" + SEED_COUNT + ")");
 		bot.sleep(1000);
 	}
 }

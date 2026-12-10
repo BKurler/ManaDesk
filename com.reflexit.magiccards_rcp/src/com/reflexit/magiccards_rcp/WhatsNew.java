@@ -52,6 +52,7 @@
  *     Rémi Dutil (2026) - "Sets coming soon" entry
  *     Rémi Dutil (2026) - "Java included" entry (bundled runtime, Apple Silicon build)
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Columns of each view" entry (no card face columns in Collector / Instances, Finish, Sort By)
+ *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Update says up to date only when it is" entry
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -341,7 +342,12 @@ final class WhatsNew {
 			new Feature(3, MINOR, CARDS, "Columns of each view", "The Collector and Instances views no longer offer the"
 					+ " card face columns (cost, type, texts, colors, legality), like Printings: only what differs between"
 					+ " printings and copies. Finish is now shown by default in the Scryfall Database and in decks, and"
-					+ " Sort By only lists the columns of the view you are in.", null), };
+					+ " Sort By only lists the columns of the view you are in.", null),
+			new Feature(3, MINOR, DATABASE, "Update says \"up to date\" only when it is", "Update Card Database no longer"
+					+ " tells you the card database is up to date when Scryfall's newer card file was only downloaded"
+					+ " in the background at startup: it checks that your database was built from that file, and"
+					+ " offers to update when it was not. The first update after this version always rebuilds once.",
+					null), };
 
 	private WhatsNew() {
 	}

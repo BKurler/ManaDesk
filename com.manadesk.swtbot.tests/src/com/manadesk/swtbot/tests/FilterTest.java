@@ -19,28 +19,38 @@ import com.reflexit.magiccards.ui.views.MagicDbView;
 public class FilterTest extends AbstractSwtBotTest {
 	protected void assertHasType(String pattern, String viewId) {
 		bot.viewById(viewId).setFocus();
-		String str = bot.table().cell(0, 3);
+		String str = cellByHeader(bot.table(), 0, "Type");
 		assertMatchesRegex(pattern, str);
 	}
 
 	@Test
 	public void testFilter() throws Exception {
 		bot.viewByTitle("Scryfall Database").setFocus();
+		trace("test: opening filter");
 		openFilterShell();
-		bot.tree().select("Set Filter");
+		trace("test: filter open");
+		bot.tabItem("Set Filter").activate();
+		trace("test: tab activated");
 		bot.treeInGroup("Select visible sets").getTreeItem("Alara Reborn").check();
+		trace("test: clicking OK, shells = " + shellTitles());
 		bot.button("OK").click();
+		trace("test: OK clicked");
 		bot.sleep(2000);
-		assertMatchesRegex("Anathemancer", bot.table().cell(0, 0));
+		assertMatchesRegex("Anathemancer", cellByHeader(bot.table(), 0, "Name"));
 	}
 
 	@Test
 	public void testFilterType() throws Exception {
 		bot.viewByTitle("Scryfall Database").setFocus();
+		trace("test: opening filter");
 		openFilterShell();
-		bot.tree().select("Basic Filter");
+		trace("test: filter open");
+		bot.tabItem("Main Filter").activate();
+		trace("test: tab activated");
 		bot.textWithLabel("Type").setText("Artifact");
+		trace("test: clicking OK, shells = " + shellTitles());
 		bot.button("OK").click();
+		trace("test: OK clicked");
 		bot.sleep(2000);
 		assertHasType("Artifact.*", MagicDbView.ID);
 	}
@@ -50,11 +60,16 @@ public class FilterTest extends AbstractSwtBotTest {
 		bot.viewByTitle("Scryfall Database").setFocus();
 		bot.table().unselect();
 		bot.tree().unselect();
+		trace("test: opening filter");
 		openFilterShell();
-		bot.tree().select("Basic Filter");
+		trace("test: filter open");
+		bot.tabItem("Main Filter").activate();
+		trace("test: tab activated");
 		bot.checkBox("Artifact").select();
 		bot.textWithLabel("Type").setText("Creature");
+		trace("test: clicking OK, shells = " + shellTitles());
 		bot.button("OK").click();
+		trace("test: OK clicked");
 		bot.sleep(1000);
 		assertHasType("Artifact Creature.*", MagicDbView.ID);
 	}

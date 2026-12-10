@@ -11,7 +11,7 @@ import com.manadesk.swtbot.model.SWTBotMagicView;
 public class GalleryTest extends AbstractSwtBotTest {
 	protected void assertHasType(String pattern, String viewId) {
 		bot.viewById(viewId).setFocus();
-		String str = bot.table().cell(0, 3);
+		String str = cellByHeader(bot.table(), 0, "Type");
 		assertMatchesRegex(pattern, str);
 	}
 
@@ -19,10 +19,15 @@ public class GalleryTest extends AbstractSwtBotTest {
 	public void testFilterType() throws Exception {
 		SWTBotMagicView gallery = bot.gallery();
 		gallery.setFocus();
+		trace("test: opening filter");
 		openFilterShell();
-		bot.tree().select("Basic Filter");
+		trace("test: filter open");
+		bot.tabItem("Main Filter").activate();
+		trace("test: tab activated");
 		bot.textWithLabel("Type").setText("Planeswalker");
+		trace("test: clicking OK, shells = " + shellTitles());
 		bot.button("OK").click();
+		trace("test: OK clicked");
 		// assertHasType("Planeswalker.*", MagicDbView.ID);
 	}
 

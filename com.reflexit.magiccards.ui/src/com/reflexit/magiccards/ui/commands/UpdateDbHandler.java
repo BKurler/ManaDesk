@@ -60,6 +60,9 @@
  *                         ManaDesk... too (it is the most frequent message);
  *                         its default button is No.
  *     Rémi Dutil (2026) - also refreshes Scryfall's symbol / keyword / card-type lists
+ *     Rémi Dutil (2026) - "already up to date" also requires the database to have been built from the
+ *                         local card file (LAST_BUILT_FROM): the startup pre-download marks a new file
+ *                         current without rebuilding the database from it
  */
 
 package com.reflexit.magiccards.ui.commands;
@@ -132,6 +135,14 @@ public class UpdateDbHandler extends AbstractHandler {
 
 	public static int lastParserVersion() {
 		return MagicUIActivator.getDefault().getPreferenceStore().getInt(LAST_PARSER_VERSION);
+	}
+
+	/** The {@link ScryfallBulkCache#localUpdatedAt()} of the card file the local database was last rebuilt
+	 *  from. Empty = unknown (a database built before this was recorded): not "up to date". */
+	public static final String LAST_BUILT_FROM = "cardDb.lastBuiltFrom";
+
+	public static String lastBuiltFrom() {
+		return MagicUIActivator.getDefault().getPreferenceStore().getString(LAST_BUILT_FROM);
 	}
 
 	/** True while an update job is scheduled or running. */
@@ -211,6 +222,11 @@ public class UpdateDbHandler extends AbstractHandler {
 					pm.worked(5);
 					int sets = ((DbMultiFileCardStore) DataManager.getInstance().getMagicDBStore()).loadedSetCount();
 					if (sets > 0) {
+						// which card file this build came from: the startup pre-download can leave a newer one
+						// beside a database built from an older one
+						String builtFrom = ScryfallBulkCache.localUpdatedAt();
+						MagicUIActivator.getDefault().getPreferenceStore().setValue(LAST_BUILT_FROM,
+								builtFrom == null ? "" : builtFrom);
 						MagicUIActivator.getDefault().getPreferenceStore().setValue(LAST_GOOD_SET_COUNT, sets);
 						MagicUIActivator.getDefault().getPreferenceStore().setValue(LAST_PARSER_VERSION,
 								ParseScryFallChecklist.PARSER_VERSION);
@@ -320,14 +336,31 @@ public class UpdateDbHandler extends AbstractHandler {
 	 * (Scryfall republishes its file about once a day.)
 	 */
 	private static boolean isAlreadyUpToDate() {
-		if (ScryfallBulkCache.isLocalImportPending() || !ScryfallBulkCache.hasLocalBulk()
-				|| ScryfallBulkCache.isRemoteBulkNewer())
-			return false;
-		if (lastParserVersion() < ParseScryFallChecklist.PARSER_VERSION)
-			return false;
 		DbMultiFileCardStore db = (DbMultiFileCardStore) DataManager.getInstance().getMagicDBStore();
-		int good = lastGoodSetCount();
-		return !db.isEmpty() && (good == 0 || db.loadedSetCount() >= good - 10);
+		return isUpToDate(ScryfallBulkCache.isLocalImportPending(), ScryfallBulkCache.hasLocalBulk(),
+				ScryfallBulkCache.isRemoteBulkNewer(), lastParserVersion(), ParseScryFallChecklist.PARSER_VERSION,
+				lastBuiltFrom(), ScryfallBulkCache.localUpdatedAt(), db.isEmpty(), lastGoodSetCount(),
+				db.loadedSetCount());
+	}
+
+	/**
+	 * The decision behind {@link #isAlreadyUpToDate()}, from plain values (see the unit test).
+	 * <p>
+	 * "Scryfall has nothing newer than the local card file" is not enough: the startup pre-download
+	 * fetches a newer file and marks it current without rebuilding the database, so the database must
+	 * also have been built <em>from this file</em> ({@code builtFrom} = {@code localMarker}). An unknown
+	 * origin (a database built before it was recorded, a file with no marker) counts as not up to date.
+	 */
+	static boolean isUpToDate(boolean importPending, boolean hasLocalBulk, boolean remoteNewer, int builtParser,
+			int currentParser, String builtFrom, String localMarker, boolean dbEmpty, int goodSetCount,
+			int loadedSets) {
+		if (importPending || !hasLocalBulk || remoteNewer)
+			return false;
+		if (builtParser < currentParser)
+			return false;
+		if (builtFrom == null || builtFrom.isEmpty() || !builtFrom.equals(localMarker))
+			return false;
+		return !dbEmpty && (goodSetCount == 0 || loadedSets >= goodSetCount - 10);
 	}
 
 	/**

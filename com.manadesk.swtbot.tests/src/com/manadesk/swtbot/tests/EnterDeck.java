@@ -92,9 +92,9 @@ public class EnterDeck extends AbstractSwtBotTest {
 		SWTBotTreeItem decks = myCards.getNode("Collections");
 		decks.expand();
 		try {
-			decks.getNode("main").doubleClick();
+			decks.getNode("Main").doubleClick();
 		} catch (Exception e) {
-			decks.getNode("main (Active)").doubleClick();
+			decks.getNode("Main (Active)").doubleClick();
 		}
 		dbView.setFocus();
 		dbView.clickToolbarDropDownButtonMenu("Group By", "None");
@@ -110,7 +110,7 @@ public class EnterDeck extends AbstractSwtBotTest {
 			dbView.bot().table().setFocus();
 			selectFirstRowInViewT(dbView);
 			bot.sleep(100);
-			KeyboardFactory.getSWTKeyboard().pressShortcut(KeyStroke.getInstance("="));
+			runCommand(CMD_INCREASE_COUNT);
 			// KeyboardFactory.getSWTKeyboard().pressShortcut(KeyStroke.getInstance(SWT.CTRL,
 			// 0),
 			// Keystrokes.create('t')[1], Keystrokes.create('a')[1]);

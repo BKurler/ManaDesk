@@ -93,6 +93,7 @@ $L
  *     Rémi Dutil (2026) - isNameGroupping(): the Collector lists a set flat, without name sub-groups
  *     Rémi Dutil (2026) - isNewestFirstSupported(): Sort By offers Unsorted (oldest / newest first) in a deck / collection
  *     Rémi Dutil (2026) - getDefaultSortFields(): "Default order" replaces Unsort in the Scryfall Database, My Cards, Gallery, Collector, Printings and Instances
+ *     Rémi Dutil (2026) - saveColumnLayout(): nothing to save once the control is disposed (the debounce timer fired at shutdown)
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -3014,6 +3015,10 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 
 	public void saveColumnLayout() {
 		if (!(viewer instanceof IMagicColumnViewer))
+			return;
+		// the debounce timer can fire while the workbench shuts down, after the table is gone
+		Control control = getControl();
+		if (control == null || control.isDisposed())
 			return;
 		IMagicColumnViewer cviewer = (IMagicColumnViewer) viewer;
 		String own = cviewer.getColumnLayoutProperty();
