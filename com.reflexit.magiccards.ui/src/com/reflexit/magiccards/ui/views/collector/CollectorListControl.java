@@ -4,6 +4,7 @@
  *     Rémi Dutil (2026) - createColumnCollection(): Collector's own column set (Sort By)
  *     Rémi Dutil (2026) - adjustFilterMap(): Collector is paper or digital (the D button), whatever the stored filter says
  *     Rémi Dutil (2026) - getDefaultSortFields(): "Default order" (set, collector number) replaces Unsort
+ *     Rémi Dutil (2026) - holdsPhysicalCards() is false: no scan of 116k cards on every add
  */
 package com.reflexit.magiccards.ui.views.collector;
 
@@ -116,6 +117,12 @@ public class CollectorListControl extends AbstractMagicCardsListControl {
 			return "";
 		ICardStore cardStore = filteredStore.getCardStore();
 		return "Total " + getOwnSize(cardStore) + " unique card(s) in your collections";
+	}
+
+	/** Its rows are database cards: an added / removed copy is never one of them. */
+	@Override
+	protected boolean holdsPhysicalCards() {
+		return false;
 	}
 
 	@Override

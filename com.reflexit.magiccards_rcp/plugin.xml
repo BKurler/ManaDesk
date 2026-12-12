@@ -5,6 +5,7 @@
  *     Rémi Dutil (2026) - removed the General > Capabilities and Label
  *                         Decorations preference pages; hid Security and Web
  *                         Browser (hiddenpages activity)
+ *     Rémi Dutil (2026) - hid the Help and Help > Content preference pages
 -->
 <?eclipse version="3.2"?>
 <plugin>
@@ -183,6 +184,18 @@
       <activityPatternBinding
             activityId="com.reflexit.magiccards.activity.hiddenpages"
             pattern="org\.eclipse\.ui\.browser/org\.eclipse\.ui\.browser\.preferencePage">
+      </activityPatternBinding>
+      <!-- Help and its Content child: they only tune where the stock help windows open
+           and which help books show (ManaDesk ships one). Matched by page id, NOT
+           "org.eclipse.help.ui/.*": that would also hide the Help view and the
+           dynamic help contributions. -->
+      <activityPatternBinding
+            activityId="com.reflexit.magiccards.activity.hiddenpages"
+            pattern="org\.eclipse\.help\.ui/org\.eclipse\.help\.ui\.browsersPreferencePage">
+      </activityPatternBinding>
+      <activityPatternBinding
+            activityId="com.reflexit.magiccards.activity.hiddenpages"
+            pattern="org\.eclipse\.help\.ui/org\.eclipse\.help\.ui\.contentPreferencePage">
       </activityPatternBinding>
 
    </extension>

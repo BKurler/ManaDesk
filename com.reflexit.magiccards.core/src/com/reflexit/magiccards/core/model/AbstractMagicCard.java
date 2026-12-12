@@ -12,6 +12,7 @@
  *                         own headers), so a card mentioning an ability by
  *                         name only inside another ability's reminder text
  *                         doesn't count as having it
+ *     Rémi Dutil (2026) - collectorNumberId(): fast parse, no exception / regex (it runs millions of times in a sort)
  */
 
 package com.reflexit.magiccards.core.model;
@@ -403,20 +404,76 @@ public abstract class AbstractMagicCard implements ICard, ICardModifiable, IMagi
 	@Override
 	public int getCollectorNumberId() {
 		String num = getString(MagicCardField.COLLNUM);
+		CollNumId c = collNumId;
+		if (c != null && c.source == num)
+			return c.id;
+		int id = collectorNumberId(num);
+		collNumId = new CollNumId(num, id);
+		return id;
+	}
+
+	/** The parsed collector number, kept with the string it came from: a sort asks for it millions of times. */
+	private static final class CollNumId {
+		final String source;
+		final int id;
+
+		CollNumId(String source, int id) {
+			this.source = source;
+			this.id = id;
+		}
+	}
+
+	private transient volatile CollNumId collNumId;
+
+	/**
+	 * The number part of a collector number ("12", "A5", "12a" -> 12; anything else -> 0). Same result as
+	 * Integer.parseInt on the number, then on the number without its trailing non-digit characters, but
+	 * without the exceptions and the regex (they made sorting the card database take many seconds).
+	 */
+	static int collectorNumberId(String num) {
 		if (num == null || num.isEmpty())
 			return 0;
 		if (Character.isAlphabetic(num.charAt(0))) // A5
 			num = num.substring(1);
-		try {
-			return Integer.parseInt(num);
-		} catch (NumberFormatException e) {
-			try {
-				// RD remove all non numeric char at the end
-				return Integer.parseInt(num.replaceAll("[^\\d.]+$", ""));
-			} catch (Exception e1) {
-				return 0;
-			}
+		long v = parseInt(num, 0, num.length());
+		if (v != NOT_A_NUMBER)
+			return (int) v;
+		// RD remove all non numeric char at the end (a digit or a dot stops the removal)
+		int end = num.length();
+		while (end > 0 && !isDigitOrDot(num.charAt(end - 1)))
+			end--;
+		v = parseInt(num, 0, end);
+		return v == NOT_A_NUMBER ? 0 : (int) v;
+	}
+
+	private static final long NOT_A_NUMBER = Long.MIN_VALUE;
+
+	private static boolean isDigitOrDot(char c) {
+		return c == '.' || (c >= '0' && c <= '9');
+	}
+
+	/** What Integer.parseInt accepts (optional sign, at least one digit, fits an int), or NOT_A_NUMBER. */
+	private static long parseInt(String s, int from, int to) {
+		int i = from;
+		boolean negative = false;
+		if (i < to && (s.charAt(i) == '-' || s.charAt(i) == '+')) {
+			negative = s.charAt(i) == '-';
+			i++;
 		}
+		if (i >= to)
+			return NOT_A_NUMBER;
+		long value = 0;
+		for (; i < to; i++) {
+			int d = Character.digit(s.charAt(i), 10);
+			if (d < 0)
+				return NOT_A_NUMBER;
+			value = value * 10 + d;
+			if (value > 2147483648L)
+				return NOT_A_NUMBER;
+		}
+		if (negative)
+			value = -value;
+		return value < Integer.MIN_VALUE || value > Integer.MAX_VALUE ? NOT_A_NUMBER : value;
 	}
 
 	@Override

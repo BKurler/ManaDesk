@@ -35,6 +35,9 @@
  *     Rémi Dutil (2026) - registered UnsortActionDefaultOrderTest
  *     Rémi Dutil (2026) - registered PreferenceInitializerSaveNowTest and ExportDeckSortTest
  *     Rémi Dutil (2026) - registered UpdateDbHandlerUpToDateTest
+ *     Rémi Dutil (2026) - registered KeyBindingsTest, ScreenShotRegionTest, CardDescViewReloadTest
+ *     Rémi Dutil (2026) - registered InPlaceUpdateTest
+ *     Rémi Dutil (2026) - registered AddToLibraryHandlerTest
  */
 
 package com.reflexit.magiccards.ui.tests;
@@ -44,6 +47,11 @@ import org.junit.runners.Suite;
 import org.junit.runners.Suite.SuiteClasses;
 
 import com.reflexit.magiccards.ui.actions.UnsortActionDefaultOrderTest;
+import com.reflexit.magiccards.ui.commands.KeyBindingsTest;
+import com.reflexit.magiccards.ui.commands.AddToLibraryHandlerTest;
+import com.reflexit.magiccards.ui.commands.ScreenShotRegionTest;
+import com.reflexit.magiccards.ui.views.card.CardDescViewReloadTest;
+import com.reflexit.magiccards.ui.views.InPlaceUpdateTest;
 import com.reflexit.magiccards.ui.commands.UpdateDbHandlerUpToDateTest;
 import com.reflexit.magiccards.ui.preferences.PreferenceInitializerSaveNowTest;
 import com.reflexit.magiccards.ui.views.analyzers.ExportDeckSortTest;
@@ -91,7 +99,7 @@ import com.reflexit.magiccards.ui.views.lib.ListViewSettingsTest;
 		ImageCacheTest.class, StatusDotsTest.class, SymbolRendererTest.class, MagicCardTransferTest.class,
 		MagicDeckTransferTest.class,
 		UpdateSiteOverrideTest.class, UnsortActionDefaultOrderTest.class,
-		PreferenceInitializerSaveNowTest.class, ExportDeckSortTest.class, UpdateDbHandlerUpToDateTest.class,
+		PreferenceInitializerSaveNowTest.class, ExportDeckSortTest.class, UpdateDbHandlerUpToDateTest.class, KeyBindingsTest.class, ScreenShotRegionTest.class, AddToLibraryHandlerTest.class, CardDescViewReloadTest.class, InPlaceUpdateTest.class,
 		BrowseWebsiteLiveTest.class })
 public class AllTests {
 }

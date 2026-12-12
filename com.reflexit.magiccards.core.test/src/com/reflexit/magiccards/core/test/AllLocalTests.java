@@ -25,6 +25,7 @@
  *                         DeckAccessoriesPopulatorTest, SvgRasterizerRenderTest,
  *                         SymbolConverterTest, CachedFileTest and EditionFileCacheTest.
  *     Rémi Dutil (2026) - registered SortOrderNewestFirstTest and LocationNavigatorOrderTest
+ *     Rémi Dutil (2026) - registered CollectorNumberIdTest
  */
 
 package com.reflexit.magiccards.core.test;
@@ -42,6 +43,7 @@ import com.reflexit.magiccards.core.exports.ExportImportSuite;
 import com.reflexit.magiccards.core.model.AbilitiesTest;
 import com.reflexit.magiccards.core.model.CardGroupTest;
 import com.reflexit.magiccards.core.model.DeckAccessoriesTest;
+import com.reflexit.magiccards.core.model.CollectorNumberIdTest;
 import com.reflexit.magiccards.core.model.CollectorNumberTest;
 import com.reflexit.magiccards.core.model.ColorsTest;
 import com.reflexit.magiccards.core.model.EditionsTest;
@@ -103,6 +105,7 @@ public class AllLocalTests {
 		suite.addTestSuite(CardGroupTest.class);
 		suite.addTest(new JUnit4TestAdapter(ColorsTest.class));
 		suite.addTest(new JUnit4TestAdapter(CollectorNumberTest.class));
+		suite.addTest(new JUnit4TestAdapter(CollectorNumberIdTest.class));
 		suite.addTestSuite(SortOrderTest.class);
 		suite.addTestSuite(SearchStringTokenizerTest.class);
 		suite.addTest(new JUnit4TestAdapter(CardStoreUtilsTest.class));

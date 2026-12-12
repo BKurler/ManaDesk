@@ -108,6 +108,20 @@ public class SortOrder implements Comparator {
 		return -1;
 	}
 
+	/**
+	 * Whether the order of the cards can change when these fields change (an empty or null set stands for
+	 * "any field"). The two tie-breakers (name, id) are not counted: they do not change with a count.
+	 */
+	public synchronized boolean dependsOn(java.util.Collection<? extends ICardField> fields) {
+		if (fields == null || fields.isEmpty())
+			return true;
+		for (int i = MIN; i < curSize; i++) {
+			if (order[i] != null && fields.contains(order[i].getField()))
+				return true;
+		}
+		return false;
+	}
+
 	public boolean hasSortField(ICardField sortField) {
 		return getComparator(sortField) != null;
 	}

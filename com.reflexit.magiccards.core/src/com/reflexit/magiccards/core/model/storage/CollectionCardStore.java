@@ -8,6 +8,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - doUpdate(): timing trace of the reindex (see DataManager.TRACE_SETFIELD)
  */
 
 package com.reflexit.magiccards.core.model.storage;
@@ -41,7 +42,11 @@ public class CollectionCardStore extends AbstractCardStoreWithStorage<IMagicCard
 	protected boolean doUpdate(IMagicCard card, Set<? extends ICardField> mask) {
 		if (hashpart.getCard(card.getCardId()) == null) {
 			// hash if wrong now, fixing
+			long perfT = System.nanoTime();
 			reindex();
+			if (com.reflexit.magiccards.core.DataManager.TRACE_SETFIELD)
+				com.reflexit.magiccards.core.MagicLogger.log("[perf] doUpdate reindex of " + getLocation() + ": "
+						+ (System.nanoTime() - perfT) / 1000000 + " ms");
 		}
 		return super.doUpdate(card, mask);
 	}

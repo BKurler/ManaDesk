@@ -370,6 +370,11 @@ public final class CardGroup extends MagicCardHash implements ICardGroup, Iterab
 		this.visibleElements = null;
 	}
 
+	/** Drops the cached aggregates (own counts, totals...) but keeps the filtered, sorted children. */
+	public synchronized void recacheAggregates() {
+		super.clear();
+	}
+
 	@Override
 	public synchronized IMagicCard getFirstCard() {
 		if (getChildren().length == 0)

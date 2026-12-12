@@ -6,6 +6,7 @@
  * http://www.eclipse.org/legal/epl-v10.html
  *
  * Contributors:
+ *     Rémi Dutil (2026) - removed the search-field key context (no key is bound there any more)
  *    Alena Laskavaia - initial API and implementation
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.search;
@@ -30,7 +31,6 @@ import org.eclipse.ui.PlatformUI;
 
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.views.AbstractMagicCardsListControl;
-import com.reflexit.magiccards.ui.widgets.SearchContextFocusListener;
 
 /**
  * Control for searching stuff
@@ -146,7 +146,6 @@ public class SearchControl {
 				search();
 			}
 		});
-		this.searchText.addFocusListener(new SearchContextFocusListener());
 		ToolItem text = new ToolItem(toolbar, SWT.SEPARATOR);
 		text.setControl(this.searchText);
 		text.setWidth(300);

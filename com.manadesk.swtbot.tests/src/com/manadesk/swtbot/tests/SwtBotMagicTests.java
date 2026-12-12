@@ -8,6 +8,7 @@
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - renamed Magic Assistant references to ManaDesk
+ *     Rémi Dutil (2026) - AddCommandsTest (Insert and Add to Active Collection)
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -45,6 +46,7 @@ import com.reflexit.magiccards.ui.MagicUIActivator;
 		DrawPageTest.class, //
 		ViewsSmokeTest.class, //
 		CardCountCommandsTest.class, //
+		AddCommandsTest.class, //
 		ProxierViewTest.class, //
 		PresentationsAndGroupingTest.class, //
 		MoveCopySplitTest.class, //
