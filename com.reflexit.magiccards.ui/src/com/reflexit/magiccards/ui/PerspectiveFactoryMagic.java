@@ -1,5 +1,6 @@
 /*
  * Contributors:
+ *     Rémi Dutil (2026) - removed SEARCH_CONTEXT (search-field key context)
  *     Rémi Dutil (2026) - createNewMenu(): dropped "Folder" from File ▸ New
  *                         (only Deck/Collection); explicit newWizardAction()
  *                         helper replacing BaseNewWizardMenu
@@ -55,7 +56,6 @@ import com.reflexit.magiccards.ui.wizards.NewDeckWizard;
 
 public class PerspectiveFactoryMagic implements IPerspectiveFactory {
 	public static String PERSPECTIVE_ID = "com.reflexit.magiccards.ui.perspective.magic";
-	public static String SEARCH_CONTEXT = "com.reflexit.magiccards.ui.context.search";
 	public static String TABLES_CONTEXT = "com.reflexit.magiccards.ui.context";
 
 	@Override

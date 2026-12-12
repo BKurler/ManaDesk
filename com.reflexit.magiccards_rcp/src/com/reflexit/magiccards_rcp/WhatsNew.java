@@ -53,6 +53,7 @@
  *     Rémi Dutil (2026) - "Java included" entry (bundled runtime, Apple Silicon build)
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Columns of each view" entry (no card face columns in Collector / Instances, Finish, Sort By)
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Update says up to date only when it is" entry
+ *     Rémi Dutil (2026) - FEATURES_VERSION 3: "New keyboard shortcuts", "Insert adds a copy", "Add from the Collector" and "Faster adding" entries
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -347,7 +348,20 @@ final class WhatsNew {
 					+ " tells you the card database is up to date when Scryfall's newer card file was only downloaded"
 					+ " in the background at startup: it checks that your database was built from that file, and"
 					+ " offers to update when it was not. The first update after this version always rebuilds once.",
-					null), };
+					null),
+			new Feature(3, MINOR, GENERAL, "New keyboard shortcuts", "Ctrl+Shift+M moves, Ctrl+Shift+C copies,"
+					+ " Ctrl+Shift+S splits and moves, Ctrl+Shift+P splits a pile and Ctrl+Shift+6 resets the filter:"
+					+ " one key press, and you choose the destination in a list of your decks and collections. The"
+					+ " Keys preferences page now lists only the shortcuts that do something in ManaDesk.", null),
+			new Feature(3, MINOR, CARDS, "Insert adds a copy", "Insert on a card you already own (in My Cards) adds"
+					+ " one more copy to the Main collection - same finish, condition and comment - instead of"
+					+ " showing an error.", null),
+			new Feature(3, MINOR, CARDS, "Add from the Collector", "Right-click a card in the Collector to add it to"
+					+ " the Main collection, to the active deck or collection, or to any list you choose, like in the"
+					+ " Scryfall Database.", null),
+			new Feature(3, MINOR, GENERAL, "Faster adding", "Pressing = or Insert on a card no longer freezes ManaDesk"
+					+ " for seconds with the full card database loaded: only the changed rows are updated and the"
+					+ " Collector keeps its groups open.", null), };
 
 	private WhatsNew() {
 	}

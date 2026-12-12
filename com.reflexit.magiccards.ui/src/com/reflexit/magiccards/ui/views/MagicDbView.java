@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - Ctrl+T C "Copy to..." (location picker) and its "Choose..." entry in "Add to"
  *     Rémi Dutil (2026) - empty-database hint ("run Update Card Database")
  *     Rémi Dutil (2026) - "Add to" greys an owned (non-virtual) deck
  *     Rémi Dutil (2026) - the list control names the database column set itself
@@ -20,10 +21,12 @@ import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IMenuListener;
 import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.MenuManager;
+import org.eclipse.jface.action.Separator;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.ui.IActionBars;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.part.ShowInContext;
 
@@ -42,6 +45,7 @@ import com.reflexit.magiccards.ui.dialogs.EditMagicCardDialog;
 import com.reflexit.magiccards.ui.preferences.MagicDbViewPreferencePage;
 import com.reflexit.magiccards.ui.preferences.PreferenceInitializer;
 import com.reflexit.magiccards.ui.views.card.CardDescView;
+import com.reflexit.magiccards.ui.views.lib.AbstractMyCardsView;
 import com.reflexit.magiccards.ui.views.columns.MagicColumnCollection;
 import com.reflexit.magiccards.ui.views.columns.MagicDbColumnCollection;
 
@@ -131,12 +135,20 @@ public class MagicDbView extends AbstractSingleControlCardsView {
 	@Override
 	protected void makeActions() {
 		super.makeActions();
+		this.chooseCopy = new Action("Choose...") {
+			@Override
+			public void run() {
+				chooseCopyDestination();
+			}
+		};
 		this.addToDeck = new MenuManager("Add to");
 		this.addToDeck.setRemoveAllWhenShown(true);
 		this.addToDeck.addMenuListener(new IMenuListener() {
 			@Override
 			public void menuAboutToShow(IMenuManager manager) {
 				fillDeckMenu(manager, copyToDeck);
+				manager.add(new Separator());
+				manager.add(chooseCopy);
 			}
 		});
 		copyToDeck = new IDeckAction() {
@@ -164,6 +176,43 @@ public class MagicDbView extends AbstractSingleControlCardsView {
 		 * 
 		 * @Override public void run() { editCard(); } };
 		 */
+	}
+
+	private Action chooseCopy;
+
+	/** Ctrl+T C: copy the selected database cards to a deck / collection picked in the location dialog. */
+	void chooseCopyDestination() {
+		ktrace("chooseCopyDestination called");
+		try {
+			chooseCopyDestination0();
+		} catch (Throwable e) {
+			MagicUIActivator.log(e);
+			MessageDialog.openError(getShell(), "Error", String.valueOf(e));
+		}
+	}
+
+	private void chooseCopyDestination0() {
+		ISelection selection = getSelectionProvider().getSelection();
+		ktrace("chooseCopyDestination selection=" + selection);
+		if (!(selection instanceof IStructuredSelection) || selection.isEmpty()) {
+			MessageDialog.openInformation(getShell(), "Nothing selected", "Select the cards first.");
+			return;
+		}
+		String id = pickDestination("Select the deck or collection to copy the selected cards to.",
+				DeckMenuKind.COPY);
+		if (id == null)
+			return;
+		try {
+			copyToDeck.run(id);
+		} catch (Exception e) {
+			MessageDialog.openError(getShell(), "Error", e.getMessage());
+		}
+	}
+
+	@Override
+	protected void setGlobalHandlers(IActionBars bars) {
+		super.setGlobalHandlers(bars);
+		activateActionHandler(chooseCopy, AbstractMyCardsView.CMD_COPY_TO);
 	}
 
 	/** Database cards are never owned: adding them to an owned (non-virtual) deck would create owned cards. */

@@ -6,12 +6,15 @@
  * http://www.eclipse.org/legal/epl-v10.html
  *
  * Contributors:
+ *     Rémi Dutil (2026) - Shift+Delete is its own command (deleteNoConfirm, "Delete Without Confirmation")
  *    Alena Laskavaia - initial API and implementation
  *******************************************************************************/
 
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - keyboard commands: Ctrl+T M / C / S / P and Alt+Enter
+ *                         (chooseDestination(), CMD_* ids)
  *     Rémi Dutil (2026) - dropped the per-set "Update cards of selected set(s)"
  *                         action and its UpdateMultipleSetsJob
  *     Rémi Dutil (2026) - allowsMultipleFinishesPerRow() hook, threaded into
@@ -43,6 +46,7 @@
  *     Rémi Dutil (2026) - Delete is refused in an owned (non-virtual) deck
  *     Rémi Dutil (2026) - an owned (non-virtual) deck is greyed as a Copy to
  *                         destination, and as a Move to one for virtual cards
+ *     Rémi Dutil (2026) - isCopyOnly() / copyMenuLabel() / fillCopyContextAction(): a view that copies but cannot edit (the Collector)
  */
 
 package com.reflexit.magiccards.ui.views.lib;
@@ -58,6 +62,7 @@ import org.eclipse.jface.action.IMenuListener;
 import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.IToolBarManager;
 import org.eclipse.jface.action.MenuManager;
+import org.eclipse.jface.action.Separator;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.IStructuredSelection;
@@ -100,6 +105,9 @@ import com.reflexit.magiccards.ui.views.ViewPageGroup;
 public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView implements ICardEventListener {
 	private final DataManager DM = DataManager.getInstance();
 	private DeleteCardAction delete;
+	private Action deleteNoConfirm;
+	/** Set while Shift+Delete runs removeSelected(): that removal skips its confirmation. */
+	private boolean skipRemoveConfirmation;
 	private Action split;
 	private Action edit;
 	private ExportAction export;
@@ -130,6 +138,17 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 		ISharedImages sharedImages = PlatformUI.getWorkbench().getSharedImages();
 		this.delete = new DeleteCardAction(this::removeSelected);
 		this.delete.setImageDescriptor(sharedImages.getImageDescriptor(ISharedImages.IMG_TOOL_DELETE));
+		this.deleteNoConfirm = new Action("Delete Without Confirmation") {
+			@Override
+			public void run() {
+				skipRemoveConfirmation = true;
+				try {
+					removeSelected();
+				} finally {
+					skipRemoveConfirmation = false;
+				}
+			}
+		};
 		this.split = new Action("Split Pile...") {
 			@Override
 			public void run() {
@@ -146,13 +165,34 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 
 		};
 
+		this.chooseMove = new Action("Choose...") {
+			@Override
+			public void run() {
+				chooseDestination(DeckMenuKind.MOVE);
+			}
+		};
+		this.chooseCopy = new Action("Choose...") {
+			@Override
+			public void run() {
+				chooseDestination(DeckMenuKind.COPY);
+			}
+		};
+		this.chooseSplitMove = new Action("Choose...") {
+			@Override
+			public void run() {
+				chooseDestination(DeckMenuKind.SPLIT_MOVE);
+			}
+		};
 		this.moveToDeckMenu = new MenuManager("Move to");
 		this.moveToDeckMenu.setRemoveAllWhenShown(true);
 		this.moveToDeckMenu.addMenuListener(new IMenuListener() {
 			@Override
 			public void menuAboutToShow(IMenuManager manager) {
-				if (!vetoIfSourceReadOnly(manager))
+				if (!vetoIfSourceReadOnly(manager)) {
 					fillDeckMenu(manager, moveToDeck, DeckMenuKind.MOVE);
+					manager.add(new Separator());
+					manager.add(chooseMove);
+				}
 			}
 		});
 		this.splitMoveToDeckMenu = new MenuManager("Split && move to");
@@ -163,12 +203,14 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 				fillSplitMoveMenu(manager);
 			}
 		});
-		this.addToDeck = new MenuManager("Copy to");
+		this.addToDeck = new MenuManager(copyMenuLabel());
 		this.addToDeck.setRemoveAllWhenShown(true);
 		this.addToDeck.addMenuListener(new IMenuListener() {
 			@Override
 			public void menuAboutToShow(IMenuManager manager) {
 				fillDeckMenu(manager, copyToDeck, DeckMenuKind.COPY);
+				manager.add(new Separator());
+				manager.add(chooseCopy);
 			}
 		});
 		this.export = createExportAction();
@@ -196,6 +238,18 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 	protected ExportAction createExportAction() {
 		return new ExportAction(new StructuredSelection(), getPreferencePageId());
 	}
+
+	/** Command ids (plug-in.xml): the keys are Ctrl+T M / C / S / P and Alt+Enter (stock Properties). */
+	public static final String CMD_MOVE_TO = "com.reflexit.magiccards.ui.commands.moveTo";
+	public static final String CMD_COPY_TO = "com.reflexit.magiccards.ui.commands.copyTo";
+	public static final String CMD_SPLIT_MOVE_TO = "com.reflexit.magiccards.ui.commands.splitMoveTo";
+	public static final String CMD_SPLIT = "com.reflexit.magiccards.ui.commands.split";
+	public static final String CMD_EDIT = "org.eclipse.ui.file.properties";
+	public static final String CMD_DELETE_NO_CONFIRM = "com.reflexit.magiccards.ui.commands.deleteNoConfirm";
+
+	private Action chooseMove;
+	private Action chooseCopy;
+	private Action chooseSplitMove;
 
 	protected IDeckAction moveToDeck = new IDeckAction() {
 		@Override
@@ -307,6 +361,50 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 			return;
 		}
 		fillDeckMenu(manager, splitMoveToDeck, DeckMenuKind.SPLIT_MOVE);
+		manager.add(new Separator());
+		manager.add(chooseSplitMove);
+	}
+
+	/**
+	 * Keyboard route of the Move to / Copy to / Split && move to submenus (Ctrl+T M, C, S): the
+	 * destination comes from the location picker, then the same action as the submenu entry runs.
+	 */
+	void chooseDestination(DeckMenuKind kind) {
+		ktrace("chooseDestination called: " + kind);
+		try {
+			chooseDestination0(kind);
+		} catch (Throwable e) {
+			// never fail silently: a keyboard command that dies shows nothing at all
+			MagicUIActivator.log(e);
+			MessageDialog.openError(getShell(), "Error", String.valueOf(e));
+		}
+	}
+
+	private void chooseDestination0(DeckMenuKind kind) {
+		ISelection selection = getSelectionProvider().getSelection();
+		ktrace("chooseDestination " + kind + " selection=" + (selection == null ? "null" : selection.getClass().getSimpleName()
+				+ (selection instanceof IStructuredSelection ? " size=" + ((IStructuredSelection) selection).size() : "")));
+		if (kind != DeckMenuKind.COPY && warnIfSourceReadOnly())
+			return;
+		if (!(selection instanceof IStructuredSelection) || selection.isEmpty()) {
+			MessageDialog.openInformation(getShell(), "Nothing selected", "Select the cards first.");
+			return;
+		}
+		if (kind == DeckMenuKind.SPLIT_MOVE && singleSplittablePile() == null) {
+			MessageDialog.openInformation(getShell(), "Split & move", "Select a single pile of 2 or more cards.");
+			return;
+		}
+		String what = kind == DeckMenuKind.MOVE ? "move" : kind == DeckMenuKind.COPY ? "copy" : "split and move";
+		String id = pickDestination("Select the deck or collection to " + what + " the selected cards to.", kind);
+		if (id == null)
+			return;
+		IDeckAction action = kind == DeckMenuKind.MOVE ? moveToDeck
+				: kind == DeckMenuKind.COPY ? copyToDeck : splitMoveToDeck;
+		try {
+			action.run(id);
+		} catch (Exception e) {
+			MessageDialog.openError(getShell(), "Error", e.getMessage());
+		}
 	}
 
 	/**
@@ -427,7 +525,7 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 			return;
 		}
 
-		if (!delete.isShiftHeld() && !MessageDialog.openQuestion(getShell(), "Removal Confirmation",
+		if (!delete.isShiftHeld() && !skipRemoveConfirmation && !MessageDialog.openQuestion(getShell(), "Removal Confirmation",
 				"Are you sure you want to delete " + sel.size() + " card(s)?"))
 			return;
 
@@ -499,10 +597,41 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 		}
 	}
 
+	/** Read-only windows over the whole database (Collector) answer no for the editing commands. */
+	protected boolean isEditingSupported() {
+		return true;
+	}
+
 	@Override
 	protected void setGlobalHandlers(IActionBars bars) {
 		super.setGlobalHandlers(bars);
 		activateActionHandler(delete, delete.getActionDefinitionId());
+		activateActionHandler(deleteNoConfirm, CMD_DELETE_NO_CONFIRM);
+		if (isEditingSupported()) {
+			// keyboard access to the context-menu entries (shown next to them in the menu)
+			activateActionHandler(edit, CMD_EDIT);
+			activateActionHandler(split, CMD_SPLIT);
+			activateActionHandler(chooseMove, CMD_MOVE_TO);
+			activateActionHandler(chooseCopy, CMD_COPY_TO);
+			activateActionHandler(chooseSplitMove, CMD_SPLIT_MOVE_TO);
+		} else if (isCopyOnly()) {
+			activateActionHandler(chooseCopy, CMD_COPY_TO);
+		}
+	}
+
+	/** A view that cannot edit its cards but can still copy them to a deck / collection (the Collector). */
+	protected boolean isCopyOnly() {
+		return false;
+	}
+
+	/** Label of the copy submenu. */
+	protected String copyMenuLabel() {
+		return "Copy to";
+	}
+
+	/** Adds the copy submenu alone, for a view that is {@link #isCopyOnly()}. */
+	protected void fillCopyContextAction(IMenuManager manager) {
+		manager.add(this.addToDeck);
 	}
 
 	@Override

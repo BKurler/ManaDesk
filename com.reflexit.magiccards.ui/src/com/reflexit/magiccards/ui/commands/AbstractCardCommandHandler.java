@@ -16,6 +16,7 @@ import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.storage.ICardStore;
 import com.reflexit.magiccards.ui.views.MagicDbView;
+import com.reflexit.magiccards.ui.views.collector.CollectorView;
 import com.reflexit.magiccards.ui.views.lib.DeckView;
 import com.reflexit.magiccards.ui.views.lib.MyCardsView;
 
@@ -55,7 +56,8 @@ public abstract class AbstractCardCommandHandler extends AbstractHandler {
 		ICardStore<IMagicCard> activeDeckHandler = null;
 		if (activePart instanceof DeckView) {
 			activeDeckHandler = ((DeckView) activePart).getFilteredStore().getCardStore();
-		} else if (activePart instanceof MagicDbView || activePart instanceof MyCardsView) {
+		} else if (activePart instanceof MagicDbView || activePart instanceof MyCardsView
+				|| activePart instanceof CollectorView) {
 			activeDeckHandler = getDataManager().getCardHandler().getActiveStore();
 		}
 		return activeDeckHandler;

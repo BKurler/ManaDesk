@@ -1,6 +1,9 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - TRACE_KEYS: [keys] lines for the handler activations and the keyboard commands
+ *     Rémi Dutil (2026) - pickDestination(): keyboard "choose the destination" for Move / Copy / Split && move,
+ *                         listing the same open tabs as the submenus (openDestinations())
  *     Rémi Dutil (2026) - removed the dead "Load Extra Fields…" web action
  *     Rémi Dutil (2026) - getCardFilterDialog()/getFilterApplyCallback():
  *                         wires the filter dialog's OK/Apply to actually
@@ -17,7 +20,9 @@
 package com.reflexit.magiccards.ui.views;
 
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IContributionItem;
@@ -65,6 +70,7 @@ import com.reflexit.magiccards.ui.actions.RefreshAction;
 import com.reflexit.magiccards.ui.dialogs.BrowserOpenAcknoledgementDialog;
 import com.reflexit.magiccards.ui.dialogs.BuyCardsConfirmationDialog;
 import com.reflexit.magiccards.ui.dialogs.CardFilterDialog;
+import com.reflexit.magiccards.ui.dialogs.DestinationPickerDialog;
 import com.reflexit.magiccards.ui.dnd.CopySupport;
 import com.reflexit.magiccards.ui.views.lib.DeckView;
 
@@ -164,6 +170,18 @@ public abstract class AbstractCardsView extends ViewPart implements IShowInTarge
 		bars.setGlobalActionHandler(actionRefresh.getId(), actionRefresh);
 	}
 
+	/**
+	 * Debug: logs ({@code [keys]} INFO lines) which command handlers each view activates and what the
+	 * the Ctrl+Shift+M/C/S/P keys / Alt+Enter do when they run. Set to {@code false} before committing - never delete.
+	 */
+	public static boolean TRACE_KEYS = false;
+
+	/** A {@link #TRACE_KEYS} line, tagged with this view. */
+	protected void ktrace(String msg) {
+		if (TRACE_KEYS)
+			MagicLogger.info("[keys " + getClass().getSimpleName() + "] " + msg);
+	}
+
 	public IHandlerActivation activateActionHandler(Action action, String actionId) {
 		IHandlerActivation activation = activations.get(actionId);
 		if (activation != null) {
@@ -173,6 +191,7 @@ public abstract class AbstractCardsView extends ViewPart implements IShowInTarge
 		ActionHandler handler = new ActionHandler(action);
 		IHandlerService service = (getSite()).getService(IHandlerService.class);
 		activation = service.activateHandler(actionId, handler);
+		ktrace("activated handler for " + actionId + " (" + action.getText() + ", enabled=" + action.isEnabled() + ")");
 		// System.err.println("activating " + activation.getCommandId());
 		activations.put(actionId, activation);
 		return activation;
@@ -346,11 +365,26 @@ public abstract class AbstractCardsView extends ViewPart implements IShowInTarge
 		fillDeckMenu(manager, deckAction, DeckMenuKind.COPY);
 	}
 
+	/** An open deck / collection tab as a destination of Move / Copy / Split && move. */
+	protected static final class Destination {
+		final String id;
+		final String label;
+		/** {@code null} when valid, otherwise why the cards cannot go there */
+		final String veto;
+
+		Destination(String id, String label, String veto) {
+			this.id = id;
+			this.label = label;
+			this.veto = veto;
+		}
+	}
+
 	/**
-	 * @param manager
+	 * The open deck / collection tabs, each flagged valid or not for the current selection under
+	 * {@code kind}. Shared by the context submenus and the keyboard picker, so both list the same.
 	 */
-	protected void fillDeckMenu(IMenuManager manager, final IDeckAction deckAction, DeckMenuKind kind) {
-		boolean any = false;
+	protected List<Destination> openDestinations(DeckMenuKind kind) {
+		List<Destination> res = new ArrayList<>();
 		IViewReference[] views = getViewSite().getWorkbenchWindow().getActivePage().getViewReferences();
 		for (final IViewReference viewReference : views) {
 			if (viewReference.getId().equals(DeckView.ID)) {
@@ -380,32 +414,64 @@ public abstract class AbstractCardsView extends ViewPart implements IShowInTarge
 				// read-only, or the subclass vetoes it for this kind. The "(...)"
 				// tag already says why - no extra sentence on the label.
 				String veto = (deckView == this) ? "this is the current list"
-						: cardCollection.isReadOnly() ? "read-only"
-								: deckDestinationVeto(cardCollection, kind);
-				Action ac = new Action(name) {
-					@Override
-					public void run() {
-						try {
-							deckAction.run(deckId);
-						} catch (Exception e) {
-							MessageDialog.openError(getShell(), "Error", e.getMessage());
-						}
-					}
-				};
-				if (veto != null) {
-					ac.setEnabled(false);
-					ac.setToolTipText(veto);
-				}
-				manager.add(ac);
-				any = true;
+						: cardCollection.isReadOnly() ? "read-only" : deckDestinationVeto(cardCollection, kind);
+				res.add(new Destination(deckId, name, veto));
 			}
 		}
-		if (!any) {
+		return res;
+	}
+
+	/**
+	 * @param manager
+	 */
+	protected void fillDeckMenu(IMenuManager manager, final IDeckAction deckAction, DeckMenuKind kind) {
+		List<Destination> dests = openDestinations(kind);
+		for (final Destination d : dests) {
+			Action ac = new Action(d.label) {
+				@Override
+				public void run() {
+					try {
+						deckAction.run(d.id);
+					} catch (Exception e) {
+						MessageDialog.openError(getShell(), "Error", e.getMessage());
+					}
+				}
+			};
+			if (d.veto != null) {
+				ac.setEnabled(false);
+				ac.setToolTipText(d.veto);
+			}
+			manager.add(ac);
+		}
+		if (dests.isEmpty()) {
 			Action ac = new Action("No Open Decks") {
 			};
 			manager.add(ac);
 			ac.setEnabled(false);
 		}
+	}
+
+	/**
+	 * Keyboard route to the "Move to / Copy to / Split && move to" submenus: a list of the same
+	 * open decks / collections as the submenu, the invalid ones greyed and not selectable.
+	 *
+	 * @return the destination id (what {@link IDeckAction#run} expects), or {@code null} when
+	 *         the user cancelled
+	 */
+	protected String pickDestination(String message, DeckMenuKind kind) {
+		ktrace("pickDestination " + kind);
+		List<Destination> dests = openDestinations(kind);
+		List<String> labels = new ArrayList<>();
+		List<String> vetoes = new ArrayList<>();
+		for (Destination d : dests) {
+			labels.add(d.label);
+			vetoes.add(d.veto);
+		}
+		DestinationPickerDialog dialog = new DestinationPickerDialog(getShell(), "Choose the destination", message,
+				labels, vetoes);
+		if (dialog.open() != Window.OK || dialog.getSelectedIndex() < 0)
+			return null;
+		return dests.get(dialog.getSelectedIndex()).id;
 	}
 
 	public abstract void reloadData();

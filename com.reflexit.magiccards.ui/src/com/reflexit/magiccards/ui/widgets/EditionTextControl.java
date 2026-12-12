@@ -1,5 +1,6 @@
 /*
  * Contributors:
+ *     Rémi Dutil (2026) - removed the search-field key context
  *     Rémi Dutil (2026) - the set list follows the "List sets by release
  *                         date" preference (SetListOrder)
  */
@@ -43,7 +44,6 @@ public class EditionTextControl extends Composite {
 				updateProposals(proposalAdapter.getContentProposalProvider());
 			}
 		});
-		set.addFocusListener(new SearchContextFocusListener());
 	}
 
 	public void setText(String text) {

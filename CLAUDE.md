@@ -51,6 +51,9 @@ Assistant. It ships for **Windows, Linux and macOS**.
 - Debug traces stay in the code behind a `static boolean` flag (e.g.
   `TRACE_VIEW_RESTORE`, `DeckTextExtractor.TRACE_WEB_IMPORT`), off when committed.
   Never delete them - flip the flag to diagnose.
+- **When you add a new trace, enable it by default** (flag `= true`, no launch argument or
+  system property needed) so the user sees it on the next run. The user switches the flags
+  off before committing. Say in the hand-off which flags are on, so none is forgotten.
 
 ## Windows, Linux and macOS
 

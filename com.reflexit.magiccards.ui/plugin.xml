@@ -29,8 +29,17 @@
  *                         extension (it appended it after Proxier): the
  *                         perspective factory puts it between Collector and
  *                         Proxier.
+ *     Rémi Dutil (2026) - Ctrl+Shift+M / C / S / P (Move to / Copy to / Split and Move to / Split Pile, open-tab list)
+ *                         replace Ctrl+T 1-4 / A / '/' (Move to Active Collection and its count dialog removed);
+ *                         Reset Filter command
  *     Rémi Dutil (2026) - Help > Take Screenshot and its Ctrl+0 binding disabled
  *                         (commented out) for now; command and handler kept.
+ *     Rémi Dutil (2026) - Help > Take Screenshot and its Ctrl+0 binding re-enabled
+ *     Rémi Dutil (2026) - removed the search-field context and its Ctrl+Insert / Ctrl+= bindings;
+ *                         Show Filter lost its per-view "viewId" parameter (one Keys entry per view);
+ *                         Shift+Delete is its own command (Delete Without Confirmation);
+ *                         "Add to Default Collection" renamed "Add to Main Collection"
+ *     Rémi Dutil (2026) - Collector right-click menu: "Add to Main Collection" / "Add to Active Collection", like the Scryfall Database
 -->
 <?eclipse version="3.2"?>
 <plugin>
@@ -305,14 +314,6 @@
             class="com.reflexit.magiccards.ui.commands.ShowFilterHandler"
             commandId="com.reflexit.magiccards.ui.commands.filterCommand">
       </handler>
-      <handler
-            class="com.reflexit.magiccards.ui.commands.MoveToActiveDeckHandler"
-            commandId="com.reflexit.magiccards.ui.commands.moveToDeck">
-      </handler>
-            <handler
-            class="com.reflexit.magiccards.ui.commands.SplitHandler"
-            commandId="com.reflexit.magiccards.ui.commands.split">
-      </handler>
             <handler
                   class="com.reflexit.magiccards.ui.commands.TakeScreenShotCommandHandler"
                   commandId="com.reflexit.magiccards.ui.commands.takeScreenshotCommand">
@@ -326,53 +327,41 @@
             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
             sequence="INSERT">
       </key>
+      <!-- Ctrl+Shift+M move, C copy, S split && move, P split pile. Single strokes on purpose:
+           a multi-stroke chord (Ctrl+T M...) opens Eclipse's key-assist popup after 1 s, which is
+           erratic. They ask for the destination in the location picker (the context menu lists
+           open tabs instead). -->
       <key
-            commandId="com.reflexit.magiccards.ui.commands.addToLib"
-            contextId="com.reflexit.magiccards.ui.context.search"
-            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-            sequence="M1+INSERT">
-      </key>
-      <key
-      	    commandId="com.reflexit.magiccards.ui.commands.moveToDeck"
+            commandId="com.reflexit.magiccards.ui.commands.moveTo"
             contextId="com.reflexit.magiccards.ui.context"
             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-            sequence="CTRL+T /">
-            <parameter id="com.reflexit.magiccards.ui.count" value="0" />
+            sequence="CTRL+SHIFT+M">
       </key>
       <key
-      	    commandId="com.reflexit.magiccards.ui.commands.moveToDeck"
+            commandId="com.reflexit.magiccards.ui.commands.copyTo"
             contextId="com.reflexit.magiccards.ui.context"
             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-            sequence="CTRL+T 1">
-            <parameter id="com.reflexit.magiccards.ui.count" value="1" />
-      </key>
-            <key
-      	    commandId="com.reflexit.magiccards.ui.commands.moveToDeck"
-            contextId="com.reflexit.magiccards.ui.context"
-            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-            sequence="CTRL+T 2">
-            <parameter id="com.reflexit.magiccards.ui.count" value="2" />
-      </key>
-            <key
-      	    commandId="com.reflexit.magiccards.ui.commands.moveToDeck"
-            contextId="com.reflexit.magiccards.ui.context"
-            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-            sequence="CTRL+T 3">
-            <parameter id="com.reflexit.magiccards.ui.count" value="3" />
-      </key>
-            <key
-      	    commandId="com.reflexit.magiccards.ui.commands.moveToDeck"
-            contextId="com.reflexit.magiccards.ui.context"
-            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-            sequence="CTRL+T 4">
-            <parameter id="com.reflexit.magiccards.ui.count" value="4" />
+            sequence="CTRL+SHIFT+C">
       </key>
       <key
-      	    commandId="com.reflexit.magiccards.ui.commands.moveToDeck"
+            commandId="com.reflexit.magiccards.ui.commands.splitMoveTo"
             contextId="com.reflexit.magiccards.ui.context"
             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-            sequence="CTRL+T A">
-            <parameter id="com.reflexit.magiccards.ui.count" value="*" />
+            sequence="CTRL+SHIFT+S">
+      </key>
+      <key
+            commandId="com.reflexit.magiccards.ui.commands.split"
+            contextId="com.reflexit.magiccards.ui.context"
+            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+            sequence="CTRL+SHIFT+P">
+      </key>
+      <!-- Alt+Enter (stock org.eclipse.ui.file.properties) is handled per view: Edit Card in
+           the card lists, Edit Properties in the navigator - no binding needed here. -->
+      <key
+            commandId="com.reflexit.magiccards.ui.commands.resetFilter"
+            contextId="org.eclipse.ui.contexts.window"
+            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+            sequence="CTRL+SHIFT+6">
       </key>
       <key
             commandId="com.reflexit.magiccards.ui.commands.addToDeck"
@@ -405,41 +394,21 @@
             sequence="NUMPAD_ADD">
       </key>
       <key
-            commandId="com.reflexit.magiccards.ui.commands.increaseCount"
-            contextId="com.reflexit.magiccards.ui.context.search"
-            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-            sequence="M1+=">
-      </key>
-      <key
             commandId="com.reflexit.magiccards.ui.commands.filterCommand"
             contextId="org.eclipse.ui.contexts.window"
             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
             sequence="M1+6">
       </key>
-      <!-- Take Screenshot disabled for now (not useful yet) - command and handler kept
       <key
             commandId="com.reflexit.magiccards.ui.commands.takeScreenshotCommand"
             contextId="org.eclipse.ui.contexts.dialogAndWindow"
             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
             sequence="M1+0">
       </key>
-      -->
-      <!-- Rémi Dutil (2026) - the platform's own default binding for
-           org.eclipse.ui.edit.delete (in org.eclipse.ui's own plugin.xml)
-           is the exact, unmodified sequence "DEL" - Eclipse key-sequence
-           matching is modifier-exact, so holding Shift produces a DIFFERENT
-           sequence ("SHIFT+DEL") that never matched anything, and the
-           Delete command's handler (DeleteCardAction, activated per-view by
-           AbstractCardsView#activateActionHandler) never fired at all on
-           Shift+Delete - not even reaching DeleteCardAction's own Shift
-           detection. Binding SHIFT+DEL to the SAME command id here, in the
-           same broad org.eclipse.ui.contexts.window scope the platform's
-           own DEL binding implicitly uses (it specifies no contextId),
-           makes Shift+Delete route to that same handler like plain Delete
-           already does - DeleteCardAction#isShiftHeld() then bypasses
-           removeSelected()'s confirmation dialog. -->
+      <!-- Shift+Delete: same as Delete (the platform binds only the exact sequence "DEL")
+           but without the confirmation - its own command so the Keys page tells them apart. -->
       <key
-            commandId="org.eclipse.ui.edit.delete"
+            commandId="com.reflexit.magiccards.ui.commands.deleteNoConfirm"
             contextId="org.eclipse.ui.contexts.window"
             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
             sequence="SHIFT+DEL">
@@ -454,7 +423,7 @@
       <command
             categoryId="com.reflexit.magiccards.ui.commands.category"
             id="com.reflexit.magiccards.ui.commands.addToLib"
-            name="Add to Default Collection">
+            name="Add to Main Collection">
       </command>
       <command
             categoryId="com.reflexit.magiccards.ui.commands.category"
@@ -499,73 +468,36 @@
             categoryId="com.reflexit.magiccards.ui.commands.category"
             id="com.reflexit.magiccards.ui.commands.filterCommand"
             name="Show Filter">
-         <commandParameter
-               id="com.reflexit.magiccards.ui.viewId"
-               name="viewId"
-               optional="true"
-               typeId="string"
-               values="com.reflexit.magiccards.ui.commands.MagicViewParameterValues">
-         </commandParameter>
       </command>
       <command
             categoryId="com.reflexit.magiccards.ui.commands.category"
-            id="com.reflexit.magiccards.ui.commands.moveToDeck"
-            name="Move to Active Collection">
-         <commandParameter
-               id="com.reflexit.magiccards.ui.count"
-               name="Count"
-               optional="true"
-               typeId="org.eclipse.ui.dialogs.Integer">
-            <values
-                  class="org.eclipse.ui.commands.ExtensionParameterValues">
-               <parameter
-                     name="1"
-                     value="1">
-               </parameter>
-               <parameter
-                     name="2"
-                     value="2">
-               </parameter>
-               <parameter
-                     name="3"
-                     value="3">
-               </parameter>
-               <parameter
-                     name="4"
-                     value="4">
-               </parameter>
-            </values>
-         </commandParameter>
+            id="com.reflexit.magiccards.ui.commands.deleteNoConfirm"
+            name="Delete Without Confirmation">
       </command>
-            <command
+      <command
+            categoryId="com.reflexit.magiccards.ui.commands.category"
+            id="com.reflexit.magiccards.ui.commands.moveTo"
+            name="Move to...">
+      </command>
+      <command
+            categoryId="com.reflexit.magiccards.ui.commands.category"
+            id="com.reflexit.magiccards.ui.commands.copyTo"
+            name="Copy to...">
+      </command>
+      <command
+            categoryId="com.reflexit.magiccards.ui.commands.category"
+            id="com.reflexit.magiccards.ui.commands.splitMoveTo"
+            name="Split and Move to...">
+      </command>
+      <command
             categoryId="com.reflexit.magiccards.ui.commands.category"
             id="com.reflexit.magiccards.ui.commands.split"
-            name="Split">
-         <commandParameter
-               id="com.reflexit.magiccards.ui.count"
-               name="Count"
-               optional="true"
-               typeId="org.eclipse.ui.dialogs.Integer">
-            <values
-                  class="org.eclipse.ui.commands.ExtensionParameterValues">
-               <parameter
-                     name="1"
-                     value="1">
-               </parameter>
-               <parameter
-                     name="2"
-                     value="2">
-               </parameter>
-               <parameter
-                     name="3"
-                     value="3">
-               </parameter>
-               <parameter
-                     name="4"
-                     value="4">
-               </parameter>
-            </values>
-         </commandParameter>
+            name="Split Pile...">
+      </command>
+      <command
+            categoryId="com.reflexit.magiccards.ui.commands.category"
+            id="com.reflexit.magiccards.ui.commands.resetFilter"
+            name="Reset Filter">
       </command>
       
       <command
@@ -587,11 +519,6 @@
             id="com.reflexit.magiccards.ui.context"
             name="ManaDesk windows"
             parentId="org.eclipse.ui.contexts.window">
-      </context>
-      <context
-            id="com.reflexit.magiccards.ui.context.search"
-            name="ManaDesk Search Fields"
-            parentId="org.eclipse.ui.textEditorScope">
       </context>
    </extension>
    
@@ -671,6 +598,12 @@
         <command  commandId="com.reflexit.magiccards.ui.commands.increaseCount" label="Add to Active Collection"/>
        
      </menuContribution>
+     <!-- the Collector lists the same cards as the Scryfall Database: same entries -->
+     <menuContribution
+           locationURI="popup:com.reflexit.magiccards.ui.views.collector.CollectorView">
+        <command  commandId="com.reflexit.magiccards.ui.commands.addToLib" />
+        <command  commandId="com.reflexit.magiccards.ui.commands.increaseCount" label="Add to Active Collection"/>
+     </menuContribution>
      <!-- the Gallery shows the same cards as the Scryfall Database: same entries -->
      <menuContribution
            locationURI="popup:com.reflexit.magiccards.ui.gallery.GalleryView">
@@ -721,7 +654,6 @@
             </command>
                         
       </menuContribution>
-       <!-- Help > Take Screenshot disabled for now (not useful yet) - command and handler kept
        <menuContribution
              locationURI="menu:help?after=additions">
              <command
@@ -730,7 +662,6 @@
                    mnemonic="S">
              </command>
        </menuContribution>
-       -->
   </extension>
 
      <extension

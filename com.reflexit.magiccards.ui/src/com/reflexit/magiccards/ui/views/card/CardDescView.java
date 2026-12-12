@@ -20,10 +20,16 @@
  *                         not the bare database printing. DEBUG
  *                         load trace (who asked, which card, proxy or not).
  *     Rémi Dutil (2026) - Gatherer details URL comes from GatherHelper
+ *     Rémi Dutil (2026) - an update of the shown copy only reloads the picture and text when a field
+ *                         Card Info displays changed (not for a count change: it re-fetched the image)
  */
 
 package com.reflexit.magiccards.ui.views.card;
 
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
@@ -78,6 +84,8 @@ import com.reflexit.magiccards.core.model.CardGroup;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.MagicCard;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
+import com.reflexit.magiccards.core.model.MagicCardField;
+import com.reflexit.magiccards.core.model.abs.ICardField;
 import com.reflexit.magiccards.core.model.abs.ICardGroup;
 import com.reflexit.magiccards.core.model.events.CardEvent;
 import com.reflexit.magiccards.core.model.events.CardEventUpdate;
@@ -567,6 +575,8 @@ public class CardDescView extends ViewPart implements ISelectionListener, IShowI
 	private void handleCardEvent(CardEvent event) {
 		if (event.getType() != CardEvent.UPDATE || !(event instanceof CardEventUpdate))
 			return;
+		if (!needsReload(((CardEventUpdate) event).getMask()))
+			return;
 		final IMagicCard shown = selectedCard;
 		if (shown == null || shown == IMagicCard.DEFAULT)
 			return;
@@ -583,6 +593,33 @@ public class CardDescView extends ViewPart implements ISelectionListener, IShowI
 			if (panel != null && !panel.isDisposed() && selectedCard == shown)
 				loadCard(shown, true);
 		});
+	}
+
+	/**
+	 * Fields of a copy that Card Info does not display (counts, comment, price, ownership...): an update that
+	 * changes only these leaves the picture and the text as they are, so nothing is reloaded - a count change
+	 * (the "=" key) used to re-fetch the image and rebuild the page.
+	 */
+	private static final Set<ICardField> NOT_DISPLAYED = new HashSet<ICardField>(Arrays.asList(MagicCardField.COUNT,
+			MagicCardField.OWN_COUNT, MagicCardField.OWN_TOTAL, MagicCardField.OWN_UNIQUE,
+			MagicCardField.GENUINE_OWN_COUNT, MagicCardField.GENUINE_OWN_UNIQUE, MagicCardField.FORTRADECOUNT,
+			MagicCardField.COMMENT, MagicCardField.PRICE, MagicCardField.DBPRICE, MagicCardField.OWNERSHIP,
+			MagicCardField.SPECIAL, MagicCardField.CONDITION, MagicCardField.DATE));
+
+	/**
+	 * @param mask
+	 *            the fields an update event says changed
+	 * @return false when every changed field is one Card Info does not display; true when it is unknown (no
+	 *         mask) or at least one displayed field changed
+	 */
+	static boolean needsReload(Set<? extends ICardField> mask) {
+		if (mask == null || mask.isEmpty())
+			return true;
+		for (ICardField f : mask) {
+			if (!NOT_DISPLAYED.contains(f))
+				return true;
+		}
+		return false;
 	}
 
 	/** Card Info load trace (who asked, which card, proxy or not) - keep, flip to diagnose. */

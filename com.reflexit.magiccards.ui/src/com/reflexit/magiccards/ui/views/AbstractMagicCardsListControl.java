@@ -1,12 +1,13 @@
 /*
  * Contributors:
+ *     Rémi Dutil (2026) - Reset Filter command (CMD_RESET_FILTER) activated for the keyboard
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - getSortColumnCollection() falls back to createColumnCollection()
  *     Rémi Dutil (2026) - presentation (View As), grouping and sort read from /
  *                         written to getPresentaionPreferenceStore(), which a
  *                         deck / collection tab keeps per list
  *                         (hasOwnPresentationStore()); columns stay shared
- *     Rémi Dutil (2026) - TRACE_VIEW_RESTORE: "[view ...]" INFO lines in the log
+ *     %s - TRACE_VIEW_RESTORE: "[view ...]" INFO lines in the log
  *                         for every read / write of a list's presentation,
  *                         grouping, sort and column layout
  *     Rémi Dutil (2026) - saveColumnLayout(): keeps the stored entries of the
@@ -94,6 +95,10 @@ $L
  *     Rémi Dutil (2026) - isNewestFirstSupported(): Sort By offers Unsorted (oldest / newest first) in a deck / collection
  *     Rémi Dutil (2026) - getDefaultSortFields(): "Default order" replaces Unsort in the Scryfall Database, My Cards, Gallery, Collector, Printings and Instances
  *     Rémi Dutil (2026) - saveColumnLayout(): nothing to save once the control is disposed (the debounce timer fired at shutdown)
+ *     Rémi Dutil (2026) - updateTreeRowsInPlace(): a count change in the Collector repaints the card row and its group rows only
+ *     Rémi Dutil (2026) - softRefresh: a database-card count change refreshes a tree in place (expanded groups stay open, no setInput flicker)
+ *     Rémi Dutil (2026) - updateRowsInPlace(): a card change repaints only its rows in a big flat list (the card database) instead of rebuilding it
+ *     Rémi Dutil (2026) - holdsPhysicalCards(): isForThisStore() skips the scan of a list that cannot hold copies
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -221,6 +226,8 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	protected Action actionDoubleClick;
 	protected Action actionShowFilter;
 	protected Action actionResetFilter;
+	/** Command id of "Reset Filter" (plug-in.xml). */
+	public static final String CMD_RESET_FILTER = "com.reflexit.magiccards.ui.commands.resetFilter";
 	protected Action actionShowFind;
 	protected Action actionShowPrefs;
 	/** GROUP_FIELD / SORT_ORDER as last read by syncFilter() - see propertyChange(). */
@@ -1725,6 +1732,8 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	public void setGlobalHandlers(IActionBars bars) {
 		if (getMagicCardsView() != null) {
 			getMagicCardsView().activateActionHandler(actionShowFind, actionShowFind.getActionDefinitionId());
+			if (actionResetFilter != null)
+				getMagicCardsView().activateActionHandler(actionResetFilter, CMD_RESET_FILTER);
 		}
 	}
 
@@ -1899,6 +1908,13 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	private static final int REFRESH_DEBOUNCE_MS = 120;
 
 	private volatile boolean refreshPending = false;
+	/** [perf] when the refresh now pending was first asked for. */
+	private volatile long refreshRequestedNanos = System.nanoTime();
+
+	/** [perf] which list a trace line is about (the list name is empty for the database views). */
+	private String perfLabel() {
+		return getClass().getSimpleName() + " '" + getName() + "'";
+	}
 
 	private final Runnable debouncedRefresh = new Runnable() {
 		@Override
@@ -1909,11 +1925,15 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 			Job j = loadingJob;
 			if (j != null && j.getState() != Job.NONE) {
 				trace("debounced refresh deferred (load job " + j.getState() + ")");
+				if (TRACE_PERF)
+					MagicLogger.log("[perf] " + perfLabel() + " debounced refresh deferred, load job " + j.getState()
+							+ ", " + (System.nanoTime() - refreshRequestedNanos) / 1000000 + " ms since the change");
 				Display.getDefault().timerExec(REFRESH_DEBOUNCE_MS, this);
 				return;
 			}
 			refreshPending = false;
 			trace("debounced refreshViewer firing");
+			ptrace(perfLabel() + " debounced refresh starts, since the change", refreshRequestedNanos);
 			refreshViewer();
 		}
 	};
@@ -1923,6 +1943,8 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 		display.asyncExec(() -> {
 			if (viewer == null || viewer.getControl() == null || viewer.getControl().isDisposed())
 				return;
+			if (!refreshPending)
+				refreshRequestedNanos = System.nanoTime();
 			refreshPending = true;
 			display.timerExec(-1, debouncedRefresh); // cancel a pending one
 			display.timerExec(REFRESH_DEBOUNCE_MS, debouncedRefresh);
@@ -2006,8 +2028,16 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 			}
 
 			long perfT = System.nanoTime();
-			viewer.setInput(filteredStore);
-			ptrace(getName() + " refreshViewer: viewer.setInput", perfT);
+			boolean soft = softRefresh;
+			softRefresh = false;
+			if (soft && treeViewer != null && lastInput == filteredStore) {
+				// only numbers changed: refresh() diffs the tree and keeps what is expanded / selected
+				treeViewer.refresh();
+				ptrace(getName() + " refreshViewer: treeViewer.refresh (soft)", perfT);
+			} else {
+				viewer.setInput(filteredStore);
+				ptrace(getName() + " refreshViewer: viewer.setInput", perfT);
+			}
 			lastInput = filteredStore;
 			if (treeViewer != null && expandedElements != null && expandedElements.length > 0) {
 				try {
@@ -2757,6 +2787,95 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 		}
 	}
 
+	/** Lists at least this big are updated row by row on a card change, never rebuilt (setInput on the whole
+	 *  card database takes ~250 ms of UI thread, which made repeated "=" presses lag). */
+	static final int IN_PLACE_UPDATE_MIN_SIZE = 5000;
+
+	/** Set by a database-card count change: the next refresh only has to update the displayed numbers. */
+	private boolean softRefresh;
+
+	/** True when a change of {@code count} elements in a list of {@code flatSize} rows can be shown by
+	 *  updating those rows only: a big, flat (not grouped) list and a handful of changed cards. */
+	static boolean canUpdateInPlace(int flatSize, boolean grouped, int count) {
+		return !grouped && flatSize >= IN_PLACE_UPDATE_MIN_SIZE && count > 0 && count <= 50;
+	}
+
+	/**
+	 * Repaint only the changed rows of a big flat list (the card database) instead of rebuilding it.
+	 * Returns false when the list does not qualify; the caller then falls back to the full refresh.
+	 */
+	private boolean updateRowsInPlace(java.util.List<Object> elems,
+			java.util.Set<? extends com.reflexit.magiccards.core.model.abs.ICardField> mask) {
+		try {
+			IFilteredCardStore fs = getFilteredStore();
+			if (viewer == null || fs == null || viewer.getControl() == null || viewer.getControl().isDisposed())
+				return false;
+			Object root = fs.getCardGroupRoot();
+			boolean grouped = !(root instanceof CardGroup) || !((CardGroup) root).getSubGroups().isEmpty();
+			if (grouped && root instanceof CardGroup && canUpdateInPlace(fs.getFlatSize(), false, elems.size()))
+				return updateTreeRowsInPlace((CardGroup) root, elems, mask);
+			if (!canUpdateInPlace(fs.getFlatSize(), grouped, elems.size()))
+				return false;
+			Viewer v = viewer.getViewer();
+			if (!(v instanceof org.eclipse.jface.viewers.StructuredViewer))
+				return false;
+			for (Object e : elems) {
+				if (!(e instanceof MagicCard))
+					return false;
+			}
+			long perfT = System.nanoTime();
+			for (Object e : elems)
+				((org.eclipse.jface.viewers.StructuredViewer) v).update(e, null);
+			ptrace(getName() + " updateRowsInPlace (" + elems.size() + ")", perfT);
+			return true;
+		} catch (RuntimeException ex) {
+			MagicLogger.log(ex);
+			return false;
+		}
+	}
+
+	/**
+	 * Grouped big list (the Collector): the changed cards only change numbers, so drop the cached totals of the
+	 * groups that contain them (set, rarity...) and repaint those rows, instead of re-checking all the cards.
+	 * Returns false (full refresh) when a card's groups cannot be found or the sort uses a changed field.
+	 */
+	private boolean updateTreeRowsInPlace(CardGroup root, java.util.List<Object> elems,
+			java.util.Set<? extends com.reflexit.magiccards.core.model.abs.ICardField> mask) {
+		if (mask == null || mask.isEmpty() || getFilter().getSortOrder().dependsOn(mask))
+			return false;
+		Viewer v = viewer.getViewer();
+		if (!(v instanceof org.eclipse.jface.viewers.StructuredViewer))
+			return false;
+		long perfT = System.nanoTime();
+		java.util.List<CardGroup> groups = new ArrayList<>();
+		for (Object e : elems) {
+			if (!(e instanceof MagicCard))
+				return false;
+			CardGroup g = root;
+			while (!g.getSubGroups().isEmpty()) {
+				CardGroup any = g.getSubGroups().iterator().next();
+				if (mask.contains(any.getFieldIndex()))
+					return false; // the card may now belong to another group (e.g. grouped by owned count)
+				CardGroup next = g.getSubGroup(CardGroup.getGroupName((MagicCard) e, any.getFieldIndex()));
+				if (next == null)
+					return false;
+				groups.add(next);
+				g = next;
+			}
+		}
+		root.recacheAggregates();
+		org.eclipse.jface.viewers.StructuredViewer sv = (org.eclipse.jface.viewers.StructuredViewer) v;
+		for (CardGroup g : groups) {
+			g.recacheAggregates();
+			sv.update(g, null);
+		}
+		for (Object e : elems)
+			sv.update(e, null);
+		updateStatus();
+		ptrace(getName() + " updateTreeRowsInPlace (" + elems.size() + " cards, " + groups.size() + " groups)", perfT);
+		return true;
+	}
+
 	/** All card elements carried by an event - a move/remove fires ONE event with the whole list. */
 	private static java.util.List<Object> eventElements(CardEvent event) {
 		java.util.List<Object> out = new ArrayList<>();
@@ -2799,8 +2918,14 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 			// price) recompute, then refresh via setInput so ExpandContentProvider
 			// rebuilds its element list; do NOT re-group (keeps order / expansion).
 			if (type == CardEvent.UPDATE) {
-				recacheGroupAggregates();
-				coalesceRefreshViewer();
+				// a big flat list has no group rows to recompute (the recache alone cost ~700 ms there)
+				long perfT = System.nanoTime();
+				if (!updateRowsInPlace(elems, maskOf(event))) {
+					recacheGroupAggregates(maskOf(event));
+					softRefresh = !holdsPhysicalCards(); // only the Collector (database rows): a deck may have gained or lost rows
+					coalesceRefreshViewer();
+				}
+				ptrace(perfLabel() + " handle db-card UPDATE event", perfT);
 			}
 			return;
 		}
@@ -2856,6 +2981,8 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	private boolean isForThisStore(Object data) {
 		if (!(data instanceof MagicCardPhysical))
 			return true; // db card / list - be permissive
+		if (!holdsPhysicalCards())
+			return false; // no need to scan the whole list for a card it cannot contain
 		IFilteredCardStore fs = getFilteredStore();
 		if (fs == null)
 			return false;
@@ -2866,6 +2993,14 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 			if (leaf == data)
 				return true;
 		return false;
+	}
+
+	/**
+	 * Whether this list can hold owned / virtual copies. A list of database cards (the Collector) cannot, which
+	 * spares {@link #isForThisStore} a scan - and a re-sort - of every card it shows.
+	 */
+	protected boolean holdsPhysicalCards() {
+		return true;
 	}
 
 	/**
@@ -2942,18 +3077,43 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	 * tree structure and ordering are left untouched.
 	 */
 	private void recacheGroupAggregates() {
+		recacheGroupAggregates(null);
+	}
+
+	/**
+	 * Same, knowing which fields the event changed: in a flat list whose sort does not use any of them the
+	 * sorted children are kept (re-sorting the 116k cards of the Collector took seconds on every count change).
+	 */
+	private void recacheGroupAggregates(java.util.Set<? extends com.reflexit.magiccards.core.model.abs.ICardField> mask) {
 		IFilteredCardStore fs = getFilteredStore();
 		if (fs == null)
 			return;
 		Object root = fs.getCardGroupRoot();
-		if (root instanceof CardGroup)
-			recacheGroupTree((CardGroup) root);
+		if (!(root instanceof CardGroup))
+			return;
+		boolean keepOrder = false;
+		try {
+			keepOrder = mask != null && ((CardGroup) root).getSubGroups().isEmpty()
+					&& !getFilter().getSortOrder().dependsOn(mask);
+		} catch (RuntimeException e) {
+			// no filter yet: take the safe path
+		}
+		recacheGroupTree((CardGroup) root, keepOrder);
 	}
 
-	private void recacheGroupTree(CardGroup group) {
-		group.recache();
+	private void recacheGroupTree(CardGroup group, boolean keepOrder) {
+		if (keepOrder)
+			group.recacheAggregates();
+		else
+			group.recache();
 		for (CardGroup sub : group.getSubGroups())
-			recacheGroupTree(sub);
+			recacheGroupTree(sub, keepOrder);
+	}
+
+	private static java.util.Set<? extends com.reflexit.magiccards.core.model.abs.ICardField> maskOf(CardEvent event) {
+		return event instanceof com.reflexit.magiccards.core.model.events.CardEventUpdate
+				? ((com.reflexit.magiccards.core.model.events.CardEventUpdate) event).getMask()
+				: null;
 	}
 
 	public void mcEventHandler(final CardEvent event) {
@@ -2967,8 +3127,13 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 		if (data instanceof MagicCard) {
 			switch (type) {
 			case CardEvent.UPDATE:
-				recacheGroupAggregates();
-				coalesceRefreshViewer();
+				long perfT = System.nanoTime();
+				if (!updateRowsInPlace(java.util.Collections.singletonList(data), maskOf(event))) {
+					recacheGroupAggregates(maskOf(event));
+					softRefresh = !holdsPhysicalCards(); // only the Collector (database rows): a deck may have gained or lost rows
+					coalesceRefreshViewer();
+				}
+				ptrace(perfLabel() + " handle db-card UPDATE event (mc channel)", perfT);
 				break;
 			case CardEvent.ADD:
 				setNextSelection(new StructuredSelection(data));

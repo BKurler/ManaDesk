@@ -36,6 +36,7 @@
  *                         (Restore Defaults included): toggles and counts update
  *     Rémi Dutil (2026) - "D" toggle (digital cards, while enabled): paper or digital, never both - the
  *                         Card Kind filter and the lists whose copies count as owned (DataManager.OwnedKind)
+ *     Rémi Dutil (2026) - right-click "Add to" submenu and Ctrl+Shift+C, like the Scryfall Database view
  */
 package com.reflexit.magiccards.ui.views.collector;
 
@@ -169,9 +170,27 @@ public class CollectorView extends AbstractMyCardsView {
 	}
 
 	@Override
+	protected boolean isEditingSupported() {
+		return false;
+	}
+
+	@Override
+	protected boolean isCopyOnly() {
+		return true;
+	}
+
+	@Override
+	protected String copyMenuLabel() {
+		return "Add to"; // same wording as the Scryfall Database view
+	}
+
+	@Override
 	protected void fillEditingContextActions(IMenuManager manager) {
-		// The Collector view is a read-only window over the whole database: copy /
-		// move / split / edit have nothing to act on here.
+		// The Collector view is a read-only window over the whole database: move /
+		// split / edit have nothing to act on here. Like the Scryfall Database view,
+		// its cards can be added to a deck / collection ("Add to Main Collection" and
+		// "Add to Active Collection" come from plugin.xml).
+		fillCopyContextAction(manager);
 	}
 
 	@Override

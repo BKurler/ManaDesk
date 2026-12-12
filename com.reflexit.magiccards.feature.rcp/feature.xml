@@ -2,6 +2,7 @@
 <!--
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - tournament feature no longer included in the product
 -->
 <feature
       id="com.reflexit.magiccards.feature.rcp"
@@ -44,9 +45,12 @@ http://www.eclipse.org/legal/epl-v10.html
          id="com.reflexit.magiccards.feature"
          version="0.0.0"/>
 
+   <!-- Tournament module (com.reflexit.mtgtournament.*) is not shipped for now: the code
+        stays in the repository. Put this back to ship it again.
    <includes
          id="com.reflexit.mtgtournament.feature"
          version="0.0.0"/>
+   -->
 
    <includes
          id="com.manadesk.p2.feature"

@@ -1,5 +1,6 @@
 /*
  * Contributors:
+ *     Rémi Dutil (2026) - removed the search-field key context
  *     Rémi Dutil 2026 - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - Own/Virtual and Collections/Decks quick-filter
  *                         toggle buttons - Collections/Decks (the
@@ -270,7 +271,6 @@ public class QuickFilterControl extends Composite {
 			}
 		});
 		searchText.setToolTipText("Name filter");
-		searchText.addFocusListener(new SearchContextFocusListener());
 		if (toolbar instanceof ToolBar) {
 			ToolItem text = new ToolItem((ToolBar) toolbar, SWT.SEPARATOR);
 			text.setControl(this.searchText);
@@ -300,7 +300,6 @@ public class QuickFilterControl extends Composite {
 			}
 		});
 		typeCombo.setToolTipText("Type filter");
-		typeCombo.addFocusListener(new SearchContextFocusListener());
 		if (toolbar instanceof ToolBar) {
 			ToolItem item = new ToolItem((ToolBar) toolbar, SWT.SEPARATOR);
 			item.setControl(typeCombo);

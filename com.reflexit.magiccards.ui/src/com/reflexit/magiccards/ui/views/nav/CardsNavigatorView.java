@@ -11,6 +11,7 @@
 
 /*
  * Contributors:
+ *     Rémi Dutil (2026) - Alt+Enter (stock Properties command) edits the selected deck / collection
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - selection-aware context menu (deck side vs collection
  *                         side); import is navigator-only ("Import into <X>…")
@@ -85,6 +86,7 @@ import com.reflexit.magiccards.core.model.nav.ModelRoot;
 import com.reflexit.magiccards.core.model.storage.ILocatable;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.commands.DeleteHandler;
+import com.reflexit.magiccards.ui.commands.EditDeckPropertiesHandler;
 import com.reflexit.magiccards.ui.dialogs.LocationPickerDialog;
 import com.reflexit.magiccards.ui.dnd.MagicCardTransfer;
 import com.reflexit.magiccards.ui.exportWizards.ExportAction;
@@ -280,6 +282,8 @@ public class CardsNavigatorView extends ViewPart implements ICardEventListener, 
 	protected void setGlobalHandlers() {
 		IHandlerService service = (getSite()).getService(IHandlerService.class);
 		service.activateHandler("org.eclipse.ui.edit.delete", new ActionHandler(new DeleteAction()));
+		// Alt+Enter (stock Properties command) edits the selected deck / collection
+		service.activateHandler("org.eclipse.ui.file.properties", new EditDeckPropertiesHandler());
 	}
 
 	private void fillLocalPullDown(IMenuManager manager) {

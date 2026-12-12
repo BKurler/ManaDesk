@@ -1,3 +1,8 @@
+/*
+ * Contributors:
+ *     Rémi Dutil (2026) - [perf] timing of the count change (see AbstractMagicCardsListControl.TRACE_PERF)
+ *     Rémi Dutil (2026) - TRACE_ADD: trace of "Add to Active Collection"
+ */
 package com.reflexit.magiccards.ui.commands;
 
 import java.util.ArrayList;
@@ -14,11 +19,14 @@ import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
 import com.reflexit.magiccards.core.model.Predicate;
 import com.reflexit.magiccards.core.model.storage.ICardStore;
+import com.reflexit.magiccards.ui.views.AbstractMagicCardsListControl;
 
 /**
  * Increase card number
  */
 public class IncreaseCardCountHandler extends AbstractCardCommandHandler {
+	public static boolean TRACE_ADD = false;
+
 	@Override
 	public void run(IWorkbenchWindow window, IStructuredSelection iss) {
 		increase(window, iss, getActiveDeckHandler(window));
@@ -26,6 +34,10 @@ public class IncreaseCardCountHandler extends AbstractCardCommandHandler {
 
 	protected void increase(IWorkbenchWindow window, IStructuredSelection iss,
 			ICardStore<IMagicCard> activeDeckHandler) {
+		if (TRACE_ADD)
+			com.reflexit.magiccards.core.MagicLogger.log("[add] increaseCount: selection=" + iss.size() + " first="
+					+ (iss.isEmpty() ? null : iss.getFirstElement().getClass().getSimpleName()) + " active store="
+					+ (activeDeckHandler == null ? null : activeDeckHandler.getLocation()));
 		if (activeDeckHandler != null) {
 			ArrayList<IMagicCard> toAdd = new ArrayList<IMagicCard>();
 			// increase count for all magic card physical
@@ -33,7 +45,9 @@ public class IncreaseCardCountHandler extends AbstractCardCommandHandler {
 				IMagicCard magicCard = (IMagicCard) iterator.next();
 				if (magicCard instanceof MagicCardPhysical) {
 					MagicCardPhysical mc = (MagicCardPhysical) magicCard;
+					long perfT = System.nanoTime();
 					getDataManager().setField(activeDeckHandler, mc, MagicCardField.COUNT, mc.getCount() + 1);
+					AbstractMagicCardsListControl.ptrace("increaseCount: setField (store update + reconcile)", perfT);
 				} else {
 					toAdd.add(magicCard);
 				}
@@ -49,6 +63,8 @@ public class IncreaseCardCountHandler extends AbstractCardCommandHandler {
 						return false;
 					}
 				});
+				if (TRACE_ADD)
+					com.reflexit.magiccards.core.MagicLogger.log("[add] copying " + in.size() + " of " + toAdd.size() + " cards");
 				getDataManager().copyCards(in, activeDeckHandler);
 			}
 		} else {

@@ -37,6 +37,7 @@
  *                         count increase (OwnershipRules)
  *     Rémi Dutil (2026) - For Trade collections: add/copy/move/import tag every card, a proxy is
  *                         refused, the fortrade tag cannot be removed (ForTradeRules)
+ *     Rémi Dutil (2026) - TRACE_SETFIELD: timing of the steps of setField (slow count change diagnosis)
  */
 
 package com.reflexit.magiccards.core;
@@ -596,7 +597,16 @@ public class DataManager {
 		setField(null, mc, field, newValue);
 	}
 
+	/** [perf] times the steps of {@link #setField}, to find what makes a count change slow. */
+	public static boolean TRACE_SETFIELD = false;
+
+	private static void strace(String step, long startNanos) {
+		if (TRACE_SETFIELD)
+			MagicLogger.log("[perf] setField " + step + ": " + (System.nanoTime() - startNanos) / 1000000 + " ms");
+	}
+
 	public void setField(ICardStore cardStore, MagicCardPhysical mc, ICardField field, Object newValue) {
+		long perfT = System.nanoTime();
 		Object oldValue = mc.get(field);
 		if ((newValue != null && newValue.equals(oldValue)) || (newValue == null && oldValue == null))
 			return;
@@ -615,6 +625,8 @@ public class DataManager {
 		String tradeVeto = ForTradeRules.fieldVeto(where, field, newValue);
 		if (tradeVeto != null)
 			throw new MagicException(tradeVeto);
+		strace("vetoes", perfT);
+		perfT = System.nanoTime();
 		mc.set(field, newValue);
 		if (cardStore == null) {
 			Location loc = mc.getLocation();
@@ -622,8 +634,13 @@ public class DataManager {
 			if (cardStore == null)
 				throw new IllegalArgumentException("Cannot find store for " + cardStore);
 		}
+		strace("find store " + cardStore.getClass().getSimpleName(), perfT);
+		perfT = System.nanoTime();
 		cardStore.update(mc, Collections.singleton(field));
+		strace("cardStore.update", perfT);
+		perfT = System.nanoTime();
 		reconcile(mc);
+		strace("reconcile", perfT);
 	}
 
 	public void update(ICardStore<IMagicCard> cardStore, Set<? extends ICardField> fieldSet) {
