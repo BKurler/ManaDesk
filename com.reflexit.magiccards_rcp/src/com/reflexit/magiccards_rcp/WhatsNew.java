@@ -54,6 +54,7 @@
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Columns of each view" entry (no card face columns in Collector / Instances, Finish, Sort By)
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Update says up to date only when it is" entry
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "New keyboard shortcuts", "Insert adds a copy", "Add from the Collector" and "Faster adding" entries
+ *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Draw on a table" entry
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -361,7 +362,15 @@ final class WhatsNew {
 					+ " Scryfall Database.", null),
 			new Feature(3, MINOR, GENERAL, "Faster adding", "Pressing = or Insert on a card no longer freezes ManaDesk"
 					+ " for seconds with the full card database loaded: only the changed rows are updated and the"
-					+ " Collector keeps its groups open.", null), };
+					+ " Collector keeps its groups open.", null),
+			new Feature(3, MINOR, DECKS, "Draw on a table", "The Draw tab of a deck now shows the cards as images on a"
+					+ " table: the battlefield, your hand and the piles of the library, graveyard and exile. Right-click"
+					+ " a card to play it, tap it or send it to another zone; double-click plays a card of the hand or"
+					+ " taps one on the battlefield. Only what applies is offered, the library has its own menu (draw,"
+					+ " scry, shuffle, put a scried card back on top or bottom), hiding the library offers to shuffle it, and"
+					+ " New Game asks for a confirmation."
+					+ " The new Table Top button of the Draw toolbar goes back to the list.",
+					null), };
 
 	private WhatsNew() {
 	}

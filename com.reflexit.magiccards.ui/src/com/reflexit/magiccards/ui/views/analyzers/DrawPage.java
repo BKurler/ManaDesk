@@ -1,20 +1,22 @@
 package com.reflexit.magiccards.ui.views.analyzers;
 
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.ControlContribution;
 import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.IToolBarManager;
+import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.action.Separator;
 import org.eclipse.jface.viewers.ColumnViewer;
 import org.eclipse.jface.viewers.EditingSupport;
 import org.eclipse.jface.viewers.ISelection;
-import org.eclipse.jface.viewers.ISelectionChangedListener;
 import org.eclipse.jface.viewers.IStructuredSelection;
-import org.eclipse.jface.viewers.SelectionChangedEvent;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.ModifyEvent;
 import org.eclipse.swt.events.ModifyListener;
@@ -22,9 +24,9 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Spinner;
 
-import com.reflexit.magiccards.core.MagicException;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.MagicCardField;
+import com.reflexit.magiccards.core.model.MagicCardGame;
 import com.reflexit.magiccards.core.model.MagicCardGame.MagicCardGameField;
 import com.reflexit.magiccards.core.model.MagicCardGame.Zone;
 import com.reflexit.magiccards.core.model.abs.ICardCountable;
@@ -32,9 +34,9 @@ import com.reflexit.magiccards.core.model.storage.ICardStore;
 import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
 import com.reflexit.magiccards.core.model.storage.MemoryCardStore;
 import com.reflexit.magiccards.core.model.storage.PlayingDeck;
+import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.actions.ImageAction;
-import com.reflexit.magiccards.ui.actions.RefreshAction;
-import com.reflexit.magiccards.ui.views.IMagicColumnViewer;
+import com.reflexit.magiccards.ui.views.IMagicViewer;
 import com.reflexit.magiccards.ui.views.LazyTableViewer;
 import com.reflexit.magiccards.ui.views.columns.AbstractColumn;
 import com.reflexit.magiccards.ui.views.columns.ColumnCollection;
@@ -44,6 +46,7 @@ import com.reflexit.magiccards.ui.views.columns.GroupColumn;
 import com.reflexit.magiccards.ui.views.columns.PowerColumn;
 import com.reflexit.magiccards.ui.views.columns.StringEditingSupport;
 import com.reflexit.magiccards.ui.views.columns.TypeColumn;
+import com.reflexit.magiccards.ui.views.tabletop.TableTopViewer;
 
 public class DrawPage extends AbstractDeckListPage {
 	private PlayingDeck playdeck = new PlayingDeck(new MemoryCardStore());
@@ -64,10 +67,17 @@ public class DrawPage extends AbstractDeckListPage {
 	private ImageAction showexile;
 	private ImageAction newturn;
 	private ImageAction tap;
-	private ImageAction mulligan;
-	private ImageAction refresh;
 	private SpinnerContributionItem spinner;
+	private ImageAction toggleView;
+	private MenuManager drawMenu;
+	private static final Zone[] SHOWABLE = { Zone.LIBRARY, Zone.GRAVEYARD, Zone.EXILE };
+	private final List<ZoneAction> zoneActions = new java.util.ArrayList<>();
+	/** true: the cards are shown as images on a table; false: as a list */
+	private boolean tableTop = !MagicUIActivator.getDefault().getPreferenceStore().getBoolean(PREF_TABLE_OFF);
+	/** the zones the user asked to see spread out (the toggles of the toolbar) */
+	private final Set<Zone> shownZones = EnumSet.noneOf(Zone.class);
 	public static final String ID = DrawPage.class.getName();
+	private static final String PREF_TABLE_OFF = ID + ".tableTopOff";
 
 	class SpinnerContributionItem extends ControlContribution {
 		private Spinner control;
@@ -135,8 +145,92 @@ public class DrawPage extends AbstractDeckListPage {
 	}
 
 	@Override
-	public IMagicColumnViewer createViewer(Composite parent) {
+	public IMagicViewer createViewer(Composite parent) {
+		if (tableTop) {
+			TableTopViewer v = new TableTopViewer(parent);
+			v.setExpandedZones(shownZones);
+			v.addDoubleClickListener(e -> quickMove());
+			v.setDefaultActionText(this::defaultActionText);
+			return v;
+		}
 		return new LazyTableViewer(parent, columns);
+	}
+
+	/** The menu action that a double click does with the selection (shown in bold in the menu), or null. */
+	private String defaultActionText() {
+		List<IMagicCard> cards = getCardSelection();
+		if (cards.isEmpty() || !(cards.get(0) instanceof MagicCardGame))
+			return null;
+		if (((MagicCardGame) cards.get(0)).getZone() == Zone.BATTLEFIELD)
+			return tap.getText();
+		return playdeck.canZone(cards, Zone.BATTLEFIELD) ? play.getText() : null;
+	}
+
+	/** Double click on a card: a card of the hand is played, a card of the battlefield is tapped or untapped. */
+	private void quickMove() {
+		List<IMagicCard> cards = getCardSelection();
+		if (cards.isEmpty() || !(cards.get(0) instanceof MagicCardGame))
+			return;
+		Zone zone = ((MagicCardGame) cards.get(0)).getZone();
+		if (zone == Zone.BATTLEFIELD)
+			playdeck.tap(cards);
+		else if (playdeck.canZone(cards, Zone.BATTLEFIELD))
+			playdeck.toZone(cards, Zone.BATTLEFIELD);
+		else
+			return;
+		fullReload();
+	}
+
+	/**
+	 * Shows or hides the spread out strip of a zone. The three zones (library, graveyard, exile) use the same place
+	 * of the display: showing one replaces the one shown.
+	 */
+	private void setShown(Zone zone, boolean show) {
+		boolean libraryWasShown = shownZones.contains(Zone.LIBRARY);
+		if (show) {
+			for (Zone other : SHOWABLE) {
+				if (other != zone) {
+					playdeck.showZone(other, false);
+					shownZones.remove(other);
+				}
+			}
+		}
+		playdeck.showZone(zone, show);
+		if (show)
+			shownZones.add(zone);
+		else
+			shownZones.remove(zone);
+		showlib.setChecked(shownZones.contains(Zone.LIBRARY));
+		showgrave.setChecked(shownZones.contains(Zone.GRAVEYARD));
+		showexile.setChecked(shownZones.contains(Zone.EXILE));
+		if (getViewer() instanceof TableTopViewer)
+			((TableTopViewer) getViewer()).setExpandedZones(shownZones);
+		if (shouldOfferShuffle(libraryWasShown, shownZones.contains(Zone.LIBRARY),
+				playdeck.countInZone(Zone.LIBRARY))) {
+			if (MessageDialog.openQuestion(getControl().getShell(), "Shuffle Library",
+					"You have looked at the library. Shuffle it now?"))
+				playdeck.shuffleLibrary();
+		}
+	}
+
+	/** Shuffling is offered when the library was on the screen and is not any more, and has cards to mix. */
+	static boolean shouldOfferShuffle(boolean wasShown, boolean nowShown, int cardsInLibrary) {
+		return wasShown && !nowShown && cardsInLibrary > 1;
+	}
+
+	/** Switches between the table top (images) and the list. */
+	private void switchView(boolean toTableTop) {
+		tableTop = toTableTop;
+		MagicUIActivator.getDefault().getPreferenceStore().setValue(PREF_TABLE_OFF, !toTableTop);
+		recreateViewer();
+		syncViewActions();
+	}
+
+	private void syncViewActions() {
+		if (unsort != null)
+			unsort.setEnabled(!tableTop);
+		if (actionShowFind != null)
+			actionShowFind.setEnabled(!tableTop);
 	}
 
 	@Override
@@ -192,9 +286,10 @@ public class DrawPage extends AbstractDeckListPage {
 
 	@Override
 	public void fillLocalPullDown(IMenuManager manager) {
+		manager.add(toggleView);
+		manager.add(new Separator());
 		manager.add(this.unsort);
 		manager.add(this.shuffle);
-		manager.add(this.mulligan);
 		manager.add(reset);
 		manager.add(new Separator());
 		manager.add(newturn);
@@ -204,14 +299,14 @@ public class DrawPage extends AbstractDeckListPage {
 		manager.add(showlib);
 		manager.add(showgrave);
 		manager.add(showexile);
-		manager.add(new Separator());
-		manager.add(refresh);
-		// super.fillLocalPullDown(manager);
+		// no Refresh here: the view has its own
 	}
 
 	@Override
 	public void fillLocalToolBar(IToolBarManager manager) {
 		manager.add(spinner);
+		manager.add(new Separator());
+		manager.add(toggleView);
 		manager.add(new Separator());
 		manager.add(showlib);
 		manager.add(showgrave);
@@ -221,12 +316,29 @@ public class DrawPage extends AbstractDeckListPage {
 		manager.add(reset);
 		manager.add(new Separator());
 		manager.add(actionShowFind);
-		manager.add(refresh);
-		// super.fillLocalToolBar(manager);
+		// no Refresh here: the view has its own
+	}
+
+	/**
+	 * The right-click menu of the cards is the Draw actions only. The shared menu of the deck view is not used: it
+	 * also gets the contributions of the whole application (copy, move, split...), which have no meaning in a game.
+	 */
+	@Override
+	public boolean hookContextMenu(MenuManager shared) {
+		IMagicViewer v = viewer;
+		if (v == null)
+			return false;
+		if (drawMenu != null)
+			drawMenu.dispose();
+		drawMenu = new MenuManager("#PopupMenu-Draw");
+		drawMenu.setRemoveAllWhenShown(true);
+		drawMenu.addMenuListener(this::fillContextMenu);
+		return v.hookContextMenu(drawMenu);
 	}
 
 	@Override
 	public void fillContextMenu(IMenuManager manager) {
+		syncActionStates();
 		manager.add(play);
 		manager.add(returnh);
 		manager.add(libtop);
@@ -234,30 +346,61 @@ public class DrawPage extends AbstractDeckListPage {
 		manager.add(exile);
 		manager.add(kill);
 		manager.add(tap);
-		manager.add(new Separator());
-		manager.add(actionShowFind);
-		// super.fillContextMenu(manager);
-	}
-
-	class SelectionImageAction extends ImageAction implements ISelectionChangedListener {
-		public SelectionImageAction(String name, String iconPath, String tooltip) {
-			super(name, iconPath, tooltip);
-			getSelectionProvider().addSelectionChangedListener(this);
+		// what concerns the zone under the mouse (library, graveyard, exile)
+		Zone z = viewer instanceof TableTopViewer ? ((TableTopViewer) viewer).getCanvas().getContextZone() : null;
+		if (z == Zone.LIBRARY || z == Zone.GRAVEYARD || z == Zone.EXILE) {
+			manager.add(new Separator());
+			manager.add(showHideAction(z));
 		}
-
-		@Override
-		public void selectionChanged(SelectionChangedEvent event) {
-			ISelection selection = event.getSelection();
-			setEnabled(!selection.isEmpty());
+		if (z == Zone.LIBRARY) {
+			manager.add(draw);
+			manager.add(scryMenu());
+			manager.add(shuffle);
 		}
 	}
 
-	class ZoneAction extends SelectionImageAction {
+	/** Show X, or Hide X when it is shown: it is the action of the toolbar button, said the way it applies now. */
+	private IAction showHideAction(Zone zone) {
+		boolean shown = shownZones.contains(zone);
+		ImageAction base = zone == Zone.LIBRARY ? showlib : zone == Zone.GRAVEYARD ? showgrave : showexile;
+		Action a = new Action(showHideLabel(zone, shown)) {
+			@Override
+			public void run() {
+				setShown(zone, !shown);
+				fullReload();
+			}
+		};
+		a.setImageDescriptor(base.getImageDescriptor());
+		return a;
+	}
+
+	/** Scry 1 to 5: looks at that many cards of the top of the library; they can then be put back on top or bottom. */
+	private MenuManager scryMenu() {
+		MenuManager menu = new MenuManager("Scry", scry.getImageDescriptor(), null);
+		int inLibrary = playdeck.countInZone(Zone.LIBRARY);
+		for (int n = 1; n <= 5; n++) {
+			final int count = n;
+			Action a = new Action(n == 1 ? "Top card" : "Top " + n + " cards") {
+				@Override
+				public void run() {
+					playdeck.scry(count);
+					fullReload();
+				}
+			};
+			a.setEnabled(inLibrary >= n);
+			menu.add(a);
+		}
+		return menu;
+	}
+
+	/** An action that moves the selected cards to a zone. */
+	class ZoneAction extends ImageAction {
 		protected Zone zone;
 
 		public ZoneAction(Zone zone, String name, String iconPath, String tooltip) {
 			super(name, iconPath, tooltip);
 			this.zone = zone;
+			zoneActions.add(this);
 		}
 
 		@Override
@@ -266,16 +409,55 @@ public class DrawPage extends AbstractDeckListPage {
 			fullReload();
 		}
 
-		@Override
-		public void selectionChanged(SelectionChangedEvent event) {
-			setEnabled(playdeck.canZone(getCardSelection(), zone));
+		/** Whether it does something for this selection: not when the cards are already there. */
+		boolean applicable(List<IMagicCard> selection) {
+			return playdeck.canZone(selection, zone);
 		}
+	}
+
+	/** Tap / untap works on the cards of the battlefield: it is offered when the selection has one. */
+	static boolean canTap(List<? extends IMagicCard> selection) {
+		for (IMagicCard c : selection) {
+			if (c instanceof MagicCardGame && ((MagicCardGame) c).getZone() == Zone.BATTLEFIELD)
+				return true;
+		}
+		return false;
+	}
+
+	/** The library is shuffled when it has cards to mix and is not on the screen (no reading it just before). */
+	static boolean canShuffle(int cardsInLibrary, boolean libraryShown) {
+		return cardsInLibrary > 1 && !libraryShown;
+	}
+
+	/** "Show Graveyard" or, when it is shown, "Hide Graveyard". */
+	static String showHideLabel(Zone zone, boolean shown) {
+		return (shown ? "Hide " : "Show ") + zone.getLabel();
+	}
+
+	/** Sets what the actions can do now: nothing is offered that has no effect on the selection or on the game. */
+	private void syncActionStates() {
+		List<IMagicCard> sel = getCardSelection();
+		for (ZoneAction a : zoneActions)
+			a.setEnabled(a.applicable(sel));
+		int lib = playdeck.countInZone(Zone.LIBRARY);
+		if (tap != null)
+			tap.setEnabled(canTap(sel));
+		if (draw != null)
+			draw.setEnabled(lib > 0);
+		if (scry != null)
+			scry.setEnabled(lib > 0);
+		// the library is shuffled when it is not on the screen: no reading it just before
+		if (shuffle != null)
+			shuffle.setEnabled(canShuffle(lib, shownZones.contains(Zone.LIBRARY)));
 	}
 
 	@Override
 	protected void makeActions() {
 		super.makeActions();
 		this.reset = new ImageAction("New Game", "icons/obj16/hand16.png", "New Game. Shuffle and Draw 7", () -> {
+			if (!MessageDialog.openQuestion(getControl().getShell(), "New Game",
+					"Start a new game? The game in progress is lost: the deck is shuffled and 7 cards are drawn."))
+				return;
 			playdeck.newGame();
 			unsort();
 			spinner.setValue(20);
@@ -293,26 +475,26 @@ public class DrawPage extends AbstractDeckListPage {
 			playdeck.newTurn();
 			fullReload();
 		});
-		this.scry = new ImageAction("Scry", "icons/obj16/hand16.png", "Look at the top card of the library (Scry)",
+		this.scry = new ImageAction("Scry", "icons/clcl16/eye.png", "Look at the top card of the library (Scry)",
 				() -> {
 					playdeck.scry(1);
 					fullReload();
 				});
 		this.showlib = new ImageAction("Show Library", "icons/obj16/lib16.png", null, IAction.AS_CHECK_BOX, () -> {
-			playdeck.showZone(Zone.LIBRARY, showlib.isChecked());
+			setShown(Zone.LIBRARY, showlib.isChecked());
 			fullReload();
 		});
 		this.showgrave = new ImageAction("Show Graveyard", "icons/clcl16/graveyard.png", null, IAction.AS_CHECK_BOX) {
 			@Override
 			public void run() {
-				playdeck.showZone(Zone.GRAVEYARD, isChecked());
+				setShown(Zone.GRAVEYARD, isChecked());
 				fullReload();
 			}
 		};
 		this.showexile = new ImageAction("Show Exile", "icons/clcl16/palm16.png", null, IAction.AS_CHECK_BOX) {
 			@Override
 			public void run() {
-				playdeck.showZone(Zone.EXILE, isChecked());
+				setShown(Zone.EXILE, isChecked());
 				fullReload();
 			}
 		};
@@ -320,26 +502,34 @@ public class DrawPage extends AbstractDeckListPage {
 			playdeck.shuffleLibrary();
 			fullReload();
 		});
-		this.mulligan = new ImageAction("Mulligan", null, () -> {
-			if (playdeck.getTurn() > 1)
-				throw new MagicException("Only can do this on first turn");
-			int i = playdeck.countInZone(Zone.HAND) - 1;
-			playdeck.restart();
-			playdeck.draw(i);
-			fullReload();
-		});
 		this.play = new ZoneAction(Zone.BATTLEFIELD, "Battlefield", "icons/clcl16/arrow_right.png",
 				"Put in the battlefield");
 		this.returnh = new ZoneAction(Zone.HAND, "Hand", "icons/clcl16/arrow_left.png", "Return to hand");
+		// from any zone, also from the library itself (to move a card in it) or after a scry
 		this.libtop = new ZoneAction(Zone.LIBRARY, "Library Top", "icons/clcl16/arrow_up.png",
-				"Put on top of the library");
+				"Put on top of the library") {
+			@Override
+			public void run() {
+				playdeck.toLibraryTop(getCardSelection());
+				fullReload();
+			}
+
+			@Override
+			boolean applicable(List<IMagicCard> selection) {
+				return !selection.isEmpty();
+			}
+		};
 		this.libbottom = new ZoneAction(Zone.LIBRARY, "Library Bottom", "icons/clcl16/arrow_down.png",
 				"Put at the bottom of the library") {
 			@Override
 			public void run() {
-				playdeck.toZone(getCardSelection(), zone);
-				playdeck.pushback(getCardSelection());
+				playdeck.toLibraryBottom(getCardSelection());
 				fullReload();
+			}
+
+			@Override
+			boolean applicable(List<IMagicCard> selection) {
+				return !selection.isEmpty();
 			}
 		};
 		this.exile = new ZoneAction(Zone.EXILE, "Exile", "icons/clcl16/palm16.png", "Remove from the game (Exile)");
@@ -348,7 +538,11 @@ public class DrawPage extends AbstractDeckListPage {
 			playdeck.tap(getCardSelection());
 			fullReload();
 		});
-		this.refresh = new RefreshAction(this::fullReload);
+		this.toggleView = new ImageAction("Table Top", "icons/obj16/pres_gallery16.png",
+				"Show the cards as images on a table (unchecked: as a list)", IAction.AS_CHECK_BOX,
+				() -> switchView(toggleView.isChecked()));
+		this.toggleView.setChecked(tableTop);
+		getSelectionProvider().addSelectionChangedListener(e -> syncActionStates());
 		this.spinner = new SpinnerContributionItem("spinner");
 	}
 
@@ -364,10 +558,12 @@ public class DrawPage extends AbstractDeckListPage {
 		playdeck.setStore(getCardStore());
 		contributeToActionBars();
 		addListeners();
+		syncViewActions();
 		fullReload();
 	}
 
 	private void fullReload() {
+		syncActionStates();
 		playdeck.setRefreshRequired(true);
 		refresh();
 	}

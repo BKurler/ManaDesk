@@ -7,11 +7,13 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *    Rémi Dutil (2026) - the library is ordered by draw id: toLibraryTop / toLibraryBottom (a card put back after a scry goes where asked)
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.storage;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -118,14 +120,19 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 		}
 	}
 
+	/** The cards of the library, the top one first: the library is ordered by the draw id, the lowest is the top. */
+	public List<MagicCardGame> getLibrary() {
+		List<MagicCardGame> res = getListInZone(Zone.LIBRARY);
+		return res;
+	}
+
 	public void draw(int cards) {
 		int i = 0;
-		for (Iterator<MagicCardGame> iterator = this.store.iterator(); iterator.hasNext() && i < cards;) {
-			MagicCardGame card = iterator.next();
-			if (card.getZone() == Zone.LIBRARY) {
-				card.setZone(MagicCardGame.Zone.HAND);
-				i++;
-			}
+		for (MagicCardGame card : getLibrary()) {
+			if (i >= cards)
+				break;
+			card.setZone(MagicCardGame.Zone.HAND);
+			i++;
 		}
 		if (i != cards)
 			throw new MagicException("No more cards in the library");
@@ -133,12 +140,11 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 
 	public void scry(int cards) {
 		int i = 0;
-		for (Iterator<MagicCardGame> iterator = this.store.iterator(); iterator.hasNext() && i < cards;) {
-			MagicCardGame card = iterator.next();
-			if (card.getZone() == Zone.LIBRARY) {
-				card.setZone(MagicCardGame.Zone.SCRY);
-				i++;
-			}
+		for (MagicCardGame card : getLibrary()) {
+			if (i >= cards)
+				break;
+			card.setZone(MagicCardGame.Zone.SCRY);
+			i++;
 		}
 	}
 
@@ -260,14 +266,35 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 		return true;
 	}
 
+	/** Puts these cards at the bottom of the library, in this order (they must be in the library). */
 	public void pushback(List<? extends IMagicCard> cardSelection) {
-		ArrayList<MagicCardGame> mg = new ArrayList<MagicCardGame>();
-		for (Iterator<? extends IMagicCard> iterator = cardSelection.iterator(); iterator.hasNext();) {
-			MagicCardGame card = (MagicCardGame) iterator.next();
-			store.remove(card);
-			mg.add(card);
+		int max = Integer.MIN_VALUE;
+		for (MagicCardGame card : getLibrary()) {
+			if (!cardSelection.contains(card))
+				max = Math.max(max, card.getDrawId());
 		}
-		addAndNumber(mg);
+		int next = max == Integer.MIN_VALUE ? 0 : max + 1;
+		for (IMagicCard card : cardSelection)
+			((MagicCardGame) card).setDrawId(next++);
+	}
+
+	/** Moves these cards to the library, on the bottom of it, in this order (the last one is the last of the library). */
+	public void toLibraryBottom(List<? extends IMagicCard> cardSelection) {
+		toZone(cardSelection, Zone.LIBRARY);
+		pushback(cardSelection);
+	}
+
+	/** Moves these cards to the library, on the top of it: the first one of the list becomes the top card. */
+	public void toLibraryTop(List<? extends IMagicCard> cardSelection) {
+		toZone(cardSelection, Zone.LIBRARY);
+		int min = Integer.MAX_VALUE;
+		for (MagicCardGame card : getLibrary()) {
+			if (!cardSelection.contains(card))
+				min = Math.min(min, card.getDrawId());
+		}
+		int next = (min == Integer.MAX_VALUE ? 0 : min) - cardSelection.size();
+		for (IMagicCard card : cardSelection)
+			((MagicCardGame) card).setDrawId(next++);
 	}
 
 	public void newTurn() {
@@ -325,6 +352,7 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 		return ((SingletonDeck<MagicCardGame>) store).getList();
 	}
 
+	/** The cards of a zone, by draw id (for the library: the top first). */
 	public List<MagicCardGame> getListInZone(Zone zone) {
 		List<MagicCardGame> res = new ArrayList<>();
 		for (Iterator<MagicCardGame> iterator = store.iterator(); iterator.hasNext();) {
@@ -333,6 +361,7 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 				res.add(card);
 			}
 		}
+		Collections.sort(res, (a, b) -> Integer.compare(a.getDrawId(), b.getDrawId()));
 		return res;
 	}
 }

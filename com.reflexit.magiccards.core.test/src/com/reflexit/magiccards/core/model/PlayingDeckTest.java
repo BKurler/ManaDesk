@@ -143,6 +143,60 @@ public class PlayingDeckTest {
 	}
 
 	@Test
+	public void testDrawTakesTheTopOfTheLibrary() {
+		MagicCardGame top = deck.getLibrary().get(0);
+		deck.draw(1);
+		assertSame(Zone.HAND, top.getZone());
+	}
+
+	@Test
+	public void testCardFromTheHandGoesToTheTopOfTheLibrary() {
+		deck.toLibraryTop(Collections.singletonList(mg1));
+		assertSame(Zone.LIBRARY, mg1.getZone());
+		assertSame(mg1, deck.getLibrary().get(0));
+		deck.draw(1);
+		assertSame("the next draw is that card", Zone.HAND, mg1.getZone());
+	}
+
+	@Test
+	public void testSeveralCardsOnTopKeepTheirOrder() {
+		List<MagicCardGame> hand = deck.getListInZone(Zone.HAND);
+		List<MagicCardGame> two = hand.subList(0, 2);
+		deck.toLibraryTop(two);
+		assertSame(two.get(0), deck.getLibrary().get(0));
+		assertSame(two.get(1), deck.getLibrary().get(1));
+	}
+
+	@Test
+	public void testScriedCardPutBackOnTop() {
+		deck.scry(1);
+		MagicCardGame scried = deck.getListInZone(Zone.SCRY).get(0);
+		deck.toLibraryTop(Collections.singletonList(scried));
+		assertEquals(0, deck.countInZone(Zone.SCRY));
+		assertSame(scried, deck.getLibrary().get(0));
+	}
+
+	@Test
+	public void testScriedCardPutBackOnTheBottom() {
+		deck.scry(1);
+		MagicCardGame scried = deck.getListInZone(Zone.SCRY).get(0);
+		deck.toLibraryBottom(Collections.singletonList(scried));
+		List<MagicCardGame> lib = deck.getLibrary();
+		assertSame(scried, lib.get(lib.size() - 1));
+		assertNotSame(scried, lib.get(0));
+	}
+
+	@Test
+	public void testPutBackWithAnEmptyLibrary() {
+		deck.draw(deck.getLibrary().size());
+		assertEquals(0, deck.countInZone(Zone.LIBRARY));
+		deck.toLibraryTop(Collections.singletonList(mg1));
+		assertEquals(1, deck.countInZone(Zone.LIBRARY));
+		deck.toLibraryBottom(Collections.singletonList(mg1));
+		assertSame(mg1, deck.getLibrary().get(0));
+	}
+
+	@Test
 	public void testNewturn() {
 		deck.toZone(mg1, Zone.BATTLEFIELD);
 		deck.tap(Collections.singletonList(mg1));

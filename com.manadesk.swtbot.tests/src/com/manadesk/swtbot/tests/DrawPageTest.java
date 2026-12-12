@@ -25,7 +25,8 @@ import com.reflexit.magiccards.ui.dnd.CopySupport;
 
 /**
  * The Draw tab of a deck (the goldfish test hand): New Game shuffles and draws seven cards, then New Turn, the
- * zone toggles (library, graveyard, exile) and the Mulligan can be used without an error. Runs as a JUnit
+ * zone toggles (library, graveyard, exile) can be used without an error. New Game asks for a
+ * confirmation first. Runs as a JUnit
  * Plug-in Test (SwtBotTests.launch), in the {@link SwtBotMagicTests} suite.
  */
 @RunWith(SWTBotJunit4ClassRunner.class)
@@ -69,6 +70,14 @@ public class DrawPageTest extends AbstractSwtBotTest {
 		return false;
 	}
 
+	/** New Game asks for a confirmation (the game in progress is lost): answers Yes. */
+	private void newGame(SWTBotView view) {
+		view.toolbarButton("New Game. Shuffle and Draw 7").click();
+		bot.shell("New Game").bot().button("Yes").click();
+		bot.sleep(300);
+		assertEquals("no error dialog after 'New Game'", null, errorDialogOpen());
+	}
+
 	@Test
 	public void testPlayAGame() {
 		SWTBotView view = bot.viewByTitle("drawDeck");
@@ -77,14 +86,18 @@ public class DrawPageTest extends AbstractSwtBotTest {
 		bot.sleep(500);
 		assertEquals("no error dialog opening the Draw tab", null, errorDialogOpen());
 
-		assertTrue("New Game is on the toolbar", press(view, "New Game. Shuffle and Draw 7"));
+		newGame(view);
 		assertTrue("New Turn is on the toolbar", press(view, "New Turn (Untap and Draw)"));
 		// show and hide the zones: the buttons have the name of the zone as tooltip (or no tooltip: the name)
 		for (String zone : new String[] { "Show Library", "Show Graveyard", "Show Exile" }) {
 			press(view, zone);
 			press(view, zone);
 		}
+		// the table top (images) and the list of cards, both ways, with the same game going on
+		for (int i = 0; i < 2; i++)
+			assertTrue("Table Top toggle is on the toolbar",
+					press(view, "Show the cards as images on a table (unchecked: as a list)"));
 		// a new game after all that works too
-		assertTrue(press(view, "New Game. Shuffle and Draw 7"));
+		newGame(view);
 	}
 }
