@@ -110,4 +110,10 @@ public class ScryfallRulingsTest extends TestCase {
 			// expected
 		}
 	}
+	public void testExtractRulingsUrl() {
+		String url = "https://api.scryfall.com/cards/abc/rulings";
+		assertEquals(url, ScryfallRulings.extractRulingsUrl("x<BR><a href=\"" + url + "\">Rulings</a>y"));
+		assertNull(ScryfallRulings.extractRulingsUrl("<a href=\"https://scryfall.com/card/x\">S</a>"));
+		assertNull(ScryfallRulings.extractRulingsUrl(null));
+	}
 }

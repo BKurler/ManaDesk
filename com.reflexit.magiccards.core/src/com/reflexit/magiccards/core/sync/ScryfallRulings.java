@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - extractRulingsUrl (rulings view follows the selection)
  *******************************************************************************/
 package com.reflexit.magiccards.core.sync;
 
@@ -27,6 +28,24 @@ import org.json.simple.parser.ParseException;
 public final class ScryfallRulings {
 
 	private ScryfallRulings() {
+	}
+
+	private static final java.util.regex.Pattern RULINGS_LINK = java.util.regex.Pattern
+			.compile("href=\"([^\"]+/rulings)\"");
+
+	/**
+	 * @return the Scryfall rulings URL embedded as a link in a card's text, or
+	 *         {@code null} when there is none.
+	 */
+	public static String extractRulingsUrl(String cardText) {
+		if (cardText == null)
+			return null;
+		java.util.regex.Matcher m = RULINGS_LINK.matcher(cardText);
+		while (m.find()) {
+			if (isRulingsUrl(m.group(1)))
+				return m.group(1);
+		}
+		return null;
 	}
 
 	/** @return {@code true} for a Scryfall rulings endpoint URL. */

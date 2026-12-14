@@ -10,6 +10,7 @@
  *     Rémi Dutil (2026) - no "Work Offline" check; no web shows "the web is
  *                         not accessible right now".
  *     Rémi Dutil (2026) - F1 help context (viewrulings)
+ *     Rémi Dutil (2026) - refreshes automatically when a new card is selected
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.card;
 
@@ -27,23 +28,32 @@ import org.eclipse.swt.browser.LocationEvent;
 import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.jface.viewers.ISelection;
+import org.eclipse.jface.viewers.IStructuredSelection;
+import org.eclipse.ui.ISelectionListener;
+import org.eclipse.ui.IViewSite;
 import org.eclipse.ui.IWorkbenchPage;
+import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.part.ViewPart;
 
+import com.reflexit.magiccards.core.model.IMagicCard;
+import com.reflexit.magiccards.core.model.abs.ICardGroup;
 import com.reflexit.magiccards.core.sync.ScryfallRulings;
 import com.reflexit.magiccards.core.sync.WebUtils;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.utils.SymbolRenderer;
+import com.reflexit.magiccards.ui.views.AbstractCardsView;
+import com.reflexit.magiccards.ui.views.proxier.ProxierView;
 
 /**
  * A small standalone view that shows a card's Scryfall rulings as formatted HTML.
  * Opened / revealed by the "Rulings" link in the Card Info view; it does not
  * replace the card display.
  */
-public class RulingsView extends ViewPart {
+public class RulingsView extends ViewPart implements ISelectionListener {
 
 	public static final String ID = "com.reflexit.magiccards.ui.views.card.RulingsView";
 
@@ -84,6 +94,36 @@ public class RulingsView extends ViewPart {
 		} catch (Throwable t) {
 			MagicUIActivator.log(t);
 		}
+	}
+
+	@Override
+	public void init(IViewSite site) throws PartInitException {
+		super.init(site);
+		getSite().getPage().addSelectionListener(this);
+	}
+
+	@Override
+	public void dispose() {
+		getSite().getPage().removeSelectionListener(this);
+		super.dispose();
+	}
+
+	@Override
+	public void selectionChanged(IWorkbenchPart part, ISelection sel) {
+		if (!(part instanceof AbstractCardsView || part instanceof ProxierView) || part == this)
+			return;
+		if (!(sel instanceof IStructuredSelection) || sel.isEmpty())
+			return;
+		Object first = ((IStructuredSelection) sel).getFirstElement();
+		if (first instanceof ICardGroup)
+			first = ((ICardGroup) first).size() == 0 ? null : ((ICardGroup) first).getFirstCard();
+		if (!(first instanceof IMagicCard))
+			return;
+		IMagicCard card = (IMagicCard) first;
+		String url = ScryfallRulings.extractRulingsUrl(card.getText());
+		if (url == null || url.equals(currentUrl))
+			return;
+		load(url, card.getName());
 	}
 
 	@Override
