@@ -54,6 +54,7 @@
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Columns of each view" entry (no card face columns in Collector / Instances, Finish, Sort By)
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Update says up to date only when it is" entry
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "New keyboard shortcuts", "Insert adds a copy", "Add from the Collector" and "Faster adding" entries
+ *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Software updates at startup" entry
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Draw on a table" entry, counters on cards in play, tokens, emblems and markers
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
@@ -381,7 +382,10 @@ final class WhatsNew {
 					+ " the cards of one deck and draws 7 without restarting the game, only just after it started. Maximizing a table keeps the Card Info"
 					+ " shown at its left. With the table selected, single keys act on the selected cards: P play, H hand, G graveyard,"
 					+ " E exile, T tap or untap, L library top, B library bottom, Enter the quick move of a double-click.",
-					null), };
+					null),
+			new Feature(3, MINOR, GENERAL, "Software updates at startup", "ManaDesk can look for a new version when it"
+					+ " starts and offer to install it. It is on by default; turn it off with Check for software updates"
+					+ " on startup in the General preferences.", null), };
 
 	private WhatsNew() {
 	}

@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - "Check for software updates on startup" checkbox restored
  *     Rémi Dutil (2026) - "When card is selected" dropped its own Group box -
  *                         it only ever held the one checkbox, so the group
  *                         title got folded into that checkbox's own label
@@ -171,11 +172,8 @@ public class MagicPreferencePage extends FieldEditorPreferencePage implements IW
 		}
 		addField(new BooleanFieldEditor(PreferenceConstants.CHECK_FOR_CARDS, "Check for new cards on startup",
 				inetOptions));
-		/*
-		 * !!! RD Disable for now addField(new
-		 * BooleanFieldEditor(PreferenceConstants.CHECK_FOR_UPDATES,
-		 * "Check for software updates on startup", inetOptions));
-		 */
+		addField(new BooleanFieldEditor(PreferenceConstants.CHECK_FOR_UPDATES,
+				"Check for software updates on startup", inetOptions));
 		// card prices: TCGplayer (USD) or Cardmarket (EUR), both from the card
 		// database update, shown in the currency setting's currency
 		addField(new ComboFieldEditor(PreferenceConstants.PRICE_PROVIDER, "Card prices from:", getPriceProviders(),
