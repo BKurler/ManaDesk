@@ -2,6 +2,8 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - software update check on startup: no provisioning agent = no check; runs 30 s after start;
+ *                         skipped when launched from Eclipse (unless -Dma.repo)
  *     Rémi Dutil (2026) - startup: pre-download the Scryfall bulk file; splash tail
  *                         "Restoring decks and collections" progress
  *     Rémi Dutil (2026) - startup: checkInitialDatabase() (first-run download prompt)
@@ -692,11 +694,16 @@ public class ApplicationWorkbenchWindowAdvisor extends WorkbenchWindowAdvisor {
 				.getBoolean(PreferenceConstants.CHECK_FOR_UPDATES);
 		if (updates == false || MagicUIActivator.TRACE_TESTING || MagicUIActivator.isJunitRunning())
 			return;
+		// launched from Eclipse, the p2 profile is the IDE's own, not ManaDesk's: it would offer the IDE's updates.
+		// -Dma.repo (a test update site, see UpdateSiteOverride) still allows the check there.
+		if (MagicUIActivator.isDebugLaunch() && System.getProperty("ma.repo") == null)
+			return;
 		final IProvisioningAgent agent = (IProvisioningAgent) ServiceHelper
 				.getService(Activator.getDefault().getBundle().getBundleContext(), IProvisioningAgent.SERVICE_NAME);
 		if (agent == null) {
 			Activator.log(new Status(IStatus.ERROR, Activator.PLUGIN_ID,
 					"No provisioning agent found.  This application is not set up for updates."));
+			return;
 		}
 		// XXX if we're restarting after updating, don't check again.
 		final IPreferenceStore prefStore = Activator.getDefault().getPreferenceStore();
@@ -729,6 +736,6 @@ public class ApplicationWorkbenchWindowAdvisor extends WorkbenchWindowAdvisor {
 				monitor.done();
 				return Status.OK_STATUS;
 			}
-		}.schedule(1000 * 60 * 5);
+		}.schedule(1000 * 30);
 	}
 }

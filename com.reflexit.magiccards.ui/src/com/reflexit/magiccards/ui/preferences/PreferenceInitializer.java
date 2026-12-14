@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - software update check on startup is on by default
  *     Rémi Dutil (2026) - default sorts: Scryfall Database and Gallery by name, release date, set, number; My Cards by location first; Collector by set, number
  *     Rémi Dutil (2026) - Proxy column defaults + collector "count proxies" default
  *     Rémi Dutil (2026) - dropped the stale "-Rating" token from every default
@@ -158,7 +159,7 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 		store.setDefault(PreferenceConstants.SHOW_GRID, false);
 		store.setDefault(PreferenceConstants.SETS_BY_RELEASE_DATE, false); // alphabetical
 		store.setDefault(PreferenceConstants.ENABLE_DIGITAL, false);
-		store.setDefault(PreferenceConstants.CHECK_FOR_UPDATES, false); // !!! RD Don't check for update per default
+		store.setDefault(PreferenceConstants.CHECK_FOR_UPDATES, true);
 		store.setDefault(PreferenceConstants.CHECK_FOR_CARDS, false);
 		store.setDefault(PreferenceConstants.CURRENCY, "USD");
 		store.setDefault(PreferenceConstants.SIMULATE_WEB_DOWN, false);
