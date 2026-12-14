@@ -1,7 +1,10 @@
 package com.reflexit.magiccards.core.model;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import com.reflexit.magiccards.core.model.abs.ICard;
 import com.reflexit.magiccards.core.model.abs.ICardField;
@@ -11,7 +14,13 @@ public class MagicCardGame extends AbstractMagicCard implements IMagicCard {
 		ZONE,
 		TAPPED,
 		DRAWID,
-		NOTE;
+		NOTE,
+		COUNTERS,
+		/** a token or an emblem made during the game: it is not a card of the deck */
+		TOKEN,
+		EMBLEM,
+		/** when the card arrived in the graveyard or the exile: the last to arrive is on top of the pile */
+		ARRIVAL;
 		@Override
 		public boolean isTransient() {
 			return true;
@@ -98,6 +107,7 @@ public class MagicCardGame extends AbstractMagicCard implements IMagicCard {
 		if (getZone() != zone) {
 			set(MagicCardGameField.ZONE, zone);
 			setTapped(false);
+			clearCounters(); // counters stay on a card only where they were put
 		}
 	}
 
@@ -110,6 +120,82 @@ public class MagicCardGame extends AbstractMagicCard implements IMagicCard {
 
 	public boolean isTapped() {
 		return getBoolean(MagicCardGameField.TAPPED);
+	}
+
+	/** @return the counters on this card (name -> how many, at least 1), in the order they were added; never null */
+	@SuppressWarnings("unchecked")
+	public Map<String, Integer> getCounters() {
+		Object o = properties.get(MagicCardGameField.COUNTERS);
+		if (o == null)
+			return Collections.emptyMap();
+		return Collections.unmodifiableMap((Map<String, Integer>) o);
+	}
+
+	public int getCounter(String name) {
+		Integer n = getCounters().get(name);
+		return n == null ? 0 : n;
+	}
+
+	/**
+	 * Adds (or, when negative, removes) counters of a kind; the count never goes under zero and a kind with no
+	 * counter left is dropped.
+	 */
+	@SuppressWarnings("unchecked")
+	public void addCounter(String name, int delta) {
+		if (name == null || name.isEmpty() || delta == 0)
+			return;
+		int n = Math.max(0, getCounter(name) + delta);
+		Object o = properties.get(MagicCardGameField.COUNTERS);
+		Map<String, Integer> map = o == null ? new LinkedHashMap<String, Integer>() : (Map<String, Integer>) o;
+		if (n == 0)
+			map.remove(name);
+		else
+			map.put(name, n);
+		if (map.isEmpty())
+			properties.remove(MagicCardGameField.COUNTERS);
+		else
+			properties.put(MagicCardGameField.COUNTERS, map);
+	}
+
+	/** Sets how many counters of a kind the card has; zero removes them. */
+	public void setCounter(String name, int count) {
+		addCounter(name, Math.max(0, count) - getCounter(name));
+	}
+
+	public void removeCounters(String name) {
+		addCounter(name, -getCounter(name));
+	}
+
+	public void clearCounters() {
+		properties.remove(MagicCardGameField.COUNTERS);
+	}
+
+	public boolean hasCounters() {
+		return !getCounters().isEmpty();
+	}
+
+	/** A token (or an emblem) made during the game: it exists only on the battlefield. */
+	public boolean isToken() {
+		return getBoolean(MagicCardGameField.TOKEN);
+	}
+
+	public boolean isEmblem() {
+		return getBoolean(MagicCardGameField.EMBLEM);
+	}
+
+	/** Marks this card as a token made during the game, or as an emblem. */
+	public void setToken(boolean emblem) {
+		set(MagicCardGameField.TOKEN, true);
+		if (emblem)
+			set(MagicCardGameField.EMBLEM, true);
+	}
+
+	public int getArrival() {
+		return getInt(MagicCardGameField.ARRIVAL);
+	}
+
+	public void setArrival(int i) {
+		set(MagicCardGameField.ARRIVAL, i);
 	}
 
 	public int getDrawId() {

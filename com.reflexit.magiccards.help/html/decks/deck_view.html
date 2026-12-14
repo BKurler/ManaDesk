@@ -40,8 +40,69 @@ also shows the <b>proxies</b> in the deck and what replacing them would cost (se
 
 <h2>Draw</h2>
 <p>A play-test table: <b>New Game</b> shuffles the deck and draws an opening hand; then <b>Draw One</b>,
-<b>Mulligan</b>, <b>New Turn</b> (untap and draw), <b>Scry</b>, and move cards between the hand, the
+<b>New Turn</b> (untap and draw), <b>Scry</b>, and move cards between the hand, the
 battlefield, the graveyard, exile and the library. A life counter keeps the score.</p>
+<p>The cards are shown as images on a table: the <b>battlefield</b> on top, your <b>hand</b> at the bottom, and
+on the right a pile each for the <b>library</b> (face down), the <b>graveyard</b> and <b>exile</b>, with the
+number of cards. Tapped cards are turned sideways.</p>
+<ul>
+<li>Click a card to select it (Ctrl+click adds or removes one). <b>Right-click</b> for everything you can do
+with the selection: Battlefield, Hand, Library Top / Bottom, Exile, Graveyard, Tap / Untap.</li>
+<li>Double-click a card of your hand to play it, a card of the library (shown spread out) to take it in your hand, or a
+card of the battlefield to tap or untap it. The menu
+item that a double click does is shown in bold.</li>
+<li>The cards of the graveyard and of the exile are stacked, each showing its top, and fit entirely in their zone.
+The <b>Left</b> and <b>Right</b> arrow keys select the previous or next card of the zone you are in, or of the
+zone shown spread out.</li>
+<li>Only what applies is enabled: a card already on the battlefield cannot be sent to the battlefield, and Tap /
+Untap is for the battlefield.</li>
+<li>The big <b>Next Turn</b> button at the right of the library does the same as the button of the toolbar: it untaps
+your cards and draws one.</li>
+<li>Right-click the <b>library</b> to draw a card, to <b>Scry</b> the top 1 to 5 cards, or to <b>Shuffle</b> it
+(Shuffle is available when the library is not shown). After a scry, right-click the cards you looked at and put
+them back on the <b>Library Top</b> or <b>Library Bottom</b>.</li>
+<li>Right-click a card of the battlefield, or of the exile (time counters only, for suspend), then <b>Counters</b>, to put counters on it: the
+ones its rules text talks about come first (<i>time</i> for a card with suspend, <i>loyalty</i> for a planeswalker),
+the other counters of the cards of your deck follow. Each kind is added one at a time, or
+several at once with <b>Add Several</b>, and removed. The counters are shown on the card; a card that moves to another zone loses
+them, and a New Game clears them. Click a counter on a card to type its number (0 removes it). They are a reminder for you: ManaDesk does not apply their effects.</li>
+<li>Right-click the battlefield, then <b>Tokens</b>, <b>Emblems</b> or <b>Markers</b>, for what your deck makes or
+needs. A token is a card of the battlefield (after the others, on a second line when it does not fit); it can be
+tapped and take counters, and it is gone when it leaves the battlefield (<b>Remove Token</b> does the same). Emblems
+and your markers &mdash; the monarch, the initiative, the ring, day/night, the city's blessing, energy, experience and
+poison &mdash; are at the bottom right of the battlefield, the emblems left of the markers. Click a number marker to
+type its value; click one that you have or not to remove it. A New Game clears them all.</li>
+<li>When you hide the library after looking at it, ManaDesk offers to <b>shuffle</b> it. <b>New Game</b> asks for a
+confirmation first.</li>
+<li>The <b>Show Library</b>, <b>Show Graveyard</b> and <b>Show Exile</b> buttons &mdash; also in the right-click
+menu of each of these zones, where they read <b>Hide</b> when the zone is shown &mdash; spread that zone out in a
+strip above the hand, to pick any of its cards. The three use the same place: showing one replaces the other.
+The card you select there is shown in full on top of its pile, to be read. Cards you look at with <b>Scry</b>
+are spread out too, except a single card, which is shown face up on top of the library.</li>
+<li><b>New Game</b> asks first what to play: <b>Play alone</b>, or <b>Play against another deck</b> &mdash; any of your
+decks, open or not (ManaDesk opens it). Against another deck, the two games stay separate, but the counters, tokens,
+emblems and markers of both decks are offered in both right-click menus, the title of the battlefield tells who you
+play against, and each New Game starts both games again. Each deck keeps its own life counter. You also choose how the
+two tables sit on the screen: <b>Side by Side</b> (best on a wide screen), <b>Top and Bottom</b>, or <b>Leave As
+Is</b>. Side by side, the piles (library, graveyard, exile) of the left table are at its left, so both sets of piles are at
+the outer sides. Maximizing one of the two tabs keeps both tables on the screen. The <b>Table</b> item of the pull-down
+menu switches between <b>Side by Side</b> and <b>Top and Bottom</b> at any time, and <b>End Game (Close the Table)</b>
+ends the play against the other deck and puts the tabs back as they were; choosing <b>Play alone</b> in a New Game, or
+closing a deck, does the same.</li>
+<li>Against another deck, ManaDesk picks the player who goes first at random when the game starts. <b>Mulligan</b>
+(toolbar and pull-down menu) shuffles all the cards of this deck together and draws 7, without restarting the game:
+the counters and the other deck are left alone, and the rest is up to you. It is only offered just after the game
+started, until you draw, play or move a card; against another deck, once a card is played on either side,
+nobody can mulligan any more. When a table is maximized, the
+<b>Card Info</b> view stays shown at its left (smaller), so the details of the selected card are always there.</li>
+<li>On the battlefield, the <b>lands</b> are in a row of their own, the second one, next to your hand (the top row of
+the table whose hand is at the top); the other cards are in the first row.</li>
+<li><b>Keys</b>: with the table selected, a single key acts on the selected cards &mdash; <b>P</b> play (battlefield),
+<b>H</b> back to the hand, <b>G</b> graveyard, <b>E</b> exile, <b>T</b> tap or untap, <b>L</b> top of the library,
+<b>B</b> bottom of the library, <b>Enter</b> the quick move of a double-click. They only work while the table has the
+focus, and only when the action applies to the selection; they are not shortcuts of the application. The right-click
+menu shows the key of each action.</li>
+</ul>
 <p class="shot"><img src="../images/deck_tab_draw.png" alt="Screenshot: Deck view, Draw tab"></p>
 
 <h2>Mana, Types, Creatures, Colors, Abilities</h2>

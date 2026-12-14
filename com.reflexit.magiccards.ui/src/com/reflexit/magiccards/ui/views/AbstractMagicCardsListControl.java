@@ -511,6 +511,21 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 		hookContextMenu();
 	}
 
+	/**
+ *     Rémi Dutil (2026) - recreateViewer(): a page can switch its viewer (Draw tab: table / table top)
+	 * Builds the viewer again with {@link #createViewer(Composite)}, for a page that can show its cards in more than
+	 * one way (e.g. the Draw tab: table or table top), and shows the current data in it.
+	 */
+	protected void recreateViewer() {
+		if (mainControl == null || mainControl.isDisposed())
+			return;
+		createTableControl(mainControl);
+		loadInitial();
+		mainControl.layout(true, true);
+		hookContextMenu();
+		refreshViewer();
+	}
+
 	public void createMainControl(Composite area) {
 		if (!fixedPresentation) {
 			String cur = getPresentaionPreferenceStore().getString(PreferenceConstants.PRESENTATION_VIEW);

@@ -22,7 +22,10 @@ Require-Bundle: com.reflexit.magiccards.core,
  org.eclipse.ui.navigator,
  org.eclipse.equinox.event,
  org.eclipse.nebula.widgets.gallery,
- org.eclipse.jface
+ org.eclipse.jface,
+ org.eclipse.e4.ui.model.workbench,
+ org.eclipse.e4.ui.workbench,
+ org.eclipse.e4.core.services
 Export-Package: com.reflexit.magiccards.ui,
  com.reflexit.magiccards.ui.actions,
  com.reflexit.magiccards.ui.commands,
@@ -50,4 +53,5 @@ Export-Package: com.reflexit.magiccards.ui,
  com.reflexit.magiccards.ui.wizards
 Bundle-ClassPath: .,
  imagetransfer.jar
+Import-Package: org.osgi.service.event
 Bundle-RequiredExecutionEnvironment: JavaSE-17

@@ -120,6 +120,8 @@ public class AllLocalTests {
 		suite.addTest(new JUnit4TestAdapter(com.reflexit.magiccards.core.sync.ScryfallFacesTest.class));
 		suite.addTest(new JUnit4TestAdapter(MagicCardListTest.class));
 		suite.addTest(new JUnit4TestAdapter(PlayingDeckTest.class));
+		suite.addTest(new JUnit4TestAdapter(com.reflexit.magiccards.core.model.GameCountersTest.class));
+		suite.addTest(new JUnit4TestAdapter(com.reflexit.magiccards.core.model.PlayerMarkersTest.class));
 		suite.addTest(new JUnit4TestAdapter(ScryfallBulkSplitTest.class));
 		suite.addTest(new JUnit4TestAdapter(AccessoryExtractorTest.class));
 		suite.addTest(new JUnit4TestAdapter(WebUtilsTest.class));

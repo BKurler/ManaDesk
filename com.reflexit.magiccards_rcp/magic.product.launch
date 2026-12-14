@@ -214,7 +214,6 @@
         <setEntry value="com.reflexit.magiccards.help@default:default"/>
         <setEntry value="com.reflexit.magiccards.libs.salamander@default:default"/>
         <setEntry value="com.reflexit.magiccards.ui.chart@default:default"/>
-        <setEntry value="com.reflexit.magiccards.ui.graphics@default:default"/>
         <setEntry value="com.reflexit.magiccards.ui.tests@default:false"/>
         <setEntry value="com.reflexit.magiccards.ui@default:default"/>
         <setEntry value="com.reflexit.magiccards_rcp@default:default"/>
