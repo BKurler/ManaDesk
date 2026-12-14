@@ -38,7 +38,7 @@
  *     Rémi Dutil (2026) - registered KeyBindingsTest, ScreenShotRegionTest, CardDescViewReloadTest
  *     Rémi Dutil (2026) - registered InPlaceUpdateTest
  *     Rémi Dutil (2026) - registered AddToLibraryHandlerTest
- *     Rémi Dutil (2026) - registered TableTopLayoutTest, TableTopViewerTest and DrawPageRulesTest
+ *     Rémi Dutil (2026) - registered TableTopLayoutTest, TableTopViewerTest, DrawPageRulesTest, DrawTableLayoutTest and NewGameDialogTest
  */
 
 package com.reflexit.magiccards.ui.tests;
@@ -90,6 +90,8 @@ import com.reflexit.magiccards.ui.views.lib.ListViewSettingsTest;
 import com.reflexit.magiccards.ui.views.tabletop.TableTopLayoutTest;
 import com.reflexit.magiccards.ui.views.tabletop.TableTopViewerTest;
 import com.reflexit.magiccards.ui.views.analyzers.DrawPageRulesTest;
+import com.reflexit.magiccards.ui.views.analyzers.DrawTableLayoutTest;
+import com.reflexit.magiccards.ui.views.analyzers.NewGameDialogTest;
 
 @RunWith(Suite.class)
 @SuiteClasses({ TreeViewerContentProviderTest.class, RootTreeViewerContentProviderTest.class,
@@ -104,6 +106,7 @@ import com.reflexit.magiccards.ui.views.analyzers.DrawPageRulesTest;
 		MagicDeckTransferTest.class,
 		UpdateSiteOverrideTest.class, UnsortActionDefaultOrderTest.class,
 		PreferenceInitializerSaveNowTest.class, ExportDeckSortTest.class, UpdateDbHandlerUpToDateTest.class, KeyBindingsTest.class, ScreenShotRegionTest.class, AddToLibraryHandlerTest.class, CardDescViewReloadTest.class, InPlaceUpdateTest.class,
-		TableTopLayoutTest.class, TableTopViewerTest.class, DrawPageRulesTest.class, BrowseWebsiteLiveTest.class })
+		TableTopLayoutTest.class, TableTopViewerTest.class, DrawPageRulesTest.class, DrawTableLayoutTest.class, NewGameDialogTest.class,
+		BrowseWebsiteLiveTest.class })
 public class AllTests {
 }

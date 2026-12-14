@@ -86,6 +86,8 @@ public class TableTopViewer extends StructuredViewer implements IMagicViewer {
 		if (canvas.isDisposed())
 			return;
 		canvas.setCards(cardsOf(getInput()));
+		if (getInput() instanceof PlayingDeck)
+			canvas.setMarkers(((PlayingDeck) getInput()).getMarkers(), ((PlayingDeck) getInput()).getMarkerCards());
 	}
 
 	static List<MagicCardGame> cardsOf(Object input) {

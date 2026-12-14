@@ -7,7 +7,9 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *    Rémi Dutil (2026) - tokens, emblems and player markers made during a game
  *    Rémi Dutil (2026) - the library is ordered by draw id: toLibraryTop / toLibraryBottom (a card put back after a scry goes where asked)
+ *    Rémi Dutil (2026) - play against: two games linked (newMatch restarts both)
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.storage;
 
@@ -16,7 +18,9 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import com.reflexit.magiccards.core.MagicException;
@@ -26,6 +30,7 @@ import com.reflexit.magiccards.core.model.MagicCardFilter;
 import com.reflexit.magiccards.core.model.MagicCardGame;
 import com.reflexit.magiccards.core.model.MagicCardGame.MagicCardGameField;
 import com.reflexit.magiccards.core.model.MagicCardGame.Zone;
+import com.reflexit.magiccards.core.model.PlayerMarkers;
 import com.reflexit.magiccards.core.model.abs.ICard;
 import com.reflexit.magiccards.core.model.abs.ICardCountable;
 
@@ -36,6 +41,12 @@ import com.reflexit.magiccards.core.model.abs.ICardCountable;
 public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 	ICardStore<IMagicCard> original;
 	private int turn;
+	/** the game played against (a play test of two decks), or null */
+	private PlayingDeck opponent;
+	/** What the player has (monarch, energy...): kind -> number (1 for the ones that are had or not). */
+	private final Map<String, Integer> markers = new LinkedHashMap<>();
+	/** The card that shows each marker (the Energy Reserve card for energy...), when the deck has one. */
+	private final Map<String, IMagicCard> markerCards = new LinkedHashMap<>();
 
 	public class ZonedFilter extends MagicCardFilter {
 		HashSet<Zone> hideZones = new HashSet<MagicCardGame.Zone>();
@@ -153,6 +164,86 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 		draw(Math.min(7, store.size()));
 	}
 
+	/** The game this one is played against, or null. */
+	public PlayingDeck getOpponent() {
+		return opponent;
+	}
+
+	/** Links two games: they share their counters, tokens and markers and restart together. Replaces any earlier link. */
+	public static void link(PlayingDeck a, PlayingDeck b) {
+		if (a == b)
+			throw new IllegalArgumentException("A game cannot be played against itself");
+		a.unlink();
+		b.unlink();
+		a.opponent = b;
+		b.opponent = a;
+	}
+
+	/** Ends the link with the opponent (the opponent too). */
+	public void unlink() {
+		if (opponent != null && opponent.opponent == this)
+			opponent.opponent = null;
+		opponent = null;
+	}
+
+	/** A new game for this deck and, when played against another, for the opponent too. */
+	public PlayingDeck newMatch() {
+		return newMatch(new Random());
+	}
+
+	/**
+	 * A new game for this deck and, when played against another, for the opponent too; the one who plays first is chosen
+	 * at random.
+	 *
+	 * @return the game that plays first: this one when it is played alone
+	 */
+	public PlayingDeck newMatch(Random random) {
+		newGame();
+		if (opponent == null)
+			return this;
+		opponent.newGame();
+		return random.nextBoolean() ? this : opponent;
+	}
+
+	/**
+	 * A mulligan is only possible just after the game started: first turn, the opening hand in the hand, everything
+	 * else in the library (nothing was played, drawn, scried or moved), no token, no marker. Against another deck, it
+	 * is so for both: once a card is played on either side, nobody can mulligan.
+	 */
+	public boolean canMulligan() {
+		return atTheStart() && (opponent == null || opponent.atTheStart());
+	}
+
+	private boolean atTheStart() {
+		if (original == null || turn != 1 || !markers.isEmpty())
+			return false;
+		int hand = 0;
+		for (Iterator<MagicCardGame> it = store.iterator(); it.hasNext();) {
+			MagicCardGame mg = it.next();
+			if (mg.isToken())
+				return false;
+			if (mg.getZone() == Zone.HAND)
+				hand++;
+			else if (mg.getZone() != Zone.LIBRARY)
+				return false;
+		}
+		return hand == Math.min(7, store.size());
+	}
+
+	/**
+	 * A mulligan: all the cards of the deck are shuffled together and 7 are drawn. The game goes on (turn, markers): the
+	 * player does the rest by hand.
+	 */
+	public void mulligan() {
+		if (!canMulligan())
+			throw new MagicException("A mulligan is only possible at the start of the game");
+
+		((SingletonDeck<MagicCardGame>) store).clear();
+		if (original != null)
+			addAndNumber(randomize(pullIn(original)));
+		draw(Math.min(7, store.size()));
+	}
+
 	/**
 	 *
 	 */
@@ -163,6 +254,8 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 			addAndNumber(randomize);
 		}
 		turn = 1;
+		markers.clear();
+		markerCards.clear();
 	}
 
 	private void addAndNumber(Collection<MagicCardGame> list) {
@@ -248,7 +341,71 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 	}
 
 	public void toZone(MagicCardGame mg, Zone zone) {
+		if (mg.isToken() && zone != Zone.BATTLEFIELD) {
+			store.remove(mg); // a token that leaves the battlefield ceases to exist
+			return;
+		}
 		mg.setZone(zone);
+		if (zone == Zone.GRAVEYARD || zone == Zone.EXILE) { // the last one to arrive is on top of the pile
+			int max = 0;
+			for (Iterator<MagicCardGame> it = store.iterator(); it.hasNext();)
+				max = Math.max(max, it.next().getArrival());
+			mg.setArrival(max + 1);
+		}
+	}
+
+	/**
+	 * Puts a token (or an emblem) on the battlefield, after the cards that are there. It is not a card of the deck:
+	 * it is gone when it leaves the battlefield, and at the next game.
+	 *
+	 * @param card
+	 *            what the token looks like (a token card of the database)
+	 */
+	public MagicCardGame addToken(IMagicCard card, boolean emblem) {
+		MagicCardGame mg = new MagicCardGame(card);
+		mg.setToken(emblem);
+		mg.setZone(Zone.BATTLEFIELD);
+		int max = -1;
+		for (Iterator<MagicCardGame> it = store.iterator(); it.hasNext();)
+			max = Math.max(max, it.next().getDrawId());
+		mg.setDrawId(max + 1);
+		store.add(mg);
+		return mg;
+	}
+
+	/** @return what the player has: kind of marker -> number, in the order they were got */
+	public Map<String, Integer> getMarkers() {
+		return Collections.unmodifiableMap(markers);
+	}
+
+	/** Sets the card that shows a marker. */
+	public void setMarkerCard(String kind, IMagicCard card) {
+		if (kind != null && card != null)
+			markerCards.put(kind, card);
+	}
+
+	public Map<String, IMagicCard> getMarkerCards() {
+		return Collections.unmodifiableMap(markerCards);
+	}
+
+	public int getMarker(String kind) {
+		Integer n = markers.get(kind);
+		return n == null ? 0 : n;
+	}
+
+	/** Sets a marker: a number for energy, experience and poison (0 removes it), 1 or 0 for the others. */
+	public void setMarker(String kind, int count) {
+		if (kind == null || kind.isEmpty())
+			return;
+		int n = PlayerMarkers.isNumeric(kind) ? Math.max(0, count) : Math.max(0, Math.min(1, count));
+		if (n == 0)
+			markers.remove(kind);
+		else
+			markers.put(kind, n);
+	}
+
+	public void addMarker(String kind, int delta) {
+		setMarker(kind, getMarker(kind) + delta);
 	}
 
 	public void showZone(Zone zone, boolean show) {
@@ -329,7 +486,7 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 		int count = 0;
 		for (Iterator<MagicCardGame> iterator = store.iterator(); iterator.hasNext();) {
 			MagicCardGame card = iterator.next();
-			if (card.getZone() == zone) {
+			if (card.getZone() == zone && !card.isEmblem()) {
 				count++;
 			}
 		}

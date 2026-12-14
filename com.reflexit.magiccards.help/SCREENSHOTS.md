@@ -90,3 +90,9 @@ Retake these with **Enable digital cards off** (the default), same setup as abov
 Check, and retake only if they show a sideboard / extra row or a read-only / unsorted list: `deck_view_cards.png`,
 `proxier_view.png`, `location_picker.png`, `my_cards_view.png`, `edit_collection_properties.png` (type choices are now
 greyed when the collection is read only or has cards and would change between owned and virtual).
+
+## To retake for the Draw table change
+
+| # | File | Why |
+|---|---|---|
+| 35 | `deck_tab_draw.png` | The Draw tab now shows the cards as images on a table (battlefield, hand, library / graveyard / exile piles): start a New Game, play a card and tap it, and add a couple of counters to a card of the battlefield (right-click, Counters), before capturing |

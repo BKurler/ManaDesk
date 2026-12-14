@@ -39,6 +39,24 @@ public final class TableTopLayout {
 	static final double HAND_PART = 0.38;
 	static final double STRIPS_PART = 0.36;
 	static final double PILE_CARD_PART = 0.36;
+	/** Extra room under the first card of the graveyard and of the exile, for the tops of the cards stacked on it (part of a card height). */
+	static final double GRAVE_STACK_PART = 0.16;
+	/** The room kept to the right and under the first card of the exile for the cards stacked on it. */
+	static final int STACK_DX = 44;
+	static final int STACK_DY = 20;
+	/**
+	 * How far a stacked card is moved to the right and down from the one under it, at most: enough to read the name of
+	 * the cards under the top one (the top of an upright card of the graveyard is its upper edge, the top of the
+	 * exile cards, which lie down, is their left edge). Only the {@link #STACK_VISIBLE} last cards are moved.
+	 */
+	static final int STACK_STEP_X = 14;
+	static final int STACK_STEP_Y = 22;
+	static final int STACK_STEP_X_EXILE = 22;
+	static final int STACK_STEP_Y_EXILE = 8;
+	/** The cards shown in a stack: the top one and the names of the two under it; the user shows the zone for more. */
+	static final int STACK_VISIBLE = 3;
+	/** The piles column takes at most this part of the width. */
+	static final double PILES_MAX_WIDTH_PART = 0.30;
 
 	private TableTopLayout() {
 	}
@@ -94,17 +112,22 @@ public final class TableTopLayout {
 		final Box pileCard;
 		/** For a pile: the height of the canvas, the card of a pile that is shown in full must stay inside. */
 		final int canvasHeight;
+		/** For a pile: the size of the card shown in full on top of it (the graveyard and exile cards are smaller). */
+		final int fullWidth;
+		final int fullHeight;
 
 		Region(Zone zone, boolean pile, Box box) {
-			this(zone, pile, box, null, 0);
+			this(zone, pile, box, null, 0, 0, 0);
 		}
 
-		Region(Zone zone, boolean pile, Box box, Box pileCard, int canvasHeight) {
+		Region(Zone zone, boolean pile, Box box, Box pileCard, int canvasHeight, int fullWidth, int fullHeight) {
 			this.zone = zone;
 			this.pile = pile;
 			this.box = box;
 			this.pileCard = pileCard;
 			this.canvasHeight = canvasHeight;
+			this.fullWidth = fullWidth;
+			this.fullHeight = fullHeight;
 		}
 
 		/** How many rows of cards the zone may use: only the battlefield wraps, the others overlap their cards. */
@@ -123,7 +146,7 @@ public final class TableTopLayout {
 		}
 	}
 
-	/** The place of one card of a zone. */
+	/** The place of one card of a zone (the cards of the exile lie down, their top to the left). */
 	public static final class Slot {
 		public final int index;
 		public final Box box;
@@ -151,13 +174,40 @@ public final class TableTopLayout {
 	 *         three piles
 	 */
 	public static List<Region> regions(int width, int height, Set<Zone> expanded) {
+		return regions(width, height, expanded, false);
+	}
+
+	/**
+	 * @param pilesLeft
+	 *            the column of the piles is at the left of the table instead of the right (the left table of two
+	 *            tables side by side: the piles of both are then at the outer sides)
+	 */
+	public static List<Region> regions(int width, int height, Set<Zone> expanded, boolean pilesLeft) {
+		return regions(width, height, expanded, pilesLeft, false);
+	}
+
+	/**
+	 * @param handOnTop
+	 *            the column of the battlefield is upside down: the hand at the top, then the strips, the battlefield
+	 *            below (the top table of two tables, top and bottom: both battlefields are then side by side in the middle)
+	 */
+	public static List<Region> regions(int width, int height, Set<Zone> expanded, boolean pilesLeft, boolean handOnTop) {
 		List<Region> res = new ArrayList<>();
-		// the library shows a big card; the graveyard and the exile show the top of their cards, one under the other
-		int pileCardH = Math.min((int) (height * PILE_CARD_PART), (int) ((width / 4.0 - 2 * GAP) / ASPECT));
+		// the three zones show the same card: the library and the graveyard upright, in zones of the same height (with
+		// the same little room under the card, used by the cards stacked on the graveyard), the exile (rarely used)
+		// lying down, its top to the left, in a zone that is just its card
+		int fixed = 3 * HEADER + 6 * GAP + STACK_DY; // titles and margins of the three zones, the room of the exile stack
+		int pileCardH = (int) ((height - fixed) / (2 * (1 + GRAVE_STACK_PART) + ASPECT));
+		pileCardH = Math.min(pileCardH, (int) (width * PILES_MAX_WIDTH_PART) - 2 * GAP - STACK_DX); // lying down it is that wide
 		pileCardH = Math.max(pileCardH, 40);
+		int lyingW = pileCardH;
 		int pileCardW = (int) (pileCardH * ASPECT);
-		int pileW = pileCardW + 2 * GAP;
-		int left = Math.max(0, width - pileW);
+		int lyingH = pileCardW;
+		int pileW = pileCardH + 2 * GAP + STACK_DX;
+		int mainW = Math.max(0, width - pileW);
+		int pileBoxW = width - mainW;
+		int mainX = pilesLeft ? pileBoxW : 0;
+		int pileX = pilesLeft ? 0 : mainW;
 
 		Zone[] stripOrder = { Zone.SCRY, Zone.LIBRARY, Zone.GRAVEYARD, Zone.EXILE };
 		List<Zone> strips = new ArrayList<>();
@@ -171,24 +221,59 @@ public final class TableTopLayout {
 			stripH = (int) (height * STRIPS_PART) / strips.size();
 		int battleH = height - handH - strips.size() * stripH;
 
-		int y = 0;
-		res.add(new Region(Zone.BATTLEFIELD, false, new Box(0, y, left, battleH)));
-		y += battleH;
-		for (Zone z : strips) {
-			res.add(new Region(z, false, new Box(0, y, left, stripH)));
-			y += stripH;
+		if (handOnTop) {
+			int y = 0;
+			res.add(new Region(Zone.BATTLEFIELD, false, new Box(mainX, height - battleH, mainW, battleH)));
+			res.add(new Region(Zone.HAND, false, new Box(mainX, y, mainW, handH)));
+			y += handH;
+			for (int i = strips.size() - 1; i >= 0; i--) {
+				res.add(new Region(strips.get(i), false, new Box(mainX, y, mainW, stripH)));
+				y += stripH;
+			}
+		} else {
+			int y = 0;
+			res.add(new Region(Zone.BATTLEFIELD, false, new Box(mainX, y, mainW, battleH)));
+			y += battleH;
+			for (Zone z : strips) {
+				res.add(new Region(z, false, new Box(mainX, y, mainW, stripH)));
+				y += stripH;
+			}
+			res.add(new Region(Zone.HAND, false, new Box(mainX, y, mainW, height - y)));
 		}
-		res.add(new Region(Zone.HAND, false, new Box(0, y, left, height - y)));
 
-		int libH = Math.min(HEADER + pileCardH + 2 * GAP, (int) (height * 0.5));
-		int rest = height - libH;
-		int graveH = (int) (rest * 0.65); // the exile is the smallest: its cards may be cut at the bottom
+		int uprightH = HEADER + 2 * GAP + (int) (pileCardH * (1 + GRAVE_STACK_PART));
+		int libH = uprightH;
+		int graveH = uprightH;
 		int[] ys = { 0, libH, libH + graveH };
-		int[] hs = { libH, graveH, height - libH - graveH };
+		int[] hs = { libH, graveH, Math.max(0, height - libH - graveH) };
 		Zone[] piles = { Zone.LIBRARY, Zone.GRAVEYARD, Zone.EXILE };
 		for (int i = 0; i < piles.length; i++) {
-			Box card = new Box(left + (width - left - pileCardW) / 2, ys[i] + HEADER, pileCardW, pileCardH);
-			res.add(new Region(piles[i], true, new Box(left, ys[i], width - left, hs[i]), card, height));
+			boolean lying = piles[i] == Zone.EXILE;
+			int cw = lying ? lyingW : pileCardW;
+			int ch = lying ? lyingH : pileCardH;
+			Box card = new Box(pileX + GAP, ys[i] + HEADER, cw, ch);
+			int fullW = pileCardW;
+			int fullH = pileCardH;
+			if (piles[i] == Zone.LIBRARY) {
+				// the cards of the library are not stacked: the card is a bit bigger, in the middle of the zone
+				ch = (int) (pileCardH * (1 + GRAVE_STACK_PART));
+				cw = (int) (ch * ASPECT);
+				// the Next Turn button goes at its right: the card moves to the left, then gets narrower, when needed
+				int inner = pileBoxW;
+				int need = MIN_BUTTON_WIDTH + GAP + 2;
+				int x = pileX + (inner - cw) / 2;
+				if (x + cw + need > pileX + inner)
+					x = pileX + GAP;
+				if (x + cw + need > pileX + inner) {
+					cw = Math.max(30, inner - GAP - need);
+					ch = (int) (cw / ASPECT);
+				}
+				card = new Box(x, ys[i] + HEADER, cw, ch);
+				fullW = cw;
+				fullH = ch;
+			}
+			// a card read in full is upright
+			res.add(new Region(piles[i], true, new Box(pileX, ys[i], pileBoxW, hs[i]), card, height, fullW, fullH));
 		}
 		return res;
 	}
@@ -211,6 +296,27 @@ public final class TableTopLayout {
 		return null;
 	}
 
+	/** The narrowest a button is useful. */
+	static final int MIN_BUTTON_WIDTH = 24;
+	static final int MAX_BUTTON_WIDTH = 80;
+
+	/**
+	 * The place of the big Next Turn button: in the room at the right of the library card, in the middle of its height.
+	 *
+	 * @return null when there is no room for it (a very small window)
+	 */
+	public static Box nextTurnButton(Region library) {
+		Box c = pileCard(library);
+		int x = c.x + c.width + GAP;
+		int w = Math.min(MAX_BUTTON_WIDTH, library.box.x + library.box.width - 2 - x);
+		if (w < MIN_BUTTON_WIDTH)
+			return null;
+		// square, the picture of the button: not too big next to a small library card
+		w = Math.min(w, Math.max(MIN_BUTTON_WIDTH, (int) (c.height * 0.2)));
+		int h = Math.min(c.height, w);
+		return new Box(x, c.y + (c.height - h) / 2, w, h);
+	}
+
 	/** The box of the single visible card of a pile, centered in the content of the pile. */
 	public static Box pileCard(Region pile) {
 		if (pile.pileCard != null)
@@ -226,27 +332,36 @@ public final class TableTopLayout {
 	}
 
 	/**
-	 * The places of the cards of the graveyard or the exile (oldest first): the cards are one under the other, each
-	 * showing its top, the last one hidden behind the zone under (or cut by the bottom of the screen).
+	 * The places of the cards of the graveyard or the exile (oldest first): the last three are each a little to the right
+	 * and under the one before, so that the name of the two under the top one can be read; the older ones are all under
+	 * the third. The last one (on top) is entirely inside the zone.
 	 */
 	public static List<Slot> pileSlots(Region pile, int n) {
 		List<Slot> res = new ArrayList<>(n);
 		Box c = pileCard(pile);
-		int strip = Math.max(12, (int) (c.height * 0.1));
-		int room = pile.box.y + pile.box.height - GAP - strip - c.y; // for the tops of all but the last card
-		int step = n > 1 ? Math.max(0, Math.min(strip, room / (n - 1))) : 0;
-		for (int i = 0; i < n; i++)
-			res.add(new Slot(i, new Box(c.x, c.y + i * step, c.width, c.height), false));
+		boolean exile = pile.zone == Zone.EXILE;
+		int levels = Math.min(n, STACK_VISIBLE) - 1; // how many cards are moved
+		int roomX = pile.box.x + pile.box.width - GAP - (c.x + c.width);
+		int roomY = pile.box.y + pile.box.height - GAP - (c.y + c.height);
+		int stepX = levels > 0 ? Math.max(0, Math.min(exile ? STACK_STEP_X_EXILE : STACK_STEP_X, roomX / levels)) : 0;
+		int stepY = levels > 0 ? Math.max(0, Math.min(exile ? STACK_STEP_Y_EXILE : STACK_STEP_Y, roomY / levels)) : 0;
+		for (int i = 0; i < n; i++) {
+			int level = Math.max(0, i - (n - 1 - levels)); // the older cards are all under the third one
+			res.add(new Slot(i, new Box(c.x + level * stepX, c.y + level * stepY, c.width, c.height), exile));
+		}
 		return res;
 	}
 
 	/** Where a card of a pile is shown in full, on top of the pile: under the title, or higher when the bottom is cut. */
 	public static Box featuredCard(Region pile) {
 		Box c = pileCard(pile);
+		int w = pile.fullWidth > 0 ? pile.fullWidth : c.width;
+		int h = pile.fullHeight > 0 ? pile.fullHeight : c.height;
+		int x = pile.box.x + (pile.box.width - w) / 2;
 		int y = c.y;
 		if (pile.canvasHeight > 0)
-			y = Math.max(0, Math.min(y, pile.canvasHeight - GAP - c.height));
-		return new Box(c.x, y, c.width, c.height);
+			y = Math.max(0, Math.min(y, pile.canvasHeight - GAP - h));
+		return new Box(x, y, w, h);
 	}
 
 	/** The height of the cards {@link #slots} would give for this many cards in this area. */
@@ -277,6 +392,21 @@ public final class TableTopLayout {
 	/** Same, with cards never taller than {@code maxCardHeight} (they shrink below it when there are many). */
 	public static List<Slot> slots(Box area, boolean[] tapped, int maxRows, int maxCardHeight) {
 		return layout(area, tapped, maxRows, maxCardHeight).slots;
+	}
+
+	/**
+	 * The biggest card of the battlefield: it is never bigger than the cards of the hand, and a little smaller when
+	 * needed so that two rows of cards fit.
+	 */
+	public static int battlefieldCardHeight(Region battlefield, Region hand) {
+		return battlefieldCardHeight(battlefield.content(), hand);
+	}
+
+	/** Same, for the part of the battlefield where the cards go. */
+	public static int battlefieldCardHeight(Box content, Region hand) {
+		int twoRows = (content.height - 3 * GAP) / 2;
+		int h = Math.min(twoRows, hand == null ? Integer.MAX_VALUE : singleRowCardHeight(hand));
+		return Math.max(h, MIN_CARD_HEIGHT);
 	}
 
 	/** The height of the cards of a zone that shows them one row: what the other zones must not exceed. */
@@ -367,6 +497,45 @@ public final class TableTopLayout {
 			}
 		}
 		return new Result(res, cardH);
+	}
+
+	/**
+	 * The cards of the battlefield: when there are lands, they are in a row of their own, the second row (the one next
+	 * to the hand: at the bottom, or at the top for the table whose hand is on top), the other cards in the first row.
+	 * Without land, all the cards are laid out together.
+	 *
+	 * @param land
+	 *            for each card, whether it is a land
+	 * @param landsOnTop
+	 *            the row of the lands is the top one (the hand is on top)
+	 */
+	public static List<Slot> battlefieldSlots(Box area, boolean[] tapped, boolean[] land, int maxCardHeight,
+			boolean landsOnTop) {
+		boolean anyLand = false;
+		for (boolean l : land)
+			anyLand |= l;
+		if (!anyLand)
+			return slots(area, tapped, 3, maxCardHeight);
+		int half = area.height / 2;
+		Box top = new Box(area.x, area.y, area.width, half);
+		Box bottom = new Box(area.x, area.y + half, area.width, area.height - half);
+		List<Slot> res = new ArrayList<>(tapped.length);
+		for (int pass = 0; pass < 2; pass++) {
+			boolean lands = pass == 0;
+			List<Integer> index = new ArrayList<>();
+			for (int i = 0; i < tapped.length; i++)
+				if (land[i] == lands)
+					index.add(i);
+			if (index.isEmpty())
+				continue;
+			boolean[] t = new boolean[index.size()];
+			for (int i = 0; i < t.length; i++)
+				t[i] = tapped[index.get(i)];
+			Box row = lands == landsOnTop ? top : bottom;
+			for (Slot s : slots(row, t, 1, maxCardHeight))
+				res.add(new Slot(index.get(s.index), s.box, s.tapped));
+		}
+		return res;
 	}
 
 	/** The index of the card under the point (the front-most one), or -1. */

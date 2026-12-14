@@ -11,6 +11,7 @@
 package com.manadesk.swtbot.tests;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.eclipse.swtbot.eclipse.finder.widgets.SWTBotView;
@@ -70,10 +71,10 @@ public class DrawPageTest extends AbstractSwtBotTest {
 		return false;
 	}
 
-	/** New Game asks for a confirmation (the game in progress is lost): answers Yes. */
+	/** New Game asks what to play (alone, or against another deck): plays alone. */
 	private void newGame(SWTBotView view) {
-		view.toolbarButton("New Game. Shuffle and Draw 7").click();
-		bot.shell("New Game").bot().button("Yes").click();
+		view.toolbarButton("New Game: alone, or against another deck. Shuffle and Draw 7").click();
+		bot.shell("New Game").bot().button("Start").click();
 		bot.sleep(300);
 		assertEquals("no error dialog after 'New Game'", null, errorDialogOpen());
 	}
@@ -93,11 +94,27 @@ public class DrawPageTest extends AbstractSwtBotTest {
 			press(view, zone);
 			press(view, zone);
 		}
-		// the table top (images) and the list of cards, both ways, with the same game going on
-		for (int i = 0; i < 2; i++)
-			assertTrue("Table Top toggle is on the toolbar",
-					press(view, "Show the cards as images on a table (unchecked: as a list)"));
+		// the list version of the tab is hidden: there is no toggle any more
 		// a new game after all that works too
 		newGame(view);
+	}
+
+	private static final String MULLIGAN = "Mulligan: shuffle all the cards of the deck and draw 7. The game goes on.";
+
+	/** The Mulligan button works just after a game started, and is off once the game went on. */
+	@Test
+	public void testMulliganOnlyAtTheStart() {
+		SWTBotView view = bot.viewByTitle("drawDeck");
+		view.show();
+		view.bot().cTabItem("Draw").activate();
+		bot.sleep(500);
+		newGame(view);
+		assertTrue("Mulligan is offered at the start", view.toolbarButton(MULLIGAN).isEnabled());
+		assertTrue("Mulligan again is possible", press(view, MULLIGAN));
+		assertTrue("still at the start", view.toolbarButton(MULLIGAN).isEnabled());
+		assertTrue(press(view, "New Turn (Untap and Draw)"));
+		assertFalse("no mulligan once the game went on", view.toolbarButton(MULLIGAN).isEnabled());
+		newGame(view);
+		assertTrue("a new game: Mulligan is back", view.toolbarButton(MULLIGAN).isEnabled());
 	}
 }

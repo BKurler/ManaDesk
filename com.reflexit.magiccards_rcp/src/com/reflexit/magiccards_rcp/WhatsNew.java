@@ -54,7 +54,7 @@
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Columns of each view" entry (no card face columns in Collector / Instances, Finish, Sort By)
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Update says up to date only when it is" entry
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "New keyboard shortcuts", "Insert adds a copy", "Add from the Collector" and "Faster adding" entries
- *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Draw on a table" entry
+ *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Draw on a table" entry, counters on cards in play, tokens, emblems and markers
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -363,13 +363,24 @@ final class WhatsNew {
 			new Feature(3, MINOR, GENERAL, "Faster adding", "Pressing = or Insert on a card no longer freezes ManaDesk"
 					+ " for seconds with the full card database loaded: only the changed rows are updated and the"
 					+ " Collector keeps its groups open.", null),
-			new Feature(3, MINOR, DECKS, "Draw on a table", "The Draw tab of a deck now shows the cards as images on a"
+			new Feature(3, MAJOR, DECKS, "Draw on a table", "The Draw tab of a deck now shows the cards as images on a"
 					+ " table: the battlefield, your hand and the piles of the library, graveyard and exile. Right-click"
 					+ " a card to play it, tap it or send it to another zone; double-click plays a card of the hand or"
 					+ " taps one on the battlefield. Only what applies is offered, the library has its own menu (draw,"
 					+ " scry, shuffle, put a scried card back on top or bottom), hiding the library offers to shuffle it, and"
 					+ " New Game asks for a confirmation."
-					+ " The new Table Top button of the Draw toolbar goes back to the list.",
+					+ " Lands go in a row of their own on the battlefield, next to your hand."
+					+ " Cards of the battlefield and of the exile can carry counters (time for suspend, +1/+1,"
+					+ " loyalty...) from the right-click Counters menu; they are lost when the card changes zone."
+					+ " Tokens and emblems your deck makes, and markers such as the monarch or energy, can be added from the"
+					+ " right-click menu of the battlefield."
+					+ " New Game lets you play alone or against another deck (open or not) to play test one against the other:"
+					+ " both share their counters, tokens and markers, and New Game starts both again. The two tables can be put"
+					+ " side by side or one above the other (switch any time from the Table menu, which also ends the game and puts"
+					+ " the tabs back). Against another deck, the first player is chosen at random, and Mulligan reshuffles all"
+					+ " the cards of one deck and draws 7 without restarting the game, only just after it started. Maximizing a table keeps the Card Info"
+					+ " shown at its left. With the table selected, single keys act on the selected cards: P play, H hand, G graveyard,"
+					+ " E exile, T tap or untap, L library top, B library bottom, Enter the quick move of a double-click.",
 					null), };
 
 	private WhatsNew() {
