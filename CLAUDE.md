@@ -107,6 +107,10 @@ Every change must work on all three. In particular:
 - Tests use JUnit (`junit.framework.TestCase` style, as the existing ones). Never
   touch real user settings or files: unique preference ids / temp folders,
   cleaned up in `tearDown`.
+- When reworking existing code, add new tests where possible. **Never change an existing test** (assertion,
+  expected value, setup, or deleting/disabling it) without confirming with the user first: say which test,
+  what you want to change and why (e.g. behavior changed on purpose vs. test was wrong). Adding new tests
+  or new test methods needs no confirmation.
 - Report results faithfully, including failures and tests that could not be run.
 
 ## Testing the self-update

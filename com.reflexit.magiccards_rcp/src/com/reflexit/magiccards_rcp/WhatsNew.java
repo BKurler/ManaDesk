@@ -55,6 +55,7 @@
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Update says up to date only when it is" entry
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "New keyboard shortcuts", "Insert adds a copy", "Add from the Collector" and "Faster adding" entries
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Software updates at startup" entry
+ *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Rulings follow the selection" entry
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Draw on a table" entry, counters on cards in play, tokens, emblems and markers
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
@@ -385,7 +386,9 @@ final class WhatsNew {
 					null),
 			new Feature(3, MINOR, GENERAL, "Software updates at startup", "ManaDesk can look for a new version when it"
 					+ " starts and offer to install it. It is on by default; turn it off with Check for software updates"
-					+ " on startup in the General preferences.", null), };
+					+ " on startup in the General preferences.", null),
+			new Feature(3, MINOR, BROWSING, "Rulings follow the selection", "The Rulings view now refreshes by itself"
+					+ " when you select another card, no need to click the Rulings link again.", null), };
 
 	private WhatsNew() {
 	}
