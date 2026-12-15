@@ -56,6 +56,7 @@
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "New keyboard shortcuts", "Insert adds a copy", "Add from the Collector" and "Faster adding" entries
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Software updates at startup" entry
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Rulings follow the selection" entry
+ *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Save the table position" entry
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Draw on a table" entry, counters on cards in play, tokens, emblems and markers
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
@@ -388,7 +389,10 @@ final class WhatsNew {
 					+ " starts and offer to install it. It is on by default; turn it off with Check for software updates"
 					+ " on startup in the General preferences.", null),
 			new Feature(3, MINOR, BROWSING, "Rulings follow the selection", "The Rulings view now refreshes by itself"
-					+ " when you select another card, no need to click the Rulings link again.", null), };
+					+ " when you select another card, no need to click the Rulings link again.", null),
+			new Feature(3, MINOR, DECKS, "Save the table position", "In the Table menu of a Draw tab, Save Table Position remembers where the window is"
+					+ " (for example spread over several screens) and the size and order of the two tables, separately for Side by Side"
+					+ " and for Top and Bottom. Every new game against another deck restores it and maximizes the two tables with the Card Info; Restore Table Position does it on demand, and ending the game puts the window and the other views back.", null), };
 
 	private WhatsNew() {
 	}

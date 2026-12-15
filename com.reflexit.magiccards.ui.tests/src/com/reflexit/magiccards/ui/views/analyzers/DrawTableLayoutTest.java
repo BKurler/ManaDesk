@@ -196,4 +196,70 @@ public class DrawTableLayoutTest extends TestCase {
 		assertFalse(s2.getTags().contains("Minimized"));
 		assertFalse(s2.isVisible());
 	}
+
+	public void testSavedLayoutRoundTrips() {
+		String saved = DrawTableLayout.encodeLayout(true, "3000", "7000");
+		String[] p = DrawTableLayout.decodeLayout(saved);
+		assertNotNull(p);
+		assertEquals("true", p[0]);
+		assertEquals("3000", p[1]);
+		assertEquals("7000", p[2]);
+	}
+
+	public void testInvalidSavedLayoutIsIgnored() {
+		assertNull(DrawTableLayout.decodeLayout(null));
+		assertNull(DrawTableLayout.decodeLayout(""));
+		assertNull(DrawTableLayout.decodeLayout("maybe;1;2"));
+		assertNull(DrawTableLayout.decodeLayout("false;abc;2"));
+		assertNull(DrawTableLayout.decodeLayout("false;0;2"));
+	}
+
+	public void testEachOrientationHasItsOwnKey() {
+		assertFalse(DrawTableLayout.layoutKey(true).equals(DrawTableLayout.layoutKey(false)));
+	}
+
+	public void testWindowBoundsRoundTrip() {
+		org.eclipse.swt.graphics.Rectangle r = new org.eclipse.swt.graphics.Rectangle(-1920, 10, 5760, 1000);
+		assertEquals(r, DrawTableLayout.decodeBounds(DrawTableLayout.encodeBounds(r)));
+		assertNull(DrawTableLayout.decodeBounds("1,2,3"));
+		assertNull(DrawTableLayout.decodeBounds("1,2,0,5"));
+		assertNull(DrawTableLayout.decodeBounds("a,b,c,d"));
+		assertNull(DrawTableLayout.decodeBounds(null));
+	}
+
+	public void testBoundsOffAllScreensAreRefused() {
+		org.eclipse.swt.graphics.Rectangle[] screens = { new org.eclipse.swt.graphics.Rectangle(0, 0, 1920, 1080) };
+		assertTrue(DrawTableLayout.isOnScreen(new org.eclipse.swt.graphics.Rectangle(-500, 0, 1000, 500), screens));
+		assertFalse(DrawTableLayout.isOnScreen(new org.eclipse.swt.graphics.Rectangle(3000, 0, 1000, 500), screens));
+	}
+
+	public void testSnapshotRestoresTheWeightsOfEveryStack() {
+		DrawTableLayout.arrangeStacks(s1, tab2, true, null);
+		MPartSashContainer box = boxOf(s1);
+		s1.setContainerData("1234");
+		MPartStack added = (MPartStack) box.getChildren().get(1);
+		added.setContainerData("8766");
+		s2.setContainerData("2500");
+		String snap = DrawTableLayout.snapshot(root);
+		s1.setContainerData("5000");
+		added.setContainerData("5000");
+		s2.setContainerData("5000");
+		assertTrue(DrawTableLayout.applySnapshot(root, snap) >= 3);
+		assertEquals("1234", s1.getContainerData());
+		assertEquals("8766", added.getContainerData());
+		assertEquals("2500", s2.getContainerData());
+	}
+
+	public void testEmptySnapshotChangesNothing() {
+		s1.setContainerData("4000");
+		assertEquals(0, DrawTableLayout.applySnapshot(root, ""));
+		assertEquals(0, DrawTableLayout.applySnapshot(root, null));
+		assertEquals("4000", s1.getContainerData());
+	}
+
+	public void testCenterOfTheWindow() {
+		org.eclipse.swt.graphics.Point c = DrawTableLayout.centerOf(new org.eclipse.swt.graphics.Rectangle(-284, 0, 2211, 1048));
+		assertEquals(821, c.x);
+		assertEquals(524, c.y);
+	}
 }
