@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - the Table menu saves and restores the window bounds and the size and order of the two tables, per arrangement
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.analyzers;
 
@@ -22,8 +23,14 @@ import org.eclipse.e4.ui.model.application.ui.basic.MPartStack;
 import org.eclipse.e4.ui.model.application.ui.basic.MStackElement;
 import org.eclipse.e4.ui.workbench.UIEvents;
 import org.eclipse.e4.ui.workbench.modeling.EModelService;
+import org.eclipse.swt.graphics.Point;
+import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
 import org.eclipse.ui.IViewPart;
+import org.eclipse.ui.IViewReference;
+import org.eclipse.ui.IViewSite;
+import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.IWorkbenchListener;
 import org.eclipse.ui.PlatformUI;
@@ -69,7 +76,7 @@ final class DrawTableLayout {
 	}
 
 	/** Debug traces of the layout (the move of the tabs, the maximize of the box). */
-	static boolean TRACE_LAYOUT = false;
+	static boolean TRACE_LAYOUT = true;
 	private static final String TAG_BOX = "ManaDeskDrawTable";
 	private static final String TAG_MAXIMIZED = "Maximized";
 	private static final String TAG_MINIMIZED = "Minimized";
@@ -144,6 +151,8 @@ final class DrawTableLayout {
 				moveTab(ms, e2, other);
 				other.setSelectedElement(e2);
 			}
+			if (other != null)
+				restoreLayout(box, s1, other);
 			return null;
 		}
 		Undo undo = new Undo();
@@ -163,7 +172,427 @@ final class DrawTableLayout {
 		box.getChildren().add(stack);
 		moveTab(ms, e2, stack);
 		stack.setSelectedElement(e2);
+		restoreLayout(box, s1, stack);
 		return undo;
+	}
+
+	private static final String PREF_LAYOUT = "com.reflexit.magiccards.ui.drawTableLayout.";
+
+	/** The key under which the layout of this orientation is saved. */
+	static String layoutKey(boolean horizontal) {
+		return PREF_LAYOUT + (horizontal ? "SIDE_BY_SIDE" : "TOP_BOTTOM");
+	}
+
+	/** "swap;weight of the first table's stack;weight of the other one" (swap: the first table's stack is second). */
+	static String encodeLayout(boolean swap, String w1, String w2) {
+		return swap + ";" + w1 + ";" + w2;
+	}
+
+	/** The saved layout split in its three parts, or null when it is not valid. */
+	static String[] decodeLayout(String saved) {
+		if (saved == null)
+			return null;
+		String[] p = saved.split(";");
+		if (p.length != 3 || !("true".equals(p[0]) || "false".equals(p[0])))
+			return null;
+		try {
+			if (Integer.parseInt(p[1]) <= 0 || Integer.parseInt(p[2]) <= 0)
+				return null;
+		} catch (NumberFormatException e) {
+			return null;
+		}
+		return p;
+	}
+
+	/** Saves the size and the order of the two stacks of the box, for its current orientation. */
+	private static void saveLayout(MPartSashContainer box, MPartStack s1) {
+		try {
+			MPartStack other = null;
+			for (MPartSashContainerElement c : box.getChildren())
+				if (c != s1 && c instanceof MPartStack)
+					other = (MPartStack) c;
+			if (other == null || (Object) s1.getParent() != box)
+				return;
+			String w1 = s1.getContainerData();
+			String w2 = other.getContainerData();
+			if (decodeLayout(encodeLayout(false, w1, w2)) == null)
+				return;
+			boolean swap = box.getChildren().indexOf(s1) > 0;
+			org.eclipse.jface.preference.IPreferenceStore store = MagicUIActivator.getDefault().getPreferenceStore();
+			store.setValue(layoutKey(box.isHorizontal()), encodeLayout(swap, w1, w2));
+			trace("layout saved " + layoutKey(box.isHorizontal()) + " swap=" + swap + " " + w1 + "/" + w2);
+		} catch (RuntimeException e) {
+			MagicUIActivator.log(e);
+		}
+	}
+
+	private static String boundsKey(boolean horizontal) {
+		return layoutKey(horizontal) + ".bounds";
+	}
+
+	/** "x,y,width,height" of the window. */
+	static String encodeBounds(Rectangle r) {
+		return r.x + "," + r.y + "," + r.width + "," + r.height;
+	}
+
+	/** The saved window bounds, or null when they are not valid. */
+	static Rectangle decodeBounds(String saved) {
+		if (saved == null)
+			return null;
+		String[] p = saved.split(",");
+		if (p.length != 4)
+			return null;
+		try {
+			Rectangle r = new Rectangle(Integer.parseInt(p[0].trim()), Integer.parseInt(p[1].trim()),
+					Integer.parseInt(p[2].trim()), Integer.parseInt(p[3].trim()));
+			return r.width > 0 && r.height > 0 ? r : null;
+		} catch (NumberFormatException e) {
+			return null;
+		}
+	}
+
+	/** The middle of the window: the point that tells on which screen it is, whatever the scale of the others. */
+	static Point centerOf(Rectangle r) {
+		return new Point(r.x + r.width / 2, r.y + r.height / 2);
+	}
+
+	/**
+	 * Puts the window at these bounds. The window is first moved with its center on the saved one (so it lands on the
+	 * screen where most of it was, and takes that screen's scale), then its size and place are set.
+	 */
+	static void applyBounds(Shell shell, Rectangle r) {
+		if (shell == null || shell.isDisposed())
+			return;
+		Point c = centerOf(r);
+		shell.setLocation(c.x - 100, c.y - 100);
+		shell.setBounds(r);
+		Rectangle now = shell.getBounds();
+		if (now.width != r.width || now.height != r.height) // the scale of the screen changed the size
+			shell.setBounds(r);
+	}
+
+	/** True when the bounds touch at least one of the screens (a screen may have been unplugged since). */
+	static boolean isOnScreen(Rectangle r, Rectangle[] screens) {
+		for (Rectangle m : screens)
+			if (m.intersects(r))
+				return true;
+		return false;
+	}
+
+	/**
+	 * The Save Position menu item: remembers the bounds of the main window and the size and order of the two tables, for
+	 * the arrangement they are in now. Restored by every new game of this arrangement (and by Restore Position).
+	 *
+	 * @return false when the tables are not arranged (nothing to save)
+	 */
+	static boolean savePosition(IViewPart view) {
+		MPartSashContainer box = boxOf(view);
+		MPartStack s1 = stackOf(view);
+		if (box == null || s1 == null)
+			return false;
+		saveLayout(box, s1);
+		saveWindow(view);
+		saveWorkbenchLayout(view, box);
+		flushPreferences();
+		return true;
+	}
+
+	/** The saved positions go to the file now, not only when the application exits. */
+	private static void flushPreferences() {
+		try {
+			org.eclipse.jface.preference.IPreferenceStore store = MagicUIActivator.getDefault().getPreferenceStore();
+			if (store instanceof org.eclipse.jface.preference.IPersistentPreferenceStore
+					&& ((org.eclipse.jface.preference.IPersistentPreferenceStore) store).needsSaving())
+				((org.eclipse.jface.preference.IPersistentPreferenceStore) store).save();
+			trace("positions written to the preference file");
+		} catch (java.io.IOException | RuntimeException e) {
+			MagicUIActivator.log(e);
+		}
+	}
+
+	private static String snapshotKey(boolean horizontal) {
+		return layoutKey(horizontal) + ".all";
+	}
+
+	/** The id of a stack or box as a key of the snapshot (the new ones have no id: their place tells). */
+	private static String keyOf(MUIElement e, int index) {
+		if (e.getTags().contains(TAG_BOX))
+			return "box";
+		String id = e.getElementId();
+		if (id != null && id.matches(".*@[0-9a-f]+")) // a default name (PartStack@7d1cb59f) changes at each start
+			id = null;
+		String k = id == null || id.isEmpty() ? (e instanceof MPartStack ? "stack#" : "sash#") + index : id;
+		return k.replaceAll("[=,~>]", "_");
+	}
+
+	/**
+	 * The weights of every stack and box of the perspective, as "path>key=weight,key=weight~...": the path is made of the
+	 * indexes of the containers from the perspective. Not only the two tables are in it: the other views (Card Info, the
+	 * navigator...) get their size back too, as they were when the window was spread.
+	 */
+	@SuppressWarnings({ "rawtypes" })
+	static String snapshot(MElementContainer root) {
+		StringBuilder out = new StringBuilder();
+		collect(root, "p", out);
+		return out.toString();
+	}
+
+	@SuppressWarnings({ "rawtypes" })
+	private static void collect(MElementContainer c, String path, StringBuilder out) {
+		StringBuilder parts = new StringBuilder();
+		java.util.List children = c.getChildren();
+		for (int i = 0; i < children.size(); i++) {
+			Object o = children.get(i);
+			if (o instanceof MPartStack || o instanceof MPartSashContainer) {
+				String data = ((MUIElement) o).getContainerData();
+				if (data == null)
+					continue;
+				if (parts.length() > 0)
+					parts.append(',');
+				parts.append(keyOf((MUIElement) o, i)).append('=').append(data.replaceAll("[=,~>]", "_"));
+			}
+		}
+		if (parts.length() > 0) {
+			if (out.length() > 0)
+				out.append('~');
+			out.append(path).append('>').append(parts);
+		}
+		for (int i = 0; i < children.size(); i++)
+			if (children.get(i) instanceof MPartSashContainer)
+				collect((MElementContainer) children.get(i), path + "." + i, out);
+	}
+
+	/** Puts the weights of a snapshot back wherever the same stacks and boxes are found; returns how many were set. */
+	@SuppressWarnings({ "rawtypes" })
+	static int applySnapshot(MElementContainer root, String saved) {
+		if (saved == null || saved.isEmpty())
+			return 0;
+		int done = 0;
+		for (String line : saved.split("~")) {
+			int gt = line.indexOf('>');
+			if (gt < 0)
+				continue;
+			MElementContainer c = root;
+			String[] path = line.substring(0, gt).split("\\.");
+			for (int i = 1; i < path.length && c != null; i++) {
+				try {
+					Object next = c.getChildren().get(Integer.parseInt(path[i]));
+					c = next instanceof MPartSashContainer ? (MElementContainer) next : null;
+				} catch (RuntimeException e) {
+					c = null;
+				}
+			}
+			if (c == null)
+				continue;
+			java.util.List children = c.getChildren();
+			for (String kv : line.substring(gt + 1).split(",")) {
+				int eq = kv.indexOf('=');
+				if (eq < 0)
+					continue;
+				for (int i = 0; i < children.size(); i++) {
+					Object o = children.get(i);
+					if ((o instanceof MPartStack || o instanceof MPartSashContainer)
+							&& keyOf((MUIElement) o, i).equals(kv.substring(0, eq))) {
+						((MUIElement) o).setContainerData(kv.substring(eq + 1));
+						done++;
+					}
+				}
+			}
+		}
+		return done;
+	}
+
+	@SuppressWarnings({ "rawtypes" })
+	private static MElementContainer perspectiveOf(MPartSashContainer box) {
+		EModelService ms = PlatformUI.getWorkbench().getService(EModelService.class);
+		MUIElement top = ms == null ? null : ms.getTopLevelWindowFor(box);
+		if (!(top instanceof org.eclipse.e4.ui.model.application.ui.basic.MWindow))
+			return null;
+		return ms.getActivePerspective((org.eclipse.e4.ui.model.application.ui.basic.MWindow) top);
+	}
+
+	private static void saveWorkbenchLayout(IViewPart view, MPartSashContainer box) {
+		try {
+			MElementContainer persp = perspectiveOf(box);
+			if (persp == null) {
+				trace("workbench layout: no perspective");
+				return;
+			}
+			String snap = snapshot(persp);
+			MagicUIActivator.getDefault().getPreferenceStore().setValue(snapshotKey(box.isHorizontal()), snap);
+			trace("workbench layout saved " + snap);
+		} catch (RuntimeException e) {
+			MagicUIActivator.log(e);
+		}
+	}
+
+	/** The Restore Position menu item: puts the window and the tables as saved for the arrangement they are in now. */
+	static void restorePosition(IViewPart view) {
+		Arrangement now = current(view);
+		if (now != null)
+			restoreWindow(view, now);
+	}
+
+	/**
+	 * Saves the bounds of the main window (the tables may be spread over several screens) for the arrangement the two
+	 * tables of this view are in now. Not done while the window is maximized or minimized: those are not the spread.
+	 */
+	static void saveWindow(IViewPart view) {
+		try {
+			MPartSashContainer box = boxOf(view);
+			if (box == null || view.getSite().getWorkbenchWindow() == null) {
+				trace("window not saved: no box or no window");
+				return;
+			}
+			Shell shell = view.getSite().getWorkbenchWindow().getShell();
+			if (shell == null || shell.isDisposed()) {
+				trace("window not saved: no shell");
+				return;
+			}
+			if (shell.getMinimized()) {
+				trace("window not saved: minimized");
+				return;
+			}
+			if (shell.getMaximized())
+				trace("window is maximized: its bounds are saved as they are");
+			MagicUIActivator.getDefault().getPreferenceStore().setValue(boundsKey(box.isHorizontal()),
+					encodeBounds(shell.getBounds()));
+			trace("window saved " + boundsKey(box.isHorizontal()) + " " + encodeBounds(shell.getBounds()));
+		} catch (RuntimeException e) {
+			MagicUIActivator.log(e);
+		}
+	}
+
+	/**
+	 * Puts the main window where it was saved for this arrangement (spread over the screens), then, once the workbench
+	 * has laid it out, the saved size and order of the two tables.
+	 */
+	static void restoreWindow(IViewPart first, Arrangement how) {
+		if (first == null || how == Arrangement.LEAVE)
+			return;
+		Display.getDefault().asyncExec(() -> {
+			try {
+				Shell shell = first.getSite().getWorkbenchWindow().getShell();
+				Rectangle r = decodeBounds(MagicUIActivator.getDefault().getPreferenceStore()
+						.getString(boundsKey(how == Arrangement.SIDE_BY_SIDE)));
+				if (shell == null || shell.isDisposed() || r == null) {
+					trace("window: nothing saved");
+				} else {
+					Rectangle[] screens = new Rectangle[Display.getDefault().getMonitors().length];
+					for (int i = 0; i < screens.length; i++)
+						screens[i] = Display.getDefault().getMonitors()[i].getBounds();
+					if (!isOnScreen(r, screens)) {
+						trace("window: saved bounds are off the screens " + encodeBounds(r));
+					} else {
+						shell.setMaximized(false);
+						applyBounds(shell, r);
+						trace("window restored " + encodeBounds(r) + ", now " + encodeBounds(shell.getBounds()));
+						// the screens have not all the same scale: the window is placed again once it is on its screen
+						Display.getDefault().timerExec(150, () -> applyBounds(shell, r));
+						Display.getDefault().timerExec(700, () -> {
+							applyBounds(shell, r);
+							trace("window placed, now " + encodeBounds(shell.getBounds()));
+						});
+					}
+				}
+				maximizeTables(first);
+				Display.getDefault().timerExec(300, () -> restoreAgain(first));
+				Display.getDefault().timerExec(1200, () -> restoreAgain(first));
+			} catch (RuntimeException e) {
+				MagicUIActivator.log(e);
+			}
+		});
+	}
+
+	/**
+	 * Maximizes the stack of the view, as a double-click on its tab does: only the two tables and the Card Info stay
+	 * shown (see {@link #onTagsChanged}). Put back by {@link #unzoom} when the game ends.
+	 */
+	private static void maximizeTables(IViewPart view) {
+		try {
+			IViewSite site = view.getViewSite();
+			IWorkbenchPage page = site.getPage();
+			IViewReference ref = page.findViewReference(site.getId(), site.getSecondaryId());
+			if (ref == null) {
+				trace("maximize: no reference for the view");
+				return;
+			}
+			if (page.getPartState(ref) != IWorkbenchPage.STATE_MAXIMIZED) {
+				page.toggleZoom(ref);
+				trace("tables maximized");
+				for (Pair p : PAIRS)
+					if (p.a == view || p.b == view)
+						p.zoomed = view;
+			}
+		} catch (RuntimeException e) {
+			MagicUIActivator.log(e);
+		}
+	}
+
+	/** The views that the game maximized are shown again. */
+	private static void unzoom(Pair pair) {
+		IViewPart view = pair.zoomed;
+		pair.zoomed = null;
+		if (view == null)
+			return;
+		try {
+			IViewSite site = view.getViewSite();
+			IWorkbenchPage page = site.getPage();
+			IViewReference ref = page.findViewReference(site.getId(), site.getSecondaryId());
+			if (ref != null && page.getPartState(ref) == IWorkbenchPage.STATE_MAXIMIZED) {
+				page.toggleZoom(ref);
+				trace("tables shown with the other views again");
+			}
+		} catch (RuntimeException e) {
+			MagicUIActivator.log(e);
+		}
+	}
+
+	@SuppressWarnings({ "rawtypes" })
+	private static void restoreAgain(IViewPart first) {
+		MPartSashContainer box = boxOf(first);
+		MPartStack s1 = stackOf(first);
+		if (box == null || s1 == null)
+			return;
+		for (MPartSashContainerElement c : box.getChildren())
+			if (c != s1 && c instanceof MPartStack) {
+				restoreLayout(box, s1, (MPartStack) c);
+				break;
+			}
+		try {
+			MElementContainer persp = perspectiveOf(box);
+			if (persp != null) {
+				int n = applySnapshot(persp,
+						MagicUIActivator.getDefault().getPreferenceStore().getString(snapshotKey(box.isHorizontal())));
+				trace("workbench layout restored: " + n + " weights");
+			}
+		} catch (RuntimeException e) {
+			MagicUIActivator.log(e);
+		}
+	}
+
+	/** Puts the stacks of the box as they were saved for its orientation (nothing saved: as they are). */
+	private static void restoreLayout(MPartSashContainer box, MPartStack s1, MPartStack other) {
+		try {
+			if (MagicUIActivator.getDefault() == null)
+				return;
+			String[] p = decodeLayout(
+					MagicUIActivator.getDefault().getPreferenceStore().getString(layoutKey(box.isHorizontal())));
+			if (p == null)
+				return;
+			s1.setContainerData(p[1]);
+			other.setContainerData(p[2]);
+			boolean swap = Boolean.parseBoolean(p[0]);
+			int at = box.getChildren().indexOf(s1);
+			int want = swap ? 1 : 0;
+			if (at != want && box.getChildren().size() == 2) {
+				box.getChildren().remove(s1);
+				box.getChildren().add(want, s1);
+			}
+			trace("layout restored " + layoutKey(box.isHorizontal()) + " swap=" + swap);
+		} catch (RuntimeException e) {
+			MagicUIActivator.log(e);
+		}
 	}
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })
@@ -194,6 +623,12 @@ final class DrawTableLayout {
 		final IViewPart a;
 		final IViewPart b;
 		Undo undo;
+		/** The main window as it was before the game: put back when the game ends (the table position is another thing). */
+		Shell window;
+		Rectangle normalBounds;
+		boolean normalMaximized;
+		/** The view whose stack this class maximized for the game (the other views are hidden): shown again at the end. */
+		IViewPart zoomed;
 
 		Pair(IViewPart a, IViewPart b) {
 			this.a = a;
@@ -251,9 +686,41 @@ final class DrawTableLayout {
 			return;
 		unlink(a, false);
 		unlink(b, false);
-		PAIRS.add(new Pair(a, b));
+		Pair pair = new Pair(a, b);
+		rememberWindow(pair, a);
+		PAIRS.add(pair);
 		installMaximizeKeeper(a);
 		trace("linked " + a.getTitle() + " / " + b.getTitle());
+	}
+
+	private static void rememberWindow(Pair pair, IViewPart view) {
+		try {
+			Shell shell = view.getSite().getWorkbenchWindow().getShell();
+			if (shell == null || shell.isDisposed())
+				return;
+			pair.window = shell;
+			pair.normalMaximized = shell.getMaximized();
+			pair.normalBounds = shell.getBounds();
+			trace("normal window remembered " + encodeBounds(pair.normalBounds) + " maximized=" + pair.normalMaximized);
+		} catch (RuntimeException e) {
+			MagicUIActivator.log(e);
+		}
+	}
+
+	/** The window is put back as it was before the game (size, place, maximized or not). */
+	private static void restoreNormalWindow(Pair pair) {
+		Shell shell = pair.window;
+		if (shell == null || shell.isDisposed() || pair.normalBounds == null)
+			return;
+		try {
+			shell.setMaximized(false);
+			shell.setBounds(pair.normalBounds);
+			if (pair.normalMaximized)
+				shell.setMaximized(true);
+			trace("normal window restored " + encodeBounds(pair.normalBounds) + " maximized=" + pair.normalMaximized);
+		} catch (RuntimeException e) {
+			MagicUIActivator.log(e);
+		}
 	}
 
 	/**
@@ -267,6 +734,8 @@ final class DrawTableLayout {
 			if (p.a != view && p.b != view)
 				continue;
 			PAIRS.remove(p);
+			unzoom(p);
+			restoreNormalWindow(p);
 			if (p.undo != null) {
 				try {
 					p.undo.run(closing && p.b == view);

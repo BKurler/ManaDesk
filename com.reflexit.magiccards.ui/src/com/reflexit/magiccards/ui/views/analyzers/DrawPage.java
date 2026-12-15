@@ -1072,6 +1072,7 @@ public class DrawPage extends AbstractDeckListPage {
 		if (opponentPage != null && current != null && current.getId().equals(d.opponent.getId())) {
 			// the same deck again: both start again
 			DrawTableLayout.arrange(getDeckView(), opponentPage.getDeckView(), d.arrangement);
+			DrawTableLayout.restoreWindow(getDeckView(), d.arrangement);
 			updateOpponentActions();
 			opponentPage.updateOpponentActions();
 			PlayingDeck first = playdeck.newMatch();
@@ -1093,6 +1094,7 @@ public class DrawPage extends AbstractDeckListPage {
 		other.opponentPage = this;
 		DrawTableLayout.link(getDeckView(), other.getDeckView());
 		DrawTableLayout.arrange(getDeckView(), other.getDeckView(), d.arrangement);
+		DrawTableLayout.restoreWindow(getDeckView(), d.arrangement);
 		updateOpponentActions();
 		other.updateOpponentActions();
 		startWhenReady(other, 0);
@@ -1181,6 +1183,29 @@ public class DrawPage extends AbstractDeckListPage {
 			m.add(arrangementAction(DrawTableLayout.Arrangement.SIDE_BY_SIDE, now, against));
 			m.add(arrangementAction(DrawTableLayout.Arrangement.TOP_BOTTOM, now, against));
 			m.add(new Separator());
+			Action savePos = new Action("Save Table Position") {
+				@Override
+				public void run() {
+					if (getDeckView() != null && DrawTableLayout.savePosition(getDeckView()))
+						MessageDialog.openInformation(getControl().getShell(), "Table Position",
+								"The position of the window and of the two tables is saved for " + now.label
+										+ ". Every new game restores it.");
+				}
+			};
+			savePos.setToolTipText("Remember where the window and the two tables are, for this arrangement");
+			savePos.setEnabled(now != null);
+			m.add(savePos);
+			Action restorePos = new Action("Restore Table Position") {
+				@Override
+				public void run() {
+					if (getDeckView() != null)
+						DrawTableLayout.restorePosition(getDeckView());
+				}
+			};
+			restorePos.setToolTipText("Put the window and the two tables back where they were saved");
+			restorePos.setEnabled(now != null);
+			m.add(restorePos);
+			m.add(new Separator());
 			Action end = new Action("End Game (Close the Table)") {
 				@Override
 				public void run() {
@@ -1213,6 +1238,7 @@ public class DrawPage extends AbstractDeckListPage {
 			return;
 		MagicUIActivator.getDefault().getPreferenceStore().setValue(PREF_ARRANGEMENT, how.name());
 		DrawTableLayout.arrange(getDeckView(), opponentPage.getDeckView(), how);
+		DrawTableLayout.restoreWindow(getDeckView(), how);
 		updateOpponentActions();
 		opponentPage.updateOpponentActions();
 		// the workbench lays the tabs out a little later: both tables look again at where they are then
