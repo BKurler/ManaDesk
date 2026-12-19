@@ -359,7 +359,7 @@ public class TableTopLayoutTest extends TestCase {
 		assertTrue("at the right of the card, not over it", button.x >= card.x + card.width);
 		assertTrue("inside its zone", inside(button, lib.box));
 		assertTrue(button.width >= TableTopLayout.MIN_BUTTON_WIDTH);
-		assertTrue("in the middle of the height of the card", Math.abs(button.y + button.height / 2 - (card.y + card.height / 2)) <= 1);
+		assertEquals("level with the top of the card", card.y, button.y);
 		// it does not change the cards: the same card as without it (the layout does not depend on the button)
 		assertEquals(card, TableTopLayout.pileCard(TableTopLayout.find(TableTopLayout.regions(W, H, EnumSet.noneOf(Zone.class)), Zone.LIBRARY, true)));
 		// no room in a very small window

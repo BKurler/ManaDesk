@@ -92,6 +92,17 @@ import com.reflexit.magiccards.ui.views.tabletop.TableTopViewerTest;
 import com.reflexit.magiccards.ui.views.analyzers.DrawPageRulesTest;
 import com.reflexit.magiccards.ui.views.analyzers.DrawTableLayoutTest;
 import com.reflexit.magiccards.ui.views.analyzers.NewGameDialogTest;
+import com.reflexit.magiccards.ui.views.analyzers.NewGameDeckLabelTest;
+import com.reflexit.magiccards.ui.views.tabletop.TableTopStackTest;
+import com.reflexit.magiccards.ui.views.tabletop.TableTopLibrarySearchTest;
+import com.reflexit.magiccards.ui.views.tabletop.TableTopLayoutStackInvariantsTest;
+import com.reflexit.magiccards.ui.views.tabletop.TableTopCanvasStackTest;
+import com.reflexit.magiccards.ui.views.tabletop.TableTopSingleRowTest;
+import com.reflexit.magiccards.ui.views.tabletop.TableTopHandFitTest;
+import com.reflexit.magiccards.ui.views.tabletop.TableTopButtonsAlignTest;
+import com.reflexit.magiccards.ui.views.tabletop.TableTopTurnMarkTest;
+import com.reflexit.magiccards.ui.views.lib.DeckViewFamilyActionsTest;
+import com.reflexit.magiccards.ui.views.analyzers.DrawPageStackRulesTest;
 
 @RunWith(Suite.class)
 @SuiteClasses({ TreeViewerContentProviderTest.class, RootTreeViewerContentProviderTest.class,
@@ -106,7 +117,7 @@ import com.reflexit.magiccards.ui.views.analyzers.NewGameDialogTest;
 		MagicDeckTransferTest.class,
 		UpdateSiteOverrideTest.class, UnsortActionDefaultOrderTest.class,
 		PreferenceInitializerSaveNowTest.class, ExportDeckSortTest.class, UpdateDbHandlerUpToDateTest.class, KeyBindingsTest.class, ScreenShotRegionTest.class, AddToLibraryHandlerTest.class, CardDescViewReloadTest.class, InPlaceUpdateTest.class,
-		TableTopLayoutTest.class, TableTopViewerTest.class, DrawPageRulesTest.class, DrawTableLayoutTest.class, NewGameDialogTest.class,
+		TableTopLayoutTest.class, TableTopViewerTest.class, DrawPageRulesTest.class, DrawTableLayoutTest.class, NewGameDialogTest.class, NewGameDeckLabelTest.class, TableTopStackTest.class, TableTopLibrarySearchTest.class, TableTopLayoutStackInvariantsTest.class, TableTopCanvasStackTest.class, TableTopSingleRowTest.class, TableTopHandFitTest.class, TableTopButtonsAlignTest.class, TableTopTurnMarkTest.class, DeckViewFamilyActionsTest.class, DrawPageStackRulesTest.class,
 		BrowseWebsiteLiveTest.class })
 public class AllTests {
 }

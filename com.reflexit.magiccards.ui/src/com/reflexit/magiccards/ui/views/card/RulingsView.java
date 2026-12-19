@@ -11,6 +11,7 @@
  *                         not accessible right now".
  *     Rémi Dutil (2026) - F1 help context (viewrulings)
  *     Rémi Dutil (2026) - refreshes automatically when a new card is selected
+ *     Rémi Dutil (2026) - shows the rulings of the card already selected when the view is created
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.card;
 
@@ -91,6 +92,10 @@ public class RulingsView extends ViewPart implements ISelectionListener {
 				}
 			});
 			render("<p><i>Select a card and click its Rulings link.</i></p>");
+			// created after a card was selected (the Draw tables show it under the Card Info): take that card
+			IWorkbenchPage page = getSite().getPage();
+			if (page != null)
+				selectionChanged(page.getActivePart(), page.getSelection());
 		} catch (Throwable t) {
 			MagicUIActivator.log(t);
 		}

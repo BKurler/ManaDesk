@@ -8,12 +8,18 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - the Table menu saves and restores the window bounds and the size and order of the two tables, per arrangement
+ *     Rémi Dutil (2026) - the Rulings view is shown under the Card Info while a table is maximized, the right trim bar is hidden
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.analyzers;
 
 import org.eclipse.e4.core.services.events.IEventBroker;
 import org.eclipse.e4.ui.model.application.ui.MElementContainer;
 import org.eclipse.e4.ui.model.application.ui.MUIElement;
+import org.eclipse.e4.ui.model.application.ui.SideValue;
+import org.eclipse.e4.ui.model.application.ui.basic.MTrimBar;
+import org.eclipse.e4.ui.model.application.ui.basic.MTrimmedWindow;
+import org.eclipse.e4.ui.model.application.ui.basic.MWindow;
+import org.eclipse.e4.ui.model.application.ui.menu.MToolControl;
 import org.eclipse.e4.ui.model.application.ui.advanced.MPlaceholder;
 import org.eclipse.e4.ui.model.application.ui.basic.MBasicFactory;
 import org.eclipse.e4.ui.model.application.ui.basic.MPart;
@@ -38,6 +44,7 @@ import org.osgi.service.event.Event;
 
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.views.card.CardDescView;
+import com.reflexit.magiccards.ui.views.card.RulingsView;
 
 /**
  * How the two Draw tabs of a game played against another deck sit on the screen: side by side or one above the
@@ -76,7 +83,7 @@ final class DrawTableLayout {
 	}
 
 	/** Debug traces of the layout (the move of the tabs, the maximize of the box). */
-	static boolean TRACE_LAYOUT = true;
+	static boolean TRACE_LAYOUT = false;
 	private static final String TAG_BOX = "ManaDeskDrawTable";
 	private static final String TAG_MAXIMIZED = "Maximized";
 	private static final String TAG_MINIMIZED = "Minimized";
@@ -115,12 +122,14 @@ final class DrawTableLayout {
 			boolean horizontal = how == Arrangement.SIDE_BY_SIDE;
 			Undo undo = arrangeStacks((MPartStack) stack1, (MStackElement) e2, horizontal, ms);
 			if (undo == null) {
+				hideOtherTabs(pairOf(first, second), first, second);
 				trace("box turned, horizontal=" + horizontal);
 				return true;
 			}
 			Pair pair = pairOf(first, second);
 			if (pair != null && pair.undo == null)
 				pair.undo = undo;
+			hideOtherTabs(pair, first, second);
 			trace("tables arranged, horizontal=" + horizontal);
 			return true;
 		} catch (RuntimeException e) {
@@ -529,6 +538,35 @@ final class DrawTableLayout {
 		}
 	}
 
+	/**
+	 * Both tables stay shown while one of them is maximized. That is normally done when the maximize tag is added to the
+	 * stack (see {@link #onTagsChanged}); when the tag was already there (a second game after the first one ended) no
+	 * event comes, so this looks again, a little after the maximize.
+	 */
+	private static void ensureTablesShown(IViewPart view) {
+		try {
+			for (Pair p : new java.util.ArrayList<>(PAIRS)) {
+				if (p.a != view && p.b != view)
+					continue;
+				MPartStack s0 = stackOf(p.a);
+				MPartStack s1 = stackOf(p.b);
+				if (s0 == null || s1 == null || s0 == s1)
+					continue;
+				trace("tables look: " + s0.getTags() + " visible=" + s0.isVisible() + " / " + s1.getTags() + " visible="
+						+ s1.isVisible());
+				MPartStack maximized = s0.getTags().contains(TAG_MAXIMIZED) ? s0
+						: s1.getTags().contains(TAG_MAXIMIZED) ? s1 : null;
+				if (maximized == null)
+					continue;
+				MPartStack other = maximized == s0 ? s1 : s0;
+				showAgain(other);
+				keepCardInfo(maximized); // idempotent: the Rulings move and the trim bar are done once
+			}
+		} catch (RuntimeException e) {
+			MagicUIActivator.log(e);
+		}
+	}
+
 	/** The views that the game maximized are shown again. */
 	private static void unzoom(Pair pair) {
 		IViewPart view = pair.zoomed;
@@ -550,6 +588,7 @@ final class DrawTableLayout {
 
 	@SuppressWarnings({ "rawtypes" })
 	private static void restoreAgain(IViewPart first) {
+		ensureTablesShown(first);
 		MPartSashContainer box = boxOf(first);
 		MPartStack s1 = stackOf(first);
 		if (box == null || s1 == null)
@@ -616,6 +655,52 @@ final class DrawTableLayout {
 			parent.setSelectedElement(box);
 	}
 
+	/**
+	 * While two decks are played against each other, the tabs of the other decks are hidden in the two stacks: only the
+	 * two tables are shown. They are shown again when the game ends.
+	 */
+	private static void hideOtherTabs(Pair pair, IViewPart first, IViewPart second) {
+		if (pair == null)
+			return;
+		try {
+			for (IViewPart view : new IViewPart[] { first, second }) {
+				MPartStack stack = stackOf(view);
+				MPart part = view.getSite().getService(MPart.class);
+				if (stack == null || part == null)
+					continue;
+				MUIElement own = part.getCurSharedRef() != null ? part.getCurSharedRef() : part;
+				for (MStackElement e : new java.util.ArrayList<>(stack.getChildren())) {
+					if (e == own || !e.isVisible() || isOneOfTheTables(pair, e))
+						continue;
+					e.setVisible(false);
+					pair.hiddenTabs.add(e);
+				}
+				stack.setSelectedElement((MStackElement) own);
+			}
+			if (!pair.hiddenTabs.isEmpty())
+				trace("tabs of other decks hidden: " + pair.hiddenTabs.size());
+		} catch (RuntimeException e) {
+			MagicUIActivator.log(e);
+		}
+	}
+
+	private static boolean isOneOfTheTables(Pair pair, MStackElement e) {
+		for (IViewPart v : new IViewPart[] { pair.a, pair.b }) {
+			MPart part = v.getSite().getService(MPart.class);
+			if (part != null && (e == part || e == part.getCurSharedRef()))
+				return true;
+		}
+		return false;
+	}
+
+	private static void showHiddenTabs(Pair pair) {
+		for (MStackElement e : pair.hiddenTabs)
+			e.setVisible(true);
+		if (!pair.hiddenTabs.isEmpty())
+			trace("tabs of other decks shown again");
+		pair.hiddenTabs.clear();
+	}
+
 	/** The pairs of views played against each other. */
 	private static final java.util.List<Pair> PAIRS = new java.util.ArrayList<>();
 
@@ -629,6 +714,8 @@ final class DrawTableLayout {
 		boolean normalMaximized;
 		/** The view whose stack this class maximized for the game (the other views are hidden): shown again at the end. */
 		IViewPart zoomed;
+		/** The tabs of the other decks, hidden while the two decks play: shown again at the end. */
+		final java.util.List<MStackElement> hiddenTabs = new java.util.ArrayList<>();
 
 		Pair(IViewPart a, IViewPart b) {
 			this.a = a;
@@ -734,7 +821,13 @@ final class DrawTableLayout {
 			if (p.a != view && p.b != view)
 				continue;
 			PAIRS.remove(p);
+			showHiddenTabs(p);
 			unzoom(p);
+			// the "maximize ended" event is not always sent: the Rulings and the trim bar are put back here too, and the
+			// next game starts clean
+			maximizedTables = null;
+			restoreRulings();
+			restoreRightTrim();
 			restoreNormalWindow(p);
 			if (p.undo != null) {
 				try {
@@ -810,7 +903,172 @@ final class DrawTableLayout {
 				MPartStack stack = (MPartStack) parent;
 				showAgain(stack);
 				trace("maximize of a table: the Card Info stays shown");
+				maximizedTables = maximized;
+				putRulingsUnderCardInfo(ms, maximized, stack);
+				hideRightTrim(ms, maximized);
+				// the minimized stacks reach the trim bar a little after the maximize: look again
+				Display.getDefault().timerExec(400, () -> hideRightTrim(ms, maximized));
 			}
+		} catch (RuntimeException e) {
+			MagicUIActivator.log(e);
+		}
+	}
+
+	/** What was moved to show the Rulings under the Card Info, to put it back (null: nothing moved). */
+	private static final class RulingsMove {
+		MStackElement placeholder;
+		MElementContainer<?> oldParent;
+		int oldIndex;
+		MPartStack maximized;
+		MPartStack newStack;
+		/** the container that replaced the Card Info stack when it was not in a vertical one, or null */
+		MPartSashContainer wrapper;
+		MPartStack cardInfoStack;
+		MElementContainer<?> cardInfoParent;
+		int cardInfoIndex;
+		String cardInfoData;
+	}
+
+	private static RulingsMove rulingsMove;
+	/** The table stack whose maximize moved the Rulings and hid the right trim bar (null: none). */
+	private static MPartStack maximizedTables;
+	/** The trim bars hidden while the tables are maximized: the other views are not useful there. */
+	private static final java.util.List<MTrimBar> hiddenTrim = new java.util.ArrayList<>();
+
+	/**
+	 * While a table is maximized the other views are minimized (and the useful ones, Card Info and Rulings, are shown
+	 * again): the bar at the right of the window that only holds those minimized views is hidden.
+	 */
+	private static void hideRightTrim(EModelService ms, MPartStack maximized) {
+		try {
+			if (maximizedTables != maximized || !maximized.getTags().contains(TAG_MAXIMIZED))
+				return;
+			MWindow window = ms.getTopLevelWindowFor(maximized);
+			if (!(window instanceof MTrimmedWindow))
+				return;
+			for (MTrimBar bar : ((MTrimmedWindow) window).getTrimBars()) {
+				if (bar.getSide() == SideValue.RIGHT && bar.isVisible() && onlyMinimizedViews(bar)) {
+					bar.setVisible(false);
+					hiddenTrim.add(bar);
+					trace("right trim bar hidden");
+				}
+			}
+		} catch (RuntimeException e) {
+			MagicUIActivator.log(e);
+		}
+	}
+
+	/** Whether the bar holds nothing but minimized views (and holds at least one). */
+	private static boolean onlyMinimizedViews(MTrimBar bar) {
+		if (bar.getChildren().isEmpty())
+			return false;
+		for (MUIElement e : bar.getChildren()) {
+			String uri = e instanceof MToolControl ? ((MToolControl) e).getContributionURI() : null;
+			if (uri == null || !uri.contains("TrimStack"))
+				return false;
+		}
+		return true;
+	}
+
+	private static void restoreRightTrim() {
+		for (MTrimBar bar : hiddenTrim)
+			bar.setVisible(true);
+		if (!hiddenTrim.isEmpty())
+			trace("right trim bar shown again");
+		hiddenTrim.clear();
+	}
+
+	/**
+	 * While a table is maximized, the Rulings view is shown in a stack right below the Card Info (it is back in its
+	 * place when the maximize ends, see {@link #restoreRulings}).
+	 */
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private static void putRulingsUnderCardInfo(EModelService ms, MPartStack maximized, MPartStack cardInfoStack) {
+		if (rulingsMove != null)
+			return;
+		try {
+			MPlaceholder rulings = null;
+			for (MPlaceholder ph : ms.findElements(ms.getTopLevelWindowFor(maximized), MPlaceholder.class,
+					EModelService.IN_ACTIVE_PERSPECTIVE, e -> RulingsView.ID.equals(e.getElementId())))
+				rulings = ph;
+			if (rulings == null || (Object) rulings.getParent() == cardInfoStack || cardInfoStack.getParent() == null) {
+				trace("rulings: not moved (no view, or already with the Card Info)");
+				return;
+			}
+			RulingsMove m = new RulingsMove();
+			m.placeholder = rulings;
+			m.oldParent = rulings.getParent();
+			m.oldIndex = m.oldParent.getChildren().indexOf(rulings);
+			m.maximized = maximized;
+			m.cardInfoStack = cardInfoStack;
+			m.cardInfoParent = cardInfoStack.getParent();
+			m.cardInfoIndex = m.cardInfoParent.getChildren().indexOf(cardInfoStack);
+			m.cardInfoData = cardInfoStack.getContainerData();
+			MPartStack below = MBasicFactory.INSTANCE.createPartStack();
+			below.setElementId("com.reflexit.magiccards.ui.rulingsBelowCardInfo");
+			MElementContainer parent = m.cardInfoParent;
+			if (parent instanceof MPartSashContainer && !((MPartSashContainer) parent).isHorizontal()) {
+				cardInfoStack.setContainerData("6000");
+				below.setContainerData("4000");
+				parent.getChildren().add(m.cardInfoIndex + 1, below);
+			} else { // the Card Info is in a column of its own: a vertical box takes its place, with the two stacks in it
+				MPartSashContainer wrapper = MBasicFactory.INSTANCE.createPartSashContainer();
+				wrapper.setHorizontal(false);
+				wrapper.setContainerData(m.cardInfoData);
+				parent.getChildren().remove(cardInfoStack);
+				cardInfoStack.setContainerData("6000");
+				below.setContainerData("4000");
+				wrapper.getChildren().add(cardInfoStack);
+				wrapper.getChildren().add(below);
+				parent.getChildren().add(m.cardInfoIndex, wrapper);
+				m.wrapper = wrapper;
+			}
+			m.newStack = below;
+			below.getChildren().add(rulings); // moves it out of its stack
+			rulingsMove = m; // from here on, restoreRulings can undo it (also when what follows fails)
+			// it can only be selected once it is to be rendered and visible
+			below.setToBeRendered(true);
+			below.setVisible(true);
+			rulings.setToBeRendered(true);
+			rulings.setVisible(true);
+			below.setSelectedElement(rulings);
+			// the view may not have been created (it was in a minimized stack): make it visible, without activating it
+			try {
+				IWorkbenchPage page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
+				if (page != null)
+					page.showView(RulingsView.ID, null, IWorkbenchPage.VIEW_VISIBLE);
+			} catch (org.eclipse.ui.PartInitException | RuntimeException e) {
+				MagicUIActivator.log(e);
+			}
+			trace("rulings put under the Card Info");
+		} catch (RuntimeException e) {
+			MagicUIActivator.log(e);
+			restoreRulings(); // nothing is left half moved
+		}
+	}
+
+	/** Puts the Rulings view back where it was (the maximize of the table is over). */
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private static void restoreRulings() {
+		RulingsMove m = rulingsMove;
+		rulingsMove = null;
+		if (m == null)
+			return;
+		try {
+			java.util.List kids = m.oldParent.getChildren();
+			kids.add(Math.min(Math.max(m.oldIndex, 0), kids.size()), m.placeholder);
+			MElementContainer holder = m.newStack.getParent();
+			if (m.wrapper != null && m.wrapper.getParent() != null) {
+				MElementContainer parent = m.wrapper.getParent();
+				int index = parent.getChildren().indexOf(m.wrapper);
+				m.wrapper.getChildren().remove(m.cardInfoStack);
+				parent.getChildren().remove(m.wrapper);
+				parent.getChildren().add(Math.max(index, 0), m.cardInfoStack);
+			} else if (holder != null) {
+				holder.getChildren().remove(m.newStack);
+			}
+			m.cardInfoStack.setContainerData(m.cardInfoData);
+			trace("rulings back in its place");
 		} catch (RuntimeException e) {
 			MagicUIActivator.log(e);
 		}
@@ -883,6 +1141,15 @@ final class DrawTableLayout {
 	}
 
 	private static void onTagsChanged(Event event) {
+		if (UIEvents.isREMOVE(event) && UIEvents.contains(event, UIEvents.EventTags.OLD_VALUE, TAG_MAXIMIZED)
+				&& maximizedTables != null && event.getProperty(UIEvents.EventTags.ELEMENT) == maximizedTables) {
+			maximizedTables = null;
+			Display.getDefault().asyncExec(() -> {
+				restoreRulings();
+				restoreRightTrim();
+			});
+			return;
+		}
 		if (!UIEvents.isADD(event) || !UIEvents.contains(event, UIEvents.EventTags.NEW_VALUE, TAG_MAXIMIZED))
 			return;
 		Object changed = event.getProperty(UIEvents.EventTags.ELEMENT);

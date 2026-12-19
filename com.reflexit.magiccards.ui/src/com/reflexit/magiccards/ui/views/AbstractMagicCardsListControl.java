@@ -58,6 +58,7 @@
  *                         row's leftover space went to statusLine instead, so
  *                         the quick filter's own Set field was stuck at its
  *                         floor width no matter how wide the view was
+ *     Rémi Dutil (2026) - setStatusIndent: the Draw tab aligns its status text with the battlefield
  *     Rémi Dutil (2026) - new showOwnershipKindFilters() hook, passed through
  *                         to QuickFilterControl - lets only "My Cards" (the
  *                         one view spanning every deck/collection at once)
@@ -1158,6 +1159,17 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 		warning.setVisible(war);
 		warning.setToolTipText("There are " + getFiltered() + " hidden cards!\nChange filter to see more");
 		warning.getParent().layout(true, true);
+	}
+
+	/** Moves the start of the status text to the right (0: at the left of the view). */
+	protected void setStatusIndent(int indent) {
+		if (statusLine == null || statusLine.isDisposed() || !(statusLine.getLayoutData() instanceof GridData))
+			return;
+		GridData data = (GridData) statusLine.getLayoutData();
+		if (data.horizontalIndent == indent)
+			return;
+		data.horizontalIndent = indent;
+		statusLine.getParent().layout(true, true);
 	}
 
 	private Label createStatusLine(Composite composite) {

@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - the shared stack panel, the active player, Draw and End Turn buttons
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.tabletop;
 
@@ -104,9 +105,21 @@ public class TableTopCanvas extends Canvas {
 	/** What the player has (monarch, energy...), shown at the bottom right of the battlefield. */
 	private final Map<String, MagicCardGame> markerCards = new java.util.LinkedHashMap<>();
 	private MarkerListener markerListener;
+	/** The button at the right of the library that untaps (Untap/Upkeep): it was the Next Turn one. */
 	private Runnable nextTurnListener;
 	private Image nextTurnImage;
 	private String nextTurnTip;
+	/** The button under it that draws a card. */
+	private Runnable drawListener;
+	private Image drawImage;
+	private String drawTip;
+	/** The button under it that ends the turn (the other player becomes the active one). */
+	private boolean untapEnabled = true;
+	private boolean drawEnabled = true;
+	private boolean endTurnEnabled = true;
+	private Runnable endTurnListener;
+	private Image endTurnImage;
+	private String endTurnTip;
 
 	/** Wants to edit a marker of the player: its kind and where its badge is on the screen. */
 	public interface MarkerListener {
@@ -209,13 +222,22 @@ public class TableTopCanvas extends Canvas {
 				}
 			}
 		});
-		addMouseMoveListener(e -> { // the tip of the Next Turn button
+		addMouseMoveListener(e -> { // the tip of the Untap/Upkeep and Draw buttons
 			Box b = nextTurnButtonBox();
-			String tip = b != null && b.contains(e.x, e.y) ? nextTurnTip : null;
+			Box db = drawButtonBox();
+			Box eb = endTurnButtonBox();
+			String tip = b != null && b.contains(e.x, e.y) ? nextTurnTip
+					: db != null && db.contains(e.x, e.y) ? drawTip : eb != null && eb.contains(e.x, e.y) ? endTurnTip : null;
+			if (tip == null)
+				tip = stackOwnerTip(cardAt(e.x, e.y));
 			if (tip == null ? getToolTipText() != null : !tip.equals(getToolTipText()))
 				setToolTipText(tip);
 		});
+		playerColors = new org.eclipse.swt.graphics.Color[] { new Color(getDisplay(), PLAYER_RGB[0]),
+				new Color(getDisplay(), PLAYER_RGB[1]) };
 		addDisposeListener(e -> {
+			for (Color pc : playerColors)
+				pc.dispose();
 			for (Image im : images.values())
 				im.dispose();
 			images.clear();
@@ -228,6 +250,10 @@ public class TableTopCanvas extends Canvas {
 			counterTextColor.dispose();
 			if (nextTurnImage != null)
 				nextTurnImage.dispose();
+			if (drawImage != null)
+				drawImage.dispose();
+			if (endTurnImage != null)
+				endTurnImage.dispose();
 			textColor.dispose();
 			backBorderColor.dispose();
 			backFieldColor.dispose();
@@ -254,14 +280,14 @@ public class TableTopCanvas extends Canvas {
 			map.computeIfAbsent(z, k -> new ArrayList<>()).add(c);
 		}
 		for (Map.Entry<Zone, List<MagicCardGame>> e : map.entrySet())
-			Collections.sort(e.getValue(), e.getKey() == Zone.GRAVEYARD || e.getKey() == Zone.EXILE ? BY_ARRIVAL : BY_DRAW_ID);
+			Collections.sort(e.getValue(), e.getKey() == Zone.GRAVEYARD || e.getKey() == Zone.EXILE || e.getKey() == Zone.STACK ? BY_ARRIVAL : BY_DRAW_ID);
 		byZone = map;
 		scryZone = scryZoneAfter(scryZone, cardsOf(Zone.SCRY).size());
 		Collections.sort(emb, BY_DRAW_ID);
 		emblems = emb;
 		boolean changed = selection.retainAll(cards);
 		redraw();
-		if (changed)
+		if (changed || !getRevealedSelection().equals(lastRevealed)) // a card looked at (scry, draw) is not hidden any more
 			fireSelection();
 	}
 
@@ -270,10 +296,30 @@ public class TableTopCanvas extends Canvas {
 		expanded.clear();
 		expanded.addAll(zones);
 		redraw();
+		if (!getRevealedSelection().equals(lastRevealed))
+			fireSelection();
 	}
 
 	public List<MagicCardGame> getSelectedCards() {
 		return new ArrayList<>(selection);
+	}
+
+	/**
+	 * What the other views see of the selection (Card Info, Rulings...): a card of the library is face down, it is not
+	 * revealed by selecting it (before a draw or a scry). It is when the library is spread out on the screen to be read.
+	 */
+	public List<MagicCardGame> getRevealedSelection() {
+		List<MagicCardGame> res = new ArrayList<>();
+		boolean libraryShown = expanded.contains(Zone.LIBRARY);
+		for (MagicCardGame c : selection)
+			if (!isHidden(c, libraryShown))
+				res.add(c);
+		return res;
+	}
+
+	/** True for a card that nobody may look at: in the library, which is not spread out. */
+	static boolean isHidden(MagicCardGame card, boolean libraryShown) {
+		return card.getZone() == Zone.LIBRARY && !libraryShown;
 	}
 
 	public void setSelectedCards(List<?> cards) {
@@ -345,7 +391,58 @@ public class TableTopCanvas extends Canvas {
 		return null;
 	}
 
-	/** The look of the big Next Turn button: the picture and the tip of the button of the toolbar. */
+	/** The look of the big Draw button: the picture and the tip of the button of the toolbar. */
+	public void setDrawLook(org.eclipse.jface.resource.ImageDescriptor picture, String tip) {
+		if (drawImage != null)
+			drawImage.dispose();
+		drawImage = picture == null ? null : picture.createImage(false, getDisplay());
+		drawTip = tip;
+		redraw();
+	}
+
+	/** Called when the big Draw button, under the Untap/Upkeep one, is clicked. */
+	public void setDrawListener(Runnable r) {
+		this.drawListener = r;
+	}
+
+	/** Which of the big buttons can be used now: the others are drawn grey and do nothing. */
+	public void setButtonStates(boolean untap, boolean draw, boolean endTurn) {
+		if (untapEnabled == untap && drawEnabled == draw && endTurnEnabled == endTurn)
+			return;
+		untapEnabled = untap;
+		drawEnabled = draw;
+		endTurnEnabled = endTurn;
+		if (!isDisposed())
+			redraw();
+	}
+
+	/** The look of the big End Turn button: the picture and the tip of the button of the toolbar. */
+	public void setEndTurnLook(org.eclipse.jface.resource.ImageDescriptor picture, String tip) {
+		if (endTurnImage != null)
+			endTurnImage.dispose();
+		endTurnImage = picture == null ? null : picture.createImage(false, getDisplay());
+		endTurnTip = tip;
+		redraw();
+	}
+
+	/** Called when the big End Turn button, under the Draw one, is clicked. */
+	public void setEndTurnListener(Runnable r) {
+		this.endTurnListener = r;
+	}
+
+	/** Where the End Turn button is now, or null. */
+	Box endTurnButtonBox() {
+		Region lib = TableTopLayout.find(regions(), Zone.LIBRARY, true);
+		return lib == null ? null : TableTopLayout.endTurnButton(lib);
+	}
+
+	/** Where the Draw button is now, or null. */
+	Box drawButtonBox() {
+		Region lib = TableTopLayout.find(regions(), Zone.LIBRARY, true);
+		return lib == null ? null : TableTopLayout.drawButton(lib);
+	}
+
+	/** The look of the big Untap/Upkeep button: the picture and the tip of the button of the toolbar. */
 	public void setNextTurnLook(org.eclipse.jface.resource.ImageDescriptor picture, String tip) {
 		if (nextTurnImage != null)
 			nextTurnImage.dispose();
@@ -354,7 +451,7 @@ public class TableTopCanvas extends Canvas {
 		redraw();
 	}
 
-	/** Called when the big Next Turn button, at the right of the library, is clicked. */
+	/** Called when the big Untap/Upkeep button, at the right of the library, is clicked. */
 	public void setNextTurnListener(Runnable r) {
 		this.nextTurnListener = r;
 	}
@@ -373,9 +470,59 @@ public class TableTopCanvas extends Canvas {
 		this.doubleClickListener = r;
 	}
 
+	/** What the other views saw of the selection the last time, to tell them when it changes without a new selection. */
+	private List<MagicCardGame> lastRevealed = new ArrayList<>();
+
 	private void fireSelection() {
+		lastRevealed = getRevealedSelection();
 		if (selectionListener != null)
 			selectionListener.run();
+	}
+
+	private String libraryFilter = "";
+
+	/** Shows only the cards of the library strip that match this search (see {@link #matchesFilter}); empty: all. */
+	public void setLibraryFilter(String text) {
+		String t = text == null ? "" : text.trim();
+		if (t.equals(libraryFilter))
+			return;
+		libraryFilter = t;
+		if (!isDisposed())
+			redraw();
+	}
+
+	/**
+	 * Whether a card matches a search: every word must be in the name or in the type line ("land", "forest",
+	 * "legendary creature"); a word starting with "o:" is looked for in the rules text instead. An empty search
+	 * matches everything.
+	 */
+	static boolean matchesFilter(String filter, String name, String type, String oracle) {
+		if (filter == null || filter.trim().isEmpty())
+			return true;
+		String n = name == null ? "" : name.toLowerCase(java.util.Locale.ROOT);
+		String t = type == null ? "" : type.toLowerCase(java.util.Locale.ROOT);
+		String o = oracle == null ? "" : oracle.toLowerCase(java.util.Locale.ROOT);
+		for (String word : filter.trim().toLowerCase(java.util.Locale.ROOT).split("\\s+")) {
+			if (word.startsWith("o:")) {
+				if (word.length() > 2 && !o.contains(word.substring(2)))
+					return false;
+			} else if (!n.contains(word) && !t.contains(word)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** The cards of a zone as shown: the strip of the library, graveyard or exile only shows the ones that match the search. */
+	List<MagicCardGame> shownCardsOf(Zone z, boolean strip) {
+		List<MagicCardGame> all = cardsOf(z);
+		if (!strip || (z != Zone.LIBRARY && z != Zone.GRAVEYARD && z != Zone.EXILE) || libraryFilter.isEmpty())
+			return all;
+		List<MagicCardGame> res = new ArrayList<>();
+		for (MagicCardGame c : all)
+			if (matchesFilter(libraryFilter, c.getName(), c.getType(), c.getOracleText()))
+				res.add(c);
+		return res;
 	}
 
 	private List<MagicCardGame> cardsOf(Zone z) {
@@ -384,6 +531,11 @@ public class TableTopCanvas extends Canvas {
 	}
 
 	// ---------------------------------------------------------------- scene
+
+	/** The regions as laid out now (with the stack panel when there is a stack), for the tests. */
+	List<Region> regionsForTest() {
+		return regions();
+	}
 
 	/** The zones shown spread out, for the tests. */
 	Set<Zone> shownZonesForTest() {
@@ -407,8 +559,95 @@ public class TableTopCanvas extends Canvas {
 
 	private List<Region> regions() {
 		Rectangle r = getClientArea();
-		return TableTopLayout.regions(r.width, r.height, shownZones(), pilesLeft, handOnTop);
+		r = new Rectangle(r.x, r.y, r.width, r.height - pillStrip()); // the strip of the active player mark stays free
+		boolean single = singleRowBattlefield();
+		boolean stack = !cardsOf(Zone.STACK).isEmpty();
+		if (single) { // two tables top and bottom: the stack is a column at the right of the battlefield and the hand
+			List<Region> bare = TableTopLayout.regions(r.width, r.height, shownZones(), pilesLeft, handOnTop, true, 0);
+			if (!stack)
+				return bare;
+			Region battle0 = TableTopLayout.find(bare, Zone.BATTLEFIELD, false);
+			int fit = battle0 == null ? 0 : TableTopLayout.battlefieldCardHeight(battle0, null, true);
+			int stackCardH = Math.max(TableTopLayout.MIN_CARD_HEIGHT / 2, Math.min(MAX_STACK_CARD_HEIGHT, fit));
+			int columnW = (int) (stackCardH * TableTopLayout.ASPECT) + 4 * TableTopLayout.GAP;
+			return TableTopLayout.regions(r.width, r.height, shownZones(), pilesLeft, handOnTop, true, 0, columnW);
+		}
+		List<Region> res = TableTopLayout.regions(r.width, r.height, shownZones(), pilesLeft, handOnTop);
+		if (stack) { // the shared stack: a panel at the side of the battlefield of the active player
+			Region battle = TableTopLayout.find(res, Zone.BATTLEFIELD, false);
+			Region hand = TableTopLayout.find(res, Zone.HAND, false);
+			if (battle != null)
+				res = TableTopLayout.withStack(res, stackSide, Math.min(
+						stackSide.isHorizontal() ? MAX_STACK_ROW_CARD_HEIGHT : MAX_STACK_CARD_HEIGHT,
+						TableTopLayout.battlefieldCardHeight(battle, hand, singleRowBattlefield())));
+		}
+		return res;
 	}
+
+	/**
+	 * Two tables top and bottom are low: the battlefield is one row of cards, lands included, so that the cards are big,
+	 * and the stack is a column at the right (the stack side TOP or BOTTOM only tells that the tables are top and bottom).
+	 * Alone, or side by side, the lands have their own row.
+	 */
+	boolean singleRowBattlefield() {
+		return opponentName != null && stackSide.isHorizontal();
+	}
+
+	private static final int MAX_STACK_CARD_HEIGHT = 190;
+	/** In a horizontal panel (two tables top and bottom) the cards are lower: the battlefield keeps its room. */
+	private static final int MAX_STACK_ROW_CARD_HEIGHT = 150;
+	/** The colours of the two players: their table, and the cards they put on the shared stack. */
+	private static final org.eclipse.swt.graphics.RGB[] PLAYER_RGB = { new org.eclipse.swt.graphics.RGB(60, 130, 220),
+			new org.eclipse.swt.graphics.RGB(230, 140, 40) };
+	private TableTopLayout.StackSide stackSide = TableTopLayout.StackSide.RIGHT;
+	private int playerNumber = 1;
+	private boolean activePlayer = true;
+	private java.util.function.ToIntFunction<MagicCardGame> ownerOf;
+	/** the names of the decks of player 1 and 2, for the tip of a card of the stack */
+	private final String[] playerNames = new String[2];
+
+	/** The deck names of the two players (index 0: player 1), shown as "Cast by..." on a card of the shared stack. */
+	public void setPlayerNames(String first, String second) {
+		playerNames[0] = first;
+		playerNames[1] = second;
+	}
+
+	/** Who cast the card when it is on the shared stack of a game against another deck, else null. */
+	String stackOwnerTip(MagicCardGame card) {
+		if (card == null || card.getZone() != Zone.STACK || ownerOf == null || opponentName == null)
+			return null;
+		int n = ownerOf.applyAsInt(card);
+		String name = playerNames[Math.max(0, Math.min(1, n - 1))];
+		return name == null ? "Player " + n : "Cast by " + name;
+	}
+
+	/**
+	 * Who plays on this table, for the colour band of the table and the active player mark.
+	 *
+	 * @param number
+	 *            1 or 2 (the colour of the player)
+	 * @param active
+	 *            it is the turn of this player
+	 * @param side
+	 *            the edge of the battlefield where the shared stack panel is: the one facing the other table
+	 */
+	public void setPlayer(int number, boolean active, TableTopLayout.StackSide side) {
+		playerNumber = number;
+		activePlayer = active;
+		stackSide = side;
+		if (!isDisposed())
+			redraw();
+	}
+
+	/** Tells which player (1 or 2) owns a card of the shared stack, for its colour. */
+	public void setOwnerFunction(java.util.function.ToIntFunction<MagicCardGame> f) {
+		ownerOf = f;
+	}
+
+	private org.eclipse.swt.graphics.Color playerColor(int number) {
+		return playerColors[Math.max(0, Math.min(1, number - 1))];
+	}
+	private org.eclipse.swt.graphics.Color[] playerColors;
 
 	private boolean pilesLeft;
 	private final Map<Character, Runnable> shortcuts = new HashMap<>();
@@ -460,13 +699,14 @@ public class TableTopCanvas extends Canvas {
 		int maxCardH = hand == null ? Integer.MAX_VALUE : TableTopLayout.singleRowCardHeight(hand);
 		Region battle = TableTopLayout.find(regions, Zone.BATTLEFIELD, false);
 		// the emblems and the markers are cards as big as the biggest of the battlefield, in a row at its bottom right
-		int tableCardH = battle == null ? maxCardH : TableTopLayout.battlefieldCardHeight(battle, hand);
+		int tableCardH = battle == null ? maxCardH
+				: TableTopLayout.battlefieldCardHeight(battle, hand, singleRowBattlefield());
 		boolean extras = !emblems.isEmpty() || !markerCards.isEmpty();
 		Box battleArea = battle == null ? null : battlefieldArea(battle, tableCardH);
 		int battleCardH = battle == null || !extras ? tableCardH
 				: Math.min(tableCardH, Math.max(TableTopLayout.MIN_CARD_HEIGHT, battleArea.height - 2 * TableTopLayout.GAP));
 		for (Region region : regions) {
-			List<MagicCardGame> cards = cardsOf(region.zone);
+			List<MagicCardGame> cards = shownCardsOf(region.zone, !region.pile);
 			if (region.pile) {
 				// one card looked at (scry 1): it is shown face up on top of the library, no zone for it
 				List<MagicCardGame> looked = cardsOf(Zone.SCRY);
@@ -492,6 +732,11 @@ public class TableTopCanvas extends Canvas {
 				}
 				continue;
 			}
+			if (region.zone == Zone.STACK) { // cascaded: the name of every card shows, the top one is last (drawn over the others)
+				for (Slot s : TableTopLayout.stackSlots(region, cards.size()))
+					res.add(new Placed(region, cards.get(s.index), s, false, true));
+				continue;
+			}
 			boolean[] tapped = new boolean[cards.size()];
 			for (int i = 0; i < tapped.length; i++)
 				tapped[i] = cards.get(i).isTapped();
@@ -500,9 +745,18 @@ public class TableTopCanvas extends Canvas {
 				boolean[] land = new boolean[cards.size()];
 				for (int i = 0; i < land.length; i++)
 					land[i] = isLand(cards.get(i));
-				slots = TableTopLayout.battlefieldSlots(battleArea, tapped, land, battleCardH, handOnTop);
+				slots = TableTopLayout.battlefieldSlots(battleArea, tapped, land, battleCardH, handOnTop,
+							singleRowBattlefield());
+			} else if (region.zone == Zone.HAND) {
+				slots = TableTopLayout.handSlots(region.content(), tapped, maxCardH);
 			} else {
 				slots = TableTopLayout.slots(region.content(), tapped, region.maxRows(), maxCardH);
+			}
+			if (region.zone == Zone.HAND) {
+				// the cards of the hand overlap by their left part, not their right one: the cost, at the top right of a
+				// card, stays readable (so an earlier card is drawn over the next one)
+				slots = new ArrayList<>(slots);
+				java.util.Collections.reverse(slots);
 			}
 			for (Slot s : slots)
 				res.add(new Placed(region, cards.get(s.index), s, false));
@@ -607,7 +861,7 @@ public class TableTopCanvas extends Canvas {
 		}
 		if (zone == null)
 			return;
-		List<MagicCardGame> list = cardsOf(zone);
+		List<MagicCardGame> list = shownCardsOf(zone, true);
 		int next = nextIndex(selection.isEmpty() ? -1 : list.indexOf(selection.get(0)), list.size(), dir);
 		if (next < 0)
 			return;
@@ -622,7 +876,7 @@ public class TableTopCanvas extends Canvas {
 
 	/** Whether the cards of the zone are all shown, in a row: the hand, the battlefield and the zones spread out. */
 	private boolean isListed(Zone zone) {
-		return zone == Zone.HAND || zone == Zone.BATTLEFIELD || shownZones().contains(zone);
+		return zone == Zone.HAND || zone == Zone.BATTLEFIELD || zone == Zone.STACK || shownZones().contains(zone);
 	}
 
 	/** The index after a key press: the first (or last) card with no current one, else one step, never off the list. */
@@ -642,10 +896,28 @@ public class TableTopCanvas extends Canvas {
 		Badge badge = e.button == 1 && !context ? badgeAt(e.x, e.y) : null;
 		Box next = e.button == 1 && !context ? nextTurnButtonBox() : null;
 		if (next != null && next.contains(e.x, e.y)) { // the big Next Turn button
-			if (nextTurnListener != null)
+			if (nextTurnListener != null && untapEnabled)
 				getDisplay().asyncExec(() -> {
 					if (!isDisposed())
 						nextTurnListener.run();
+				});
+			return;
+		}
+		Box draw = e.button == 1 && !context ? drawButtonBox() : null;
+		if (draw != null && draw.contains(e.x, e.y)) { // the big Draw button
+			if (drawListener != null && drawEnabled)
+				getDisplay().asyncExec(() -> {
+					if (!isDisposed())
+						drawListener.run();
+				});
+			return;
+		}
+		Box end = e.button == 1 && !context ? endTurnButtonBox() : null;
+		if (end != null && end.contains(e.x, e.y)) { // the big End Turn button
+			if (endTurnListener != null && endTurnEnabled)
+				getDisplay().asyncExec(() -> {
+					if (!isDisposed())
+						endTurnListener.run();
 				});
 			return;
 		}
@@ -741,30 +1013,122 @@ public class TableTopCanvas extends Canvas {
 		Region library = TableTopLayout.find(regions, Zone.LIBRARY, true);
 		Box button = library == null ? null : TableTopLayout.nextTurnButton(library);
 		if (button != null)
-			paintNextTurn(gc, button);
+			paintButton(gc, button, nextTurnImage, false, SMALL_ICON, untapEnabled);
+		Box drawBox = library == null ? null : TableTopLayout.drawButton(library);
+		if (drawBox != null)
+			paintButton(gc, drawBox, drawImage, true, 1.0, drawEnabled);
+		Box endBox = library == null ? null : TableTopLayout.endTurnButton(library);
+		if (endBox != null)
+			paintButton(gc, endBox, endTurnImage, false, SMALL_ICON, endTurnEnabled);
+		paintActivePlayer(gc, regions);
 		for (Region region : regions) {
 			if (region.pile)
 				paintPileTitle(gc, region);
 		}
+		paintTurnFrame(gc, client);
 	}
 
-	/** The big Next Turn button: the picture of the button of the toolbar, bigger, with no background. */
-	private void paintNextTurn(GC gc, Box b) {
-		if (nextTurnImage != null) {
-			Rectangle ib = nextTurnImage.getBounds();
-			int side = Math.min(b.width, b.height);
-			gc.drawImage(nextTurnImage, 0, 0, ib.width, ib.height, b.x + (b.width - side) / 2,
+	/** The width of the frame that tells the active table, and how dark the table that waits is. */
+	static final int TURN_FRAME = 5;
+	static final int WAITING_ALPHA = 70;
+
+	/**
+	 * Against another deck, who plays is clear at a glance: the table of the active player has a frame (not on top, where the title is) in the colour of
+	 * the player, the other one is darkened.
+	 */
+	private void paintTurnFrame(GC gc, Rectangle client) {
+		if (opponentName == null)
+			return;
+		if (activePlayer) {
+			gc.setBackground(playerColor(playerNumber));
+			gc.fillRectangle(client.x, client.y + client.height - TURN_FRAME, client.width, TURN_FRAME);
+			gc.fillRectangle(client.x, client.y, TURN_FRAME, client.height);
+			gc.fillRectangle(client.x + client.width - TURN_FRAME, client.y, TURN_FRAME, client.height);
+		} else {
+			gc.setAlpha(WAITING_ALPHA);
+			gc.setBackground(getDisplay().getSystemColor(SWT.COLOR_BLACK));
+			gc.fillRectangle(client);
+			gc.setAlpha(255);
+		}
+	}
+
+	/** Paints the table on this GC (for the tests, which read the pixels). */
+	void paintForTest(GC gc) {
+		paint(gc);
+	}
+
+	/** A big button at the right of the library: the picture of the button of the toolbar, bigger, with no background. */
+	/** The Untap/Upkeep and End Turn pictures fill their whole square, the Draw one does not: they are drawn smaller. */
+	private static final double SMALL_ICON = 0.7;
+
+	private void paintButton(GC gc, Box b, Image image, boolean isDraw, double scale, boolean enabled) {
+		gc.setAlpha(enabled ? 255 : 70); // a button that cannot be used now is faded
+		if (image != null) {
+			Rectangle ib = image.getBounds();
+			int side = (int) (Math.min(b.width, b.height) * scale);
+			gc.drawImage(image, 0, 0, ib.width, ib.height, b.x + (b.width - side) / 2,
 					b.y + (b.height - side) / 2, side, side);
+			gc.setAlpha(255);
 			return;
 		}
-		gc.setForeground(textColor); // no picture (not in the application): a plain arrow
+		gc.setForeground(textColor); // no picture (not in the application): a plain arrow, a card for the draw one
 		int cx = b.x + b.width / 2;
 		int cy = b.y + b.height / 2;
 		gc.setLineWidth(3);
-		gc.drawLine(cx - 8, cy, cx + 8, cy);
-		gc.drawLine(cx + 2, cy - 7, cx + 8, cy);
-		gc.drawLine(cx + 2, cy + 7, cx + 8, cy);
+		if (isDraw) {
+			gc.drawRoundRectangle(cx - 6, cy - 8, 12, 16, 3, 3);
+		} else {
+			gc.drawLine(cx - 8, cy, cx + 8, cy);
+			gc.drawLine(cx + 2, cy - 7, cx + 8, cy);
+			gc.drawLine(cx + 2, cy + 7, cx + 8, cy);
+		}
 		gc.setLineWidth(1);
+		gc.setAlpha(255);
+	}
+
+	/**
+	 * "Active player", in the colour of the player: on the title line of the zone at the top of the table (the battlefield,
+	 * or the hand of the deck on top) - between the two rows of cards of the battlefield when the tables are side by side -
+	 * and again in the strip under the last zone (see {@link #pillStrip()}).
+	 */
+	private void paintActivePlayer(GC gc, List<Region> regions) {
+		Region battle = TableTopLayout.find(regions, Zone.BATTLEFIELD, false);
+		if (battle == null || !activePlayer || opponentName == null)
+			return;
+		String text = "Active player";
+		org.eclipse.swt.graphics.Point ext = gc.textExtent(text);
+		int w = ext.x + 16;
+		int h = TableTopLayout.HEADER - 2;
+		Box c = battle.content();
+		if (singleRowBattlefield()) { // the cards are in one row: the mark is on the title line of the top zone
+			Region top = handOnTop ? TableTopLayout.find(regions, Zone.HAND, false) : battle;
+			if (top == null)
+				top = battle;
+			Box tc = top.content();
+			paintPill(gc, text, ext, tc.x + (tc.width - w) / 2, top.box.y + 1, w, h);
+		} else {
+			int mh = ext.y + 4;
+			paintPill(gc, text, ext, c.x + (c.width - w) / 2, c.y + (c.height - mh) / 2, w, mh);
+		}
+		int strip = pillStrip();
+		if (strip > 0)
+			paintPill(gc, text, ext, c.x + (c.width - w) / 2, getClientArea().height - TURN_FRAME - h - 1, w, h);
+	}
+
+	/** The room kept under the zones, against another deck, for the mark of the active player (and the frame). */
+	int pillStrip() {
+		if (opponentName == null)
+			return 0;
+		return Math.min(TableTopLayout.HEADER + TURN_FRAME, getClientArea().height / 4);
+	}
+
+	private void paintPill(GC gc, String text, org.eclipse.swt.graphics.Point ext, int x, int y, int w, int h) {
+		gc.setAlpha(210);
+		gc.setBackground(playerColor(playerNumber));
+		gc.fillRoundRectangle(x, y, w, h, 10, 10);
+		gc.setAlpha(255);
+		gc.setForeground(counterTextColor);
+		gc.drawText(text, x + 8, y + (h - ext.y) / 2, true);
 	}
 
 	private void paintRegion(GC gc, Region region) {
@@ -786,9 +1150,16 @@ public class TableTopCanvas extends Canvas {
 		}
 		gc.setForeground(textColor);
 		int count = cardsOf(region.zone).size();
-		String title = region.zone.getLabel() + " (" + count + ")";
+		int shown = shownCardsOf(region.zone, true).size();
+		String title = region.zone.getLabel() + " (" + (shown == count ? count + "" : shown + " of " + count) + ")";
 		if (region.zone == Zone.BATTLEFIELD && opponentName != null)
 			title += "   -   Playing against " + opponentName;
+		if (region.zone == Zone.BATTLEFIELD && opponentName != null) {
+			// the colour of the player, the same as on the cards he put on the stack
+			gc.setBackground(playerColor(playerNumber));
+			gc.fillRectangle(b.x + 1, b.y + 1, b.width - 2, TableTopLayout.HEADER - 2);
+			gc.setForeground(counterTextColor);
+		}
 		gc.drawText(title, b.x + TableTopLayout.GAP, b.y + 1, true);
 	}
 
@@ -819,10 +1190,18 @@ public class TableTopCanvas extends Canvas {
 				t.rotate(p.region.pile && p.region.zone == Zone.EXILE ? -90 : 90);
 			gc.setTransform(t);
 			paintFace(gc, p, fw, fh);
+			if (p.region.zone == Zone.STACK && ownerOf != null && opponentName != null) { // who cast it
+				gc.setForeground(playerColor(ownerOf.applyAsInt(p.card)));
+				gc.setLineWidth(3);
+				gc.drawRoundRectangle(-fw / 2, -fh / 2, fw, fh, 8, 8);
+				gc.setLineWidth(1);
+			}
 			if (selection.contains(p.card)) {
 				gc.setForeground(selectColor);
 				gc.setLineWidth(3);
-				gc.drawRoundRectangle(-fw / 2, -fh / 2, fw, fh, 8, 8);
+				// on the stack the owner's colour stays visible: the selection is drawn around it
+				int out = p.region.zone == Zone.STACK && ownerOf != null && opponentName != null ? 3 : 0;
+				gc.drawRoundRectangle(-fw / 2 - out, -fh / 2 - out, fw + 2 * out, fh + 2 * out, 8, 8);
 				gc.setLineWidth(1);
 			}
 		} finally {

@@ -10,6 +10,8 @@
  *    Rémi Dutil (2026) - tokens, emblems and player markers made during a game
  *    Rémi Dutil (2026) - the library is ordered by draw id: toLibraryTop / toLibraryBottom (a card put back after a scry goes where asked)
  *    Rémi Dutil (2026) - play against: two games linked (newMatch restarts both)
+ *    Rémi Dutil (2026) - active player / end of turn, the stack shared by two linked games
+ *    Rémi Dutil (2026) - no game until one is started (attach), the stack zone, upkeep (untap, no draw)
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.storage;
 
@@ -41,6 +43,14 @@ import com.reflexit.magiccards.core.model.abs.ICardCountable;
 public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 	ICardStore<IMagicCard> original;
 	private int turn;
+	/** false until a game is started: a deck that is attached but not played yet has no cards on the table */
+	private boolean started = true;
+	/** whose turn it is, when played against another deck (alone: always this one) */
+	private boolean active = true;
+	/** 1 for the first deck of a game against another, 2 for the other: the colour of its cards on the shared stack */
+	private int playerNumber = 1;
+	/** orders the cards of the stack of both decks: the last one cast is on top */
+	private static int stackSequence;
 	/** the game played against (a play test of two decks), or null */
 	private PlayingDeck opponent;
 	/** What the player has (monarch, energy...): kind -> number (1 for the ones that are had or not). */
@@ -131,6 +141,28 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 		}
 	}
 
+	/**
+	 * Attaches a deck without starting a game: the table is empty until {@link #newGame()} (or a match) is started.
+	 */
+	public void attach(ICardStore<IMagicCard> deck) {
+		this.original = deck;
+		((SingletonDeck<MagicCardGame>) store).clear();
+		turn = 1;
+		markers.clear();
+		markerCards.clear();
+		started = false;
+	}
+
+	/** @return whether this deck is the one attached (or set) now */
+	public boolean isAttached(ICardStore<IMagicCard> deck) {
+		return this.original == deck;
+	}
+
+	/** @return whether a game was started (false after {@link #attach}, until {@link #newGame()}) */
+	public boolean isStarted() {
+		return started;
+	}
+
 	/** The cards of the library, the top one first: the library is ordered by the draw id, the lowest is the top. */
 	public List<MagicCardGame> getLibrary() {
 		List<MagicCardGame> res = getListInZone(Zone.LIBRARY);
@@ -161,6 +193,7 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 
 	public void newGame() {
 		restart();
+		started = true;
 		draw(Math.min(7, store.size()));
 	}
 
@@ -177,6 +210,10 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 		b.unlink();
 		a.opponent = b;
 		b.opponent = a;
+		a.playerNumber = 1;
+		b.playerNumber = 2;
+		a.active = true;
+		b.active = false;
 	}
 
 	/** Ends the link with the opponent (the opponent too). */
@@ -184,6 +221,74 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 		if (opponent != null && opponent.opponent == this)
 			opponent.opponent = null;
 		opponent = null;
+	}
+
+	/** Whether it is this deck's turn (always, when played alone). */
+	public boolean isActive() {
+		return opponent == null || active;
+	}
+
+	public int getPlayerNumber() {
+		return opponent == null ? 1 : playerNumber;
+	}
+
+	/** Makes this deck the active one (and the other one not). */
+	public void setActive(boolean value) {
+		active = value;
+		if (opponent != null)
+			opponent.active = !value;
+	}
+
+	/** Whether nothing is on the shared stack (of either deck). */
+	public boolean isStackEmpty() {
+		return countInZone(Zone.STACK) == 0 && (opponent == null || opponent.countInZone(Zone.STACK) == 0);
+	}
+
+	/**
+	 * The end of the turn: the other deck becomes the active one. Only the active player can end the turn. Nothing
+	 * happens when played alone, when this deck is not the active one, or while the stack is not empty (what is on it
+	 * resolves first).
+	 *
+	 * @return whether the turn passed
+	 */
+	public boolean endTurn() {
+		if (opponent == null || !active || !isStackEmpty())
+			return false;
+		setActive(!active);
+		return true;
+	}
+
+	/** @return whether this card is one of this game (not of the opponent's) */
+	public boolean owns(MagicCardGame card) {
+		for (Iterator<MagicCardGame> it = store.iterator(); it.hasNext();)
+			if (it.next() == card)
+				return true;
+		return false;
+	}
+
+	/** @return the game the card belongs to: this one, or the opponent's */
+	public PlayingDeck ownerOf(MagicCardGame card) {
+		if (opponent != null && !owns(card) && opponent.owns(card))
+			return opponent;
+		return this;
+	}
+
+	/**
+	 * The cards shown on the table of this game. The stack is shared by both decks and shown on the table of the
+	 * active one only: this table gets the cards the opponent put on the stack, the other one shows none of its own.
+	 */
+	public List<MagicCardGame> getTableCards() {
+		List<MagicCardGame> res = new ArrayList<>(getList());
+		if (opponent == null)
+			return res;
+		if (active) {
+			for (MagicCardGame c : opponent.getList())
+				if (c.getZone() == Zone.STACK)
+					res.add(c);
+		} else {
+			res.removeIf(c -> c.getZone() == Zone.STACK);
+		}
+		return res;
 	}
 
 	/** A new game for this deck and, when played against another, for the opponent too. */
@@ -202,7 +307,9 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 		if (opponent == null)
 			return this;
 		opponent.newGame();
-		return random.nextBoolean() ? this : opponent;
+		PlayingDeck first = random.nextBoolean() ? this : opponent;
+		first.setActive(true);
+		return first;
 	}
 
 	/**
@@ -211,7 +318,7 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 	 * is so for both: once a card is played on either side, nobody can mulligan.
 	 */
 	public boolean canMulligan() {
-		return atTheStart() && (opponent == null || opponent.atTheStart());
+		return started && atTheStart() && (opponent == null || opponent.atTheStart());
 	}
 
 	private boolean atTheStart() {
@@ -341,12 +448,21 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 	}
 
 	public void toZone(MagicCardGame mg, Zone zone) {
+		PlayingDeck owner = ownerOf(mg);
+		if (owner != this) { // a card of the other deck on the shared stack: it moves in its own game
+			owner.toZone(mg, zone);
+			return;
+		}
+		if (zone == Zone.STACK && (mg.isToken() || mg.isLand() || mg.getZone() == Zone.BATTLEFIELD))
+			return; // a land is played, it does not use the stack; a card on the battlefield was cast already
 		if (mg.isToken() && zone != Zone.BATTLEFIELD) {
 			store.remove(mg); // a token that leaves the battlefield ceases to exist
 			return;
 		}
 		mg.setZone(zone);
-		if (zone == Zone.GRAVEYARD || zone == Zone.EXILE) { // the last one to arrive is on top of the pile
+		if (zone == Zone.STACK) { // one order for the cards of both decks: the last cast is on top
+			mg.setArrival(++stackSequence);
+		} else if (zone == Zone.GRAVEYARD || zone == Zone.EXILE) { // the last one to arrive is on top of the pile
 			int max = 0;
 			for (Iterator<MagicCardGame> it = store.iterator(); it.hasNext();)
 				max = Math.max(max, it.next().getArrival());
@@ -419,6 +535,8 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 			MagicCardGame card = (MagicCardGame) iterator.next();
 			if (card.getZone() == zone)
 				return false;
+			if (zone == Zone.STACK && (card.isToken() || card.isLand() || card.getZone() == Zone.BATTLEFIELD))
+				return false;
 		}
 		return true;
 	}
@@ -437,12 +555,22 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 
 	/** Moves these cards to the library, on the bottom of it, in this order (the last one is the last of the library). */
 	public void toLibraryBottom(List<? extends IMagicCard> cardSelection) {
+		if (opponent != null && cardSelection.stream().anyMatch(c -> ownerOf((MagicCardGame) c) != this)) {
+			for (IMagicCard c : cardSelection)
+				ownerOf((MagicCardGame) c).toLibraryBottom(java.util.Collections.singletonList(c));
+			return;
+		}
 		toZone(cardSelection, Zone.LIBRARY);
 		pushback(cardSelection);
 	}
 
 	/** Moves these cards to the library, on the top of it: the first one of the list becomes the top card. */
 	public void toLibraryTop(List<? extends IMagicCard> cardSelection) {
+		if (opponent != null && cardSelection.stream().anyMatch(c -> ownerOf((MagicCardGame) c) != this)) {
+			for (IMagicCard c : cardSelection)
+				ownerOf((MagicCardGame) c).toLibraryTop(java.util.Collections.singletonList(c));
+			return;
+		}
 		toZone(cardSelection, Zone.LIBRARY);
 		int min = Integer.MAX_VALUE;
 		for (MagicCardGame card : getLibrary()) {
@@ -458,6 +586,12 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 		turn++;
 		untap();
 		draw(1);
+	}
+
+	/** The upkeep of a new turn: the turn counts and the permanents untap. Nothing is drawn (see {@link #draw}). */
+	public void upkeep() {
+		turn++;
+		untap();
 	}
 
 	public int getTurn() {
