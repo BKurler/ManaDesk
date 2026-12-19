@@ -5,6 +5,7 @@
  *     Rémi Dutil (2026) - pickDestination(): keyboard "choose the destination" for Move / Copy / Split && move,
  *                         listing the same open tabs as the submenus (openDestinations())
  *     Rémi Dutil (2026) - removed the dead "Load Extra Fields…" web action
+ *     Rémi Dutil (2026) - Move / Copy / Split && move list the last used destination first
  *     Rémi Dutil (2026) - getCardFilterDialog()/getFilterApplyCallback():
  *                         wires the filter dialog's OK/Apply to actually
  *                         refresh this view - see CardFilterDialog#
@@ -418,6 +419,41 @@ public abstract class AbstractCardsView extends ViewPart implements IShowInTarge
 				res.add(new Destination(deckId, name, veto));
 			}
 		}
+		return lastUsedFirst(res, lastDestinationId(kind));
+	}
+
+	/** Id of the deck / collection last chosen with Move or Split && move (this session; shared by the two). */
+	private static String lastMoveDestinationId;
+	/** Id of the deck / collection last chosen with Copy (this session; independent of the moves). */
+	private static String lastCopyDestinationId;
+
+	static String lastDestinationId(DeckMenuKind kind) {
+		return kind == DeckMenuKind.COPY ? lastCopyDestinationId : lastMoveDestinationId;
+	}
+
+	/** Remembers the destination just used, so it is listed first the next time. */
+	static void rememberDestination(String id, DeckMenuKind kind) {
+		if (kind == DeckMenuKind.COPY)
+			lastCopyDestinationId = id;
+		else
+			lastMoveDestinationId = id;
+	}
+
+	static final String LAST_USED_TAG = " (last used)";
+
+	/** @return {@code dests} with the destination whose id is {@code lastId} (if any) moved to the top and tagged "(last used)" */
+	static List<Destination> lastUsedFirst(List<Destination> dests, String lastId) {
+		if (lastId == null)
+			return dests;
+		List<Destination> res = new ArrayList<>(dests.size());
+		for (Destination d : dests) {
+			if (lastId.equals(d.id))
+				res.add(new Destination(d.id, d.label + LAST_USED_TAG, d.veto));
+		}
+		for (Destination d : dests) {
+			if (!lastId.equals(d.id))
+				res.add(d);
+		}
 		return res;
 	}
 
@@ -431,6 +467,7 @@ public abstract class AbstractCardsView extends ViewPart implements IShowInTarge
 				@Override
 				public void run() {
 					try {
+						rememberDestination(d.id, kind);
 						deckAction.run(d.id);
 					} catch (Exception e) {
 						MessageDialog.openError(getShell(), "Error", e.getMessage());
@@ -471,7 +508,9 @@ public abstract class AbstractCardsView extends ViewPart implements IShowInTarge
 				labels, vetoes);
 		if (dialog.open() != Window.OK || dialog.getSelectedIndex() < 0)
 			return null;
-		return dests.get(dialog.getSelectedIndex()).id;
+		String id = dests.get(dialog.getSelectedIndex()).id;
+		rememberDestination(id, kind);
+		return id;
 	}
 
 	public abstract void reloadData();

@@ -401,7 +401,8 @@ final class WhatsNew {
 					+ " coloured by who cast them, and resolve to the battlefield or the graveyard. Untap / Upkeep, Draw and End Turn"
 					+ " buttons next to the library replace the Next Turn button. With two tables side by side, the status text and the toolbar line up with the"
 					+ " battlefield, and the Rulings view is shown under the Card Info while a table is maximized. With two tables top and bottom, the"
-					+ " battlefield is a single row of cards (lands included), sharing the height with the hand, so the cards are bigger (the stack is then a column at the right of the tables). The active player's table has a frame in the player's colour and the other one is darkened. Selecting the top card of the library does not reveal it in Card Info or Rulings, and Open Sideboard / Open Extra are greyed while a game is played. The cards of the hand get a little smaller to overlap less, and overlap by their left part, so the cost of every card shows.", null), };
+					+ " battlefield is a single row of cards (lands included), sharing the height with the hand, so the cards are bigger (the stack is then a column at the right of the tables). The active player's table has a frame in the player's colour and the other one is darkened. Selecting the top card of the library does not reveal it in Card Info or Rulings, and Open Sideboard / Open Extra are greyed while a game is played. The cards of the hand get a little smaller to overlap less, and overlap by their left part, so the cost of every card shows.", null),
+			new Feature(3, MINOR, DECKS, "Last destination first", "Move to, Copy to and Split & move to list the deck or collection you used last at the top of the destinations.", null), };
 
 	private WhatsNew() {
 	}
