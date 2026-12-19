@@ -20,6 +20,7 @@
  *     Rémi Dutil (2026) - in an extra list's tab, Refresh (button / F5) also brings
  *                         the list up to date with the deck; replaces the
  *                         menu-only "Fill from Deck", which never showed
+ *     Rémi Dutil (2026) - Open Sideboard / Open Extra are greyed while a game is played (setGameInProgress)
  */
 package com.reflexit.magiccards.ui.views.lib;
 
@@ -326,9 +327,37 @@ public class DeckView extends AbstractMyCardsView {
 			// c.setStatus("Loading " + deckId + "...");
 			return;
 		}
-		// action enablement does need the resolved deck. The buttons only ever
-		// open an existing sideboard/extra list, they never create one, so each
-		// is enabled only when that sibling already exists on disk.
+		updateFamilyActions();
+		// used in drop adapter
+		getPartControl().setData("deck", deck);
+	}
+
+	/** True while the Draw tab of this deck has a game going on: opening the sideboard or the extra list is not offered. */
+	private boolean gameInProgress;
+
+	/**
+	 * Tells that a game is being played with this deck (or not any more): the Open Sideboard and Open Extra buttons are
+	 * greyed while it is, they are not needed to play.
+	 */
+	public void setGameInProgress(boolean playing) {
+		if (gameInProgress == playing)
+			return;
+		gameInProgress = playing;
+		updateFamilyActions();
+	}
+
+	/** Whether an Open Sideboard / Open Extra button is enabled: the list exists on disk and no game is being played. */
+	static boolean familyActionEnabled(boolean exists, boolean gameInProgress) {
+		return exists && !gameInProgress;
+	}
+
+	/**
+	 * The buttons only ever open an existing sideboard/extra list, they never create one, so each is enabled only when
+	 * that sibling already exists on disk (and when no game is being played with this deck).
+	 */
+	private void updateFamilyActions() {
+		if (deck == null)
+			return;
 		Location main = deck.getLocation().toMainDeck();
 		if (deck.getLocation().isSideboard()) {
 			// can't open "the sideboard of a sideboard", but jumping straight to
@@ -336,20 +365,18 @@ public class DeckView extends AbstractMyCardsView {
 			if (sideboard != null)
 				sideboard.setEnabled(false);
 			if (extra != null)
-				extra.setEnabled(familyMemberExists(main.toExtra()));
+				extra.setEnabled(familyActionEnabled(familyMemberExists(main.toExtra()), gameInProgress));
 		} else if (deck.getLocation().isExtra()) {
 			if (sideboard != null)
-				sideboard.setEnabled(familyMemberExists(main.toSideboard()));
+				sideboard.setEnabled(familyActionEnabled(familyMemberExists(main.toSideboard()), gameInProgress));
 			if (extra != null)
 				extra.setEnabled(false);
 		} else {
 			if (sideboard != null)
-				sideboard.setEnabled(familyMemberExists(main.toSideboard()));
+				sideboard.setEnabled(familyActionEnabled(familyMemberExists(main.toSideboard()), gameInProgress));
 			if (extra != null)
-				extra.setEnabled(familyMemberExists(main.toExtra()));
+				extra.setEnabled(familyActionEnabled(familyMemberExists(main.toExtra()), gameInProgress));
 		}
-		// used in drop adapter
-		getPartControl().setData("deck", deck);
 	}
 
 	@Override

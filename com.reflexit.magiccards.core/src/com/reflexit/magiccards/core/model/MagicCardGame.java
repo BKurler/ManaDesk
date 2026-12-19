@@ -44,6 +44,7 @@ public class MagicCardGame extends AbstractMagicCard implements IMagicCard {
 		BATTLEFIELD,
 		HAND,
 		SCRY,
+		STACK,
 		GRAVEYARD,
 		EXILE,
 		LIBRARY,
@@ -172,6 +173,23 @@ public class MagicCardGame extends AbstractMagicCard implements IMagicCard {
 
 	public boolean hasCounters() {
 		return !getCounters().isEmpty();
+	}
+
+	/** A land card (a token is not): a land is played, it does not use the stack. */
+	public boolean isLand() {
+		return !isToken() && typeHas(getType(), "Land");
+	}
+
+	/**
+	 * A card that stays on the battlefield once it resolves from the stack: everything but an instant or a sorcery,
+	 * which go to the graveyard.
+	 */
+	public boolean isPermanentCard() {
+		return !(typeHas(getType(), "Instant") || typeHas(getType(), "Sorcery"));
+	}
+
+	static boolean typeHas(String type, String word) {
+		return type != null && type.contains(word);
 	}
 
 	/** A token (or an emblem) made during the game: it exists only on the battlefield. */

@@ -14,6 +14,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import org.eclipse.swtbot.eclipse.finder.waits.Conditions;
 import org.eclipse.swtbot.eclipse.finder.widgets.SWTBotView;
 import org.eclipse.swtbot.swt.finder.exceptions.WidgetNotFoundException;
 import org.eclipse.swtbot.swt.finder.junit.SWTBotJunit4ClassRunner;
@@ -79,16 +80,24 @@ public class DrawPageTest extends AbstractSwtBotTest {
 		assertEquals("no error dialog after 'New Game'", null, errorDialogOpen());
 	}
 
+	private static final String UNTAP = "Untap / Upkeep: untap everything (any player)";
+
+	/** The game type is asked when the Draw tab opens: plays alone. */
+	private void startFirstGame() {
+		bot.waitUntil(Conditions.shellIsActive("New Game"), 10000);
+		bot.shell("New Game").bot().button("Start").click();
+		bot.sleep(300);
+		assertEquals("no error dialog after 'New Game'", null, errorDialogOpen());
+	}
+
 	@Test
 	public void testPlayAGame() {
 		SWTBotView view = bot.viewByTitle("drawDeck");
 		view.show();
 		view.bot().cTabItem("Draw").activate();
 		bot.sleep(500);
-		assertEquals("no error dialog opening the Draw tab", null, errorDialogOpen());
-
-		newGame(view);
-		assertTrue("New Turn is on the toolbar", press(view, "New Turn (Untap and Draw)"));
+		startFirstGame();
+		assertTrue("Untap / Upkeep is on the toolbar", press(view, UNTAP));
 		// show and hide the zones: the buttons have the name of the zone as tooltip (or no tooltip: the name)
 		for (String zone : new String[] { "Show Library", "Show Graveyard", "Show Exile" }) {
 			press(view, zone);
@@ -108,11 +117,11 @@ public class DrawPageTest extends AbstractSwtBotTest {
 		view.show();
 		view.bot().cTabItem("Draw").activate();
 		bot.sleep(500);
-		newGame(view);
+		startFirstGame();
 		assertTrue("Mulligan is offered at the start", view.toolbarButton(MULLIGAN).isEnabled());
 		assertTrue("Mulligan again is possible", press(view, MULLIGAN));
 		assertTrue("still at the start", view.toolbarButton(MULLIGAN).isEnabled());
-		assertTrue(press(view, "New Turn (Untap and Draw)"));
+		assertTrue(press(view, UNTAP));
 		assertFalse("no mulligan once the game went on", view.toolbarButton(MULLIGAN).isEnabled());
 		newGame(view);
 		assertTrue("a new game: Mulligan is back", view.toolbarButton(MULLIGAN).isEnabled());

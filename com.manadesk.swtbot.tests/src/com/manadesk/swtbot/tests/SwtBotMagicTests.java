@@ -9,6 +9,7 @@
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - renamed Magic Assistant references to ManaDesk
  *     Rémi Dutil (2026) - AddCommandsTest (Insert and Add to Active Collection)
+ *     Rémi Dutil (2026) - DrawPageTableTest (game type asked first, End Turn for the active player)
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -44,6 +45,7 @@ import com.reflexit.magiccards.ui.MagicUIActivator;
 		EditSeveralCardsTest.class, //
 		WebFavoritesPreferenceTest.class, //
 		DrawPageTest.class, //
+		DrawPageTableTest.class, //
 		ViewsSmokeTest.class, //
 		CardCountCommandsTest.class, //
 		AddCommandsTest.class, //

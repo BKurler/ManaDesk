@@ -63,6 +63,7 @@ import com.reflexit.magiccards.ui.views.columns.PowerColumn;
 import com.reflexit.magiccards.ui.views.columns.StringEditingSupport;
 import com.reflexit.magiccards.ui.views.columns.TypeColumn;
 import com.reflexit.magiccards.ui.views.tabletop.TableTopCanvas;
+import com.reflexit.magiccards.ui.views.tabletop.TableTopLayout;
 import com.reflexit.magiccards.ui.views.tabletop.TableTopViewer;
 
 public class DrawPage extends AbstractDeckListPage {
@@ -76,6 +77,9 @@ public class DrawPage extends AbstractDeckListPage {
 	private Action returnh;
 	private ZoneAction libtop;
 	private ZoneAction exile;
+	private ZoneAction stack;
+	/** the deck was attached and no game started yet: the game type is asked once the tab is shown */
+	private boolean promptPending;
 	private ZoneAction kill;
 	private Action scry;
 	private ZoneAction libbottom;
@@ -84,8 +88,11 @@ public class DrawPage extends AbstractDeckListPage {
 	private ImageAction showgrave;
 	private ImageAction showexile;
 	private ImageAction newturn;
+	private ImageAction endturn;
 	private ImageAction tap;
 	private SpinnerContributionItem spinner;
+	private PilesSpacer spacer;
+	private LibrarySearch librarySearch;
 	private ImageAction toggleView;
 	private boolean disposing;
 	/** the Draw pages that have been shown (UI thread only): the ones one can play against */
@@ -153,6 +160,106 @@ public class DrawPage extends AbstractDeckListPage {
 		}
 	}
 
+	/**
+	 * An empty item at the end of the toolbar of the right table of two tables side by side: the toolbar of a view is
+	 * at the right of its tab row, and the buttons must end at the right side of the battlefield, not above the piles.
+	 */
+	class PilesSpacer extends ControlContribution {
+		private Composite control;
+		private int width;
+
+		protected PilesSpacer() {
+			super("pilesSpacer");
+		}
+
+		@Override
+		protected Control createControl(Composite parent) {
+			control = new Composite(parent, SWT.NONE) {
+				@Override
+				public org.eclipse.swt.graphics.Point computeSize(int wHint, int hHint, boolean changed) {
+					return new org.eclipse.swt.graphics.Point(width, 1);
+				}
+			};
+			return control;
+		}
+
+		@Override
+		protected int computeWidth(Control c) {
+			return width;
+		}
+
+		void setWidth(int w) {
+			if (width == w)
+				return;
+			width = w;
+			if (control == null || control.isDisposed())
+				return;
+			org.eclipse.swt.widgets.ToolBar bar = control.getParent() instanceof org.eclipse.swt.widgets.ToolBar
+					? (org.eclipse.swt.widgets.ToolBar) control.getParent()
+					: null;
+			if (bar == null)
+				return;
+			for (org.eclipse.swt.widgets.ToolItem item : bar.getItems())
+				if (item.getControl() == control)
+					item.setWidth(Math.max(w, 1));
+			bar.requestLayout();
+		}
+	}
+
+	/** The search box of the toolbar: it filters the cards of the library, graveyard or exile shown spread out (to find a land...). */
+	class LibrarySearch extends ControlContribution {
+		private org.eclipse.swt.widgets.Text control;
+		private String text = "";
+
+		protected LibrarySearch() {
+			super("librarySearch");
+		}
+
+		@Override
+		protected Control createControl(Composite parent) {
+			control = new org.eclipse.swt.widgets.Text(parent, SWT.BORDER | SWT.SEARCH | SWT.ICON_CANCEL);
+			control.setMessage("Search the shown zone...");
+			control.setToolTipText("Show only the cards of the library, graveyard or exile that match: words of the name"
+					+ " or of the type (land, forest, legendary...); o:word looks in the rules text."
+					+ " Needs Show Library, Show Graveyard or Show Exile.");
+			control.setText(text);
+			control.setEnabled(anyStripShown());
+			control.addModifyListener(e -> {
+				text = control.getText();
+				applyLibrarySearch();
+			});
+			return control;
+		}
+
+		@Override
+		protected int computeWidth(Control c) {
+			return 160;
+		}
+
+		String getText() {
+			return text;
+		}
+
+		/** The box is usable while the library is shown; hiding the library clears the search. */
+		void setActive(boolean active) {
+			if (!active)
+				text = "";
+			if (control == null || control.isDisposed())
+				return;
+			control.setEnabled(active);
+			if (!active)
+				control.setText("");
+			else
+				control.setFocus();
+		}
+	}
+
+	private void applyLibrarySearch() {
+		if (getViewer() instanceof TableTopViewer)
+			((TableTopViewer) getViewer()).getCanvas()
+					.setLibraryFilter(librarySearch == null ? "" : librarySearch.getText());
+	}
+
 	public DrawPage() {
 		this.columns = new ColumnCollection() {
 			@Override
@@ -190,6 +297,7 @@ public class DrawPage extends AbstractDeckListPage {
 			v.getCanvas().setCounterListener(this::editCounter);
 			// local keys on the selected cards, only while the table has the focus (they are not workbench commands)
 			v.getCanvas().setShortcut('p', () -> runShortcut(play));
+			v.getCanvas().setShortcut('s', () -> runShortcut(stack));
 			v.getCanvas().setShortcut('h', () -> runShortcut(returnh));
 			v.getCanvas().setShortcut('g', () -> runShortcut(kill));
 			v.getCanvas().setShortcut('e', () -> runShortcut(exile));
@@ -198,6 +306,9 @@ public class DrawPage extends AbstractDeckListPage {
 			v.getCanvas().setShortcut('b', () -> runShortcut(libbottom));
 			v.getCanvas().setShortcut('\r', this::quickMove);
 			v.getCanvas().setMarkerListener(this::editMarker);
+			v.getCanvas().addListener(SWT.Resize, e -> alignWithBattlefield());
+			if (librarySearch != null)
+				v.getCanvas().setLibraryFilter(librarySearch.getText());
 			if (opponentPage != null) {
 				v.getCanvas().setOpponentName(opponentPage.deckLabel());
 				v.getCanvas().setPilesLeft(getDeckView() != null && DrawTableLayout.isLeft(getDeckView()));
@@ -205,11 +316,23 @@ public class DrawPage extends AbstractDeckListPage {
 			}
 			// the big button at the right of the library (the actions may not exist yet: they are looked at when used)
 			v.getCanvas().setNextTurnListener(() -> {
-				if (newturn != null)
+				if (newturn != null && newturn.isEnabled())
 					newturn.run();
+			});
+			v.getCanvas().setDrawListener(() -> {
+				if (draw != null && draw.isEnabled())
+					draw.run();
+			});
+			v.getCanvas().setEndTurnListener(() -> {
+				if (endturn != null && endturn.isEnabled())
+					endturn.run();
 			});
 			if (newturn != null)
 				v.getCanvas().setNextTurnLook(newturn.getImageDescriptor(), newturn.getToolTipText());
+			if (draw != null)
+				v.getCanvas().setDrawLook(draw.getImageDescriptor(), draw.getToolTipText());
+			if (endturn != null)
+				v.getCanvas().setEndTurnLook(endturn.getImageDescriptor(), endturn.getToolTipText());
 			return v;
 		}
 		return new LazyTableViewer(parent, columns);
@@ -222,10 +345,24 @@ public class DrawPage extends AbstractDeckListPage {
 			return null;
 		if (((MagicCardGame) cards.get(0)).getZone() == Zone.BATTLEFIELD)
 			return tap.getText();
-		Zone target = quickTarget(((MagicCardGame) cards.get(0)).getZone());
+		Zone target = quickTarget((MagicCardGame) cards.get(0));
 		if (!playdeck.canZone(cards, target))
 			return null;
-		return target == Zone.HAND ? returnh.getText() : play.getText();
+		return target == Zone.HAND ? returnh.getText()
+				: target == Zone.GRAVEYARD ? kill.getText() : target == Zone.STACK ? stack.getText() : play.getText();
+	}
+
+	/**
+	 * Where a double click sends a card: from the hand, a spell goes on the stack (a land is played on the battlefield);
+	 * from the stack, a permanent resolves onto the battlefield and an instant or a sorcery goes to the graveyard;
+	 * otherwise see {@link #quickTarget(Zone)}.
+	 */
+	static Zone quickTarget(MagicCardGame card) {
+		if (card.getZone() == Zone.HAND)
+			return card.isLand() ? Zone.BATTLEFIELD : Zone.STACK;
+		if (card.getZone() == Zone.STACK)
+			return card.isPermanentCard() ? Zone.BATTLEFIELD : Zone.GRAVEYARD;
+		return quickTarget(card.getZone());
 	}
 
 	/**
@@ -256,8 +393,8 @@ public class DrawPage extends AbstractDeckListPage {
 		Zone zone = ((MagicCardGame) cards.get(0)).getZone();
 		if (zone == Zone.BATTLEFIELD)
 			playdeck.tap(cards);
-		else if (playdeck.canZone(cards, quickTarget(zone)))
-			playdeck.toZone(cards, quickTarget(zone));
+		else if (playdeck.canZone(cards, quickTarget((MagicCardGame) cards.get(0))))
+			playdeck.toZone(cards, quickTarget((MagicCardGame) cards.get(0)));
 		else
 			return;
 		fullReload();
@@ -283,6 +420,12 @@ public class DrawPage extends AbstractDeckListPage {
 		else
 			shownZones.remove(zone);
 		showlib.setChecked(shownZones.contains(Zone.LIBRARY));
+		if (librarySearch != null) {
+			if (show)
+				librarySearch.setActive(false); // another zone replaces the one shown: a new search
+			librarySearch.setActive(anyStripShown());
+			applyLibrarySearch();
+		}
 		showgrave.setChecked(shownZones.contains(Zone.GRAVEYARD));
 		showexile.setChecked(shownZones.contains(Zone.EXILE));
 		if (getViewer() instanceof TableTopViewer)
@@ -293,6 +436,14 @@ public class DrawPage extends AbstractDeckListPage {
 					"You have looked at the library. Shuffle it now?"))
 				playdeck.shuffleLibrary();
 		}
+	}
+
+	/** The search box is usable while the library, the graveyard or the exile is spread out. */
+	private boolean anyStripShown() {
+		for (Zone z : SHOWABLE)
+			if (shownZones.contains(z))
+				return true;
+		return false;
 	}
 
 	/** Shuffling is offered when the library was on the screen and is not any more, and has cards to mix. */
@@ -330,6 +481,8 @@ public class DrawPage extends AbstractDeckListPage {
 	public String getStatusMessage() {
 		if (getCardStore() == null)
 			return "";
+		if (!playdeck.isStarted())
+			return "No game started. Use New Game to start one.";
 		int cards = playdeck.countDrawn();
 		int total = ((ICardCountable) getCardStore()).getCount();
 		String res = "Drawn " + cards + " of " + total + ". Turn " + playdeck.getTurn() + ".";
@@ -380,6 +533,7 @@ public class DrawPage extends AbstractDeckListPage {
 		manager.add(new Separator());
 		manager.add(newturn);
 		manager.add(draw);
+		manager.add(endturn);
 		manager.add(scry);
 		manager.add(new Separator());
 		manager.add(showlib);
@@ -399,12 +553,16 @@ public class DrawPage extends AbstractDeckListPage {
 		manager.add(showlib);
 		manager.add(showgrave);
 		manager.add(showexile);
+		manager.add(librarySearch);
 		manager.add(new Separator());
 		manager.add(newturn);
+		manager.add(draw);
+		manager.add(endturn);
 		manager.add(reset);
 		manager.add(mulligan);
 		manager.add(new Separator());
 		manager.add(actionShowFind);
+		manager.add(spacer);
 		// no Refresh here: the view has its own
 	}
 
@@ -429,6 +587,7 @@ public class DrawPage extends AbstractDeckListPage {
 	public void fillContextMenu(IMenuManager manager) {
 		syncActionStates();
 		manager.add(play);
+		manager.add(stack);
 		manager.add(returnh);
 		manager.add(libtop);
 		manager.add(libbottom);
@@ -880,11 +1039,17 @@ public class DrawPage extends AbstractDeckListPage {
 		List<IMagicCard> sel = getCardSelection();
 		for (ZoneAction a : zoneActions)
 			a.setEnabled(a.applicable(sel));
+		if (getDeckView() != null) // a game is going on: the sideboard and the extra list are not needed
+			getDeckView().setGameInProgress(playdeck.isStarted());
 		int lib = playdeck.countInZone(Zone.LIBRARY);
 		if (tap != null)
 			tap.setEnabled(canTap(sel));
+		if (newturn != null)
+			newturn.setEnabled(playdeck.isStarted()); // both players untap
+		if (endturn != null)
+			endturn.setEnabled(playdeck.isStarted() && playdeck.isActive() && opponentPage != null && playdeck.isStackEmpty());
 		if (draw != null)
-			draw.setEnabled(lib > 0);
+			draw.setEnabled(lib > 0); // both players draw, also out of their turn
 		if (scry != null)
 			scry.setEnabled(lib > 0);
 		// the library is shuffled when it is not on the screen: no reading it just before
@@ -893,6 +1058,10 @@ public class DrawPage extends AbstractDeckListPage {
 		// only just after the game started: nothing drawn, played or moved yet
 		if (mulligan != null)
 			mulligan.setEnabled(playdeck.canMulligan());
+		// the big buttons of the table look disabled too
+		if (viewer instanceof TableTopViewer && !((TableTopViewer) viewer).getCanvas().isDisposed() && newturn != null
+				&& draw != null && endturn != null)
+			((TableTopViewer) viewer).getCanvas().setButtonStates(newturn.isEnabled(), draw.isEnabled(), endturn.isEnabled());
 	}
 
 	@Override
@@ -916,10 +1085,17 @@ public class DrawPage extends AbstractDeckListPage {
 			playdeck.draw(1);
 			fullReload();
 		});
-		this.newturn = new ImageAction("New Turn", "icons/obj16/one_card16.png", "New Turn (Untap and Draw)", () -> {
-			playdeck.newTurn();
-			fullReload();
-		});
+		// the draw is its own button: this one is the upkeep of a new turn
+		this.newturn = new ImageAction("Untap / Upkeep", "icons/tap.gif", "Untap / Upkeep: untap everything (any player)",
+				() -> {
+					playdeck.upkeep();
+					fullReload();
+				});
+		this.endturn = new ImageAction("End Turn", "icons/clcl16/forward_2.png",
+				"End Turn: the other player becomes the active player (the stack must be empty)", () -> {
+					playdeck.endTurn();
+					fullReload();
+				});
 		this.scry = new ImageAction("Scry", "icons/clcl16/eye.png", "Look at the top card of the library (Scry)",
 				() -> {
 					playdeck.scry(1);
@@ -949,6 +1125,8 @@ public class DrawPage extends AbstractDeckListPage {
 		});
 		this.play = new ZoneAction(Zone.BATTLEFIELD, "Battlefield", "icons/clcl16/arrow_right.png",
 				"Put in the battlefield");
+		this.stack = new ZoneAction(Zone.STACK, "Stack", "icons/clcl16/table.gif",
+				"Put on the stack, shared by both players (not a land)");
 		this.returnh = new ZoneAction(Zone.HAND, "Hand", "icons/clcl16/arrow_left.png", "Return to hand");
 		// from any zone, also from the library itself (to move a card in it) or after a scry
 		this.libtop = new ZoneAction(Zone.LIBRARY, "Library Top", "icons/clcl16/arrow_up.png",
@@ -984,6 +1162,7 @@ public class DrawPage extends AbstractDeckListPage {
 			fullReload();
 		});
 		hintKey(play, "P");
+		hintKey(stack, "S");
 		hintKey(returnh, "H");
 		hintKey(kill, "G");
 		hintKey(exile, "E");
@@ -996,11 +1175,18 @@ public class DrawPage extends AbstractDeckListPage {
 		this.toggleView.setChecked(tableTop);
 		getSelectionProvider().addSelectionChangedListener(e -> syncActionStates());
 		this.spinner = new SpinnerContributionItem("spinner");
-		if (viewer instanceof TableTopViewer && newturn != null) // the viewer was made before the actions
+		this.spacer = new PilesSpacer();
+		this.librarySearch = new LibrarySearch();
+		if (viewer instanceof TableTopViewer && newturn != null) { // the viewer was made before the actions
 			((TableTopViewer) viewer).getCanvas().setNextTurnLook(newturn.getImageDescriptor(), newturn.getToolTipText());
+			((TableTopViewer) viewer).getCanvas().setDrawLook(draw.getImageDescriptor(), draw.getToolTipText());
+			((TableTopViewer) viewer).getCanvas().setEndTurnLook(endturn.getImageDescriptor(), endturn.getToolTipText());
+		}
 	}
 
 	private List<IMagicCard> getCardSelection() {
+		if (viewer instanceof TableTopViewer) // all of it: the other views do not see a card of the library pile, the actions do
+			return new ArrayList<IMagicCard>(((TableTopViewer) viewer).getCanvas().getSelectedCards());
 		ISelection selection = getSelectionProvider().getSelection();
 		if (!(selection instanceof IStructuredSelection))
 			return Collections.EMPTY_LIST;
@@ -1054,12 +1240,27 @@ public class DrawPage extends AbstractDeckListPage {
 
 	/** The New Game button: a game alone, or against another deck (the deck is opened when it is not). */
 	private void startNewGame() {
+		startNewGame("Start a new game? The game in progress is lost: the deck is shuffled and 7 cards are drawn.");
+	}
+
+	/**
+	 * The game type is asked when the tab is shown with a deck and no game started: nothing is dealt before the player
+	 * chose (cancelling leaves the table empty, New Game starts it later).
+	 */
+	private void promptFirstGame() {
+		promptPending = false;
+		if (disposing || getControl() == null || getControl().isDisposed() || opponentPage != null || playdeck.isStarted()
+				|| getCardStore() == null || getDeckView() == null)
+			return;
+		startNewGame("Choose how to play this deck: alone, or against another deck. The deck is shuffled and 7 cards are drawn.");
+	}
+
+	private void startNewGame(String message) {
 		CardCollection self = getDeckView() == null ? null : getDeckView().getCardCollection();
 		CardCollection current = opponentPage == null || opponentPage.getDeckView() == null ? null
 				: opponentPage.getDeckView().getCardCollection();
 		NewGameDialog d = new NewGameDialog(getControl().getShell(),
-				"Start a new game? The game in progress is lost: the deck is shuffled and 7 cards are drawn.",
-				otherDecks(self), current, lastArrangement());
+				message, otherDecks(self), current, lastArrangement());
 		if (d.open() != org.eclipse.jface.window.Window.OK)
 			return;
 		if (d.opponent == null) { // alone: the other deck, if any, is on its own again and the tables are put back
@@ -1169,6 +1370,12 @@ public class DrawPage extends AbstractDeckListPage {
 			canvas.setOpponentName(opponentPage == null ? null : opponentPage.deckLabel());
 			canvas.setPilesLeft(opponentPage != null && getDeckView() != null && DrawTableLayout.isLeft(getDeckView()));
 			canvas.setHandOnTop(opponentPage != null && getDeckView() != null && DrawTableLayout.isTop(getDeckView()));
+			// the shared stack is at the side of the battlefield that faces the other table
+			canvas.setPlayer(playdeck.getPlayerNumber(), playdeck.isActive(), stackSide());
+			boolean first = playdeck.getPlayerNumber() == 1;
+			String mine = deckLabel();
+			String theirs = opponentPage == null ? null : opponentPage.deckLabel();
+			canvas.setPlayerNames(first ? mine : theirs, first ? theirs : mine);
 		}
 	}
 
@@ -1250,8 +1457,39 @@ public class DrawPage extends AbstractDeckListPage {
 		});
 	}
 
+	/**
+	 * The edge of the battlefield where the shared stack is: the one facing the other table (side by side: the right
+	 * edge of the left table, the left edge of the right one; top and bottom: the bottom edge of the top table, the top
+	 * edge of the bottom one), the right edge when playing alone.
+	 */
+	private TableTopLayout.StackSide stackSide() {
+		if (opponentPage == null || getDeckView() == null)
+			return TableTopLayout.StackSide.RIGHT;
+		if (DrawTableLayout.current(getDeckView()) == DrawTableLayout.Arrangement.TOP_BOTTOM)
+			return DrawTableLayout.isTop(getDeckView()) ? TableTopLayout.StackSide.BOTTOM : TableTopLayout.StackSide.TOP;
+		return DrawTableLayout.isLeft(getDeckView()) ? TableTopLayout.StackSide.RIGHT : TableTopLayout.StackSide.LEFT;
+	}
+
+	/**
+	 * Two tables side by side: the piles are at the outer side of each, so the status text of the left one starts at its
+	 * battlefield, and the toolbar of the right one ends at the right side of its battlefield (not above its piles).
+	 */
+	private void alignWithBattlefield() {
+		if (!(getViewer() instanceof TableTopViewer) || ((TableTopViewer) getViewer()).getCanvas().isDisposed())
+			return;
+		org.eclipse.swt.graphics.Rectangle area = ((TableTopViewer) getViewer()).getCanvas().getClientArea();
+		boolean sideBySide = opponentPage != null && getDeckView() != null
+				&& DrawTableLayout.current(getDeckView()) == DrawTableLayout.Arrangement.SIDE_BY_SIDE;
+		boolean left = sideBySide && DrawTableLayout.isLeft(getDeckView());
+		int piles = sideBySide ? TableTopLayout.pilesWidth(area.width, area.height) : 0;
+		setStatusIndent(left ? piles : 0);
+		if (spacer != null)
+			spacer.setWidth(sideBySide && !left ? piles : 0);
+	}
+
 	private void updateOpponentActions() {
 		showOpponentName();
+		alignWithBattlefield();
 	}
 
 	private void updateStatusIfShown() {
@@ -1268,6 +1506,14 @@ public class DrawPage extends AbstractDeckListPage {
 		super.dispose();
 	}
 
+	/** The tab is left: the sideboard and the extra list can be opened again from the deck. */
+	@Override
+	public void deactivate() {
+		if (getDeckView() != null)
+			getDeckView().setGameInProgress(false);
+		super.deactivate();
+	}
+
 	@Override
 	public void activate() {
 		if (!LIVE.contains(this))
@@ -1275,11 +1521,17 @@ public class DrawPage extends AbstractDeckListPage {
 		if (getDeckView() != null)
 			DrawTableLayout.watchMaximize(getDeckView());
 		updateOpponentActions();
-		playdeck.setStore(getCardStore());
+		ICardStore<IMagicCard> store = getCardStore();
+		if (store != null && !playdeck.isAttached(store)) {
+			playdeck.attach(store); // no game yet: the type of game is asked first
+			promptPending = true;
+		}
 		contributeToActionBars();
 		addListeners();
 		syncViewActions();
 		fullReload();
+		if (promptPending && getControl() != null && !getControl().isDisposed())
+			getControl().getDisplay().asyncExec(this::promptFirstGame);
 	}
 
 	private void fullReload() {
@@ -1287,7 +1539,14 @@ public class DrawPage extends AbstractDeckListPage {
 		// a mulligan is possible for both decks or for none: the other table looks again
 		if (opponentPage != null && opponentPage.mulligan != null)
 			opponentPage.mulligan.setEnabled(opponentPage.playdeck.canMulligan());
+		updateOpponentActions(); // the active player and the side of the stack
 		playdeck.setRefreshRequired(true);
 		refresh();
+		if (opponentPage != null) { // the stack is shared, the turn too: the other table looks again
+			opponentPage.syncActionStates();
+			opponentPage.updateOpponentActions();
+			opponentPage.playdeck.setRefreshRequired(true);
+			opponentPage.refresh();
+		}
 	}
 }

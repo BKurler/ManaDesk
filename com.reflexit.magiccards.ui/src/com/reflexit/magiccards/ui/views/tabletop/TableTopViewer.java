@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - the cards of the table include the shared stack
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.tabletop;
 
@@ -86,6 +87,10 @@ public class TableTopViewer extends StructuredViewer implements IMagicViewer {
 		if (canvas.isDisposed())
 			return;
 		canvas.setCards(cardsOf(getInput()));
+		if (getInput() instanceof PlayingDeck) {
+			PlayingDeck deck = (PlayingDeck) getInput();
+			canvas.setOwnerFunction(c -> deck.ownerOf(c).getPlayerNumber());
+		}
 		if (getInput() instanceof PlayingDeck)
 			canvas.setMarkers(((PlayingDeck) getInput()).getMarkers(), ((PlayingDeck) getInput()).getMarkerCards());
 	}
@@ -94,7 +99,7 @@ public class TableTopViewer extends StructuredViewer implements IMagicViewer {
 		List<MagicCardGame> res = new ArrayList<>();
 		Collection<?> all = null;
 		if (input instanceof PlayingDeck)
-			all = ((PlayingDeck) input).getList();
+			all = ((PlayingDeck) input).getTableCards();
 		else if (input instanceof Collection)
 			all = (Collection<?>) input;
 		if (all != null) {
@@ -125,7 +130,7 @@ public class TableTopViewer extends StructuredViewer implements IMagicViewer {
 
 	@Override
 	protected List getSelectionFromWidget() {
-		return canvas.getSelectedCards();
+		return canvas.getRevealedSelection(); // the other views do not see a card of the library pile
 	}
 
 	@Override

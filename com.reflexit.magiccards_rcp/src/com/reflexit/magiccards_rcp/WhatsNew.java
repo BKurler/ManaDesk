@@ -57,6 +57,7 @@
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Software updates at startup" entry
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Rulings follow the selection" entry
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Save the table position" entry
+ *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Draw: choose the game, stack, new buttons" entry
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Draw on a table" entry, counters on cards in play, tokens, emblems and markers
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
@@ -392,7 +393,15 @@ final class WhatsNew {
 					+ " when you select another card, no need to click the Rulings link again.", null),
 			new Feature(3, MINOR, DECKS, "Save the table position", "In the Table menu of a Draw tab, Save Table Position remembers where the window is"
 					+ " (for example spread over several screens) and the size and order of the two tables, separately for Side by Side"
-					+ " and for Top and Bottom. Every new game against another deck restores it and maximizes the two tables with the Card Info; Restore Table Position does it on demand, and ending the game puts the window and the other views back.", null), };
+					+ " and for Top and Bottom. Every new game against another deck restores it and maximizes the two tables with the Card Info; Restore Table Position does it on demand, and ending the game puts the window and the other views back.", null),
+			new Feature(3, MINOR, DECKS, "Draw: choose the game, stack, new buttons", "The Draw tab no longer deals a hand by itself: it first asks"
+					+ " whether to play alone or against another deck (decks are listed with their format). Against another deck, the"
+					+ " active player is shown in the middle of the battlefield and the End Turn button passes the turn. The Stack is"
+					+ " shared: double-clicking a spell in the hand (or right-click, Stack, or the S key; not lands) pile up on the active player's table,"
+					+ " coloured by who cast them, and resolve to the battlefield or the graveyard. Untap / Upkeep, Draw and End Turn"
+					+ " buttons next to the library replace the Next Turn button. With two tables side by side, the status text and the toolbar line up with the"
+					+ " battlefield, and the Rulings view is shown under the Card Info while a table is maximized. With two tables top and bottom, the"
+					+ " battlefield is a single row of cards (lands included), sharing the height with the hand, so the cards are bigger (the stack is then a column at the right of the tables). The active player's table has a frame in the player's colour and the other one is darkened. Selecting the top card of the library does not reveal it in Card Info or Rulings, and Open Sideboard / Open Extra are greyed while a game is played. The cards of the hand get a little smaller to overlap less, and overlap by their left part, so the cost of every card shows.", null), };
 
 	private WhatsNew() {
 	}

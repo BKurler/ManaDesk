@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - the format of a deck in parentheses after its name
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.analyzers;
 
@@ -81,7 +82,7 @@ final class NewGameDialog extends Dialog {
 		list.setLayoutData(ld);
 		for (CardCollection deck : decks) {
 			TableItem item = new TableItem(list, SWT.NONE);
-			item.setText(deck.getName());
+			item.setText(deckLabel(deck.getName(), deck.getDefaultFormat()));
 			item.setData(deck);
 		}
 		Composite row = new Composite(area, SWT.NONE);
@@ -104,6 +105,11 @@ final class NewGameDialog extends Dialog {
 		solo.addListener(SWT.Selection, e -> syncEnabled());
 		syncEnabled();
 		return area;
+	}
+
+	/** "Name (Format)": the deck name followed by its format, when it has one. */
+	static String deckLabel(String name, String format) {
+		return format == null || format.trim().isEmpty() ? name : name + " (" + format.trim() + ")";
 	}
 
 	private void syncEnabled() {
