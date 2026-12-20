@@ -15,6 +15,7 @@ import static org.junit.Assert.assertNotNull;
 
 import org.eclipse.swtbot.eclipse.finder.waits.Conditions;
 import org.eclipse.swtbot.swt.finder.junit.SWTBotJunit4ClassRunner;
+import org.eclipse.swtbot.swt.finder.widgets.SWTBotMenu;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotShell;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTable;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTableItem;
@@ -68,6 +69,18 @@ public class MoveCopySplitTest extends AbstractSwtBotTest {
 	}
 
 	/** The label of a deck in the "Move to" / "Copy to" menus, as the view builds it. */
+	/** Clicks the entry of {@code to}; the last used destination of the menu carries a " (last used)" suffix. */
+	private static void clickDestination(SWTBotMenu menu, CardCollection to) {
+		String label = menuLabel(to);
+		for (String item : menu.menuItems()) {
+			if (item.equals(label) || item.equals(label + " (last used)")) {
+				menu.menu(item).click();
+				return;
+			}
+		}
+		menu.menu(label).click(); // not found: fails with the usual message
+	}
+
 	private static String menuLabel(CardCollection deck) {
 		boolean active = DataManager.getInstance().getCardHandler().getActiveStore() == deck.getStore();
 		String tags = deck.isVirtual() ? " (virtual)" : "";
@@ -90,7 +103,7 @@ public class MoveCopySplitTest extends AbstractSwtBotTest {
 		SWTBotTableItem row = selectFirstRowInViewT(db);
 		String name = itemText(row, "Name");
 		assertEquals(0, countOf(to, name));
-		row.contextMenu("Add to").menu(menuLabel(to)).click();
+		clickDestination(row.contextMenu("Add to"), to);
 		bot.sleep(500);
 		assertEquals("the card was added to the deck", 1, countOf(to, name));
 	}
@@ -100,7 +113,7 @@ public class MoveCopySplitTest extends AbstractSwtBotTest {
 		SWTBotMagicView deckView = bot.deck("moveFrom");
 		deckView.show();
 		SWTBotTableItem row = rowOf(deckView.bot().table(), CARD);
-		row.contextMenu("Copy to").menu(menuLabel(to)).click();
+		clickDestination(row.contextMenu("Copy to"), to);
 		bot.sleep(500);
 		assertEquals("the source keeps its copies", 2, countOf(from, CARD));
 		assertEquals("the destination has them", 2, countOf(to, CARD));
@@ -111,7 +124,7 @@ public class MoveCopySplitTest extends AbstractSwtBotTest {
 		SWTBotMagicView deckView = bot.deck("moveFrom");
 		deckView.show();
 		SWTBotTableItem row = rowOf(deckView.bot().table(), CARD);
-		row.contextMenu("Move to").menu(menuLabel(to)).click();
+		clickDestination(row.contextMenu("Move to"), to);
 		bot.sleep(500);
 		assertEquals("gone from the source", 0, countOf(from, CARD));
 		assertEquals("in the destination", 2, countOf(to, CARD));
@@ -122,7 +135,7 @@ public class MoveCopySplitTest extends AbstractSwtBotTest {
 		SWTBotMagicView deckView = bot.deck("moveFrom");
 		deckView.show();
 		SWTBotTableItem row = rowOf(deckView.bot().table(), CARD);
-		row.contextMenu("Split & move to").menu(menuLabel(to)).click();
+		clickDestination(row.contextMenu("Split & move to"), to);
 		SWTBotShell dialog = bot.shell("Split & Move");
 		dialog.activate();
 		dialog.bot().radio("Move 1").click();
