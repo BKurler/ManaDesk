@@ -17,7 +17,7 @@ change_version (){
 	local OLD_VERSION=$1
 	local NEW_VERSION=$2
 	echo "Updating version from ${OLD_VERSION} to ${NEW_VERSION}."
-	find . -name "*.xml" -not \( -path "./updates/*" -prune \) | xargs sed -i -e "s/$OLD_VERSION-SNAPSHOT/$NEW_VERSION-SNAPSHOT/" -e "s/$OLD_VERSION.qualifier/$NEW_VERSION.qualifier/"
+	find . -name "*.xml" -not \( -path "./updates/*" -prune \) -not \( -path "./com.reflexit.magiccards.product/target/products/com.reflexit.magiccards_rcp.product/*" -prune \) | xargs sed -i -e "s/$OLD_VERSION-SNAPSHOT/$NEW_VERSION-SNAPSHOT/" -e "s/$OLD_VERSION.qualifier/$NEW_VERSION.qualifier/"
 	find . -name "*.MF" | xargs sed -i -e "s/$OLD_VERSION.qualifier/$NEW_VERSION.qualifier/"
 	find . -name "*.properties" | xargs sed -i -e "s/$OLD_VERSION/$NEW_VERSION/"
 	find . -type f -name "*.product" | xargs sed -i -e "s/$OLD_VERSION/$NEW_VERSION/"
