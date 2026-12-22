@@ -20,6 +20,8 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - resetDb() seeds a small card fixture (testdb/*.txt); the
  *                         shipped app no longer bundles a card database
+ *     Rémi Dutil (2026) - extractComments() ignores "// @formatter:off/on" lines, so the
+ *                         Eclipse formatter can be switched off around test data
  */
 
 /*
@@ -248,6 +250,11 @@ public class TestFileUtils {
 	    }
 	}
 
+	/** True for the Eclipse formatter markers {@code // @formatter:off} and {@code // @formatter:on}. */
+	private static boolean isFormatterTag(String trimmedLine) {
+		return trimmedLine.matches("^//\\s*@formatter:(on|off)\\s*$");
+	}
+
 	public static StringBuilder[] extractComments(final String testName, int numSections, InputStream in) throws IOException {
 		BufferedReader br = new BufferedReader(new InputStreamReader(in));
 		try {
@@ -263,6 +270,8 @@ public class TestFileUtils {
 					inComment = false;
 				} else if (inComment) {
 					content.append(line1.replaceFirst("\\t+", "") + "\n");
+				} else if (isFormatterTag(line)) {
+					// "// @formatter:off" / "// @formatter:on" are not test data
 				} else if (line.startsWith("//")) {
 					content.append(line.substring(2) + "\n");
 				} else if (line.startsWith("@")) {

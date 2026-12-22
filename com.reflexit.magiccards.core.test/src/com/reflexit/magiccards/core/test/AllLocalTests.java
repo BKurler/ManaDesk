@@ -26,6 +26,7 @@
  *                         SymbolConverterTest, CachedFileTest and EditionFileCacheTest.
  *     Rémi Dutil (2026) - registered SortOrderNewestFirstTest and LocationNavigatorOrderTest
  *     Rémi Dutil (2026) - registered CollectorNumberIdTest
+ *     Rémi Dutil (2026) - registered TestFileUtilsFormatterTagsTest
  */
 
 package com.reflexit.magiccards.core.test;
@@ -195,6 +196,8 @@ public class AllLocalTests {
 		suite.addTestSuite(com.reflexit.magiccards.core.legality.FormatValidationTest.class);
 		suite.addTest(new JUnit4TestAdapter(com.reflexit.magiccards.core.model.DeckAccessoriesDbTest.class));
 		suite.addTestSuite(com.reflexit.magiccards.core.model.DeckAccessoriesPopulatorTest.class);
+		// test-data helper: formatter tags in comments
+		suite.addTestSuite(TestFileUtilsFormatterTagsTest.class);
 		// image cache and rulings (file: addresses, no web)
 		suite.addTestSuite(com.reflexit.magiccards.core.sync.CardCacheTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.sync.ScryfallRulingsTest.class);

@@ -1,3 +1,7 @@
+/*
+ * Contributors:
+ *     Rémi Dutil (2026) - data comments wrapped in @formatter:off/on
+ */
 package com.reflexit.mtgtournament.core.xml;
 
 import java.io.File;
@@ -60,6 +64,7 @@ public class XmlRegressionTest extends AbstractTournamentTest {
 		assertTrue(d2.isDummy());
 	}
 
+	// @formatter:off
 	/*-
 	<com.reflexit.mtgtournament.core.model.Player_-1>
 	  <id>---</id>
@@ -68,6 +73,7 @@ public class XmlRegressionTest extends AbstractTournamentTest {
 	  <games>0</games>
 	</com.reflexit.mtgtournament.core.model.Player_-1>
 	*/
+	// @formatter:on
 	@Test
 	public void testDummyReg() throws Exception {
 		Player d = Player.DUMMY;
@@ -77,6 +83,7 @@ public class XmlRegressionTest extends AbstractTournamentTest {
 		assertTrue(d2.isDummy());
 	}
 
+	// @formatter:off
 	/*-
 	<player>
 		<id>xxx1</id>
@@ -86,6 +93,7 @@ public class XmlRegressionTest extends AbstractTournamentTest {
 		<games>33</games>
 	</player>
 	 */
+	// @formatter:on
 	@Test
 	public void testPlayer() throws Exception {
 		Player d = newPlayerAlena();
@@ -99,6 +107,7 @@ public class XmlRegressionTest extends AbstractTournamentTest {
 		assertTrue(d.deepEquals(d2));
 	}
 
+	// @formatter:off
 	/*-
 		<pRound>
 		  <p>
@@ -112,6 +121,7 @@ public class XmlRegressionTest extends AbstractTournamentTest {
 		  <gamesLost>0</gamesLost>
 		</pRound>
 	*/
+	// @formatter:on
 	@Test
 	public void testPlayerInfo() throws Exception {
 		Player d = newPlayerAlena();
@@ -125,6 +135,7 @@ public class XmlRegressionTest extends AbstractTournamentTest {
 		assertEquals(info.getWinStrDetails(), info2.getWinStrDetails());
 	}
 
+	// @formatter:off
 	/*-
 	<pRound>
 	  <p>
@@ -136,6 +147,7 @@ public class XmlRegressionTest extends AbstractTournamentTest {
 	  <gamesLost>0</gamesLost>
 	</pRound>
 	*/
+	// @formatter:on
 	@Test
 	public void testPlayerInfo2() throws Exception {
 		Player d = newPlayerAlena();
@@ -161,6 +173,7 @@ public class XmlRegressionTest extends AbstractTournamentTest {
 		return new Player("xxx1", "Alena Laskavaia");
 	}
 
+	// @formatter:off
 	/*-
 	<list>
 	<player>
@@ -178,6 +191,7 @@ public class XmlRegressionTest extends AbstractTournamentTest {
 	</pRound>
 	</list>
 	*/
+	// @formatter:on
 	@Test
 	public void testAbsoluteLinks() throws Exception {
 		Player d = newPlayerAlena();
@@ -195,6 +209,7 @@ public class XmlRegressionTest extends AbstractTournamentTest {
 		assertTrue(info.deepEquals(info2));
 	}
 
+	// @formatter:off
 	/*-
 	 <list>
 	<player>
@@ -213,6 +228,7 @@ public class XmlRegressionTest extends AbstractTournamentTest {
 	</list>
 
 	 */
+	// @formatter:on
 	public void testRelativeLinks() throws Exception {
 		Player d = newPlayerAlena();
 		d.setPoints(1);

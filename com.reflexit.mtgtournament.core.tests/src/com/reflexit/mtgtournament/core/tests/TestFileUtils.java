@@ -14,6 +14,11 @@
  * for other information.
  * $
  *******************************************************************************/
+
+/*
+ * Contributors:
+ *     Rémi Dutil (2026) - extractComments() ignores "// @formatter:off/on" lines
+ */
 /*
  * Created by: Elena Laskavaia
  * Created on: 2011-01-27
@@ -170,6 +175,8 @@ public class TestFileUtils {
 					inComment = false;
 				} else if (inComment) {
 					content.append(line1.replaceFirst("\\t+", "") + "\n");
+				} else if (line.matches("^//\\s*@formatter:(on|off)\\s*$")) {
+					// "// @formatter:off" / "// @formatter:on" are not test data
 				} else if (line.startsWith("//")) {
 					content.append(line.substring(2) + "\n");
 				} else if (line.startsWith("@")) {

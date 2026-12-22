@@ -3,6 +3,7 @@
  * of the Eclipse Public License v1.0 which accompanies this distribution, and is available at http://www.eclipse.org/legal/epl-v10.html
  *
  * Contributors: Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - data comments wrapped in @formatter:off/on
  *******************************************************************************/
 package com.reflexit.magiccards.core.exports;
 
@@ -77,10 +78,12 @@ public class MtgoImportTest extends AbstarctImportTest {
 		// assertEquals("248", ((MagicCardPhysical) card2).getCard().getCollNumber());
 	}
 
+	// @formatter:off
 	/*-
 	Card Name,Online,For Trade,Rarity,Set,No.,Premium
 	Arrogant Bloodlord,9,5,U,ROE,94/248,Yes
 	 */
+	// @formatter:on
 	@Test
 	public void testForTrade() {
 		addLine("Card Name,Online,For Trade,Rarity,Set,No.,Premium");
@@ -115,12 +118,14 @@ public class MtgoImportTest extends AbstarctImportTest {
 		}
 	}
 
+	// @formatter:off
 	/*-
 	Card Name,Quantity,ID #,Rarity,Set,Collector #,Premium,
 	"Crucible of the Spirit Dragon",1,55382,Rare,FRF,167/185,No
 	"Akoum Refuge",2,34588,Uncommon,ZEN,210/249,No
 	"Bloodfell Caves",4,55552,Common,FRF,165/185,No
 	 */
+	// @formatter:on
 	@Test
 	public void testFormat2015() {
 		addLine(getAboveComment());

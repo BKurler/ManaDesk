@@ -3,6 +3,7 @@
  * of the Eclipse Public License v1.0 which accompanies this distribution, and is available at http://www.eclipse.org/legal/epl-v10.html
  *
  * Contributors: Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - data comments wrapped in @formatter:off/on
  *******************************************************************************/
 package com.reflexit.magiccards.core.exports;
 
@@ -15,6 +16,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
 public class ShandalarImportTest extends AbstarctImportTest {
+	// @formatter:off
 	/*-
 	;Azaar - Lichlord
 	;Black
@@ -43,6 +45,7 @@ public class ShandalarImportTest extends AbstarctImportTest {
 	.336	3	Bog Imp
 	.113	4	Howl from Beyond
 	 */
+	// @formatter:on
 	private ShandalarDeckDckImportDelegate mimport = new ShandalarDeckDckImportDelegate();
 	static {
 		DataManager.getCardHandler().getMagicDBStore().initialize();

@@ -24,6 +24,7 @@
  *                         line-scanner treats any "/*" comment other than
  *                         "/*-" as plain code, so a stray method name here can
  *                         false-match before the real fixture is even reached
+ *     Rémi Dutil (2026) - data comments wrapped in @formatter:off/on
  */
 
 package com.reflexit.magiccards.core.xml;
@@ -106,6 +107,7 @@ public class MagicXmlHandlerTest extends TestCase {
 		}
 	}
 
+	// @formatter:off
 	/*-
 	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 	<cards>
@@ -129,6 +131,7 @@ public class MagicXmlHandlerTest extends TestCase {
 	</list>
 	</cards>
 	 */
+	// @formatter:on
 	public void testXStreamForTrade() {
 		String xml = getAboveComment();
 		CardCollectionStoreObject object = handler.fromXML(xml);
@@ -137,6 +140,7 @@ public class MagicXmlHandlerTest extends TestCase {
 		assertEquals(1, p.getForTrade());
 	}
 
+	// @formatter:off
 	/*-
 	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 	<cards>
@@ -160,6 +164,7 @@ public class MagicXmlHandlerTest extends TestCase {
 	</list>
 	</cards>
 	 */
+	// @formatter:on
 	public void testXStreamForTrade2() {
 		String xml = getAboveComment();
 		CardCollectionStoreObject object = handler.fromXML(xml);
@@ -280,6 +285,7 @@ public class MagicXmlHandlerTest extends TestCase {
 		assertTrue("text is found in " + xml, !xml.contains("text"));
 	}
 
+	// @formatter:off
 	/*-
 	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 	<cards>
@@ -306,6 +312,7 @@ public class MagicXmlHandlerTest extends TestCase {
 	  </list>
 	</cards>
 	 */
+	// @formatter:on
 	public void testXmlGen() {
 		String xml1 = getAboveComment().trim();
 		MagicCardPhysical phi = new MagicCardPhysical(new MagicCard(), null);
@@ -324,6 +331,7 @@ public class MagicXmlHandlerTest extends TestCase {
 		assertEquals(xml1, xml);
 	}
 
+	// @formatter:off
 	/*-
 	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 	<cards>
@@ -349,6 +357,7 @@ public class MagicXmlHandlerTest extends TestCase {
 	</list>
 	</cards>
 	 */
+	// @formatter:on
 	public void testXmlRead() {
 		String xml = getAboveComment();
 		CardCollectionStoreObject object = handler.fromXML(xml);
@@ -369,6 +378,7 @@ public class MagicXmlHandlerTest extends TestCase {
 		assertNotNull(p.getDate());
 	}
 
+	// @formatter:off
 	/*-
 	  <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 	<cards>
@@ -405,6 +415,7 @@ public class MagicXmlHandlerTest extends TestCase {
 	  </list>
 	</cards>
 	 */
+	// @formatter:on
 	public void testXmlGenMC() {
 		String xml1 = getAboveComment().trim();
 		MagicCard card = CardGenerator.genMagicCard(39);
@@ -419,6 +430,7 @@ public class MagicXmlHandlerTest extends TestCase {
 		assertEquals(xml1, xml);
 	}
 
+	// @formatter:off
 	/*-
 		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 	<cards>
@@ -456,6 +468,7 @@ public class MagicXmlHandlerTest extends TestCase {
 	</list>
 	</cards>
 	 */
+	// @formatter:on
 	public void testXmlReadParts() {
 		String xml = getAboveComment();
 		CardCollectionStoreObject object = handler.fromXML(xml);
@@ -469,6 +482,7 @@ public class MagicXmlHandlerTest extends TestCase {
 		assertEquals(true, p.getProperty(MagicCardField.NOUPDATE));
 	}
 
+	// @formatter:off
 	/*-
 	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 	<cards>
@@ -505,6 +519,7 @@ public class MagicXmlHandlerTest extends TestCase {
 	  </list>
 	</cards>
 	 */
+	// @formatter:on
 	public void testXmlReadLegality() {
 		String xml = getAboveComment();
 		CardCollectionStoreObject object = handler.fromXML(xml);

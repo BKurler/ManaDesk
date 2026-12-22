@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - PROXY flag round-trips through ManaDesk CSV
+ *     Rémi Dutil (2026) - data comments wrapped in @formatter:off/on
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -201,30 +202,38 @@ public class CsvImportDelegateTest extends AbstarctImportTest {
 		parseonly(new ManaDeskCsvImportDelegate());
 	}
 
+	// @formatter:off
 	//
+	// @formatter:on
 	@Test
 	public void testEmpty() {
 		parseAbove();
 		assertEquals(0, resSize);
 	}
 
+	// @formatter:off
 	// NAME,COUNT
+	// @formatter:on
 	@Test
 	public void testHeaderOnly() {
 		parseAbove();
 		assertEquals(0, resSize);
 	}
 
+	// @formatter:off
 	// NAME,COUNT
 	//
+	// @formatter:on
 	@Test
 	public void testBlank() {
 		parseAbove();
 		assertEquals(0, resSize);
 	}
 
+	// @formatter:off
 	// ID,NAME,COST,TYPE,POWER,TOUGHNESS,ORACLE,SET,RARITY,DBPRICE,LANG,ARTIST,COLLNUM,RULINGS,TEXT,ENID,PROPERTIES,COUNT,PRICE,COMMENT,LOCATION,CUSTOM,OWNERSHIP,SPECIAL,DATE
 	// -39,name 39,{4},type 39,4,*,bla 39,set 19,Common,1.32256411:3.2,Russian,Elena 39,39a,,bla <br> bla 39,0,,5,2.1,comment 40,mem,,true,"foil,c=mint",Sun Jan 11 22:37:54 EST 2015
+	// @formatter:on
 	@Test
 	public void testLines() {
 		parseAbove();
@@ -242,8 +251,10 @@ public class CsvImportDelegateTest extends AbstarctImportTest {
 		assertEquals("foil,c=mint", p.getSpecial());
 	}
 
+	// @formatter:off
 	// NAME,EDITION,QTY
 	// Counterspell,Fifth Edition,3
+	// @formatter:on
 	@Test
 	public void test_Alias() {
 		parseAbove();
@@ -253,8 +264,10 @@ public class CsvImportDelegateTest extends AbstarctImportTest {
 		assertEquals("Fifth Edition", card1.getSet());
 	}
 
+	// @formatter:off
 	// NAME,TEXT
 	// Bla,"Test this exciting ""stuff"""
+	// @formatter:on
 	@Test
 	public void test_Escapes() {
 		parseAbove();
@@ -263,9 +276,11 @@ public class CsvImportDelegateTest extends AbstarctImportTest {
 		assertEquals("Test this exciting \"stuff\"", card1.getText());
 	}
 
+	// @formatter:off
 	// NAME,COUNT
 	//
 	// Bla,1
+	// @formatter:on
 	@Test
 	public void test_Black1() {
 		parseAbove();
@@ -273,24 +288,30 @@ public class CsvImportDelegateTest extends AbstarctImportTest {
 		assertEquals("Bla", card1.getName());
 	}
 
+	// @formatter:off
 	// NAME
 	// Bla
+	// @formatter:on
 	@Test(expected = MagicException.class)
 	public void test_Inval() throws InvocationTargetException, InterruptedException {
 		addLine(getAboveComment());
 		parseonly(importd);
 	}
 
+	// @formatter:off
 	// Name,Qty
 	// Accursed Spirit,1
+	// @formatter:on
 	@Test(expected = MagicException.class)
 	public void test_InvalHeader() throws InvocationTargetException, InterruptedException {
 		addLine(getAboveComment());
 		parseonly(importd);
 	}
 
+	// @formatter:off
 	// NAME,QTY,EDITION_ABBR
 	// Accursed Spirit,1,M15
+	// @formatter:on
 	@Test
 	public void test_abbr() {
 		parseAbove();
@@ -299,8 +320,10 @@ public class CsvImportDelegateTest extends AbstarctImportTest {
 		assertEquals("Magic 2015", card1.getSet());
 	}
 
+	// @formatter:off
 	// NAME,QTY,EDITION_ABBR
 	// Accursed Spirit,1,M15W
+	// @formatter:on
 	@Test
 	public void test_abbr_ukn_resolve() {
 		parseAbove();
@@ -309,8 +332,10 @@ public class CsvImportDelegateTest extends AbstarctImportTest {
 		assertEquals("M15W", card1.getSet());
 	}
 
+	// @formatter:off
 	// NAME,QTY,EDITION_ABBR
 	// Hoo,1,M15W
+	// @formatter:on
 	@Test
 	public void test_abbr_ukn_unknown() {
 		parseAbove();
@@ -320,9 +345,11 @@ public class CsvImportDelegateTest extends AbstarctImportTest {
 		assertEquals("Set not found", String.valueOf(((MagicCardPhysical) card1).getError()));
 	}
 
+	// @formatter:off
 	// NAME,COUNT,LOCATION,SIDEBOARD
 	// Accursed Spirit,1,deck,true
 	// Accursed Spirit,1,deck,
+	// @formatter:on
 	@Test
 	public void test_ignoreLoc() {
 		parseAbove();
@@ -332,8 +359,10 @@ public class CsvImportDelegateTest extends AbstarctImportTest {
 		assertEquals("mem", ((MagicCardPhysical) card2).getLocation().toString());
 	}
 
+	// @formatter:off
 	// NAME,COUNT,FORTRADECOUNT
 	// Accursed Spirit,4,1
+	// @formatter:on
 	@Test
 	public void testForTrade() {
 		parseAbove();
@@ -344,6 +373,7 @@ public class CsvImportDelegateTest extends AbstarctImportTest {
 		assertEquals(0, ((MagicCardPhysical) card2).getForTrade());
 	}
 
+	// @formatter:off
 	/*-
 	NAME,ID,COST,TYPE,POWER,TOUGHNESS,ORACLE,SET,RARITY,CTYPE,COUNT,LOCATION,OWNERSHIP,COMMENT,PRICE,COLOR,DBPRICE,RATING,ARTIST,COLLNUM,SPECIAL,FORTRADECOUNT,LANG,TEXT,OWN_COUNT,OWN_UNIQUE,LEGALITY,SIDEBOARD,ERROR,DATE,SET_RELEASE
 	Blighted Agent,214383,{1}{U},Creature - Human Rogue,1,1,Infect <i>(This creature deals damage to creatures in the form of -1/-1 counters and to players in the form of poison counters.)</i><br>Blighted Agent is unblockable.,New Phyrexia,Common,mono,1,Collections/main,true,,0.0,{1}{U},0.0,0.0,,29,,0,,Infect <i>(This creature deals damage to creatures in the form of -1/-1 counters and to players in the form of poison counters.)</i><br>Blighted Agent is unblockable.,1,1,Extended|Commander-,false,,Wed Feb 11 19:27:06 EST 2015,Sun May 01 00:00:00 EDT 2011
@@ -352,6 +382,7 @@ public class CsvImportDelegateTest extends AbstarctImportTest {
 	Blinding Souleater,233045,{3},Artifact Creature - Cleric,1,3,"{WP}, {T}: Tap target creature. <i>({WP} can be paid with either {W} or 2 life.)</i>",New Phyrexia,Common,colorless,1,Collections/main,true,,0.0,{3},0.0,0.0,,131,,0,,"{WP}, {T}: Tap target creature. <i>({WP} can be paid with either {W} or 2 life.)</i>",1,1,Extended|Commander-,false,,Wed Feb 11 19:27:06 EST 2015,Sun May 01 00:00:00 EDT 2011
 	Blade Splicer,233068,{2}{W},Creature - Human Artificer,1,1,"When Blade Splicer enters the battlefield, put a 3/3 colorless Golem artifact creature token onto the battlefield.<br>Golem creatures you control have first strike.",New Phyrexia,Rare,mono,1,Collections/main,true,,0.0,{2}{W},0.0,0.0,,4,,0,,"When Blade Splicer enters the battlefield, put a 3/3 colorless Golem artifact creature token onto the battlefield.<br>Golem creatures you control have first strike.",1,1,Extended|Commander-,false,,Wed Feb 11 19:27:06 EST 2015,Sun May 01 00:00:00 EDT 2011
 	*/
+	// @formatter:on
 	@Test
 	public void testMA1_3_1_14() {
 		parseAbove();
@@ -359,10 +390,12 @@ public class CsvImportDelegateTest extends AbstarctImportTest {
 		assertEquals("ID not found in db", ((MagicCardPhysical) card1).getError().toString());
 	}
 
+	// @formatter:off
 	/*-
 	 NAME,SET,LEGALITY,IMAGE_URL
 	 My Card,My New Set,Weird,http://bla
 	 */
+	// @formatter:on
 	@Test
 	public void testLegality() {
 		previewAbove();
@@ -371,10 +404,12 @@ public class CsvImportDelegateTest extends AbstarctImportTest {
 		assertEquals("Weird", card1.getBase().getLegalityMap().toExternal());
 	}
 
+	// @formatter:off
 	/*-
 	 NAME,SET,LEGALITY,IMAGE_URL
 	 Blighted Agent,N Set,Weird,http://bla
 	 */
+	// @formatter:on
 	@Test
 	public void testRegression() {
 		previewAbove();

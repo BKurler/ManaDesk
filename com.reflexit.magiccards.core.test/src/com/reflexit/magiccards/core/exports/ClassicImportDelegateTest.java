@@ -3,6 +3,7 @@
  * of the Eclipse Public License v1.0 which accompanies this distribution, and is available at http://www.eclipse.org/legal/epl-v10.html
  *
  * Contributors: Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - data comments wrapped in @formatter:off/on
  *******************************************************************************/
 package com.reflexit.magiccards.core.exports;
 
@@ -13,10 +14,12 @@ import com.reflexit.magiccards.core.model.MagicCardPhysical;
 import static org.junit.Assert.assertFalse;
 
 public class ClassicImportDelegateTest extends AbstarctImportTest {
+	// @formatter:off
 	/*-
 	1 Krosan Reclamation
 	11x Island
 	 */
+	// @formatter:on
 	private ClassicImportDelegate mimport = new ClassicImportDelegate();
 
 	private void parse() {

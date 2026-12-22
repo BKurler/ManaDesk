@@ -3,6 +3,7 @@
  * of the Eclipse Public License v1.0 which accompanies this distribution, and is available at http://www.eclipse.org/legal/epl-v10.html
  *
  * Contributors: Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - data comments wrapped in @formatter:off/on
  *******************************************************************************/
 package com.reflexit.magiccards.core.exports;
 
@@ -14,6 +15,7 @@ import static org.junit.Assert.assertFalse;
 
 public class ManaDeckImportTest extends AbstarctImportTest {
 	private ManaDeckDckImportDelegate mimport = new ManaDeckDckImportDelegate();
+	// @formatter:off
 	/*-
 	#DCK#
 	UG Madness
@@ -43,6 +45,7 @@ public class ManaDeckImportTest extends AbstarctImportTest {
 	2 Merfolk Looter
 	1 Krosan Reclamation
 	 */
+	// @formatter:on
 
 	@Test
 	public void test1() {

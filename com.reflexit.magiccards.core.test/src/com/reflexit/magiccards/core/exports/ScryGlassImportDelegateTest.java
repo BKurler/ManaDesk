@@ -3,6 +3,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - data comments wrapped in @formatter:off/on
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -23,6 +24,7 @@ public class ScryGlassImportDelegateTest extends AbstarctImportTest {
 		parse(mimport);
 	}
 
+	// @formatter:off
 	// 1 Library of Lat-Nam [6E]
 	// 1 Endrek Sahr, Master Breeder [MM2]
 	// 3 Zur's Weirding [6E]
@@ -38,6 +40,7 @@ public class ScryGlassImportDelegateTest extends AbstarctImportTest {
 	// 1 Æther Snap [DS]
 	// 1 Bound // Determined [DIS]
 	// 1 Hide // Seek [DIS]
+	// @formatter:on
 	@Test
 	public void test() {
 		parseAbove();
