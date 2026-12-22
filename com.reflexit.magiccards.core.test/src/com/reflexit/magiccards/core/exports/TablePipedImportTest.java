@@ -4,6 +4,7 @@
  *     Rémi Dutil (2026) - RATING dropped from the header/data comment fixtures
  *                         (community rating is not a concept this app tracks
  *                         anymore)
+ *     Rémi Dutil (2026) - data comments wrapped in @formatter:off/on
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -132,8 +133,10 @@ public class TablePipedImportTest extends AbstarctImportTest {
 		assertNotNull(((MagicCardPhysical) card1).getError());
 	}
 
+	// @formatter:off
 	// ID|NAME|COST|TYPE|POWER|TOUGHNESS|ORACLE|SET|RARITY|DBPRICE|LANG|ARTIST|COLLNUM|RULINGS|TEXT|ENID|PROPERTIES|COUNT|PRICE|COMMENT|LOCATION|CUSTOM|OWNERSHIP|SPECIAL|DATE
 	// -39|name 39|{4}|type 39|4|*|bla 39|set 19|Common|1.52256411:3.2|Russian|Elena 39|39a||bla <br> bla 39|0||5|2.1|comment 40|mem||true|foil,c=mint|Sun Jan 11 22:37:54 EST 2015
+	// @formatter:on
 	@Test
 	public void testFull() {
 		String lines = getAboveComment();
@@ -169,8 +172,10 @@ public class TablePipedImportTest extends AbstarctImportTest {
 		}
 	}
 
+	// @formatter:off
 	// ID|NAME|COST|TYPE|POWER|TOUGHNESS|ORACLE|SET|RARITY|DBPRICE|LANG|ARTIST|COLLNUM|RULINGS|TEXT|ENID|PROPERTIES
 	// X27166|Fire // Ice (Ice)|{1}{U}|Instant|||Tap target permanent.<br>Draw a card.|Apocalypse|Uncommon|0.0||Franz Vohwinkel|128||Tap target permanent.<br>Draw a card.|0|{PART=Ice, OTHER_PART=Fire, FLIPID=X27165, NOUPDATE=true, GATHERERID=27166}
+	// @formatter:on
 	@Test
 	public void testParts() {
 		String lines = getAboveComment();

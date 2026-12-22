@@ -3,6 +3,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - registered TestFileUtilsFormatterTagsTest
  */
 
 package com.reflexit.mtgtournament.core.tests;
@@ -25,6 +26,7 @@ public class AllTournamentTests {
 // !!! RD Not now		suite.addTest(new JUnit4TestAdapter(XmlRegressionTest.class));
 		// core
 		suite.addTestSuite(ScheduleTest.class);
+		suite.addTestSuite(TestFileUtilsFormatterTagsTest.class);
 		return suite;
 	}
 }
