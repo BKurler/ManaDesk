@@ -8,6 +8,7 @@
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *******************************************************************************/
 package com.reflexit.magiccards.ui.dnd;
 
@@ -60,7 +61,7 @@ public class MagicCardDragListener implements DragSourceListener {
 	public void dragSetData(DragSourceEvent event) {
 		this.selection = (IStructuredSelection) this.viewer.getSelection();
 		List<?> list1 = this.selection.toList();
-		ArrayList list = new ArrayList<>();
+		ArrayList<Object> list = new ArrayList<>();
 		for (Object object : list1) {
 			if (object instanceof CardGroup) {
 				CardGroup group = (CardGroup) object;
@@ -74,7 +75,7 @@ public class MagicCardDragListener implements DragSourceListener {
 				list.add(object);
 			}
 		}
-		IMagicCard[] cards = (IMagicCard[]) list.toArray(new IMagicCard[list.size()]);
+		IMagicCard[] cards = list.toArray(new IMagicCard[list.size()]);
 		if (MagicCardTransfer.getInstance().isSupportedType(event.dataType)) {
 			event.data = cards;
 		} else if (PluginTransfer.getInstance().isSupportedType(event.dataType)) {

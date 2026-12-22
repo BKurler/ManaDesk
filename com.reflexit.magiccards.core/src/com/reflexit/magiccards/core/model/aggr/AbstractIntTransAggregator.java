@@ -12,11 +12,11 @@ public class AbstractIntTransAggregator extends AbstractGroupTransAggregator imp
 	}
 
 	@Override
-	public Object visitIterable(Iterable group, Object data1) {
+	public Object visitIterable(Iterable<?> group, Object data1) {
 		int sum = 0;
 		Object data = pre(group);
-		for (Iterator<ICard> iterator = group.iterator(); iterator.hasNext();) {
-			ICard object = iterator.next();
+		for (Iterator<?> iterator = group.iterator(); iterator.hasNext();) {
+			ICard object = (ICard) iterator.next();
 			Object value = object.accept(this, data);
 			if (value == null)
 				continue;

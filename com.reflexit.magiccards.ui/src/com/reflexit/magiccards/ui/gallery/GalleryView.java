@@ -94,7 +94,7 @@ public class GalleryView extends MagicDbView {
 			}
 
 			@Override
-			public IFilteredCardStore doGetFilteredStore() {
+			public IFilteredCardStore<?> doGetFilteredStore() {
 				// its own store (like the Collector): the Scryfall Database's one carries that view's
 				// filter and sort, so the two views overwrote each other's at every reload
 				if (galleryStore == null)

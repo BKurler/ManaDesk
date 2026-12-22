@@ -1,6 +1,8 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - added serialVersionUID to the MRUCache subclass
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.ui.utils;
 
@@ -27,8 +29,10 @@ public class ImageCache {
 	public final Image CARD_NOT_FOUND_IMAGE_TEMPLATE = ImageCreator.getInstance().getCardNotFoundImageTemplate();
 	public static ImageCache INSTANCE = new ImageCache();
 	private HashMap<Object, Image> map = new MRUCache<Object, Image>(500) {
+		private static final long serialVersionUID = 1L;
+
 		@Override
-		protected boolean removeEldestEntry(Map.Entry eldest) {
+		protected boolean removeEldestEntry(Map.Entry<Object, Image> eldest) {
 			if (super.removeEldestEntry(eldest)) {
 				Image image = (Image) eldest.getValue();
 				if (image != CARD_NOT_FOUND_IMAGE_TEMPLATE) {

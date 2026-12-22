@@ -4,6 +4,7 @@
  *     Rémi Dutil (2026) - setFocus(): reveals the current selection (if any)
  *                         when the view gets the focus back, and gives the
  *                         keyboard focus to the card list itself.
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -119,7 +120,7 @@ public abstract class AbstractSingleControlCardsView extends AbstractCardsView {
 	}
 
 	@Override
-	public IFilteredCardStore getFilteredStore() {
+	public IFilteredCardStore<?> getFilteredStore() {
 		return ((IMagicCardListControl) getMagicControl()).getFilteredStore();
 	}
 

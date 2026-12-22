@@ -8,6 +8,7 @@
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *******************************************************************************/
 
 /*
@@ -264,7 +265,7 @@ public class DbMultiFileCardStore extends AbstractMultiStore<IMagicCard> impleme
 	public Collection<IMagicCard> getCards(String id) {
 		IMagicCard card = getCard(id);
 		if (card == null)
-			return Collections.EMPTY_LIST;
+			return Collections.emptyList();
 		ArrayList<IMagicCard> arr = new ArrayList<>(1);
 		arr.add(card);
 		return arr;

@@ -7,6 +7,8 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *******************************************************************************/
 package com.reflexit.mtgtournament.ui.tour.views;
 
@@ -20,7 +22,6 @@ import org.eclipse.swt.events.ModifyListener;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.ui.forms.IManagedForm;
 import org.eclipse.ui.forms.widgets.Section;
@@ -92,7 +93,7 @@ public class PlayerDetailsSection extends TSectionPart {
 	}
 
 	private Text createInputField(Composite sectionClient, String label, String id) {
-		Label labelName = toolkit.createLabel(sectionClient, label);
+		toolkit.createLabel(sectionClient, label);
 		Text text = toolkit.createText(sectionClient, "");
 		text.setData("id", id);
 		text.addModifyListener(modLis);

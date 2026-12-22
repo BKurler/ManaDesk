@@ -44,7 +44,6 @@ public class TreeViewerContentProvider implements ITreeContentProvider, ISelecti
 			ICardGroup root = fstore.getCardGroupRoot();
 			count = getChildCount(root);
 		} else if (element instanceof Collection) {
-			Collection<?> children = (Collection) element;
 			count = ((Collection) element).size();
 		} else if (element instanceof ICardGroup) {
 			count = ((ICardGroup) element).size();

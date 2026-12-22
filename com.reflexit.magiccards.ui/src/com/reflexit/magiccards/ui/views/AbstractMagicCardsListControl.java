@@ -101,6 +101,8 @@ $L
  *     Rémi Dutil (2026) - updateRowsInPlace(): a card change repaints only its rows in a big flat list (the card database) instead of rebuilding it
  *     Rémi Dutil (2026) - holdsPhysicalCards(): isForThisStore() skips the scan of a list that cannot hold copies
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -238,7 +240,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	protected SortByAction actionSortBy;
 	protected ImageAction actionUnsort;
 	protected IMagicViewer viewer;
-	protected IFilteredCardStore<ICard> fstore;
+	protected IFilteredCardStore<?> fstore;
 	private Presentation presentation = Presentation.TABLE;
 	private final boolean fixedPresentation;
 	private boolean suppressBridgeForwarding = false;
@@ -3102,14 +3104,8 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	 * Drop every group's cached column aggregates (own counts, completion %,
 	 * price totals, ...) throughout the displayed tree, so a DB-card UPDATE that
 	 * changed an underlying per-copy value is reflected in the grouped rows. The
-	 * tree structure and ordering are left untouched.
-	 */
-	private void recacheGroupAggregates() {
-		recacheGroupAggregates(null);
-	}
-
-	/**
-	 * Same, knowing which fields the event changed: in a flat list whose sort does not use any of them the
+	 * tree structure and ordering are left untouched. {@code mask} is the set of fields the event changed (or
+	 * null when unknown): in a flat list whose sort does not use any of them the
 	 * sorted children are kept (re-sorting the 116k cards of the Collector took seconds on every count change).
 	 */
 	private void recacheGroupAggregates(java.util.Set<? extends com.reflexit.magiccards.core.model.abs.ICardField> mask) {
@@ -3461,7 +3457,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 		getFilteredStore();
 	}
 
-	protected abstract IFilteredCardStore<ICard> doGetFilteredStore();
+	protected abstract IFilteredCardStore<?> doGetFilteredStore();
 
 	public IStatus loadDataInJob(final Runnable postLoad, IProgressMonitor monitor) {
 		final Display display = Display.getDefault();
@@ -3791,7 +3787,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	private Object crossGroupCard(ICardGroup grp, java.util.Set<Object> removedKeys, boolean forward) {
 		ICardGroup g = grp;
 		while (g != null && g.getParent() instanceof ICardGroup) {
-			ICardGroup parent = (ICardGroup) g.getParent();
+			ICardGroup parent = g.getParent();
 			Object[] kids = parent.getChildren();
 			int idx = -1;
 			for (int i = 0; i < kids.length; i++)

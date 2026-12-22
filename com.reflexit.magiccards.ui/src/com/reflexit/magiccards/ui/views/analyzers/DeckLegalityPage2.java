@@ -8,6 +8,7 @@
  * Contributors:
  *    Tym The Enchanter - initial API and implementation
  *    Alena Laskavaia - ui re-design
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *******************************************************************************/
 /*
  * Contributors:
@@ -376,8 +377,8 @@ public class DeckLegalityPage2 extends AbstractDeckListPage {
 		MemoryFilteredCardStore<ICard> mstore = new MemoryFilteredCardStore<>();
 		Location loc = getCardStore().getLocation();
 		MagicCardFilter filter = (MagicCardFilter) getDeckView().getFilter().clone();
-		ICardStore mainStore = DataManager.getInstance().getCardStore(loc.toMainDeck());
-		ICardStore sideStore = DataManager.getInstance().getCardStore(loc.toSideboard());
+		ICardStore<? extends ICard> mainStore = DataManager.getInstance().getCardStore(loc.toMainDeck());
+		ICardStore<? extends ICard> sideStore = DataManager.getInstance().getCardStore(loc.toSideboard());
 		if (mainStore != null)
 			mstore.getCardStore().addAll(mainStore.getCards());
 		if (sideStore != null)

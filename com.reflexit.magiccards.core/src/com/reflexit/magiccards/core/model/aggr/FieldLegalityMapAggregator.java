@@ -12,10 +12,10 @@ public class FieldLegalityMapAggregator extends AbstractGroupAggregator {
 	}
 
 	@Override
-	public Object visitIterable(Iterable group, Object data) {
+	public Object visitIterable(Iterable<?> group, Object data) {
 		LegalityMap res = null;
-		for (Iterator<ICard> iterator = group.iterator(); iterator.hasNext();) {
-			ICard object = iterator.next();
+		for (Iterator<?> iterator = group.iterator(); iterator.hasNext();) {
+			ICard object = (ICard) iterator.next();
 			Object value = object.get(field);
 			res = aggr(res, (LegalityMap) value);
 		}

@@ -98,7 +98,7 @@ public abstract class NLSLocal {
 		String[] nlSuffixes = null;
 		// build list of suffixes for loading resource bundles
 		String nl = locale.toString();
-		ArrayList result = new ArrayList(4);
+		ArrayList<String> result = new ArrayList<>(4);
 		int lastSeparator;
 		while (true) {
 			result.add('_' + nl + EXTENSION);
@@ -109,7 +109,7 @@ public abstract class NLSLocal {
 		}
 		// add the empty suffix last (most general)
 		result.add(EXTENSION);
-		nlSuffixes = (String[]) result.toArray(new String[result.size()]);
+		nlSuffixes = result.toArray(new String[result.size()]);
 		return nlSuffixes;
 	}
 
@@ -124,7 +124,7 @@ public abstract class NLSLocal {
 		boolean isAccessible = (clazz.getModifiers() & Modifier.PUBLIC) != 0;
 		// build a map of field names to CardFieldExpr objects
 		final int len = fieldArray.length;
-		Map fields = new HashMap(len * 2);
+		Map<Object, Object> fields = new HashMap<>(len * 2);
 		for (int i = 0; i < len; i++)
 			fields.put(fieldArray[i].getName(), fieldArray[i]);
 		// search the variants from most specific to most general, since
@@ -201,11 +201,11 @@ public abstract class NLSLocal {
 		private static final int MOD_MASK = MOD_EXPECTED | Modifier.FINAL;
 		private static final long serialVersionUID = 1L;
 		private final String bundleName;
-		private final Map fields;
+		private final Map<Object, Object> fields;
 		private final boolean isAccessible;
 		private Object obj;
 
-		public MessagesProperties(Map<?,?> fieldMap, String bundleName, boolean isAccessible, Object obj) {
+		public MessagesProperties(Map<Object, Object> fieldMap, String bundleName, boolean isAccessible, Object obj) {
 			super();
 			this.fields = fieldMap;
 			this.bundleName = bundleName;

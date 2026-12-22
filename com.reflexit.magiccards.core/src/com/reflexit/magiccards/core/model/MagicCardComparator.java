@@ -5,6 +5,7 @@
  *     Rémi Dutil (2026) - sort by LOCATION in the Cards Navigator's order (sideboard, extra after their deck)
  *     Rémi Dutil (2026) - PROXY: a copy without the flag (null) is a genuine copy and sorts first,
  *                         it was treated as a missing value and sorted after the proxies
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.core.model;
 
@@ -14,7 +15,7 @@ import com.reflexit.magiccards.core.legality.Format;
 import com.reflexit.magiccards.core.model.abs.ICard;
 import com.reflexit.magiccards.core.model.abs.ICardField;
 
-public class MagicCardComparator implements Comparator {
+public class MagicCardComparator implements Comparator<Object> {
 	private ICardField field;
 	private boolean accending;
 
@@ -150,7 +151,7 @@ public class MagicCardComparator implements Comparator {
 					} else {
 						a1 = String.valueOf(a1);
 						a2 = String.valueOf(a2);
-						d = ((Comparable) a1).compareTo(a2);
+						d = ((String) a1).compareTo((String) a2);
 					}
 					if (d == 0) {
 						d = compare(c1, c2, MagicCardField.CTYPE);

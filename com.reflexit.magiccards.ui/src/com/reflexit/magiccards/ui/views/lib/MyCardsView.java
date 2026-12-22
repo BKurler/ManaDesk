@@ -10,6 +10,7 @@
  *                         AbstractMagicCardsListControl#showOwnershipKindFilters())
  *     Rémi Dutil (2026) - getDefaultSortFields(): "Default order" (location first) replaces Unsort
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.ui.views.lib;
 
@@ -42,7 +43,7 @@ public class MyCardsView extends AbstractMyCardsView {
 
 	class MyCardPresentation extends MyCardsListControl {
 		@Override
-		public IFilteredCardStore doGetFilteredStore() {
+		public IFilteredCardStore<?> doGetFilteredStore() {
 			return mystore;
 		}
 

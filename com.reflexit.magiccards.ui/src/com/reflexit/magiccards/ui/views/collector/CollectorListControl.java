@@ -6,6 +6,7 @@
  *     Rémi Dutil (2026) - getDefaultSortFields(): "Default order" (set, collector number) replaces Unsort
  *     Rémi Dutil (2026) - holdsPhysicalCards() is false: no scan of 116k cards on every add
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.ui.views.collector;
 
@@ -132,7 +133,7 @@ public class CollectorListControl extends AbstractMagicCardsListControl {
 	}
 
 	@Override
-	public IFilteredCardStore doGetFilteredStore() {
+	public IFilteredCardStore<?> doGetFilteredStore() {
 		return DataManager.getCardHandler().getMagicDBFilteredStoreWorkingCopy();
 	}
 	/*

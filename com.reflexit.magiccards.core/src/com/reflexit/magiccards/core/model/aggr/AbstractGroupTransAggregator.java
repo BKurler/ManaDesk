@@ -29,11 +29,11 @@ public class AbstractGroupTransAggregator implements ICardVisitor {
 	}
 
 	@Override
-	public Object visitIterable(Iterable iterable, Object data1) {
+	public Object visitIterable(Iterable<?> iterable, Object data1) {
 		Object sum = null;
 		Object data = pre(iterable);
-		for (Iterator<ICard> iterator = iterable.iterator(); iterator.hasNext();) {
-			ICard object = iterator.next();
+		for (Iterator<?> iterator = iterable.iterator(); iterator.hasNext();) {
+			ICard object = (ICard) iterator.next();
 			Object value = object.accept(this, data);
 			sum = aggr(sum, value);
 		}

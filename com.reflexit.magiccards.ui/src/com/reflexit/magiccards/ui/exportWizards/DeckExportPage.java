@@ -23,6 +23,7 @@
  *                         are previewed rendered, in an embedded browser,
  *                         instead of as raw html code
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 
 package com.reflexit.magiccards.ui.exportWizards;
@@ -233,8 +234,7 @@ public class DeckExportPage extends WizardDataTransferPage {
 	private IFilteredCardStore<IMagicCard> buildCombinedStore(Collection<CardElement> decks, boolean sideboard,
 			boolean extra, boolean sideboardSupported) {
 		MemoryFilteredCardStore<IMagicCard> mem = new MemoryFilteredCardStore<>();
-		@SuppressWarnings("unchecked")
-		java.util.Comparator<IMagicCard> nameSort = new SortOrder();
+		java.util.Comparator<Object> nameSort = new SortOrder();
 		Location firstMain = null;
 		for (CardElement d : decks) {
 			Location main = d.getLocation().toMainDeck();
@@ -760,7 +760,7 @@ public class DeckExportPage extends WizardDataTransferPage {
 		Button button = new Button(parent, SWT.PUSH);
 		GridData buttonData = new GridData(GridData.FILL_HORIZONTAL);
 		button.setLayoutData(buttonData);
-		button.setData(new Integer(id));
+		button.setData(Integer.valueOf(id));
 		button.setText(label);
 		button.setFont(parent.getFont());
 		if (defaultButton) {
@@ -1144,7 +1144,7 @@ public class DeckExportPage extends WizardDataTransferPage {
 			throws InvocationTargetException, InterruptedException {
 		IExportDelegate<?> exportDelegate = reportType.getExportDelegate();
 		boolean sbSupported = exportDelegate.isSideboardSupported();
-		IFilteredCardStore<?> filteredLibrary;
+		IFilteredCardStore<IMagicCard> filteredLibrary;
 		ICardField[] cols = columns;
 
 		if (combine && decks.size() > 1) {

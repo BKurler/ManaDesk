@@ -14,10 +14,10 @@ public class CollisionAggregator extends AbstractGroupAggregator {
 	}
 
 	@Override
-	public Object visitIterable(Iterable group, Object data1) {
+	public Object visitIterable(Iterable<?> group, Object data1) {
 		Object data = null;
-		for (Iterator<ICard> iterator = group.iterator(); iterator.hasNext();) {
-			ICard object = iterator.next();
+		for (Iterator<?> iterator = group.iterator(); iterator.hasNext();) {
+			ICard object = (ICard) iterator.next();
 			Object value = object.get(field);
 			data = aggr(data, value);
 		}

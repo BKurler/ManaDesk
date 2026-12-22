@@ -3,6 +3,7 @@
  *     Rémi Dutil (2026) - fixed the line-separator lookup ("lineNum.separator"
  *                         is not a real system property; the correct key is
  *                         "line.separator", with a "\n" fallback)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.core.exports;
 
@@ -29,8 +30,8 @@ public class CsvImporter implements Closeable {
 		this.sep = sep;
 	}
 
-	public List readLine() throws IOException {
-		ArrayList res = new ArrayList();
+	public List<String> readLine() throws IOException {
+		ArrayList<String> res = new ArrayList<>();
 		StringBuffer curField = new StringBuffer();
 		int state = 0;
 		nextline: do {

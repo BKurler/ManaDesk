@@ -9,6 +9,8 @@
  *     Rémi Dutil (2026) - Shift+Delete is its own command (deleteNoConfirm, "Delete Without Confirmation")
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed DataManager.add/remove/moveCards (generic collection and store parameters)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *******************************************************************************/
 
 /*
@@ -215,7 +217,7 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 		copyToDeck = new IDeckAction() {
 			@Override
 			public void run(String id) {
-				IFilteredCardStore fstore = DataManager.getCardHandler().getCardCollectionFilteredStore(id);
+				IFilteredCardStore<IMagicCard> fstore = DataManager.getCardHandler().getCardCollectionFilteredStore(id);
 				ISelection selection = getSelectionProvider().getSelection();
 				if (selection instanceof IStructuredSelection) {
 					IStructuredSelection sel = (IStructuredSelection) selection;
@@ -261,7 +263,8 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 					return;
 
 				Object first = sel.getFirstElement();
-				com.reflexit.magiccards.core.model.storage.ICardStore srcStore = getFilteredStore().getCardStore();
+				@SuppressWarnings("unchecked")
+				ICardStore<IMagicCard> srcStore = (ICardStore<IMagicCard>) getFilteredStore().getCardStore();
 				trace("moveToDeck id=" + id + " selection=" + sel.toList());
 				trace("moveToDeck src location=" + (first instanceof MagicCardPhysical
 						? ((MagicCardPhysical) first).getLocation() : "?")
@@ -279,7 +282,7 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 					((AbstractMagicCardsListControl) page).selectNeighbourAfterRemoval(sel.toList());
 
 				// Everything below is exactly as before the "select next" feature.
-				ICardStore cardStore = DataManager.getCardHandler().getCardCollectionFilteredStore(id).getCardStore();
+				ICardStore<IMagicCard> cardStore = DataManager.getCardHandler().getCardCollectionFilteredStore(id).getCardStore();
 				boolean res = DM.moveCards(DataManager.expandGroups(sel.toList()), cardStore);
 				trace("moveToDeck DM.moveCards -> " + res + " ; srcStore size=" + srcStore.size()
 						+ " stillContainsSelected=" + srcStore.contains((com.reflexit.magiccards.core.model.IMagicCard) first));
@@ -321,7 +324,7 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 				List<IMagicCard> toMove = DM.splitCards(Collections.singletonList((IMagicCard) pile), move);
 				if (toMove.isEmpty())
 					return;
-				ICardStore cardStore = DataManager.getCardHandler().getCardCollectionFilteredStore(id).getCardStore();
+				ICardStore<IMagicCard> cardStore = DataManager.getCardHandler().getCardCollectionFilteredStore(id).getCardStore();
 				DM.moveCards(toMove, cardStore);
 			} catch (MagicException e) {
 				MessageDialog.openError(getShell(), "Error", e.getMessage());
@@ -534,7 +537,9 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 		if (page instanceof AbstractMagicCardsListControl)
 			((AbstractMagicCardsListControl) page).selectNeighbourAfterRemoval(sel.toList());
 
-		DM.remove(DataManager.expandGroups(sel.toList()), cardStore);
+		@SuppressWarnings("unchecked")
+		ICardStore<IMagicCard> typedStore = (ICardStore<IMagicCard>) cardStore;
+		DM.remove(DataManager.expandGroups(sel.toList()), typedStore);
 	}
 
 	/**

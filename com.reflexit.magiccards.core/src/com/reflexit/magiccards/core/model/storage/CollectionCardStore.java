@@ -4,6 +4,7 @@
  *
  * Contributors: Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *******************************************************************************/
 
 /*
@@ -219,7 +220,7 @@ public class CollectionCardStore extends AbstractCardStoreWithStorage<IMagicCard
 	}
 
 	@Override
-	public synchronized Collection getCards(String id) {
+	public synchronized Collection<IMagicCard> getCards(String id) {
 		return this.hashpart.getCards(id);
 	}
 

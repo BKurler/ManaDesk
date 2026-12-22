@@ -177,14 +177,16 @@ public class BuyCardsConfirmationDialog extends TitleAreaDialog {
 		}
 	}
 
-	public Iterable getListAsIterable() {
+	// the selection, the filtered list and the whole store all hold IMagicCard cards
+	@SuppressWarnings("unchecked")
+	public Iterable<IMagicCard> getListAsIterable() {
 		switch (listChoice) {
 			case USE_SELECTION:
 				return selection.toList();
 			case USE_FILTER:
-				return filteredStore;
+				return (Iterable<IMagicCard>) filteredStore;
 			case USE_ALL:
-				return filteredStore.getCardStore();
+				return (Iterable<IMagicCard>) filteredStore.getCardStore();
 			default:
 				return null;
 		}

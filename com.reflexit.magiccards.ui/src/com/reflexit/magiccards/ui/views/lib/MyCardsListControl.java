@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - groupsByLocation(): Group By Location only where the list spans several (My Cards)
  *     Rémi Dutil (2026) - Sort By offers this view's own columns only (getSortColumnCollection() override removed, see the base class)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.ui.views.lib;
 
@@ -97,5 +98,5 @@ public abstract class MyCardsListControl extends AbstractMagicCardsListControl {
 	}
 
 	@Override
-	protected abstract IFilteredCardStore<ICard> doGetFilteredStore();
+	protected abstract IFilteredCardStore<?> doGetFilteredStore();
 }

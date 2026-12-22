@@ -9,6 +9,7 @@
  *     Rémi Dutil (2026) - no Group By Condition / Proxy / Ownership for printings (showsCopies())
  *     Rémi Dutil (2026) - getDefaultSortFields(): "Default order" (name, release date, set, number) replaces Unsort
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -98,7 +99,7 @@ public class MagicDbView extends AbstractSingleControlCardsView {
 		}
 
 		@Override
-		public IFilteredCardStore doGetFilteredStore() {
+		public IFilteredCardStore<?> doGetFilteredStore() {
 			return DataManager.getCardHandler().getMagicDBFilteredStore();
 		}
 
@@ -234,7 +235,8 @@ public class MagicDbView extends AbstractSingleControlCardsView {
 	}
 
 	protected void exportDatabase() {
-		ICardStore<IMagicCard> store = getFilteredStore().getCardStore();
+		@SuppressWarnings("unchecked")
+		ICardStore<IMagicCard> store = (ICardStore<IMagicCard>) getFilteredStore().getCardStore();
 		String curset = null;
 		File dir = new File("/tmp/madatabase");
 		FileUtils.deleteTree(dir);

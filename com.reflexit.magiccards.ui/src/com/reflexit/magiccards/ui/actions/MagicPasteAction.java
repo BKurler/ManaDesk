@@ -6,6 +6,7 @@
  *     Rémi Dutil (2026) - confirm before a copy turns virtual cards into
  *                         owned ones (OwnershipConfirmation)
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 
 package com.reflexit.magiccards.ui.actions;
@@ -83,7 +84,10 @@ public class MagicPasteAction extends AbstractMagicAction {
 			if (cardStore == null)
 				MessageDialog.openError(getShell(), "Error", "Cannot figure out where to copy");
 			else {
-				Collection<?> resolved = DM.resolve((Collection) contents);
+				// what the clipboard transfer carries is a list of cards
+				@SuppressWarnings("unchecked")
+				Collection<IMagicCard> pasted = (Collection<IMagicCard>) contents;
+				Collection<?> resolved = DM.resolve(pasted);
 				if (OwnershipConfirmation.confirmCopy(getShell(), resolved, cardStore))
 					DM.copyCards(resolved, cardStore);
 			}
@@ -106,7 +110,8 @@ public class MagicPasteAction extends AbstractMagicAction {
 		ISelectionService s = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getSelectionService();
 		IStructuredSelection sel = (IStructuredSelection) s.getSelection();
 		if (!sel.isEmpty()) {
-			ICardStore cardStore = MagicAdapterFactory.adaptToICardStore(sel);
+			@SuppressWarnings("unchecked")
+			ICardStore<IMagicCard> cardStore = (ICardStore<IMagicCard>) MagicAdapterFactory.adaptToICardStore(sel);
 			if (cardStore != null)
 				return cardStore;
 		}
@@ -114,7 +119,8 @@ public class MagicPasteAction extends AbstractMagicAction {
 				.getActivePart();
 		sel = new StructuredSelection(activePart);
 		if (!sel.isEmpty()) {
-			ICardStore cardStore = MagicAdapterFactory.adaptToICardStore(sel);
+			@SuppressWarnings("unchecked")
+			ICardStore<IMagicCard> cardStore = (ICardStore<IMagicCard>) MagicAdapterFactory.adaptToICardStore(sel);
 			if (cardStore != null)
 				return cardStore;
 		}

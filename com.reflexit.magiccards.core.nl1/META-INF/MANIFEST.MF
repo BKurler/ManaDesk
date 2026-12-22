@@ -9,3 +9,4 @@ Bundle-RequiredExecutionEnvironment: JavaSE-17
 Bundle-ClassPath: $nl$,
  .
 Export-Package: com.reflexit.magiccards.core.locale
+Automatic-Module-Name: com.reflexit.magiccards.core.nl1

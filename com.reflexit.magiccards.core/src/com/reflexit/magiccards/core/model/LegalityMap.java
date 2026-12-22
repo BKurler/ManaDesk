@@ -22,6 +22,8 @@ public class LegalityMap {
 	private final String external;
 
 	private static class LegalityHashMap extends TreeMap<Format, Legality> {
+		private static final long serialVersionUID = 1L;
+
 		LegalityHashMap() {
 			super(new Comparator<Format>() {
 				@Override

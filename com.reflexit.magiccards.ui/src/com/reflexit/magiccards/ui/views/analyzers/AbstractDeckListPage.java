@@ -26,7 +26,7 @@ public abstract class AbstractDeckListPage extends AbstractMagicCardsListControl
 	}
 
 	@Override
-	protected IFilteredCardStore<ICard> doGetFilteredStore() {
+	protected IFilteredCardStore<?> doGetFilteredStore() {
 		return new MemoryFilteredCardStore<>();
 	}
 

@@ -50,7 +50,7 @@ public class GallerySelectionView extends GalleryView {
 			}
 
 			@Override
-			public IFilteredCardStore doGetFilteredStore() {
+			public IFilteredCardStore<?> doGetFilteredStore() {
 				return getGsstore();
 			}
 

@@ -56,7 +56,7 @@ public class MagicCopyAction extends AbstractMagicAction {
 				TextTransfer textTransfer = TextTransfer.getInstance();
 				MagicCardTransfer mt = MagicCardTransfer.getInstance();
 				Collection<?> list = DataManager.expandGroups(sel.toList());
-				IMagicCard[] cards = (IMagicCard[]) list.toArray(new IMagicCard[sel.size()]);
+				IMagicCard[] cards = list.toArray(new IMagicCard[sel.size()]);
 				cb.setContents(new Object[] { textData, cards }, new Transfer[] { textTransfer, mt });
 			}
 		}

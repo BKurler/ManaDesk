@@ -148,6 +148,7 @@
  *     Rémi Dutil (2026) - updatePageCompletion() always refreshes the status line (a format that cannot
  *                         read the data no longer leaves the previous format's status)
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.ui.exportWizards;
 
@@ -1506,7 +1507,9 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 						ForTradeRules.tagAll(importData.getList());
 					}
 				} else {
-					ImportUtils.performPreImportWithDb((Collection<IMagicCard>) importData.getList(), new ArrayList<>(),
+					@SuppressWarnings("unchecked")
+					Collection<IMagicCard> imported = (Collection<IMagicCard>) importData.getList();
+					ImportUtils.performPreImportWithDb(imported, new ArrayList<>(),
 							importData.getFields());
 				}
 				submon.worked(10);
@@ -1515,6 +1518,7 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 					ImportUtils.performPreImport(worker, importData, new CoreMonitorAdapter(submon.split(50)));
 				}
 				if (importData.isOk()) {
+					@SuppressWarnings("unchecked")
 					Collection<IMagicCard> result = (Collection<IMagicCard>) importData.getList();
 					if (resolve) {
 						ImportUtils.resolve(importData.getList(), importData);

@@ -500,7 +500,7 @@ public class DrawPage extends AbstractDeckListPage {
 	}
 
 	@Override
-	public IFilteredCardStore doGetFilteredStore() {
+	public IFilteredCardStore<?> doGetFilteredStore() {
 		return playdeck;
 	}
 
@@ -1188,8 +1188,10 @@ public class DrawPage extends AbstractDeckListPage {
 			return new ArrayList<IMagicCard>(((TableTopViewer) viewer).getCanvas().getSelectedCards());
 		ISelection selection = getSelectionProvider().getSelection();
 		if (!(selection instanceof IStructuredSelection))
-			return Collections.EMPTY_LIST;
-		return ((IStructuredSelection) selection).toList();
+			return Collections.emptyList();
+		@SuppressWarnings("unchecked")
+		List<IMagicCard> selected = ((IStructuredSelection) selection).toList();
+		return selected;
 	}
 
 	/** After a new game: the sort and the life counter are the starting ones. */

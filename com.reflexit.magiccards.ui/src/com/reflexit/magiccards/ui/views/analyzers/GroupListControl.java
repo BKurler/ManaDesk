@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 
 package com.reflexit.magiccards.ui.views.analyzers;
@@ -81,7 +82,7 @@ public abstract class GroupListControl extends AbstractMagicCardsListControl {
 	}
 
 	@Override
-	protected IFilteredCardStore<ICard> doGetFilteredStore() {
+	protected IFilteredCardStore<?> doGetFilteredStore() {
 		return new MemoryFilteredCardStore<>();
 	}
 

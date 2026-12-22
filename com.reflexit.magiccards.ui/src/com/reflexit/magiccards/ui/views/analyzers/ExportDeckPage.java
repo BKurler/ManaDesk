@@ -10,6 +10,8 @@
  *                         file" - ExportAppender)
  *     Rémi Dutil (2026) - the two link constants are kept here: CompactHtmlExportDelegate is disabled
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 
 package com.reflexit.magiccards.ui.views.analyzers;
@@ -217,11 +219,6 @@ public class ExportDeckPage extends AbstractDeckPage {
 			if (exportArea != null && !exportArea.isDisposed())
 				exportArea.layout();
 		}
-	}
-
-	private boolean isSecondaryView() {
-		return store != null && store.getLocation() != null
-				&& (store.getLocation().isSideboard() || store.getLocation().isExtra());
 	}
 
 	@Override

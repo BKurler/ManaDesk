@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *******************************************************************************/
 
 /*
@@ -477,8 +478,8 @@ public class EditionsComposite extends Composite {
 		}
 		if (!this.checkedTree) {
 			IStructuredSelection selection = (IStructuredSelection) this.treeViewer.getSelection();
-			for (Iterator<Edition> iterator = selection.iterator(); iterator.hasNext();) {
-				Edition ed = iterator.next();
+			for (Iterator<?> iterator = selection.iterator(); iterator.hasNext();) {
+				Edition ed = (Edition) iterator.next();
 				String abbr = ed.getMainAbbreviation();
 				String id = FilterField.getPrefConstant(FilterField.EDITION, abbr);
 				getPreferenceStore().setValue(id, true);

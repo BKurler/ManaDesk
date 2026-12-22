@@ -34,10 +34,10 @@ public class AbstractIntAggregator extends AbstractGroupAggregator {
 	}
 
 	@Override
-	public Object visitIterable(Iterable group, Object data1) {
+	public Object visitIterable(Iterable<?> group, Object data1) {
 		int sum = 0;
-		for (Iterator<ICard> iterator = group.iterator(); iterator.hasNext();) {
-			ICard object = iterator.next();
+		for (Iterator<?> iterator = group.iterator(); iterator.hasNext();) {
+			ICard object = (ICard) iterator.next();
 			int value = object.getInt(field);
 			if (object instanceof ICardGroup)
 				value = object.getInt(field);

@@ -55,7 +55,9 @@ public abstract class AbstractCardCommandHandler extends AbstractHandler {
 		IWorkbenchPart activePart = window.getPartService().getActivePart();
 		ICardStore<IMagicCard> activeDeckHandler = null;
 		if (activePart instanceof DeckView) {
-			activeDeckHandler = ((DeckView) activePart).getFilteredStore().getCardStore();
+			@SuppressWarnings("unchecked")
+			ICardStore<IMagicCard> deckStore = (ICardStore<IMagicCard>) ((DeckView) activePart).getFilteredStore().getCardStore();
+			activeDeckHandler = deckStore;
 		} else if (activePart instanceof MagicDbView || activePart instanceof MyCardsView
 				|| activePart instanceof CollectorView) {
 			activeDeckHandler = DataManager.getCardHandler().getActiveStore();

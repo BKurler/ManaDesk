@@ -8,6 +8,7 @@
  *     Rémi Dutil (2026) - downloadUpdates(): set-list refresh failing for lack
  *                         of web is not logged as an error any more.
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 
 package com.reflexit.magiccards.core.model.xml;
@@ -45,12 +46,12 @@ public class XmlCardHolder implements ICardHandler {
 	}
 
 	@Override
-	public IDbCardStore<?> getMagicDBStore() {
+	public IDbCardStore<IMagicCard> getMagicDBStore() {
 		return DbMultiFileCardStore.getInstance();
 	}
 
 	@Override
-	public IFilteredCardStore<?> getMagicDBFilteredStoreWorkingCopy() {
+	public IFilteredCardStore<IMagicCard> getMagicDBFilteredStoreWorkingCopy() {
 		return new BasicMagicDBFilteredCardFileStore((DbMultiFileCardStore) getMagicDBStore());
 	}
 
@@ -60,22 +61,22 @@ public class XmlCardHolder implements ICardHandler {
 	}
 
 	@Override
-	public ICardStore<?> getCardStore(Location to) {
+	public ICardStore<IMagicCard> getCardStore(Location to) {
 		return LibraryFilteredCardFileStore.getInstance().getStore(to);
 	}
 
 	@Override
-	public IFilteredCardStore<?> getLibraryFilteredStoreWorkingCopy() {
+	public IFilteredCardStore<IMagicCard> getLibraryFilteredStoreWorkingCopy() {
 		return new BasicLibraryFilteredCardFileStore((CollectionMultiFileCardStore) getLibraryCardStore());
 	}
 
 	@Override
-	public ICardStore<?> getLibraryCardStore() {
+	public ICardStore<IMagicCard> getLibraryCardStore() {
 		return LibraryCardStore.getInstance();
 	}
 
 	@Override
-	public IFilteredCardStore<?> getCardCollectionFilteredStore(String filename) {
+	public IFilteredCardStore<IMagicCard> getCardCollectionFilteredStore(String filename) {
 		return new DeckFilteredCardFileStore(filename);
 	}
 
@@ -163,7 +164,7 @@ public class XmlCardHolder implements ICardHandler {
 	}
 
 	@Override
-	public ICardStore<?> getActiveStore() {
+	public ICardStore<IMagicCard> getActiveStore() {
 		LibraryFilteredCardFileStore lib = (LibraryFilteredCardFileStore) DataManager.getCardHandler()
 				.getLibraryFilteredStore();
 		Location location = Location.createLocation(activeDeck);

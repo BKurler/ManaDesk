@@ -160,7 +160,6 @@ public class MagicXmlStreamWriter {
 	}
 
 	public static void main(String[] args) throws IOException {
-		String main = "C:\\Develop\\magic\\runtime-magic.product-init\\magiccards\\Collections\\xxx.xml";
 		String alara = "C:\\Develop\\magic\\runtime-magic.product-init\\magiccards\\MagicDB\\Alara_Reborn.xml";
 		CardCollectionStoreObject o = CardCollectionStoreObject.initFromFile(new File(alara));
 		o.file = new File("c:/tmp/test.xml");

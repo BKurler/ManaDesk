@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.core.model;
 
@@ -30,7 +31,7 @@ public class Rarity implements ISearchableProperty {
 	}
 
 	static Rarity instance = new Rarity();
-	private LinkedHashMap names;
+	private LinkedHashMap<String, String> names;
 
 	private void add(String string) {
 		String id = getPrefConstant(string);
@@ -52,7 +53,7 @@ public class Rarity implements ISearchableProperty {
 	}
 
 	@Override
-	public Collection getIds() {
+	public Collection<String> getIds() {
 		return new ArrayList<>(this.names.keySet());
 	}
 
@@ -62,7 +63,7 @@ public class Rarity implements ISearchableProperty {
 
 	@Override
 	public String getNameById(String id) {
-		return (String) this.names.get(id);
+		return this.names.get(id);
 	}
 
 	/**

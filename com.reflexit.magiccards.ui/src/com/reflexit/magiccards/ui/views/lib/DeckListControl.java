@@ -11,6 +11,7 @@
  *     Rémi Dutil (2026) - no Group By Location (groupsByLocation()): a deck or a collection is one list
  *     Rémi Dutil (2026) - isNewestFirstSupported(): Sort By offers Unsorted (oldest / newest first)
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.ui.views.lib;
 
@@ -50,7 +51,7 @@ public class DeckListControl extends MyCardsListControl implements IDeckPage {
 	}
 
 	@Override
-	public IFilteredCardStore doGetFilteredStore() {
+	public IFilteredCardStore<?> doGetFilteredStore() {
 		String secondaryId = getViewSite().getSecondaryId();
 		return DataManager.getCardHandler().getCardCollectionFilteredStore(secondaryId);
 	}

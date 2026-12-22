@@ -10,6 +10,7 @@ import com.reflexit.magiccards.ui.views.AbstractCardsView;
 
 public class MagicAdapterFactory implements IAdapterFactory {
 	@Override
+	@SuppressWarnings("unchecked")
 	public <T> T getAdapter(Object adaptableObject, Class<T> adapterType) {
 		if (adapterType == ICardStore.class) {
 			return (T) adaptToICardStore(adaptableObject);

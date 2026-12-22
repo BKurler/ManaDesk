@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - newestFirst flag: "Unsorted (newest first)", saved as NEWEST
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 
 package com.reflexit.magiccards.core.model;
@@ -11,8 +12,7 @@ import java.util.Comparator;
 
 import com.reflexit.magiccards.core.model.abs.ICardField;
 
-@SuppressWarnings("serial")
-public class SortOrder implements Comparator {
+public class SortOrder implements Comparator<Object> {
 	private static final int MAX = 9;
 	private static final int MIN = 2;
 	/** The saved form of "unsorted, newest first" (an empty string is "unsorted, oldest first"). */
@@ -59,7 +59,7 @@ public class SortOrder implements Comparator {
 		return dir * Integer.compare(System.identityHashCode(o1), System.identityHashCode(o2));
 	}
 
-	public Comparator getComparator() {
+	public Comparator<Object> getComparator() {
 		return this;
 	}
 

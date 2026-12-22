@@ -8,6 +8,7 @@
  *     Rémi Dutil (2026) - getChildren(): an unsorted list marked newest first is shown reversed
  *     Rémi Dutil (2026) - TRACE_SORT: logs the sort and first rows of a big sorted list
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 
 /*******************************************************************************
@@ -130,7 +131,7 @@ public final class CardGroup extends MagicCardHash implements ICardGroup, Iterab
 				result = filter.filterCards(children);
 				SortOrder sortOrder = filter.getSortOrder();
 				if (!sortOrder.isEmpty()) {
-					Comparator<ICard> comparator = sortOrder.getComparator();
+					Comparator<Object> comparator = sortOrder.getComparator();
 					long t0 = System.nanoTime();
 					Arrays.sort(result, comparator);
 					if (TRACE_SORT && result.length > 1000)

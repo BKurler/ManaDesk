@@ -12,6 +12,7 @@
  *     Rémi Dutil (2026) - getMainFilterPreferenceStore() / getMainPresentation-
  *                         PreferenceStore(): the Cards tab's filter and sort,
  *                         shared with the Export tab
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -111,7 +112,7 @@ public abstract class AbstractGroupPageCardsView extends AbstractCardsView {
 	}
 
 	@Override
-	public IFilteredCardStore getFilteredStore() {
+	public IFilteredCardStore<?> getFilteredStore() {
 		return ((IMagicCardListControl) getMainPage()).getFilteredStore();
 	}
 

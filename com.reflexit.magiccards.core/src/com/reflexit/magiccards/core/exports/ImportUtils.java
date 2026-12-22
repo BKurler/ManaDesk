@@ -12,6 +12,9 @@
  *    Rémi Dutil (2026) - performImport(): a card that does not fit the list is left out (and logged) instead of failing the import
  *    Rémi Dutil (2026) - performImport(): a proxy is left out of a For Trade collection
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
+ *     Rémi Dutil (2026) - typed DataManager.add/remove/moveCards (generic collection and store parameters)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *******************************************************************************/
 
 /*
@@ -284,7 +287,12 @@ public class ImportUtils {
 
 	public static void performImport(Collection<?> importedCards, ICardStore<?> cardStore) {
 		if (importedCards != null) {
-			Collection<Location> importedLocations = getLocations(importedCards);
+			// the lists handed to an import hold IMagicCard cards and go into a card list
+			@SuppressWarnings("unchecked")
+			Collection<IMagicCard> cards = (Collection<IMagicCard>) importedCards;
+			@SuppressWarnings("unchecked")
+			ICardStore<IMagicCard> store = (ICardStore<IMagicCard>) cardStore;
+			Collection<Location> importedLocations = getLocations(cards);
 			createDecks(importedLocations);
 			// import into card store
 			// an import is never refused as a whole because of one card: a card that does not fit the list it is
@@ -300,7 +308,7 @@ public class ImportUtils {
 					it.remove();
 				}
 			}
-			DataManager.getInstance().add(importedCards, cardStore);
+			DataManager.getInstance().add(cards, store);
 		}
 	}
 
@@ -330,7 +338,7 @@ public class ImportUtils {
 		}
 	}
 
-	private static Collection<Location> getLocations(Collection importedCards) {
+	private static Collection<Location> getLocations(Collection<? extends IMagicCard> importedCards) {
 		return new MagicCardList(importedCards).<Location>getUnique(MagicCardField.LOCATION);
 	}
 
@@ -554,10 +562,8 @@ public class ImportUtils {
 			return 0;
 
 		String collectorId = base.getCollectorId();
-		int collectorNumberId = base.getCollectorNumberId();
 		String candName = candidate.getName();
 		String name = base.getName();
-		String set = base.getSet();
 
 		int essential = 0;
 		boolean namematched = false;
@@ -729,10 +735,10 @@ public class ImportUtils {
 		public List<IMagicCard> getCandidates(String name, String set) {
 			HashMap<String, List<IMagicCard>> map = mapSetNames.get(set);
 			if (map == null)
-				return Collections.EMPTY_LIST;
+				return Collections.emptyList();
 			List<IMagicCard> list = map.get(name.toLowerCase(Locale.ENGLISH));
 			if (list == null)
-				return Collections.EMPTY_LIST;
+				return Collections.emptyList();
 			// only the printings that fit the kind of list being imported into
 			List<IMagicCard> fit = null;
 			for (int i = 0; i < list.size(); i++) {
@@ -798,7 +804,7 @@ public class ImportUtils {
 	}
 
 	public static void importIntoDb(Collection<IMagicCard> newdbrecords) {
-		ICardStore magicDbHandler = DataManager.getInstance().getMagicDBStore();
+		ICardStore<IMagicCard> magicDbHandler = DataManager.getInstance().getMagicDBStore();
 		for (Object newdbrecord : newdbrecords) {
 			IMagicCard card = (IMagicCard) newdbrecord;
 			MagicCard newCard = card.getBase();

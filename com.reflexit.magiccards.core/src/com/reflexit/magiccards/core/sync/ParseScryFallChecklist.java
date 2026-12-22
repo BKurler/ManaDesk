@@ -84,6 +84,8 @@
  *                         longer from a hard-coded list of layout names; missing fields
  *                         no longer throw
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 
 package com.reflexit.magiccards.core.sync;
@@ -311,17 +313,6 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 	// Convert from Scryfall to MA language string
 	private String BuildLanguage(String Language) {
 		return Languages.fromScryfallCode(Language);
-	}
-
-	private String BuildText(String header, String text) {
-		assert (header != null);
-		assert (text != null);
-
-		String line = "";
-		if (text == null || text.isEmpty() || text.equals("false")) {
-			return line;
-		}
-		return header + text + "<br>";
 	}
 
 	private String BuildFinishes(JSONArray list) {
@@ -767,7 +758,6 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 		JSONArray gids = (JSONArray) elem.get("multiverse_ids");
 		String frontMultiverseString = "";
 		String backMultiverseString = "";
-		String cardText = "";
 		Object tcgId = elem.get("tcgplayer_id");
 		Object tcgEtchedId = elem.get("tcgplayer_etched_id");
 		Object rulings_uri = elem.get("rulings_uri");

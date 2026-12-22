@@ -57,7 +57,7 @@ public abstract class WizardDataTransferPage extends WizardPage implements IOver
 	 *            the entry to add to the history
 	 */
 	protected String[] addToHistory(String[] history, String newEntry) {
-		java.util.ArrayList l = new java.util.ArrayList(Arrays.asList(history));
+		java.util.ArrayList<String> l = new java.util.ArrayList<>(Arrays.asList(history));
 		addToHistory(l, newEntry);
 		String[] r = new String[l.size()];
 		l.toArray(r);
@@ -74,7 +74,7 @@ public abstract class WizardDataTransferPage extends WizardPage implements IOver
 	 * @param newEntry
 	 *            the entry to add to the history
 	 */
-	protected void addToHistory(List history, String newEntry) {
+	protected void addToHistory(List<String> history, String newEntry) {
 		history.remove(newEntry);
 		history.add(0, newEntry);
 		// since only one new item was added, we can be over the limit

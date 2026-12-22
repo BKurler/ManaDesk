@@ -12,6 +12,7 @@
  *                         Defaults - but before OK - was silently discarded
  *                         because of this; only reordering via Up/Down
  *                         happened to survive.
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.ui.preferences.feditors;
 
@@ -121,6 +122,7 @@ public class ColumnFieldEditor extends CheckedTreeEditor {
 
 	@Override
 	protected String modelToString(Object model) {
+		@SuppressWarnings("unchecked")
 		List<AbstractColumn> sortedColumns = (List<AbstractColumn>) model;
 		int order[] = new int[sortedColumns.size()];
 		int i = 0;
