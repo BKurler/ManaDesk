@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.ui.wizards;
 
@@ -239,7 +240,7 @@ public class BoosterGeneratorCollectionWizard extends NewCardElementWizard imple
 	 * @param subProgressMonitor
 	 * @return
 	 */
-	private CardCollection populateLibrary(List collections, int packs, String name, CardOrganizer parent,
+	private CardCollection populateLibrary(List<?> collections, int packs, String name, CardOrganizer parent,
 			boolean virtual, boolean unsorted, IProgressMonitor monitor) {
 		monitor.beginTask("Generating", 9 * packs + 1);
 		CardCollection col = null;

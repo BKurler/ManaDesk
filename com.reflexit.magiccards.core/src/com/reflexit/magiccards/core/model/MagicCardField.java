@@ -87,6 +87,7 @@
  *                         FieldGenuineCount4ByFinishAggregator - were fixed
  *                         the same way FieldGenuineCount4Aggregator already
  *                         did it (see each class' own header)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.core.model;
 
@@ -1154,7 +1155,7 @@ public enum MagicCardField implements ICardField {
 
 		@Override
 		public Object getM(MagicCardPhysical card) {
-			return getM((MagicCard) card.getBase());
+			return getM(card.getBase());
 		}
 
 		@Override
@@ -1201,7 +1202,7 @@ public enum MagicCardField implements ICardField {
 
 		@Override
 		public Object getM(MagicCardPhysical card) {
-			return getM((MagicCard) card.getBase());
+			return getM(card.getBase());
 		}
 
 		@Override
@@ -1230,7 +1231,7 @@ public enum MagicCardField implements ICardField {
 
 		@Override
 		public Object getM(MagicCardPhysical card) {
-			return getM((MagicCard) card.getBase());
+			return getM(card.getBase());
 		}
 	},
 
@@ -1251,7 +1252,7 @@ public enum MagicCardField implements ICardField {
 
 		@Override
 		public Object getM(MagicCardPhysical card) {
-			return getM((MagicCard) card.getBase());
+			return getM(card.getBase());
 		}
 	},
 
@@ -1287,7 +1288,7 @@ public enum MagicCardField implements ICardField {
 
 		@Override
 		public Object getM(MagicCardPhysical card) {
-			return getM((MagicCard) card.getBase());
+			return getM(card.getBase());
 		}
 
 		@Override
@@ -1338,7 +1339,7 @@ public enum MagicCardField implements ICardField {
 
 		@Override
 		public Object getM(MagicCardPhysical card) {
-			return getM((MagicCard) card.getBase());
+			return getM(card.getBase());
 		}
 
 		@Override
@@ -1380,7 +1381,7 @@ public enum MagicCardField implements ICardField {
 
 		@Override
 		public Object getM(MagicCardPhysical card) {
-			return getM((MagicCard) card.getBase());
+			return getM(card.getBase());
 		}
 
 		@Override
@@ -1411,7 +1412,7 @@ public enum MagicCardField implements ICardField {
 
 		@Override
 		public Object getM(MagicCardPhysical card) {
-			return getM((MagicCard) card.getBase());
+			return getM(card.getBase());
 		}
 	},
 

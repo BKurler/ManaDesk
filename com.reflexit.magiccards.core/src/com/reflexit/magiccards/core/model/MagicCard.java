@@ -16,6 +16,7 @@
  *                         changed from "all three" to "{NONFOIL, FOIL}" -
  *                         Etched must be positively confirmed by Scryfall
  *                         data, never offered just because data is missing
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.core.model;
 
@@ -175,7 +176,7 @@ public class MagicCard extends AbstractMagicCard implements IMagicCard {
 			if (cost == null || cost.isEmpty()) {
 				return "costless";
 			}
-			colorType = Colors.getInstance().getColorType(cost);
+			colorType = Colors.getColorType(cost);
 		}
 		return this.colorType;
 	}

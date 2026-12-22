@@ -27,8 +27,8 @@ public class TypesPreferenceGroup extends MFieldEditorPreferencePage {
 		// artifact, creature, enchantment, instant, land, or sorcery.
 		// addCheckBox("Any", parent);
 		CardTypes coreTypes = (CardTypes) getSearchablePropery();
-		Collection ids = coreTypes.getIds();
-		for (Iterator iterator = ids.iterator(); iterator.hasNext();) {
+		Collection<?> ids = coreTypes.getIds();
+		for (Iterator<?> iterator = ids.iterator(); iterator.hasNext();) {
 			String id = (String) iterator.next();
 			addCheckBox(id, coreTypes.getLocalizedNameById(id), parent);
 		}

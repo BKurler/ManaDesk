@@ -21,6 +21,7 @@
  *                         offer every checked finish AND none of the
  *                         unchecked ones (was: checked finishes required
  *                         together, but unchecked ones were never excluded)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.ui.preferences.feditors;
 
@@ -64,7 +65,7 @@ public class CardFinishPreferenceGroup extends MFieldEditorPreferencePage {
 		this.group.setFont(getFieldEditorParent().getFont());
 		Composite parent = this.group;
 		CardFinishes finishes = CardFinishes.getInstance();
-		for (Iterator iterator = finishes.getIds().iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = finishes.getIds().iterator(); iterator.hasNext();) {
 			String id = (String) iterator.next();
 			addCheckBox(id, finishes.getNameById(id), parent);
 		}

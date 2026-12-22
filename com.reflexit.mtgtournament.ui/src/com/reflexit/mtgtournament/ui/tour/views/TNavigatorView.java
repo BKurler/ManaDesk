@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 package com.reflexit.mtgtournament.ui.tour.views;
 
@@ -77,7 +78,7 @@ public class TNavigatorView extends ViewPart {
 		public Object[] getElements(Object parent) {
 			if (cube == null)
 				return new Object[0];
-			List list = cube.getTournamens();
+			List<?> list = cube.getTournamens();
 			return list.toArray();
 		}
 	}
@@ -238,7 +239,7 @@ public class TNavigatorView extends ViewPart {
 		boolean delQuestion = MessageDialog.openQuestion(viewer.getControl().getShell(), "Confirmation",
 				"You are deleting " + selection.size() + " tournament(s): " + selection + ". Proceed?");
 		if (delQuestion) {
-			for (Iterator iterator = selection.iterator(); iterator.hasNext();) {
+			for (Iterator<?> iterator = selection.iterator(); iterator.hasNext();) {
 				Tournament t = (Tournament) iterator.next();
 				cube.removeTournament(t);
 				try {

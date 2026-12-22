@@ -15,7 +15,7 @@ import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
 public class LazyTableViewContentProvider implements ILazyContentProvider, ISizeContentProvider {
 	private boolean inChange = false;
 	private TableViewer tableViewer;
-	private IFilteredCardStore root;
+	private IFilteredCardStore<?> root;
 
 	@Override
 	public void inputChanged(Viewer viewer, Object oldInput, Object newInput) {

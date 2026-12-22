@@ -83,11 +83,11 @@
  *                         the image come from the data (card_faces, image_uris), no
  *                         longer from a hard-coded list of layout names; missing fields
  *                         no longer throw
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 
 package com.reflexit.magiccards.core.sync;
 
-import java.io.BufferedInputStream;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -209,7 +209,7 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 	private static final Currency EUR = Currency.getInstance("EUR");
 	public static final String BASE_SEARCH_URL = "https://api.scryfall.com/cards/search?";
 	public static final String TEXT_EXPORT_DIR = "/tmp/madatabase";
-	public ICardStore store = DataManager.getInstance().getMagicDBStore();
+	public ICardStore<?> store = DataManager.getInstance().getMagicDBStore();
 
 	private final Set<String> costSymbols = new TreeSet<>();
 	private final Set<String> textSymbols = new TreeSet<>();

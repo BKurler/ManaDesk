@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 /*
  * Contributors:
@@ -95,7 +96,7 @@ public class MagicCardDropAdapter extends ViewerDropAdapter implements DropTarge
 		Object input = getViewer().getInput();
 		if (!(input instanceof ILocatable)) {
 			if (input instanceof Iterable) {
-				Iterator iterator = ((Iterable) input).iterator();
+				Iterator<?> iterator = ((Iterable) input).iterator();
 				if (iterator.hasNext())
 					input = iterator.next();
 			}

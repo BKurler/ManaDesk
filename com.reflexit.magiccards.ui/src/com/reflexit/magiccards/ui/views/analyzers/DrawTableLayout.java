@@ -9,6 +9,7 @@
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - the Table menu saves and restores the window bounds and the size and order of the two tables, per arrangement
  *     Rémi Dutil (2026) - the Rulings view is shown under the Card Info while a table is maximized, the right trim bar is hidden
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.analyzers;
 
@@ -422,7 +423,7 @@ final class DrawTableLayout {
 
 	private static void saveWorkbenchLayout(IViewPart view, MPartSashContainer box) {
 		try {
-			MElementContainer persp = perspectiveOf(box);
+			MElementContainer<?> persp = perspectiveOf(box);
 			if (persp == null) {
 				trace("workbench layout: no perspective");
 				return;

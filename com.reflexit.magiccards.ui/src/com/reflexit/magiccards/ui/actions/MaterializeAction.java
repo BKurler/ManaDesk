@@ -22,7 +22,7 @@ import com.reflexit.magiccards.ui.dialogs.CardReconcileDialog;
 import com.reflexit.magiccards.ui.dialogs.LocationPickerDialog;
 
 public class MaterializeAction extends org.eclipse.jface.action.Action {
-	private ICardStore store;
+	private ICardStore<?> store;
 
 	public MaterializeAction() {
 		super("Materialize...");
@@ -30,7 +30,7 @@ public class MaterializeAction extends org.eclipse.jface.action.Action {
 				+ " all virtual cards with own cards from inventory");
 	}
 
-	public MaterializeAction(ICardStore store) {
+	public MaterializeAction(ICardStore<?> store) {
 		this();
 		this.store = store;
 	}

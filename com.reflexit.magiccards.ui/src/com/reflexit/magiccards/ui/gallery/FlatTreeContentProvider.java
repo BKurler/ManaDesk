@@ -17,7 +17,7 @@ import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
 
 public class FlatTreeContentProvider implements ITreeContentProvider {
 	private static final Object[] EMPTY_CHILDREN = new Object[] {};
-	private IFilteredCardStore fstore;
+	private IFilteredCardStore<?> fstore;
 	private boolean groupped;
 	private int level = 1;
 	private HashMap<Object, Object[]> cache = new HashMap<>();
@@ -56,7 +56,7 @@ public class FlatTreeContentProvider implements ITreeContentProvider {
 		if (element.equals(top) && top instanceof CardGroup) {
 			res = top.getChildren();
 		} else if (element instanceof CardGroup) {
-			Collection children = ((CardGroup) element).expand();
+			Collection<?> children = ((CardGroup) element).expand();
 			res = children.toArray(new Object[children.size()]);
 		} else if (element instanceof IFilteredCardStore) {
 			ICardGroup root = fstore.getCardGroupRoot();
@@ -128,7 +128,7 @@ public class FlatTreeContentProvider implements ITreeContentProvider {
 		if (element instanceof ICardGroup) {
 			return ((ICardGroup) element).size() > 0;
 		} else if (element instanceof IFilteredCardStore) {
-			IFilteredCardStore fstore = (IFilteredCardStore) element;
+			IFilteredCardStore<?> fstore = (IFilteredCardStore) element;
 			return fstore.getCardGroupRoot().size() > 0;
 		}
 		return false;

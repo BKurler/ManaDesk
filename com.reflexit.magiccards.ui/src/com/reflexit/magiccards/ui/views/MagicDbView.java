@@ -8,6 +8,7 @@
  *                         (the split-tree viewer now takes its list's own columns)
  *     Rémi Dutil (2026) - no Group By Condition / Proxy / Ownership for printings (showsCopies())
  *     Rémi Dutil (2026) - getDefaultSortFields(): "Default order" (name, release date, set, number) replaces Unsort
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -160,7 +161,7 @@ public class MagicDbView extends AbstractSingleControlCardsView {
 					IStructuredSelection iss = (IStructuredSelection) selection;
 					if (!iss.isEmpty()) {
 						DataManager dm = DataManager.getInstance();
-						dm.copyCards(dm.expandGroups(iss.toList()), fstore.getCardStore());
+						dm.copyCards(DataManager.expandGroups(iss.toList()), fstore.getCardStore());
 					}
 				}
 			}

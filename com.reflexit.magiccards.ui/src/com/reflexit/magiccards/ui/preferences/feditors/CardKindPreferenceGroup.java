@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 package com.reflexit.magiccards.ui.preferences.feditors;
 
@@ -35,7 +36,7 @@ public class CardKindPreferenceGroup extends MFieldEditorPreferencePage {
 		this.group.setFont(getFieldEditorParent().getFont());
 		Composite parent = this.group;
 		CardKinds kinds = CardKinds.getInstance();
-		for (Iterator iterator = kinds.getIds().iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = kinds.getIds().iterator(); iterator.hasNext();) {
 			String id = (String) iterator.next();
 			addCheckBox(id, kinds.getNameById(id), parent);
 		}

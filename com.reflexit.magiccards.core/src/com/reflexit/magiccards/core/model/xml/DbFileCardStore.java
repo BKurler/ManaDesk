@@ -8,6 +8,7 @@
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
  *    Rémi Dutil (2026) - digital-only cards kept out of the list (but in the file) while the digital support is off
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.xml;
 
@@ -62,7 +63,7 @@ public class DbFileCardStore extends AbstractCardStoreWithStorage<IMagicCard> {
 		super.doInitialize();
 		setAutoCommit(false);
 		try {
-			for (Iterator iterator = ((SingleFileCardStorage) storage).getList().iterator(); iterator
+			for (Iterator<?> iterator = ((SingleFileCardStorage) storage).getList().iterator(); iterator
 					.hasNext();) {
 				IMagicCard card = (IMagicCard) iterator.next();
 				if (DigitalSupport.isHidden(card)) {

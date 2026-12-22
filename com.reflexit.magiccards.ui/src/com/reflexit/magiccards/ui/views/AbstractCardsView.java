@@ -17,6 +17,7 @@
  *                         and the keyboard focus goes to the card list itself
  *                         with its cursor on the selected row - the keyboard
  *                         works right away, no extra click needed.
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -400,7 +401,7 @@ public abstract class AbstractCardsView extends ViewPart implements IShowInTarge
 				if (cardCollection == null)
 					continue;
 				String active = "";
-				ICardStore activeHandler = DataManager.getInstance().getCardHandler().getActiveStore();
+				ICardStore<?> activeHandler = DataManager.getCardHandler().getActiveStore();
 				if (activeHandler != null && activeHandler == cardCollection.getStore()) {
 					active = " (Active)";
 				}
@@ -517,7 +518,7 @@ public abstract class AbstractCardsView extends ViewPart implements IShowInTarge
 
 	public abstract String getId();
 
-	public abstract IFilteredCardStore getFilteredStore();
+	public abstract IFilteredCardStore<?> getFilteredStore();
 
 	public MagicCardFilter getFilter() {
 		return getFilteredStore().getFilter();

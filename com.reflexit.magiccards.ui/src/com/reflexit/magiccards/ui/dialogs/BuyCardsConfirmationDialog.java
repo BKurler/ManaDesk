@@ -42,12 +42,12 @@ public class BuyCardsConfirmationDialog extends TitleAreaDialog {
 	public static final int USE_ALL = 3;
 	private static final String ID = BuyCardsConfirmationDialog.class.getName();
 	private Combo priceProviderCombo;
-	private IFilteredCardStore filteredStore;
+	private IFilteredCardStore<?> filteredStore;
 	private IStructuredSelection selection;
 	private Label epri;
 
 	public BuyCardsConfirmationDialog(Shell shell, IStructuredSelection selection,
-			IFilteredCardStore filteredStore) {
+			IFilteredCardStore<?> filteredStore) {
 		super(shell);
 		this.selSize = selection.size();
 		this.filSize = filteredStore.getSize();
@@ -90,7 +90,7 @@ public class BuyCardsConfirmationDialog extends TitleAreaDialog {
 		Collection<IPriceProvider> providers = ppm.getProviders();
 		String[] res = new String[providers.size()];
 		int i = 0;
-		for (Iterator iterator = providers.iterator(); iterator.hasNext(); i++) {
+		for (Iterator<?> iterator = providers.iterator(); iterator.hasNext(); i++) {
 			IPriceProviderStore prov = (IPriceProviderStore) iterator.next();
 			res[i] = prov.getName();
 		}
@@ -142,8 +142,8 @@ public class BuyCardsConfirmationDialog extends TitleAreaDialog {
 	protected void updateEstimatedPrice() {
 		float cost = 0;
 		int unknw = 0;
-		Iterator listIterator = getListIterator();
-		for (Iterator iterator = listIterator; iterator.hasNext();) {
+		Iterator<?> listIterator = getListIterator();
+		for (Iterator<?> iterator = listIterator; iterator.hasNext();) {
 			IMagicCard card = (IMagicCard) iterator.next();
 			int count = 1;
 			if (card instanceof ICardCountable)
@@ -164,7 +164,7 @@ public class BuyCardsConfirmationDialog extends TitleAreaDialog {
 		});
 	}
 
-	private Iterator getListIterator() {
+	private Iterator<?> getListIterator() {
 		switch (listChoice) {
 			case USE_SELECTION:
 				return selection.iterator();

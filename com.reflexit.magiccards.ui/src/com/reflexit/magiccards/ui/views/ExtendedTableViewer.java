@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -167,7 +168,7 @@ public class ExtendedTableViewer extends TableViewer implements IMagicColumnView
 	}
 
 	protected void createContents() {
-		setContentProvider(new TableViewerContentProvider());
+		setContentProvider(new TableViewerContentProvider<>());
 		// this.viewer.setLabelProvider(new MagicCardLabelProvider());
 		setUseHashlookup(true);
 		IColumnSortAction sortAction = new IColumnSortAction() {

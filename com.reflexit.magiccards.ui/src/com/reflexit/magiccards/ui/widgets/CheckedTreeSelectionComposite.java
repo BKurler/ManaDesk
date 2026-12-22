@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 package com.reflexit.magiccards.ui.widgets;
 
@@ -43,7 +44,7 @@ import org.eclipse.ui.internal.WorkbenchMessages;
  */
 public class CheckedTreeSelectionComposite extends Composite {
 	private CheckboxTreeViewer fViewer;
-	private ArrayList fExpandedElements;
+	private ArrayList<?> fExpandedElements;
 	private IStructuredSelection result;
 	private ArrayList fInitialSelections;
 
@@ -59,16 +60,16 @@ public class CheckedTreeSelectionComposite extends Composite {
 	 */
 	public CheckedTreeSelectionComposite(Composite parent) {
 		super(parent, SWT.NONE);
-		setResult(new ArrayList(0));
-		this.fExpandedElements = new ArrayList(0);
-		this.fInitialSelections = new ArrayList(0);
+		setResult(new ArrayList<>(0));
+		this.fExpandedElements = new ArrayList<>(0);
+		this.fInitialSelections = new ArrayList<>(0);
 		createCompositeArea();
 	}
 
 	/**
 	 * @param arrayList
 	 */
-	protected void setResult(Collection col) {
+	protected void setResult(Collection<?> col) {
 		this.result = new StructuredSelection(col);
 	}
 
@@ -83,7 +84,7 @@ public class CheckedTreeSelectionComposite extends Composite {
 	 *            the initial selection.
 	 */
 	public void setInitialSelection(Object selection) {
-		this.fInitialSelections = new ArrayList();
+		this.fInitialSelections = new ArrayList<>();
 		this.fInitialSelections.add(selection);
 	}
 
@@ -93,8 +94,8 @@ public class CheckedTreeSelectionComposite extends Composite {
 	 * @param selectedElements
 	 *            the array of elements to select
 	 */
-	public void setInitialSelections(Collection selected) {
-		this.fInitialSelections = new ArrayList(selected);
+	public void setInitialSelections(Collection<?> selected) {
+		this.fInitialSelections = new ArrayList<>(selected);
 	}
 
 	/**
@@ -113,8 +114,8 @@ public class CheckedTreeSelectionComposite extends Composite {
 	 * @param elements
 	 *            The elements that will be expanded.
 	 */
-	public void setExpandedElements(Collection elements) {
-		this.fExpandedElements = new ArrayList(elements);
+	public void setExpandedElements(Collection<?> elements) {
+		this.fExpandedElements = new ArrayList<>(elements);
 	}
 
 	/*

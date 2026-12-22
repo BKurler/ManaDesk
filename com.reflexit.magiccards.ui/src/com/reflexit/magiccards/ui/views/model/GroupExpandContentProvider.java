@@ -112,7 +112,7 @@ public class GroupExpandContentProvider implements ITreeContentProvider, ISizeCo
 		} else if (element instanceof ICard) {
 			return false;
 		} else if (element instanceof IFilteredCardStore) {
-			IFilteredCardStore fstore = (IFilteredCardStore) element;
+			IFilteredCardStore<?> fstore = (IFilteredCardStore) element;
 			return fstore.getCardGroupRoot().size() > 0;
 		} else if (element instanceof Collection) {
 			return ((Collection) element).size() > 0;
@@ -129,7 +129,7 @@ public class GroupExpandContentProvider implements ITreeContentProvider, ISizeCo
 		} else if (element instanceof ICard) {
 			return 0;
 		} else if (element instanceof IFilteredCardStore) {
-			IFilteredCardStore fstore = (IFilteredCardStore) element;
+			IFilteredCardStore<?> fstore = (IFilteredCardStore) element;
 			return fstore.getCardGroupRoot().size();
 		} else if (element instanceof Collection) {
 			return ((Collection) element).size();

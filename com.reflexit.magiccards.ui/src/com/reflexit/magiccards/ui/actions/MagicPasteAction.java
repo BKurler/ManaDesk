@@ -5,6 +5,7 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - confirm before a copy turns virtual cards into
  *                         owned ones (OwnershipConfirmation)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 
 package com.reflexit.magiccards.ui.actions;
@@ -82,7 +83,7 @@ public class MagicPasteAction extends AbstractMagicAction {
 			if (cardStore == null)
 				MessageDialog.openError(getShell(), "Error", "Cannot figure out where to copy");
 			else {
-				Collection resolved = DM.resolve((Collection) contents);
+				Collection<?> resolved = DM.resolve((Collection) contents);
 				if (OwnershipConfirmation.confirmCopy(getShell(), resolved, cardStore))
 					DM.copyCards(resolved, cardStore);
 			}

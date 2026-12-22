@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - dropped loadFromFlatResource (no bundled card-DB seed)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.core.model;
 
@@ -14,11 +15,11 @@ import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
 import com.reflexit.magiccards.core.monitor.ICoreProgressMonitor;
 
 public interface ICardHandler {
-	public IFilteredCardStore getMagicDBFilteredStore();
+	public IFilteredCardStore<?> getMagicDBFilteredStore();
 
 	public IFilteredCardStore getMagicDBFilteredStoreWorkingCopy();
 
-	public IFilteredCardStore getLibraryFilteredStore();
+	public IFilteredCardStore<?> getLibraryFilteredStore();
 
 	public ICardStore getLibraryCardStore();
 
@@ -32,7 +33,7 @@ public interface ICardHandler {
 
 	public String getActiveDeckId();
 
-	public ICardStore loadFromXml(String filename);
+	public ICardStore<?> loadFromXml(String filename);
 
 	public void setActiveDeckId(String id);
 

@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 package com.reflexit.magiccards.ui.dnd;
 
@@ -58,7 +59,7 @@ public class MagicCardDragListener implements DragSourceListener {
 	@Override
 	public void dragSetData(DragSourceEvent event) {
 		this.selection = (IStructuredSelection) this.viewer.getSelection();
-		List list1 = this.selection.toList();
+		List<?> list1 = this.selection.toList();
 		ArrayList list = new ArrayList<>();
 		for (Object object : list1) {
 			if (object instanceof CardGroup) {

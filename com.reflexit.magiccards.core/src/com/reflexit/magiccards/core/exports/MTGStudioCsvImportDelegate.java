@@ -8,6 +8,7 @@
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - marked @GeneratedDisabledFeature (disabled format, excluded from code coverage)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 
 /*
@@ -151,7 +152,7 @@ public class MTGStudioCsvImportDelegate extends CsvImportDelegate {
 			candidates = lookup.getCandidates(card.getName());
 			boolean found = false;
 			if (candidates.size() > 0) {
-				for (Iterator iterator = candidates.iterator(); iterator.hasNext();) {
+				for (Iterator<?> iterator = candidates.iterator(); iterator.hasNext();) {
 					IMagicCard base = (IMagicCard) iterator.next();
 					Edition ed2 = base.getEdition();
 					String abbr2 = ed2.getMainAbbreviation();
@@ -216,7 +217,7 @@ public class MTGStudioCsvImportDelegate extends CsvImportDelegate {
 		cardNameIndex = setIndex = countIndex = foilIndex = addedIndex = -1;
 		fields = list.size();
 		int i = 0;
-		for (Iterator iterator = list.iterator(); iterator.hasNext(); i++) {
+		for (Iterator<?> iterator = list.iterator(); iterator.hasNext(); i++) {
 			String name = (String) iterator.next();
 			if (name.equals("Name")) {
 				cardNameIndex = i;

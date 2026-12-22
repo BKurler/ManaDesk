@@ -3,6 +3,7 @@
  *     Rémi Dutil (2026) - avoid re-fetching exchange rates several times per session
  *     Rémi Dutil (2026) - dropped the "Work Offline" check; no web = one
  *                         quiet log line, cached rates kept.
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.core.sync;
 
@@ -22,12 +23,10 @@ import java.util.Calendar;
 import java.util.Currency;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import com.reflexit.magiccards.core.Activator;
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.FileUtils;
 import com.reflexit.magiccards.core.MagicLogger;

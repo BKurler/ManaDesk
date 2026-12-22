@@ -21,6 +21,10 @@
 <unit id="org.eclipse.e4.ui.workbench" version="0.0.0"/>
 <unit id="org.eclipse.e4.ui.workbench3" version="0.0.0"/>
 <unit id="org.eclipse.e4.ui.workbench.addons.swt" version="0.0.0"/>
+<!-- needed by the JUnit Plug-in tests (application org.eclipse.ui.ide.workbench) -->
+<unit id="org.eclipse.ui.ide.application" version="0.0.0"/>
+<unit id="org.eclipse.ui.ide" version="0.0.0"/>
+<unit id="org.eclipse.e4.ui.ide" version="0.0.0"/>
 
 
   	  <unit id="org.junit" version="0.0.0"/>

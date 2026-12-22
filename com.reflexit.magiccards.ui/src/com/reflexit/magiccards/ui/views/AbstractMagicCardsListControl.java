@@ -100,6 +100,7 @@ $L
  *     Rémi Dutil (2026) - softRefresh: a database-card count change refreshes a tree in place (expanded groups stay open, no setInput flicker)
  *     Rémi Dutil (2026) - updateRowsInPlace(): a card change repaints only its rows in a big flat list (the card database) instead of rebuilding it
  *     Rémi Dutil (2026) - holdsPhysicalCards(): isForThisStore() skips the scan of a list that cannot hold copies
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -626,7 +627,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	}
 
 	@Override
-	public synchronized IFilteredCardStore getFilteredStore() {
+	public synchronized IFilteredCardStore<?> getFilteredStore() {
 		if (fstore == null) {
 			fstore = doGetFilteredStore();
 			if (fstore != null) {
@@ -713,10 +714,10 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	}
 
 	public String getStatusMessage() {
-		IFilteredCardStore filteredStore = getFilteredStore();
+		IFilteredCardStore<?> filteredStore = getFilteredStore();
 		if (filteredStore == null)
 			return "";
-		ICardStore cardStore = filteredStore.getCardStore();
+		ICardStore<?> cardStore = filteredStore.getCardStore();
 		int shownSize = filteredStore.getFlatSize();
 		int storeSize = cardStore.size();
 		if (storeSize == 0)
@@ -756,7 +757,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	 * Returns -1 when the collection is not marked unsorted, the selection is not
 	 * a single card, or the card cannot be located.
 	 */
-	private int firstSelectedUnsortedPosition(IStructuredSelection sel, ICardStore cardStore) {
+	private int firstSelectedUnsortedPosition(IStructuredSelection sel, ICardStore<?> cardStore) {
 		if (cardStore == null || sel == null || sel.isEmpty())
 			return -1;
 		try {
@@ -1098,7 +1099,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 
 	private java.util.List<Object> flatElements(boolean includeGroups) {
 		java.util.List<Object> out = new ArrayList<>();
-		IFilteredCardStore store = getFilteredStore();
+		IFilteredCardStore<?> store = getFilteredStore();
 		if (store != null) {
 			ICardGroup root = store.getCardGroupRoot();
 			if (root != null)
@@ -1180,8 +1181,8 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 
 	private HashMap<String, String> storeToMap(IPreferenceStore store) {
 		HashMap<String, String> map = new HashMap<>();
-		Collection col = FilterField.getAllIds();
-		for (Iterator iterator = col.iterator(); iterator.hasNext();) {
+		Collection<?> col = FilterField.getAllIds();
+		for (Iterator<?> iterator = col.iterator(); iterator.hasNext();) {
 			String id = (String) iterator.next();
 			String value = store.getString(id);
 			if (value != null && value.length() > 0) {
@@ -1664,7 +1665,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	 * historical behaviour).
 	 */
 	private ICardGroup searchRootGroup() {
-		IFilteredCardStore fs = getFilteredStore();
+		IFilteredCardStore<?> fs = getFilteredStore();
 		ICardGroup storeRoot = fs == null ? null : fs.getCardGroupRoot();
 		if (!(viewer instanceof SplitViewer))
 			return storeRoot;
@@ -1914,9 +1915,9 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	}
 
 	protected int getFiltered() {
-		IFilteredCardStore filteredStore = getFilteredStore();
+		IFilteredCardStore<?> filteredStore = getFilteredStore();
 		if (filteredStore != null) {
-			ICardStore cardStore = filteredStore.getCardStore();
+			ICardStore<?> cardStore = filteredStore.getCardStore();
 			int shownSize = filteredStore.getFlatSize();
 			int storeSize = cardStore.size();
 			return storeSize - shownSize;
@@ -2007,7 +2008,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	 * Update view in UI thread after data load is finished.
 	 */
 	public void refreshViewer() {
-		IFilteredCardStore filteredStore = getFilteredStore();
+		IFilteredCardStore<?> filteredStore = getFilteredStore();
 		Location location = filteredStore.getLocation();
 		Object object = location == null ? getClass() : location;
 		final String key = "updateViewer " + object;
@@ -2347,7 +2348,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	private void persistLastSelection(ISelection sel) {
 		if (!RESTORE_SELECTION_AT_STARTUP)
 			return; // nothing reads it back - don't write (and flush) prefs on every close
-		IFilteredCardStore store = getFilteredStore();
+		IFilteredCardStore<?> store = getFilteredStore();
 		Location location = store == null ? null : store.getLocation();
 		if (location == null || location.getName() == null || location.getName().isEmpty()) {
 			traceLastSelection("persistLastSelection: no usable Location (store=" + store + " location=" + location
@@ -2800,7 +2801,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 		MagicCardTransfer mt = MagicCardTransfer.getInstance();
 		Object contents = mt.fromClipboard();
 		if (contents instanceof Collection) {
-			Collection resolved = DM.resolve((Collection) contents);
+			Collection<?> resolved = DM.resolve((Collection) contents);
 			ICardStore dest = getFilteredStore().getCardStore();
 			try {
 				if (OwnershipConfirmation.confirmCopy(getControl().getShell(), resolved, dest))
@@ -2834,7 +2835,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	private boolean updateRowsInPlace(java.util.List<Object> elems,
 			java.util.Set<? extends com.reflexit.magiccards.core.model.abs.ICardField> mask) {
 		try {
-			IFilteredCardStore fs = getFilteredStore();
+			IFilteredCardStore<?> fs = getFilteredStore();
 			if (viewer == null || fs == null || viewer.getControl() == null || viewer.getControl().isDisposed())
 				return false;
 			Object root = fs.getCardGroupRoot();
@@ -3010,7 +3011,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 			return true; // db card / list - be permissive
 		if (!holdsPhysicalCards())
 			return false; // no need to scan the whole list for a card it cannot contain
-		IFilteredCardStore fs = getFilteredStore();
+		IFilteredCardStore<?> fs = getFilteredStore();
 		if (fs == null)
 			return false;
 		Location dl = ((MagicCardPhysical) data).getLocation();
@@ -3035,7 +3036,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	 * instead of taking its cheaper "re-filter in place" path.
 	 */
 	private void forceStoreRegroup() {
-		IFilteredCardStore fs = getFilteredStore();
+		IFilteredCardStore<?> fs = getFilteredStore();
 		if (fs instanceof com.reflexit.magiccards.core.model.storage.AbstractFilteredCardStore)
 			((com.reflexit.magiccards.core.model.storage.AbstractFilteredCardStore<?>) fs).setRefreshRequired(true);
 	}
@@ -3048,7 +3049,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	 * reload).
 	 */
 	private boolean removeCardFromFilteredTree(Object card) {
-		IFilteredCardStore fs = getFilteredStore();
+		IFilteredCardStore<?> fs = getFilteredStore();
 		if (card == null || fs == null)
 			return false;
 		Object root = fs.getCardGroupRoot();
@@ -3112,7 +3113,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	 * sorted children are kept (re-sorting the 116k cards of the Collector took seconds on every count change).
 	 */
 	private void recacheGroupAggregates(java.util.Set<? extends com.reflexit.magiccards.core.model.abs.ICardField> mask) {
-		IFilteredCardStore fs = getFilteredStore();
+		IFilteredCardStore<?> fs = getFilteredStore();
 		if (fs == null)
 			return;
 		Object root = fs.getCardGroupRoot();
@@ -3392,13 +3393,13 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	}
 
 	private void waitForCardsResolved() {
-		IFilteredCardStore fs = getFilteredStore();
+		IFilteredCardStore<?> fs = getFilteredStore();
 		if (fs == null)
 			return;
 		MagicCardFilter f = fs.getFilter();
 		if (f == null || f.getGroupField() == null)
 			return; // ungrouped: grouping can't be wrong
-		ICardStore cs = fs.getCardStore();
+		ICardStore<?> cs = fs.getCardStore();
 		if (cs == null)
 			return;
 		int prevUnresolved = Integer.MAX_VALUE;

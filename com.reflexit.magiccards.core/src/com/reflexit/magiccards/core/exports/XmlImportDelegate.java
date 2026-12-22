@@ -8,6 +8,7 @@
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - marked @GeneratedDisabledFeature (disabled format, excluded from code coverage)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 package com.reflexit.magiccards.core.exports;
 
@@ -38,12 +39,12 @@ public class XmlImportDelegate extends AbstractImportDelegate {
 			tmp.deleteOnExit();
 			try {
 				FileUtils.saveStream(getStream(), tmp);
-				ICardStore store = DataManager.getInstance().getCardHandler()
+				ICardStore<?> store = DataManager.getCardHandler()
 						.loadFromXml(tmp.getAbsolutePath());
 				// IStorage<IMagicCard> storage = ((IStorageContainer<IMagicCard>)
 				// store).getStorage();
 				// Location location = storage.getLocation();
-				Iterator iterator = store.iterator();
+				Iterator<?> iterator = store.iterator();
 				while (iterator.hasNext()) {
 					lineNum++;
 					Object next = iterator.next();

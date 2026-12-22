@@ -10,6 +10,7 @@
  *                         list (its own store); columns stay shared
  *     Rémi Dutil (2026) - no Group By Location (groupsByLocation()): a deck or a collection is one list
  *     Rémi Dutil (2026) - isNewestFirstSupported(): Sort By offers Unsorted (oldest / newest first)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.ui.views.lib;
 
@@ -17,6 +18,7 @@ import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.eclipse.jface.preference.IPersistentPreferenceStore;
 import org.eclipse.ui.preferences.ScopedPreferenceStore;
 
+import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
 import com.reflexit.magiccards.ui.preferences.PreferenceConstants;
 import com.reflexit.magiccards.ui.preferences.PreferenceInitializer;
@@ -50,7 +52,7 @@ public class DeckListControl extends MyCardsListControl implements IDeckPage {
 	@Override
 	public IFilteredCardStore doGetFilteredStore() {
 		String secondaryId = getViewSite().getSecondaryId();
-		return DM.getCardHandler().getCardCollectionFilteredStore(secondaryId);
+		return DataManager.getCardHandler().getCardCollectionFilteredStore(secondaryId);
 	}
 
 	private IPersistentPreferenceStore listViewStore;

@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 
 /*******************************************************************************
@@ -32,7 +33,7 @@ public class TableSearch {
 
 	private static final boolean DEBUG = false;
 
-	public static void search(SearchContext context, IFilteredCardStore store) {
+	public static void search(SearchContext context, IFilteredCardStore<?> store) {
 		search(context, store, store == null ? null : store.getCardGroupRoot());
 	}
 
@@ -42,7 +43,7 @@ public class TableSearch {
 	 * right pane actually shows (not the whole collection). {@code store} is
 	 * still used for the flat fall-back when there is no group tree.
 	 */
-	public static void search(SearchContext context, IFilteredCardStore store, ICardGroup searchRoot) {
+	public static void search(SearchContext context, IFilteredCardStore<?> store, ICardGroup searchRoot) {
 
 		Object last;
 		String inputText;
@@ -456,7 +457,7 @@ public class TableSearch {
 		return result;
 	}
 
-	private static void searchFlat(SearchContext context, IFilteredCardStore store, Object last, boolean needWrap,
+	private static void searchFlat(SearchContext context, IFilteredCardStore<?> store, Object last, boolean needWrap,
 			Pattern pat) {
 		if (store == null)
 			return;

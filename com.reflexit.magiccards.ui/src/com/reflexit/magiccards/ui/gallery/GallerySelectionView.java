@@ -35,7 +35,7 @@ public class GallerySelectionView extends GalleryView {
 		return MagicUIActivator.helpId("viewselection");
 	}
 
-	public synchronized MemoryFilteredCardStore getGsstore() {
+	public synchronized MemoryFilteredCardStore<?> getGsstore() {
 		if (gsstore == null)
 			gsstore = new MemoryFilteredCardStore<>();
 		return gsstore;

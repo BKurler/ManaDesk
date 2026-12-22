@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - [perf] timing of the count change (see AbstractMagicCardsListControl.TRACE_PERF)
  *     Rémi Dutil (2026) - TRACE_ADD: trace of "Add to Active Collection"
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.ui.commands;
 
@@ -41,7 +42,7 @@ public class IncreaseCardCountHandler extends AbstractCardCommandHandler {
 		if (activeDeckHandler != null) {
 			ArrayList<IMagicCard> toAdd = new ArrayList<IMagicCard>();
 			// increase count for all magic card physical
-			for (Iterator iterator = iss.iterator(); iterator.hasNext();) {
+			for (Iterator<?> iterator = iss.iterator(); iterator.hasNext();) {
 				IMagicCard magicCard = (IMagicCard) iterator.next();
 				if (magicCard instanceof MagicCardPhysical) {
 					MagicCardPhysical mc = (MagicCardPhysical) magicCard;

@@ -5,6 +5,7 @@
  *     Rémi Dutil (2026) - Insert on an owned card (My Cards) adds one more copy, with the same finish,
  *                         condition, comment, special tags... (count 1), instead of trying to copy the
  *                         owned card (which the ownership rules refuse)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.ui.commands;
 
@@ -58,7 +59,7 @@ public class AddToLibraryHandler extends AbstractHandler {
 		if (!OwnershipConfirmation.confirmCopy(window.getShell(), iss.toList(), defaultLib.getStore()))
 			return null;
 		try {
-			dm.copyCards(cardsToAdd(dm.expandGroups(iss.toList())), defaultLib.getStore());
+			dm.copyCards(cardsToAdd(DataManager.expandGroups(iss.toList())), defaultLib.getStore());
 		} catch (MagicException e) {
 			MessageDialog.openError(window.getShell(), "Error", e.getMessage());
 		}

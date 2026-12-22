@@ -3,6 +3,7 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - renameLocation(): synchronized, and a no-op when the
  *                         store was removed meanwhile (rename then delete race)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 
 package com.reflexit.magiccards.core.model.storage;
@@ -75,8 +76,8 @@ public abstract class AbstractMultiStore<T extends ICard> extends AbstractCardSt
 		}
 	}
 
-	public AbstractCardStoreWithStorage getStorage(Location location) {
-		AbstractCardStoreWithStorage loc = map.get(location);
+	public AbstractCardStoreWithStorage<T> getStorage(Location location) {
+		AbstractCardStoreWithStorage<T> loc = map.get(location);
 		return loc;
 	}
 
@@ -86,9 +87,9 @@ public abstract class AbstractMultiStore<T extends ICard> extends AbstractCardSt
 
 	@Override
 	public synchronized void doInitialize() {
-		ArrayList<AbstractCardStoreWithStorage> all = new ArrayList<>();
+		ArrayList<AbstractCardStoreWithStorage<T>> all = new ArrayList<>();
 		all.addAll(this.map.values());
-		for (AbstractCardStoreWithStorage table : all) {
+		for (AbstractCardStoreWithStorage<T> table : all) {
 			Location oldLocation = table.getLocation();
 			removeLocation(oldLocation);
 			try {
@@ -169,7 +170,7 @@ public abstract class AbstractMultiStore<T extends ICard> extends AbstractCardSt
 	@Override
 	public synchronized boolean doRemoveCard(final T card) {
 		Location key = getLocation(card);
-		AbstractCardStoreWithStorage res = this.map.get(key);
+		AbstractCardStoreWithStorage<T> res = this.map.get(key);
 		if (res != null) {
 			return res.doRemoveCard(card);
 		}
@@ -190,12 +191,12 @@ public abstract class AbstractMultiStore<T extends ICard> extends AbstractCardSt
 	@Override
 	public void setMergeOnAdd(boolean v) {
 		super.setMergeOnAdd(v);
-		for (AbstractCardStoreWithStorage table : map.values()) {
+		for (AbstractCardStoreWithStorage<T> table : map.values()) {
 			table.setMergeOnAdd(v);
 		}
 	}
 
-	protected abstract AbstractCardStoreWithStorage newStorage(T card);
+	protected abstract AbstractCardStoreWithStorage<T> newStorage(T card);
 
 	protected abstract Location getLocation(final T card);
 
@@ -247,7 +248,7 @@ public abstract class AbstractMultiStore<T extends ICard> extends AbstractCardSt
 	}
 
 	public synchronized void renameLocation(Location oldLocation, Location newLocation) {
-		AbstractCardStoreWithStorage loaded = map.get(oldLocation);
+		AbstractCardStoreWithStorage<T> loaded = map.get(oldLocation);
 		if (loaded == null)
 			loaded = map.get(newLocation);
 		if (loaded == null)
@@ -260,7 +261,7 @@ public abstract class AbstractMultiStore<T extends ICard> extends AbstractCardSt
 	@Override
 	public boolean doRemoveAll() {
 		boolean modified = false;
-		for (AbstractCardStoreWithStorage table : map.values()) {
+		for (AbstractCardStoreWithStorage<T> table : map.values()) {
 			if (table.removeAll()) {
 				modified = true;
 			}
@@ -286,7 +287,7 @@ public abstract class AbstractMultiStore<T extends ICard> extends AbstractCardSt
 
 		@Override
 		public boolean isLoaded() {
-			for (AbstractCardStoreWithStorage table : map.values()) {
+			for (AbstractCardStoreWithStorage<T> table : map.values()) {
 				if (!table.getStorage().isLoaded())
 					return false;
 			}
@@ -295,7 +296,7 @@ public abstract class AbstractMultiStore<T extends ICard> extends AbstractCardSt
 
 		@Override
 		public boolean isNeedToBeSaved() {
-			for (AbstractCardStoreWithStorage table : map.values()) {
+			for (AbstractCardStoreWithStorage<T> table : map.values()) {
 				if (table.getStorage().isNeedToBeSaved())
 					return true;
 			}
@@ -309,14 +310,14 @@ public abstract class AbstractMultiStore<T extends ICard> extends AbstractCardSt
 
 		@Override
 		public void autoSave() {
-			for (AbstractCardStoreWithStorage table : map.values()) {
+			for (AbstractCardStoreWithStorage<T> table : map.values()) {
 				table.getStorage().autoSave();
 			}
 		}
 
 		@Override
 		public void save() {
-			for (AbstractCardStoreWithStorage table : map.values()) {
+			for (AbstractCardStoreWithStorage<T> table : map.values()) {
 				if (table.getStorage().isNeedToBeSaved())
 					table.getStorage().save();
 			}
@@ -325,7 +326,7 @@ public abstract class AbstractMultiStore<T extends ICard> extends AbstractCardSt
 		@Override
 		public void setAutoCommit(boolean value) {
 			commit = value;
-			for (AbstractCardStoreWithStorage table : map.values()) {
+			for (AbstractCardStoreWithStorage<T> table : map.values()) {
 				table.getStorage().setAutoCommit(value);
 			}
 		}

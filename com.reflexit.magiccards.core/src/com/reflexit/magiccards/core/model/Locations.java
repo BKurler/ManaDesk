@@ -31,9 +31,9 @@ public class Locations implements ISearchableProperty {
 	@Override
 	public Collection<String> getIds() {
 		ModelRoot modelRoot = DataManager.getInstance().getModelRoot();
-		Map map = modelRoot.getLocationsMap();
+		Map<?,?> map = modelRoot.getLocationsMap();
 		ArrayList<String> list = new ArrayList<String>();
-		for (Iterator iterator = map.keySet().iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = map.keySet().iterator(); iterator.hasNext();) {
 			Location loc = (Location) iterator.next();
 			String id = getPrefConstant(loc);
 			list.add(id);
@@ -63,8 +63,8 @@ public class Locations implements ISearchableProperty {
 
 	public Location findLocation(String locId) {
 		ModelRoot modelRoot = DataManager.getInstance().getModelRoot();
-		Map map = modelRoot.getLocationsMap();
-		for (Iterator iterator = map.keySet().iterator(); iterator.hasNext();) {
+		Map<?,?> map = modelRoot.getLocationsMap();
+		for (Iterator<?> iterator = map.keySet().iterator(); iterator.hasNext();) {
 			Location loc = (Location) iterator.next();
 			String id = getPrefConstant(loc);
 			if (locId.equals(id))

@@ -124,6 +124,7 @@
  *                         header for why).
  *     Rémi Dutil (2026) - Text suggestions: abilities and traits, offered only after a "[" (ContextAssist#addBracketAssist);
  *                         the Special field no longer suggests anything
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.ui.preferences.feditors;
 
@@ -288,7 +289,7 @@ public class TextSearchPreferenceGroup extends MFieldEditorPreferencePage {
 		String langId = FilterField.LANG.getPrefConstant();
 		getPreferenceStore().setDefault(langId, "");
 		String[][] langs;
-		String[] langValues = Languages.getInstance().getLangValues();
+		String[] langValues = Languages.getLangValues();
 		langs = new String[langValues.length + 1][2];
 		langs[0][0] = langs[0][1] = "";
 		for (int i = 0; i < langs.length - 1; i++) {

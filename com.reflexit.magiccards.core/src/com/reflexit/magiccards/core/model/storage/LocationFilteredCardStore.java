@@ -31,7 +31,7 @@ public class LocationFilteredCardStore extends AbstractFilteredCardStore<IMagicC
 
 	@Override
 	public void setLocation(Location location) {
-		IFilteredCardStore lib = DataManager.getCardHandler().getLibraryFilteredStore();
+		IFilteredCardStore<?> lib = DataManager.getCardHandler().getLibraryFilteredStore();
 		if (lib.getCardStore() instanceof AbstractMultiStore) {
 			this.store = ((AbstractMultiStore) lib.getCardStore()).getStore(location);
 		}

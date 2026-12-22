@@ -43,7 +43,7 @@ public abstract class AbstractDeckListPage extends AbstractMagicCardsListControl
 	}
 
 	protected IStorageInfo getStorageInfo() {
-		IStorage storage = getCardStore().getStorage();
+		IStorage<?> storage = getCardStore().getStorage();
 		if (storage instanceof IStorageInfo) {
 			IStorageInfo si = ((IStorageInfo) storage);
 			return si;

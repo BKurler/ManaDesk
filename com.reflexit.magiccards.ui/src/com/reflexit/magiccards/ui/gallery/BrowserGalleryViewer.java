@@ -9,6 +9,7 @@
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - proxy flag in the gallery card JSON
  *     Rémi Dutil (2026) - TRACE_PERF traces (flatten, render, pages loaded)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 package com.reflexit.magiccards.ui.gallery;
 
@@ -209,7 +210,7 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 
 		// Case 1 — Store root
 		if (input instanceof IFilteredCardStore) {
-			IFilteredCardStore store = (IFilteredCardStore) input;
+			IFilteredCardStore<?> store = (IFilteredCardStore) input;
 			return flatten(store.getCardGroupRoot());
 		}
 

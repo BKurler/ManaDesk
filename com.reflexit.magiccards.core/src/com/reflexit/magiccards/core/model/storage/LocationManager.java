@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.storage;
 
@@ -19,11 +20,11 @@ import com.reflexit.magiccards.core.model.Location;
  */
 public class LocationManager<T> {
 	private HashMap<Location, ICardStore<T>> map = new HashMap<Location, ICardStore<T>>();
-	private static LocationManager instance;
+	private static LocationManager<?> instance;
 
-	public static LocationManager getInstance() {
+	public static LocationManager<?> getInstance() {
 		if (instance == null)
-			instance = new LocationManager();
+			instance = new LocationManager<>();
 		return instance;
 	}
 

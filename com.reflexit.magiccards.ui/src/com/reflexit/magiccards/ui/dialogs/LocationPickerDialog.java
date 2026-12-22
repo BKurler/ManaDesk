@@ -6,6 +6,7 @@
  *                         when this picker is itself launched from inside a
  *                         New Deck/Collection wizard to choose a destination
  *                         folder
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 
 package com.reflexit.magiccards.ui.dialogs;
@@ -230,7 +231,7 @@ public class LocationPickerDialog extends TitleAreaDialog {
 		String res = "";
 		if (selection == null)
 			return "";
-		for (Iterator iterator = selection.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = selection.iterator(); iterator.hasNext();) {
 			CardElement deck = (CardElement) iterator.next();
 			res += deck.getLocation().getPath();
 			if (iterator.hasNext())

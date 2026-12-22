@@ -6,6 +6,7 @@
  *     Rémi Dutil (2026) - no Group By Condition / Proxy / Ownership for printings (showsCopies())
  *     Rémi Dutil (2026) - isDefaultOrderLabelled(): Unsort is called "Default order"
  *     Rémi Dutil (2026) - oldest print first, then set name, then collector number (was number before set)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.ui.views.printings;
 
@@ -170,10 +171,10 @@ public class PrintingListControl extends AbstractMagicCardsListControl {
 	}
 
 	public String getStatusMessage1() {
-		IFilteredCardStore filteredStore = getFilteredStore();
+		IFilteredCardStore<?> filteredStore = getFilteredStore();
 		if (filteredStore == null)
 			return "";
-		ICardStore cardStore = filteredStore.getCardStore();
+		ICardStore<?> cardStore = filteredStore.getCardStore();
 		int totalSize = cardStore.size();
 		if (totalSize == 1)
 			return "Only one version found";
@@ -249,7 +250,7 @@ public class PrintingListControl extends AbstractMagicCardsListControl {
 
 	@Override
 	public IFilteredCardStore doGetFilteredStore() {
-		return new MemoryFilteredCardStore();
+		return new MemoryFilteredCardStore<>();
 	}
 
 }

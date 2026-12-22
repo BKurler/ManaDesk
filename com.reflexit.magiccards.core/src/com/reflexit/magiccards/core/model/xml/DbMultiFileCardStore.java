@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 
 /*
@@ -282,7 +283,7 @@ public class DbMultiFileCardStore extends AbstractMultiStore<IMagicCard> impleme
 			}
 		}
 		if (card.getSet() != null) {
-			AbstractCardStoreWithStorage storage = getStorage(getLocation(card));
+			AbstractCardStoreWithStorage<IMagicCard> storage = getStorage(getLocation(card));
 			if (storage == null) {
 				storage = newStorage(card);
 				addCardStore(storage);

@@ -12,6 +12,7 @@
  *                         button through CardFilterDialog#performApply()
  *                         instead of the inherited per-page-only default -
  *                         see that method's own comment
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 package com.reflexit.magiccards.ui.preferences;
 
@@ -42,7 +43,7 @@ import com.reflexit.magiccards.ui.preferences.feditors.MFieldEditorPreferencePag
  * Generic filter preference page
  */
 public abstract class AbstractFilterPreferencePage extends PreferencePage implements IWorkbenchPreferencePage {
-	protected Collection<MFieldEditorPreferencePage> subPages = new ArrayList();
+	protected Collection<MFieldEditorPreferencePage> subPages = new ArrayList<>();
 	protected CardFilterDialog dialog;
 
 	public AbstractFilterPreferencePage(CardFilterDialog dialog) {

@@ -14,7 +14,7 @@ import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
 public class LazyTreeViewContentProvider implements // IStructuredContentProvider,
 		ILazyTreeContentProvider {
 	private TreeViewer treeViewer;
-	private IFilteredCardStore root;
+	private IFilteredCardStore<?> root;
 	private boolean showRoot = true;
 	private int maxCount = 1000;
 

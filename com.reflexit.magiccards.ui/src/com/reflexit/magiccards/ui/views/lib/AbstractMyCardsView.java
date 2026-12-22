@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - Shift+Delete is its own command (deleteNoConfirm, "Delete Without Confirmation")
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 
 /*
@@ -86,9 +87,6 @@ import com.reflexit.magiccards.core.model.events.ICardEventListener;
 import com.reflexit.magiccards.core.model.nav.CardCollection;
 import com.reflexit.magiccards.core.model.storage.ICardStore;
 import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
-import com.reflexit.magiccards.core.model.xml.XmlCardHolder;
-import com.reflexit.magiccards.core.monitor.ICoreProgressMonitor;
-import com.reflexit.magiccards.core.monitor.SubCoreProgressMonitor;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.actions.DeleteCardAction;
 import com.reflexit.magiccards.ui.dialogs.CardFilterDialog;
@@ -217,14 +215,14 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 		copyToDeck = new IDeckAction() {
 			@Override
 			public void run(String id) {
-				IFilteredCardStore fstore = DM.getCardHandler().getCardCollectionFilteredStore(id);
+				IFilteredCardStore fstore = DataManager.getCardHandler().getCardCollectionFilteredStore(id);
 				ISelection selection = getSelectionProvider().getSelection();
 				if (selection instanceof IStructuredSelection) {
 					IStructuredSelection sel = (IStructuredSelection) selection;
 					if (!sel.isEmpty()
 							&& OwnershipConfirmation.confirmCopy(getShell(), sel.toList(), fstore.getCardStore())) {
 						try {
-							DM.copyCards(DM.expandGroups(sel.toList()), fstore.getCardStore());
+							DM.copyCards(DataManager.expandGroups(sel.toList()), fstore.getCardStore());
 						} catch (MagicException e) {
 							MessageDialog.openError(getShell(), "Error", e.getMessage());
 						}
@@ -270,7 +268,7 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 						+ " srcStore=" + System.identityHashCode(srcStore) + " size=" + srcStore.size()
 						+ " containsSelected=" + srcStore.contains((com.reflexit.magiccards.core.model.IMagicCard) first));
 
-				ICardStore destStore = DM.getCardHandler().getCardCollectionFilteredStore(id).getCardStore();
+				ICardStore<?> destStore = DataManager.getCardHandler().getCardCollectionFilteredStore(id).getCardStore();
 				if (!OwnershipConfirmation.confirmMove(getShell(), sel.toList(), destStore))
 					return;
 
@@ -281,8 +279,8 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 					((AbstractMagicCardsListControl) page).selectNeighbourAfterRemoval(sel.toList());
 
 				// Everything below is exactly as before the "select next" feature.
-				ICardStore cardStore = DM.getCardHandler().getCardCollectionFilteredStore(id).getCardStore();
-				boolean res = DM.moveCards(DM.expandGroups(sel.toList()), cardStore);
+				ICardStore cardStore = DataManager.getCardHandler().getCardCollectionFilteredStore(id).getCardStore();
+				boolean res = DM.moveCards(DataManager.expandGroups(sel.toList()), cardStore);
 				trace("moveToDeck DM.moveCards -> " + res + " ; srcStore size=" + srcStore.size()
 						+ " stillContainsSelected=" + srcStore.contains((com.reflexit.magiccards.core.model.IMagicCard) first));
 			} catch (MagicException e) {
@@ -317,13 +315,13 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 				if (move <= 0 || move >= count)
 					return;
 				// split follows the move rule - confirm before splitting
-				ICardStore destStore = DM.getCardHandler().getCardCollectionFilteredStore(id).getCardStore();
+				ICardStore<?> destStore = DataManager.getCardHandler().getCardCollectionFilteredStore(id).getCardStore();
 				if (!OwnershipConfirmation.confirmMove(getShell(), Collections.singletonList(pile), destStore))
 					return;
 				List<IMagicCard> toMove = DM.splitCards(Collections.singletonList((IMagicCard) pile), move);
 				if (toMove.isEmpty())
 					return;
-				ICardStore cardStore = DM.getCardHandler().getCardCollectionFilteredStore(id).getCardStore();
+				ICardStore cardStore = DataManager.getCardHandler().getCardCollectionFilteredStore(id).getCardStore();
 				DM.moveCards(toMove, cardStore);
 			} catch (MagicException e) {
 				MessageDialog.openError(getShell(), "Error", e.getMessage());
@@ -447,7 +445,7 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 		ISelection selection = getSelectionProvider().getSelection();
 		if (!(selection instanceof IStructuredSelection))
 			return false;
-		for (Object o : DM.expandGroups(((IStructuredSelection) selection).toList())) {
+		for (Object o : DataManager.expandGroups(((IStructuredSelection) selection).toList())) {
 			if (o instanceof MagicCardPhysical && ((MagicCardPhysical) o).isOwn() == owned)
 				return true;
 		}
@@ -497,7 +495,7 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 			IStructuredSelection sel = (IStructuredSelection) selection;
 			if (!sel.isEmpty()) {
 				Set<MagicCardField> of = Collections.singleton(MagicCardField.OWNERSHIP);
-				for (Iterator iterator = sel.iterator(); iterator.hasNext();) {
+				for (Iterator<?> iterator = sel.iterator(); iterator.hasNext();) {
 					Object o = iterator.next();
 					if (o instanceof MagicCardPhysical && OwnershipRules.canSetOwn((MagicCardPhysical) o, b)) {
 						((MagicCardPhysical) o).setOwn(b);
@@ -511,7 +509,7 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 	protected void removeSelected() {
 		if (warnIfSourceReadOnly())
 			return;
-		ICardStore cardStore = getFilteredStore().getCardStore();
+		ICardStore<?> cardStore = getFilteredStore().getCardStore();
 		ISelection selection = getSelectionProvider().getSelection();
 		if (!(selection instanceof IStructuredSelection))
 			return;
@@ -536,7 +534,7 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 		if (page instanceof AbstractMagicCardsListControl)
 			((AbstractMagicCardsListControl) page).selectNeighbourAfterRemoval(sel.toList());
 
-		DM.remove(DM.expandGroups(sel.toList()), cardStore);
+		DM.remove(DataManager.expandGroups(sel.toList()), cardStore);
 	}
 
 	/**
@@ -553,7 +551,7 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 			IStructuredSelection sel = (IStructuredSelection) selection;
 			if (!sel.isEmpty()) {
 				int max = 0;
-				for (Iterator iterator = sel.iterator(); iterator.hasNext();) {
+				for (Iterator<?> iterator = sel.iterator(); iterator.hasNext();) {
 					Object o = iterator.next();
 					if (o instanceof MagicCardPhysical) {
 						MagicCardPhysical card = (MagicCardPhysical) o;
@@ -577,7 +575,7 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 				}
 				if (type == 0)
 					return;
-				for (Iterator iterator = sel.iterator(); iterator.hasNext();) {
+				for (Iterator<?> iterator = sel.iterator(); iterator.hasNext();) {
 					Object o = iterator.next();
 					if (o instanceof MagicCardPhysical) {
 						MagicCardPhysical card = (MagicCardPhysical) o;

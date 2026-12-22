@@ -7,6 +7,7 @@
  *                         exception escape - logged, or traced for a deleted list
  *     Rémi Dutil (2026) - doInitialize() repairs the main collection: always a
  *                         sorted, writable Standard collection
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.core.model.xml;
 
@@ -57,7 +58,7 @@ public class LibraryCardStore extends CollectionMultiFileCardStore {
 		table.setLocation(def.getLocation());
 		super.doInitialize();
 		// the main collection is always a sorted, writable Standard collection
-		AbstractCardStoreWithStorage main = getMultiStore().getStorage(def.getLocation());
+		AbstractCardStoreWithStorage<IMagicCard> main = getMultiStore().getStorage(def.getLocation());
 		if (main != null && main.getStorage() instanceof IStorageInfo) {
 			try {
 				OwnershipRules.enforceMainCollection((IStorageInfo) main.getStorage());
@@ -80,7 +81,7 @@ public class LibraryCardStore extends CollectionMultiFileCardStore {
 			CardList<? extends ICard> cardList = evupdate.getCardList();
 			Set<Location> locations = cardList.getUnique(MagicCardField.LOCATION);
 			for (Location location : locations) {
-				AbstractCardStoreWithStorage storage = getMultiStore().getStorage(location);
+				AbstractCardStoreWithStorage<IMagicCard> storage = getMultiStore().getStorage(location);
 				if (storage != null) {
 					storage.getStorage().autoSave();
 				}

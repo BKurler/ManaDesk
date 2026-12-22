@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 
 /*
@@ -329,7 +330,7 @@ public class DataManager {
 		return resolve(input, new ArrayList<>(), getMagicDBStore());
 	}
 
-	private Collection<IMagicCard> resolve(Collection<IMagicCard> input, Collection<IMagicCard> output, ICardStore db) {
+	private Collection<IMagicCard> resolve(Collection<IMagicCard> input, Collection<IMagicCard> output, ICardStore<?> db) {
 		for (Object element : input) {
 			IMagicCard card = (IMagicCard) element;
 			if (card instanceof CardGroup) {
@@ -344,7 +345,7 @@ public class DataManager {
 		return output;
 	}
 
-	private Collection<IMagicCard> resolve(ICard[] input, Collection<IMagicCard> output, ICardStore db) {
+	private Collection<IMagicCard> resolve(ICard[] input, Collection<IMagicCard> output, ICardStore<?> db) {
 		for (ICard card : input) {
 			if (card instanceof CardGroup) {
 				resolve(((CardGroup) card).getChildren(), output, db);
@@ -358,7 +359,7 @@ public class DataManager {
 		return output;
 	}
 
-	public IMagicCard resolve(IMagicCard card, ICardStore db) {
+	public IMagicCard resolve(IMagicCard card, ICardStore<?> db) {
 		if (card instanceof MagicCard) {
 			card = (IMagicCard) db.getCard(card.getCardId());
 			return card;
@@ -743,8 +744,8 @@ public class DataManager {
 	public void reconcile() {
 		links.clear();
 		kindLinks.clear();
-		ICardStore lib = getLibraryCardStore();
-		ICardStore db = getMagicDBStore();
+		ICardStore<?> lib = getLibraryCardStore();
+		ICardStore<?> db = getMagicDBStore();
 		db.initialize();
 		reconcile(lib);
 	}
@@ -752,8 +753,8 @@ public class DataManager {
 	public void reconcile(Iterable cards) {
 		if (cards == null)
 			return;
-		ICardStore db = getMagicDBStore();
-		ICardStore library = getLibraryCardStore();
+		ICardStore<?> db = getMagicDBStore();
+		ICardStore<?> library = getLibraryCardStore();
 		List<IMagicCard> list = new MagicCardList(cards).getList();
 		int total = list.size();
 		int done = 0;
@@ -776,7 +777,7 @@ public class DataManager {
 		reconcile(mcp, getMagicDBStore(), getLibraryCardStore(), true);
 	}
 
-	private void reconcile(MagicCardPhysical mcp, ICardStore db, ICardStore library, boolean update) {
+	private void reconcile(MagicCardPhysical mcp, ICardStore<?> db, ICardStore<?> library, boolean update) {
 		// System.err.println("reconcile " + mcp + " " +
 		// System.identityHashCode(mcp));
 		String id = mcp.getCardId();
@@ -796,7 +797,7 @@ public class DataManager {
 			} else {
 				// RD To allow automatic "link" for collections and decks using different ids
 				// This is not "updating" the source file, just linking them
-				ImportUtils.updateCardReference((MagicCardPhysical) mcp);
+				ImportUtils.updateCardReference(mcp);
 			}
 
 			id = mcp.getCardId();
@@ -927,10 +928,10 @@ public class DataManager {
 	}
 
 	public static Collection expandGroups(Collection cards) {
-		return expandGroups(new ArrayList(cards.size()), cards, new CardGroup.NonGroupPredicate());
+		return expandGroups(new ArrayList<>(cards.size()), cards, new CardGroup.NonGroupPredicate());
 	}
 
-	public static Collection expandGroups(Collection result, Collection cards) {
+	public static Collection<?> expandGroups(Collection<?> result, Collection<?> cards) {
 		return expandGroups(result, cards, new CardGroup.NonGroupPredicate());
 	}
 

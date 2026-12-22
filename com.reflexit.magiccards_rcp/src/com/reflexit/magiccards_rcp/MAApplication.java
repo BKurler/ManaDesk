@@ -21,6 +21,7 @@
  *                         rather than starting cold every run
  *     Rémi Dutil (2026) - resetFiltersAndSorting() leaves the decks' and
  *                         collections' own settings alone: they are restored
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 
 /*******************************************************************************
@@ -315,7 +316,7 @@ public class MAApplication implements IApplication, IExecutableExtension {
 	 *            the command line arguments
 	 * @return <code>null</code> if a valid instance location has been set and an exit code otherwise
 	 */
-	private Object checkInstanceLocation(Shell shell, Map applicationArguments) {
+	private Object checkInstanceLocation(Shell shell, Map<?,?> applicationArguments) {
 		// -data @none was specified but an ide requires workspace
 		Location instanceLoc = Platform.getInstanceLocation();
 		if (instanceLoc == null) {
@@ -402,7 +403,7 @@ public class MAApplication implements IApplication, IExecutableExtension {
 		}
 	}
 
-	private static boolean isDevLaunchMode(Map args) {
+	private static boolean isDevLaunchMode(Map<?,?> args) {
 		// see org.eclipse.pde.internal.core.PluginPathFinder.isDevLaunchMode()
 		if (Boolean.getBoolean("eclipse.pde.launch")) //$NON-NLS-1$
 			return true;

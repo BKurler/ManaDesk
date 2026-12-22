@@ -40,11 +40,11 @@ public class TreeViewerContentProvider implements ITreeContentProvider, ISelecti
 	protected int getChildCount(Object element) {
 		int count = 0;
 		if (element instanceof IFilteredCardStore) {
-			IFilteredCardStore fstore = (IFilteredCardStore) element;
+			IFilteredCardStore<?> fstore = (IFilteredCardStore) element;
 			ICardGroup root = fstore.getCardGroupRoot();
 			count = getChildCount(root);
 		} else if (element instanceof Collection) {
-			Collection children = (Collection) element;
+			Collection<?> children = (Collection) element;
 			count = ((Collection) element).size();
 		} else if (element instanceof ICardGroup) {
 			count = ((ICardGroup) element).size();
@@ -77,11 +77,11 @@ public class TreeViewerContentProvider implements ITreeContentProvider, ISelecti
 		if (element instanceof ICardGroup) {
 			res = ((ICardGroup) element).getChildren();
 		} else if (element instanceof IFilteredCardStore) {
-			IFilteredCardStore fstore = (IFilteredCardStore) element;
+			IFilteredCardStore<?> fstore = (IFilteredCardStore) element;
 			ICardGroup root = fstore.getCardGroupRoot();
 			res = root.getChildren();
 		} else if (element instanceof Collection) {
-			Collection children = (Collection) element;
+			Collection<?> children = (Collection) element;
 			res = children.toArray();
 		} else {
 			return EMPTY_CHILDREN;

@@ -45,7 +45,7 @@ public class MagicNavDragListener implements DragSourceListener {
 		if (sel.isEmpty())
 			return false;
 		ModelRoot root = DataManager.getInstance().getModelRoot();
-		for (Iterator iterator = sel.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = sel.iterator(); iterator.hasNext();) {
 			CardElement el = (CardElement) iterator.next();
 			if (el.getParent() == root)
 				return false;

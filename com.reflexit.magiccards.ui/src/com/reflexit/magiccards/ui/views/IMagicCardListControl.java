@@ -9,7 +9,7 @@ import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
 public interface IMagicCardListControl extends IViewPage {
 	public abstract MagicCardFilter getFilter();
 
-	public abstract IFilteredCardStore getFilteredStore();
+	public abstract IFilteredCardStore<?> getFilteredStore();
 
 	public abstract ISelection getSelection();
 

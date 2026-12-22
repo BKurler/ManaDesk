@@ -37,7 +37,7 @@ public class GroupExpandContentProvider2 implements ITreeContentProvider {
 		// viewer.refresh();
 	}
 
-	public Collection getTopLevel(Object element) {
+	public Collection<?> getTopLevel(Object element) {
 		if (element instanceof CardGroup) {
 			CardGroup group = (CardGroup) element;
 			Collection<CardGroup> subGroups = group.getSubGroups();
@@ -54,7 +54,7 @@ public class GroupExpandContentProvider2 implements ITreeContentProvider {
 			ICardGroup root = ((IFilteredCardStore<?>) element).getCardGroupRoot();
 			return root.getChildrenList();
 		} else if (element instanceof Collection) {
-			Collection list = (Collection) element;
+			Collection<?> list = (Collection) element;
 			if (list.size() == 1) {
 				Object first = list.iterator().next();
 				if (first instanceof CardGroup) {
@@ -135,7 +135,7 @@ public class GroupExpandContentProvider2 implements ITreeContentProvider {
 		if (element instanceof ICardGroup) {
 			return ((ICardGroup) element).size() > 0;
 		} else if (element instanceof IFilteredCardStore) {
-			IFilteredCardStore fstore = (IFilteredCardStore) element;
+			IFilteredCardStore<?> fstore = (IFilteredCardStore) element;
 			return fstore.getCardGroupRoot().size() > 0;
 		} else if (element instanceof Collection) {
 			return ((Collection) element).size() > 0;

@@ -9,7 +9,7 @@ public class MagicDBFilteredCardFileStore extends BasicMagicDBFilteredCardFileSt
 		super(DbMultiFileCardStore.getInstance());
 	}
 
-	public static synchronized IFilteredCardStore getInstance() {
+	public static synchronized IFilteredCardStore<?> getInstance() {
 		if (instance == null)
 			instance = new MagicDBFilteredCardFileStore();
 		return instance;

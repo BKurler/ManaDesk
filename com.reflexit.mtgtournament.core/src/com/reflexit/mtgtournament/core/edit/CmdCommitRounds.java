@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 package com.reflexit.mtgtournament.core.edit;
 
@@ -76,7 +77,7 @@ public class CmdCommitRounds implements ITCommand {
 
 	public PlayerTourInfo[] updatePlace() {
 		List<PlayerTourInfo> players = t.getPlayersInfo();
-		for (Iterator iterator = players.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = players.iterator(); iterator.hasNext();) {
 			PlayerTourInfo pti = (PlayerTourInfo) iterator.next();
 			pti.calclulateOMW(n);
 		}

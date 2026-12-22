@@ -32,6 +32,7 @@
  *                         sense in a view spanning every deck/collection at
  *                         once (My Cards) - everywhere else every row already
  *                         has one fixed answer to both, so they're skipped
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.ui.widgets;
 
@@ -495,7 +496,7 @@ public class QuickFilterControl extends Composite {
 	 *  advanced Locations filter. */
 	private void createKindButtons(ToolBar toolbar) {
 		collectionButton = new ToolItem(toolbar, SWT.CHECK);
-		collectionButton.setImage(MagicUIActivator.getDefault().getImage("icons/obj16/lib16.png"));
+		collectionButton.setImage(MagicUIActivator.getImage("icons/obj16/lib16.png"));
 		collectionButton.setToolTipText("Collections");
 		collectionButton.setSelection(false);
 		collectionButton.addSelectionListener(new SelectionAdapter() {
@@ -506,7 +507,7 @@ public class QuickFilterControl extends Composite {
 			}
 		});
 		deckButton = new ToolItem(toolbar, SWT.CHECK);
-		deckButton.setImage(MagicUIActivator.getDefault().getImage("icons/obj16/ideck16.png"));
+		deckButton.setImage(MagicUIActivator.getImage("icons/obj16/ideck16.png"));
 		deckButton.setToolTipText("Decks");
 		deckButton.setSelection(false);
 		deckButton.addSelectionListener(new SelectionAdapter() {
@@ -575,7 +576,7 @@ public class QuickFilterControl extends Composite {
 	// gd.horizontalAlignment = GridData.END;
 	// //
 	// ToolItem hideButton = new ToolItem(toolbar, SWT.PUSH);
-	// hideButton.setImage(MagicUIActivator.getDefault().getImage("icons/clcl16/delete_obj.gif"));
+	// hideButton.setImage(MagicUIActivator.getImage("icons/clcl16/delete_obj.gif"));
 	// hideButton.addSelectionListener(new SelectionAdapter() {
 	// @Override
 	// public void widgetSelected(SelectionEvent e) {

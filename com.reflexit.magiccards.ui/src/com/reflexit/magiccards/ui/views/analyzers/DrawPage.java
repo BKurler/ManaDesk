@@ -13,7 +13,6 @@ import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.dialogs.IInputValidator;
 import org.eclipse.jface.dialogs.InputDialog;
 import org.eclipse.jface.dialogs.MessageDialog;
-import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.IToolBarManager;
 import org.eclipse.jface.action.MenuManager;
@@ -67,7 +66,7 @@ import com.reflexit.magiccards.ui.views.tabletop.TableTopLayout;
 import com.reflexit.magiccards.ui.views.tabletop.TableTopViewer;
 
 public class DrawPage extends AbstractDeckListPage {
-	private PlayingDeck playdeck = new PlayingDeck(new MemoryCardStore());
+	private PlayingDeck playdeck = new PlayingDeck(new MemoryCardStore<>());
 	private Action shuffle;
 	private Action reset;
 	private Action mulligan;

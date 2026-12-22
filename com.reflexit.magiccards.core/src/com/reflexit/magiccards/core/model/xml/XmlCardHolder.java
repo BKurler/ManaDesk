@@ -7,6 +7,7 @@
  *     Rémi Dutil (2026) - dropped the bundled flat-file seed (loadFromFlat*)
  *     Rémi Dutil (2026) - downloadUpdates(): set-list refresh failing for lack
  *                         of web is not logged as an error any more.
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 
 package com.reflexit.magiccards.core.model.xml;
@@ -39,47 +40,47 @@ public class XmlCardHolder implements ICardHandler {
 	private String activeDeck;
 
 	@Override
-	public IFilteredCardStore getMagicDBFilteredStore() {
+	public IFilteredCardStore<?> getMagicDBFilteredStore() {
 		return MagicDBFilteredCardFileStore.getInstance();
 	}
 
 	@Override
-	public IDbCardStore getMagicDBStore() {
+	public IDbCardStore<?> getMagicDBStore() {
 		return DbMultiFileCardStore.getInstance();
 	}
 
 	@Override
-	public IFilteredCardStore getMagicDBFilteredStoreWorkingCopy() {
+	public IFilteredCardStore<?> getMagicDBFilteredStoreWorkingCopy() {
 		return new BasicMagicDBFilteredCardFileStore((DbMultiFileCardStore) getMagicDBStore());
 	}
 
 	@Override
-	public IFilteredCardStore getLibraryFilteredStore() {
+	public IFilteredCardStore<?> getLibraryFilteredStore() {
 		return LibraryFilteredCardFileStore.getInstance();
 	}
 
 	@Override
-	public ICardStore getCardStore(Location to) {
+	public ICardStore<?> getCardStore(Location to) {
 		return LibraryFilteredCardFileStore.getInstance().getStore(to);
 	}
 
 	@Override
-	public IFilteredCardStore getLibraryFilteredStoreWorkingCopy() {
+	public IFilteredCardStore<?> getLibraryFilteredStoreWorkingCopy() {
 		return new BasicLibraryFilteredCardFileStore((CollectionMultiFileCardStore) getLibraryCardStore());
 	}
 
 	@Override
-	public ICardStore getLibraryCardStore() {
+	public ICardStore<?> getLibraryCardStore() {
 		return LibraryCardStore.getInstance();
 	}
 
 	@Override
-	public IFilteredCardStore getCardCollectionFilteredStore(String filename) {
+	public IFilteredCardStore<?> getCardCollectionFilteredStore(String filename) {
 		return new DeckFilteredCardFileStore(filename);
 	}
 
 	@Override
-	public ICardStore loadFromXml(String filename) {
+	public ICardStore<?> loadFromXml(String filename) {
 		File file = new File(filename);
 		CollectionSingleFileCardStore store = new CollectionSingleFileCardStore(file, Location.createLocation(file),
 				true);
@@ -162,7 +163,7 @@ public class XmlCardHolder implements ICardHandler {
 	}
 
 	@Override
-	public ICardStore getActiveStore() {
+	public ICardStore<?> getActiveStore() {
 		LibraryFilteredCardFileStore lib = (LibraryFilteredCardFileStore) DataManager.getCardHandler()
 				.getLibraryFilteredStore();
 		Location location = Location.createLocation(activeDeck);

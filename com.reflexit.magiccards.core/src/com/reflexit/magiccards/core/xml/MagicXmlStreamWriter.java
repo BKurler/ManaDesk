@@ -41,7 +41,7 @@ public class MagicXmlStreamWriter {
 				// list
 				if (object.list != null) {
 					writer.startEl("list");
-					for (Iterator iterator = object.list.iterator(); iterator.hasNext();) {
+					for (Iterator<?> iterator = object.list.iterator(); iterator.hasNext();) {
 						Object o = iterator.next();
 						if (o instanceof MagicCardPhysical) {
 							writer.startEl("mcp");
@@ -70,7 +70,7 @@ public class MagicXmlStreamWriter {
 	public void marshal(Properties properties) throws XMLStreamException {
 		if (properties != null && properties.size() > 0) {
 			writer.startEl("properties");
-			for (Iterator iterator = properties.keySet().iterator(); iterator.hasNext();) {
+			for (Iterator<?> iterator = properties.keySet().iterator(); iterator.hasNext();) {
 				String key = (String) iterator.next();
 				writer.lineEl("property", "name", key, "value", properties.getProperty(key));
 				// writer.writeDirect("<property name=\"" + key + "\" value=\"" +
@@ -149,7 +149,7 @@ public class MagicXmlStreamWriter {
 	}
 
 	private void marshalMap(Map<String, Object> properties) throws XMLStreamException {
-		for (Iterator iterator = properties.keySet().iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = properties.keySet().iterator(); iterator.hasNext();) {
 			Object key = iterator.next();
 			writer.startEl("entry");
 			writer.el("string", key.toString());

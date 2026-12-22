@@ -43,6 +43,7 @@
  *                         [watermark: x]... any label of the Traits list (CardTraits)
  *     Rémi Dutil (2026) - createColorGroup(): new "Produced" checkbox (ColorTypes.PRODUCED_ID)
  *                         searches the mana a card can produce instead of its identity
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 
 package com.reflexit.magiccards.core.model;
@@ -52,7 +53,6 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
-import java.util.regex.Pattern;
 
 import com.reflexit.magiccards.core.model.abs.ICard;
 import com.reflexit.magiccards.core.model.abs.ICardField;

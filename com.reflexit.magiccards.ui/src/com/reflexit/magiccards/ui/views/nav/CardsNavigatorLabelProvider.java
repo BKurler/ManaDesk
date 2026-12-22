@@ -3,6 +3,7 @@
  *     Rémi Dutil (2026) - status dots on the deck / collection tree icons
  *     Rémi Dutil (2026) - boxed indicator (top-left corner)
  *     Rémi Dutil (2026) - a sideboard / extra list starts with # / ~ like its tab; digital indicator
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.ui.views.nav;
 
@@ -60,13 +61,13 @@ public class CardsNavigatorLabelProvider extends LabelProvider implements IColor
 					cc.isDigital());
 		}
 		if (element instanceof CollectionsContainer) {
-			return MagicUIActivator.getDefault().getImage("icons/obj16/folder-lib.png");
+			return MagicUIActivator.getImage("icons/obj16/folder-lib.png");
 		}
 		if (element instanceof MagicDbContainter) {
-			return MagicUIActivator.getDefault().getImage("icons/obj16/m16.png");
+			return MagicUIActivator.getImage("icons/obj16/m16.png");
 		}
 		if (element instanceof CardOrganizer) {
-			return MagicUIActivator.getDefault().getImage("icons/obj16/folder-lib.png");
+			return MagicUIActivator.getImage("icons/obj16/folder-lib.png");
 		}
 		return null;
 	}

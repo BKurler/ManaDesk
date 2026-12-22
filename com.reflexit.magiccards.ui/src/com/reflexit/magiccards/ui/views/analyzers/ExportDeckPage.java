@@ -9,6 +9,7 @@
  *                         rules as the Export wizard's "Append to the existing
  *                         file" - ExportAppender)
  *     Rémi Dutil (2026) - the two link constants are kept here: CompactHtmlExportDelegate is disabled
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 
 package com.reflexit.magiccards.ui.views.analyzers;
@@ -172,7 +173,7 @@ public class ExportDeckPage extends AbstractDeckPage {
 							if (string.startsWith(CARDID)) {
 								event.doit = false;
 								String cardId = string.substring(CARDID.length());
-								IDbCardStore magicDBStore = DataManager.getCardHandler().getMagicDBStore();
+								IDbCardStore<?> magicDBStore = DataManager.getCardHandler().getMagicDBStore();
 								IMagicCard card = (IMagicCard) magicDBStore.getCard(cardId);
 								if (card != null)
 									selProvider.setSelection(new StructuredSelection(card));

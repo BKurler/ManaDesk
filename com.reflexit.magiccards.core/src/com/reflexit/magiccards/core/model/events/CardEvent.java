@@ -38,8 +38,8 @@ public class CardEvent {
 	public final Object getFirstDataElement() {
 		Object data = getData();
 		while (data instanceof Iterable) {
-			Iterable arr = (Iterable) data;
-			Iterator iterator = arr.iterator();
+			Iterable<?> arr = (Iterable) data;
+			Iterator<?> iterator = arr.iterator();
 			if (iterator.hasNext()) {
 				data = iterator.next();
 			} else {

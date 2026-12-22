@@ -9,6 +9,7 @@
  *                         helpers so all three read/write the same way (a
  *                         missing 3rd segment on an older cached entry reads
  *                         back as 0, same as a missing entry always has)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 
 package com.reflexit.magiccards.core.seller;
@@ -83,7 +84,7 @@ public class AbstractPriceProvider implements IPriceProvider {
 	}
 
 	public Set<String> getSets(Iterable<IMagicCard> iterable) {
-		HashSet<String> sets = new HashSet();
+		HashSet<String> sets = new HashSet<>();
 		for (IMagicCard magicCard : iterable) {
 			String set = magicCard.getSet();
 			sets.add(set);

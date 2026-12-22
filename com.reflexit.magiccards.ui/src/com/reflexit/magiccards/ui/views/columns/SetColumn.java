@@ -7,6 +7,7 @@
  *                         date" preference (SetListOrder)
  *     Rémi Dutil (2026) - a copy in a digital / paper list only offers the printings fit for it
  *     Rémi Dutil (2026) - "(coming soon)" after the name of a set not released yet (text and drop list)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 
 package com.reflexit.magiccards.ui.views.columns;
@@ -14,7 +15,6 @@ package com.reflexit.magiccards.ui.views.columns;
 import java.io.IOException;
 import java.net.URL;
 import java.util.Collection;
-import java.util.Iterator;
 import java.util.Set;
 
 import org.eclipse.jface.viewers.ColumnViewer;
@@ -117,7 +117,7 @@ public class SetColumn extends AbstractImageColumn implements Listener {
 		if (key == null)
 			return null;
 		key = key.replace("file:", "clipped:");
-		Image image2 = MagicUIActivator.getDefault().getImage(key);
+		Image image2 = MagicUIActivator.getImage(key);
 		if (image2 == null) {
 			ImageData nImage = ImageCreator.getInstance().scaleAndCenter(image.getImageData(),
 					ImageCreator.SET_IMG_WIDTH, ImageCreator.SET_IMG_HEIGHT, false);
@@ -190,7 +190,7 @@ public class SetColumn extends AbstractImageColumn implements Listener {
 			Collection<IMagicCard> cards = DataManager.getInstance().getMagicDBStore().getCandidates(card.getName());
 			cards = new java.util.ArrayList<IMagicCard>(cards);
 			cards.removeIf(c -> !DigitalRules.fitsList(c, card.getLocation())); // only printings fit for this list
-			CardList list = new CardList(cards);
+			CardList<?> list = new CardList<>(cards);
 			Set<Object> unique = list.getUnique(MagicCardField.SET);
 			unique.add(card.getSet());
 			java.util.List<String> names = new java.util.ArrayList<>();

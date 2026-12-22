@@ -58,7 +58,7 @@ public abstract class AbstractCardCommandHandler extends AbstractHandler {
 			activeDeckHandler = ((DeckView) activePart).getFilteredStore().getCardStore();
 		} else if (activePart instanceof MagicDbView || activePart instanceof MyCardsView
 				|| activePart instanceof CollectorView) {
-			activeDeckHandler = getDataManager().getCardHandler().getActiveStore();
+			activeDeckHandler = DataManager.getCardHandler().getActiveStore();
 		}
 		return activeDeckHandler;
 	}

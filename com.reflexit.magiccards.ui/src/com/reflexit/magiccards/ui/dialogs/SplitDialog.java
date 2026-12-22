@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 
 /*
@@ -17,6 +18,7 @@ package com.reflexit.magiccards.ui.dialogs;
 
 import org.eclipse.jface.dialogs.TrayDialog;
 import org.eclipse.jface.layout.GridDataFactory;
+import org.eclipse.jface.window.Window;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.SelectionAdapter;
 import org.eclipse.swt.events.SelectionEvent;
@@ -152,7 +154,7 @@ public class SplitDialog extends TrayDialog {
 	 */
 	public static int askSplitType(Shell shell, int max) {
 		SplitDialog dialog = new SplitDialog(shell, max);
-		if (dialog.open() == dialog.OK) {
+		if (dialog.open() == Window.OK) {
 			return dialog.getSplit();
 		}
 		return 0;
@@ -165,7 +167,7 @@ public class SplitDialog extends TrayDialog {
 	 */
 	public static int askMoveCount(Shell shell, int max) {
 		SplitDialog dialog = new SplitDialog(shell, max, true);
-		if (dialog.open() == dialog.OK) {
+		if (dialog.open() == Window.OK) {
 			int move = dialog.getSplit();
 			if (move > 0 && move < max)
 				return move;

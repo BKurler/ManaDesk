@@ -17,7 +17,7 @@ public class MagicAdapterFactory implements IAdapterFactory {
 		return null;
 	}
 
-	public static ICardStore adaptToICardStore(Object adaptableObject) {
+	public static ICardStore<?> adaptToICardStore(Object adaptableObject) {
 		if (adaptableObject instanceof ICardStore)
 			return (ICardStore) adaptableObject;
 		if (adaptableObject instanceof StructuredSelection) {

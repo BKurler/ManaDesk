@@ -8,6 +8,7 @@
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - marked @GeneratedDisabledFeature (disabled format, excluded from code coverage)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 package com.reflexit.magiccards.core.exports;
 
@@ -84,7 +85,7 @@ public class MtgoImportDelegate extends CsvImportDelegate {
 	@Override
 	protected void setHeaderFields(List<String> list) {
 		int i = 0;
-		for (Iterator iterator = list.iterator(); iterator.hasNext(); i++) {
+		for (Iterator<?> iterator = list.iterator(); iterator.hasNext(); i++) {
 			String name = (String) iterator.next();
 			if (name.equals("Card Name")) {
 				cardNameIndex = i;

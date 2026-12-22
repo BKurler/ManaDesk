@@ -7,6 +7,7 @@
  *                         collapseSingleNameChildren()'s own header
  *     Rémi Dutil (2026) - getChildren(): an unsorted list marked newest first is shown reversed
  *     Rémi Dutil (2026) - TRACE_SORT: logs the sort and first rows of a big sorted list
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 
 /*******************************************************************************
@@ -279,7 +280,7 @@ public final class CardGroup extends MagicCardHash implements ICardGroup, Iterab
 	@Override
 	public synchronized void remove(ICard elem) {
 		// children.remove(elem); cannot use it, use identity removal
-		for (Iterator iterator = children.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = children.iterator(); iterator.hasNext();) {
 			Object o = iterator.next();
 			if (o == elem) {
 				iterator.remove();
@@ -501,7 +502,7 @@ public final class CardGroup extends MagicCardHash implements ICardGroup, Iterab
 		return list;
 	}
 
-	public synchronized void addAll(Iterable cards) {
+	public synchronized void addAll(Iterable<?> cards) {
 		if (cards == null)
 			return;
 		for (Object elem : new CardList(cards).getList()) {

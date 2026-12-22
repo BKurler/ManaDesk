@@ -13,6 +13,7 @@
  *                         return whichever of the two it iterated first,
  *                         making the collection/deck unreachable by id
  *                         lookup whenever the folder happened to come first
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.core.model.nav;
 
@@ -110,8 +111,8 @@ public class CardOrganizer extends CardElement {
 	}
 
 	public void removeChildren() {
-		Collection children2 = new ArrayList(getChildren());
-		for (Iterator iterator = children2.iterator(); iterator.hasNext();) {
+		Collection<?> children2 = new ArrayList<>(getChildren());
+		for (Iterator<?> iterator = children2.iterator(); iterator.hasNext();) {
 			CardElement el = (CardElement) iterator.next();
 			el.remove();
 		}

@@ -11,6 +11,7 @@
  *    Rémi Dutil (2026) - forceKind(): an import into a digital (or paper) list swaps each card to a fitting printing of the same set, or flags it (never another set)
  *    Rémi Dutil (2026) - performImport(): a card that does not fit the list is left out (and logged) instead of failing the import
  *    Rémi Dutil (2026) - performImport(): a proxy is left out of a For Trade collection
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 
 /*
@@ -36,7 +37,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -282,7 +282,7 @@ public class ImportUtils {
 		resolver.apply(card);
 	}
 
-	public static void performImport(Collection importedCards, ICardStore cardStore) {
+	public static void performImport(Collection<?> importedCards, ICardStore<?> cardStore) {
 		if (importedCards != null) {
 			Collection<Location> importedLocations = getLocations(importedCards);
 			createDecks(importedLocations);
@@ -472,7 +472,7 @@ public class ImportUtils {
 			card.getBase().setSet(ed.getName());
 			originalSet = ed.getName();
 		}
-		ICardStore lookupStore = DataManager.getInstance().getMagicDBStore();
+		ICardStore<?> lookupStore = DataManager.getInstance().getMagicDBStore();
 		if (lookupStore == null) {
 			card.setError(ImportError.NO_DB_ERROR);
 			return base;
@@ -599,7 +599,7 @@ public class ImportUtils {
 		return result;
 	}
 
-	public static MagicCard findRef(MagicCard base, ICardStore lookupStore) {
+	public static MagicCard findRef(MagicCard base, ICardStore<?> lookupStore) {
 		// System.err.println("*** LOOKING FOR " + base);
 		MagicCard ref = null;
 
@@ -626,10 +626,10 @@ public class ImportUtils {
 		Location set = Location.valueOf(locBase);
 
 		if (set != Location.NO_WHERE) {
-			ICardStore setStore = dbM.getStore(set);
+			ICardStore<?> setStore = dbM.getStore(set);
 
 			if (setStore != null) {
-				IStorage storage = setStore.getStorage();
+				IStorage<?> storage = setStore.getStorage();
 
 				// Search within the right set
 				for (Object element : storage) {
@@ -670,7 +670,7 @@ public class ImportUtils {
 		private HashMap<String, HashMap<String, List<IMagicCard>>> mapSetNames = new HashMap<>();
 		private Pattern brackers = Pattern.compile("(.*) \\((.*)\\)");
 
-		public LookupHash(ICardStore lookupStore) {
+		public LookupHash(ICardStore<?> lookupStore) {
 			mapSetNames.put(ALL, new HashMap<>());
 			if (lookupStore != null)
 				for (Object element : lookupStore) {
@@ -777,7 +777,7 @@ public class ImportUtils {
 	}
 
 	public static void validateDbRecords(ArrayList<IMagicCard> newdbrecords, ArrayList<String> lerrors) {
-		for (Iterator iterator = newdbrecords.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = newdbrecords.iterator(); iterator.hasNext();) {
 			IMagicCard card = (IMagicCard) iterator.next();
 			MagicCard newCard = card.getBase();
 			String prefix = TextPrinter.getString(newCard) + ": Cannot import new card into db: ";
@@ -808,7 +808,7 @@ public class ImportUtils {
 	}
 
 	public static void fixSets(Collection<IMagicCard> result, Map<String, String> badSets) {
-		for (Iterator iterator = result.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = result.iterator(); iterator.hasNext();) {
 			IMagicCard card = (IMagicCard) iterator.next();
 			String set = card.getSet();
 			String corr = badSets.get(set);

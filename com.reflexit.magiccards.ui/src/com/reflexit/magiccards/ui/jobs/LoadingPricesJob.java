@@ -3,6 +3,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 
 package com.reflexit.magiccards.ui.jobs;
@@ -23,11 +24,11 @@ import com.reflexit.magiccards.ui.utils.CoreMonitorAdapter;
 public class LoadingPricesJob extends Job {
 	private Iterable list;
 
-	public LoadingPricesJob(Iterable list) {
+	public LoadingPricesJob(Iterable<?> list) {
 		this("Loading prices (To view enable Online Price column)", list);
 	}
 
-	public LoadingPricesJob(String name, Iterable list) {
+	public LoadingPricesJob(String name, Iterable<?> list) {
 		super(name);
 		this.list = list;
 		setUser(true);

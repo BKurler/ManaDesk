@@ -23,10 +23,10 @@ public class CardsNavigatorContentProvider implements ITreeContentProvider {
 	@Override
 	public Object[] getChildren(Object element) {
 		if (element instanceof CardOrganizer) {
-			Collection children = ((CardOrganizer) element).getChildren();
+			Collection<?> children = ((CardOrganizer) element).getChildren();
 			return children.toArray(new Object[children.size()]);
 		} else if (element instanceof Collection) {
-			Collection children = (Collection) element;
+			Collection<?> children = (Collection) element;
 			return children.toArray(new Object[children.size()]);
 		}
 		return null;
@@ -45,7 +45,7 @@ public class CardsNavigatorContentProvider implements ITreeContentProvider {
 		if (element instanceof CardOrganizer) {
 			return ((CardOrganizer) element).hasChildren();
 		} else if (element instanceof Collection) {
-			Collection children = (Collection) element;
+			Collection<?> children = (Collection) element;
 			return children.size() > 0;
 		}
 		return false;

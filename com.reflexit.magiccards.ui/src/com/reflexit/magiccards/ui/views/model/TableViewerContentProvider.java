@@ -92,7 +92,7 @@ public class TableViewerContentProvider<T> implements IStructuredContentProvider
 		if (element instanceof ICardGroup) {
 			return ((ICardGroup) element).getChildren();
 		} else if (element instanceof Collection) {
-			Collection children = (Collection) element;
+			Collection<?> children = (Collection) element;
 			return children.toArray(new Object[children.size()]);
 		} else if (element instanceof IFilteredCardStore) {
 			IFilteredCardStore<T> fstore = (IFilteredCardStore<T>) element;

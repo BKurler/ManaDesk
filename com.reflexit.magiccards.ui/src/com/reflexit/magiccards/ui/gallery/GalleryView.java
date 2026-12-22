@@ -86,7 +86,7 @@ public class GalleryView extends MagicDbView {
 	@Override
 	protected AbstractMagicCardsListControl createViewControl() {
 		return new GalleryListControl() {
-			private IFilteredCardStore galleryStore;
+			private IFilteredCardStore<?> galleryStore;
 
 			@Override
 			protected String getPreferencePageId() {

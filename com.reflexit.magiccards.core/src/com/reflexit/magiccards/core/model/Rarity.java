@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.core.model;
 
@@ -19,7 +20,7 @@ public class Rarity implements ISearchableProperty {
 	public static final String OTHER = "Other";
 
 	private Rarity() {
-		this.names = new LinkedHashMap();
+		this.names = new LinkedHashMap<>();
 		add(MYTHIC_RARE);
 		add(RARE);
 		add(UNCOMMON);
@@ -52,7 +53,7 @@ public class Rarity implements ISearchableProperty {
 
 	@Override
 	public Collection getIds() {
-		return new ArrayList(this.names.keySet());
+		return new ArrayList<>(this.names.keySet());
 	}
 
 	public String getPrefConstant(String name) {
@@ -70,9 +71,9 @@ public class Rarity implements ISearchableProperty {
 	 * @return
 	 */
 	public static int compare(String r1, String r2) {
-		Collection values = getInstance().names.values();
+		Collection<?> values = getInstance().names.values();
 		int i1 = values.size() - 1, i2 = i1, i = 0;
-		for (Iterator iterator = values.iterator(); iterator.hasNext(); i++) {
+		for (Iterator<?> iterator = values.iterator(); iterator.hasNext(); i++) {
 			String v = (String) iterator.next();
 			if (r1.equalsIgnoreCase(v))
 				i1 = i;
@@ -83,9 +84,9 @@ public class Rarity implements ISearchableProperty {
 	}
 
 	public static String getMoreRare(String r) {
-		Collection values = getInstance().names.values();
+		Collection<?> values = getInstance().names.values();
 		String prev = null;
-		for (Iterator iterator = values.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = values.iterator(); iterator.hasNext();) {
 			String v = (String) iterator.next();
 			if (r.equals(v)) {
 				return prev;

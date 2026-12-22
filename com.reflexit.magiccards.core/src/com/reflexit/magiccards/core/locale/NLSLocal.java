@@ -71,7 +71,7 @@ public abstract class NLSLocal {
 			load(bundleName, obj, locale);
 			return;
 		}
-		AccessController.doPrivileged(new PrivilegedAction() {
+		AccessController.doPrivileged(new PrivilegedAction<Object>() {
 			@Override
 			public Object run() {
 				load(bundleName, obj, locale);
@@ -117,7 +117,7 @@ public abstract class NLSLocal {
 	 * Load the given resource bundle using the specified class loader.
 	 */
 	static void load(final String bundleName, Object obj, Locale locale) {
-		final Class clazz = (obj instanceof Class) ? ((Class) obj) : obj.getClass();
+		final Class<?> clazz = (obj instanceof Class) ? ((Class) obj) : obj.getClass();
 		long start = System.currentTimeMillis();
 		final Field[] fieldArray = clazz.getDeclaredFields();
 		ClassLoader loader = clazz.getClassLoader();
@@ -205,7 +205,7 @@ public abstract class NLSLocal {
 		private final boolean isAccessible;
 		private Object obj;
 
-		public MessagesProperties(Map fieldMap, String bundleName, boolean isAccessible, Object obj) {
+		public MessagesProperties(Map<?,?> fieldMap, String bundleName, boolean isAccessible, Object obj) {
 			super();
 			this.fields = fieldMap;
 			this.bundleName = bundleName;

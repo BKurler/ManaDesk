@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 
 /*
@@ -115,7 +116,7 @@ public class ImportExportFactory {
 
 	public static Collection<ReportType> getImportTypes() {
 		ArrayList<ReportType> res = new ArrayList<ReportType>();
-		for (Iterator iterator = types.values().iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = types.values().iterator(); iterator.hasNext();) {
 			ReportType type = (ReportType) iterator.next();
 			if (type.importWorker != null)
 				res.add(type);
@@ -131,7 +132,7 @@ public class ImportExportFactory {
 	 */
 	public static Collection<ReportType> getExportTypes() {
 		ArrayList<ReportType> res = new ArrayList<ReportType>();
-		for (Iterator iterator = types.values().iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = types.values().iterator(); iterator.hasNext();) {
 			ReportType type = (ReportType) iterator.next();
 			if (type.exportWorker != null)
 				res.add(type);
@@ -181,7 +182,7 @@ public class ImportExportFactory {
 		types.remove(label);
 	}
 
-	public static IFilteredCardStore getExampleData() {
+	public static IFilteredCardStore<?> getExampleData() {
 		MemoryFilteredCardStore fstore = new MemoryFilteredCardStore<>();
 		IImportDelegate del = new TableImportDelegate();
 		del.init(new ImportData(true, Location.NO_WHERE, TableExportDelegate.getTablePiped()));

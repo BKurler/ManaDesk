@@ -13,7 +13,7 @@ public class MagicLogger {
 			rcp = true;
 		}
 		if (System.getProperty("magic.tracing") != null) {
-			tracer.setTracing(true);
+			TimerTracer.setTracing(true);
 		}
 		if (System.getProperty("magic.debugging") != null) {
 			debugging = true;
@@ -55,7 +55,7 @@ public class MagicLogger {
 			System.err.println("Debug: " + message);
 		} else {
 			Activator plugin = Activator.getDefault();
-			plugin.getLog().log(new Status(IStatus.ERROR, plugin.PLUGIN_ID, message));
+			plugin.getLog().log(new Status(IStatus.ERROR, Activator.PLUGIN_ID, message));
 		}
 	}
 
@@ -68,7 +68,7 @@ public class MagicLogger {
 	}
 
 	public static void setTracing(boolean trace) {
-		tracer.setTracing(trace);
+		TimerTracer.setTracing(trace);
 	}
 
 	public static void traceStart(String string) {

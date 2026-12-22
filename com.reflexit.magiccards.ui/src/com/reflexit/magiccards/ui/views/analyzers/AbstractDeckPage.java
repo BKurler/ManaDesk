@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.analyzers;
 
@@ -26,7 +27,7 @@ public abstract class AbstractDeckPage extends AbstractViewPage implements IDeck
 	protected ICardStore store;
 
 	protected IStorageInfo getStorageInfo() {
-		IStorage storage = getCardStore().getStorage();
+		IStorage<?> storage = getCardStore().getStorage();
 		if (storage instanceof IStorageInfo) {
 			IStorageInfo si = ((IStorageInfo) storage);
 			return si;

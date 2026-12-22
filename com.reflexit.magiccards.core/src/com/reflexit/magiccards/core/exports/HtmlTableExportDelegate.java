@@ -8,6 +8,7 @@
  * Contributors:
  *    Alexander Wing�rd  - initial API and implementation
  *     Rémi Dutil (2026) - marked @GeneratedDisabledFeature (disabled format, excluded from code coverage)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 package com.reflexit.magiccards.core.exports;
 
@@ -84,7 +85,7 @@ public class HtmlTableExportDelegate extends AbstractExportDelegatePerLine<IMagi
 	public static String replaceSymbolsWithLinksOnline(String cost) {
 		if (cost == null || cost.trim().isEmpty()) return "";
 		String text = "";
-		String[] manasplit = Colors.getInstance().manasplit(cost);
+		String[] manasplit = Colors.manasplit(cost);
 		for (int i = 0; i < manasplit.length; i++) {
 			String mana = manasplit[i];
 			String mana1 = mana.replaceAll("/", "");

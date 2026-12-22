@@ -147,6 +147,7 @@
  *     Rémi Dutil (2026) - removed the unused Gatherer fixLangErrors / fixVariantErrors
  *     Rémi Dutil (2026) - updatePageCompletion() always refreshes the status line (a format that cannot
  *                         read the data no longer leaves the previous format's status)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.ui.exportWizards;
 
@@ -157,7 +158,6 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -214,7 +214,6 @@ import com.reflexit.magiccards.core.exports.DeckBoxImportDelegate;
 import com.reflexit.magiccards.core.exports.DeckTextExtractor;
 import com.reflexit.magiccards.core.exports.IImportDelegate;
 import com.reflexit.magiccards.core.exports.ImportData;
-import com.reflexit.magiccards.core.exports.ImportError;
 import com.reflexit.magiccards.core.exports.ImportExportFactory;
 import com.reflexit.magiccards.core.exports.ImportSource;
 import com.reflexit.magiccards.core.exports.ImportUtils;
@@ -229,7 +228,6 @@ import com.reflexit.magiccards.core.model.abs.ICard;
 import com.reflexit.magiccards.core.model.OwnershipRules;
 import com.reflexit.magiccards.core.model.nav.CardCollection;
 import com.reflexit.magiccards.core.model.nav.CardElement;
-import com.reflexit.magiccards.core.model.nav.CardOrganizer;
 import com.reflexit.magiccards.core.model.nav.CollectionsContainer;
 import com.reflexit.magiccards.core.model.storage.ICardStore;
 import com.reflexit.magiccards.core.model.storage.IStorageInfo;
@@ -610,7 +608,7 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 	boolean fixErrors(final Collection<IMagicCard> result, final boolean dbImport, IProgressMonitor monitor) {
 		int total = result.size();
 		SubMonitor submon = SubMonitor.convert(monitor, "Fixing Errors...", total);
-		ICardStore magicDb = DataManager.getCardHandler().getMagicDBStore();
+		ICardStore<?> magicDb = DataManager.getCardHandler().getMagicDBStore();
 		Map<Object, Integer> categorizeErrors = categorizeErrors(result);
 		int noerrors = categorizeErrors.get(NOERROR);
 		int totalerrors = total - noerrors;
@@ -661,7 +659,7 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 		} else if (lerrors.size() > 0 && dbImport) {
 			String message = newdbrecords.size() + " cards are not found in the database " + lerrors.size()
 					+ "\nThe following errors preventing import all of them into database:\n";
-			for (Iterator iterator = lerrors.iterator(); iterator.hasNext();) {
+			for (Iterator<?> iterator = lerrors.iterator(); iterator.hasNext();) {
 				String str = (String) iterator.next();
 				message += str + "\n";
 			}
@@ -671,7 +669,7 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 				ImportUtils.importIntoDb(newdbrecords);
 		}
 		ArrayList<String> cerrors = new ArrayList<>();
-		for (Iterator iterator = result.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = result.iterator(); iterator.hasNext();) {
 			IMagicCard card = (IMagicCard) iterator.next();
 			if (card.getCardId() == null || magicDb.getCard(card.getCardId()) == null) {
 				iterator.remove();
@@ -692,7 +690,7 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 			}
 			String message = "After all this effort I cannot resolve " + cerrors.size() + " cards of " + size + ":\n";
 			int i = 0;
-			for (Iterator iterator = cerrors.iterator(); iterator.hasNext() && i < 10; i++) {
+			for (Iterator<?> iterator = cerrors.iterator(); iterator.hasNext() && i < 10; i++) {
 				String str = (String) iterator.next();
 				message += str + "\n";
 			}
