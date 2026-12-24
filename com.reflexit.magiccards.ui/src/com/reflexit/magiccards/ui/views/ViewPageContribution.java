@@ -5,6 +5,7 @@
  *                         SWT control was actually built, separate from
  *                         isInstantiated() (the Java object exists) - needed
  *                         for FolderPageGroup's lazy page materialization
+ *     Rémi Dutil (2026) - removed the unused id and image fields (constructor unchanged)
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -14,8 +15,6 @@ import org.eclipse.swt.graphics.Image;
 
 public class ViewPageContribution {
 	private String name;
-	private String id;
-	private Image image;
 	private IViewPage instance;
 	private IConfigurationElement conf;
 	/** True once this page's SWT control has actually been built
@@ -30,8 +29,6 @@ public class ViewPageContribution {
 	public ViewPageContribution(String id, String name, Image image, IViewPage instance) {
 		super();
 		this.name = name;
-		this.id = id;
-		this.image = image;
 		this.instance = instance;
 	}
 

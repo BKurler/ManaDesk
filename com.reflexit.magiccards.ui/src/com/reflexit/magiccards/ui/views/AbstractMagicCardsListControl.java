@@ -104,6 +104,9 @@ $L
  *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed the disabled 'only last set' line
+ *     Rémi Dutil (2026) - removed the unused selectionListeners comment
+ *     Rémi Dutil (2026) - removed a commented-out line
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -398,8 +401,6 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 			sb.append("\n    [").append(i).append(i == idx ? "*] " : "]  ").append(list.get(i));
 		return sb.toString();
 	}
-
-	// !!! RD 	private final java.util.List<ISelectionChangedListener> selectionListeners = new java.util.ArrayList<>();
 
 	private ISelectionChangedListener statusSelectionListener = new ISelectionChangedListener() {
 		@Override
@@ -1830,8 +1831,6 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 		adjustFilterMap(map);
 		filter.update(map);
 		filter.setNameGroupping(isNameGroupping());
-		// !!! RD
-		// filter.setOnlyLastSet(store.getBoolean(EditionsFilterPreferencePage.LAST_SET));
 		IPersistentPreferenceStore viewSettings = getPresentaionPreferenceStore();
 		String fields = viewSettings.getString(PreferenceConstants.GROUP_FIELD);
 		String sortStr = viewSettings.getString(PreferenceConstants.SORT_ORDER);
@@ -3520,7 +3519,6 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	public void activate() {
 		contributeToActionBars();
 		addListeners();
-		// getViewSite().setSelectionProvider(getSelectionProvider());// XXX
 		refresh();
 	}
 

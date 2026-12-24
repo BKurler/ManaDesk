@@ -45,6 +45,7 @@
  *                         searches the mana a card can produce instead of its identity
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed the disabled 'only last set' code
  */
 
 package com.reflexit.magiccards.core.model;
@@ -70,7 +71,6 @@ public class MagicCardFilter implements Cloneable {
 	private Expr root = Expr.TRUE;
 	private SortOrder sortOrder = new SortOrder();
 	private GroupOrder groupOrder = new GroupOrder();
-	// !!! RD Disable	private boolean onlyLastSet = false;
 	private boolean nameGroupping = true;
 
 	@Override
@@ -342,15 +342,6 @@ public class MagicCardFilter implements Cloneable {
 		return res;
 	}
 
-	/* !!! RD Disable 
-	public boolean isOnlyLastSet() {
-		return onlyLastSet;
-	}
-	
-	public void setOnlyLastSet(boolean onlyLastSet) {
-		this.onlyLastSet = onlyLastSet;
-	}
-	*/
 	public void setNoSort() {
 		sortOrder.clear();
 	}
@@ -377,8 +368,6 @@ public class MagicCardFilter implements Cloneable {
 		if (!(obj instanceof MagicCardFilter))
 			return false;
 		MagicCardFilter other = (MagicCardFilter) obj;
-		/* !!! RD 		if (onlyLastSet != other.onlyLastSet)
-					return false;*/
 		if (!groupOrder.equals(other.groupOrder))
 			return false;
 		if (!sortOrder.equals(other.sortOrder))
@@ -409,9 +398,6 @@ public class MagicCardFilter implements Cloneable {
 				filteredList.add(elem);
 			}
 		}
-		/* !!! RD 		
-				if (isOnlyLastSet())
-					filteredList = removeSetDuplicates(filteredList);*/
 		// MagicLogger.traceEnd(key);
 		return filteredList.toArray(new ICard[filteredList.size()]);
 	}

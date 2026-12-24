@@ -11,6 +11,8 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed the disabled Edit action
+ *     Rémi Dutil (2026) - removed the unreachable editCard()
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -44,7 +46,6 @@ import com.reflexit.magiccards.core.model.storage.ICardStore;
 import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
 import com.reflexit.magiccards.core.sync.TextPrinter;
 import com.reflexit.magiccards.ui.MagicUIActivator;
-import com.reflexit.magiccards.ui.dialogs.EditMagicCardDialog;
 import com.reflexit.magiccards.ui.preferences.MagicDbViewPreferencePage;
 import com.reflexit.magiccards.ui.preferences.PreferenceInitializer;
 import com.reflexit.magiccards.ui.views.card.CardDescView;
@@ -57,7 +58,6 @@ public class MagicDbView extends AbstractSingleControlCardsView {
 	protected MenuManager addToDeck;
 	protected IDeckAction copyToDeck;
 	protected Action exportDatabase;
-	// !!! RD	protected Action edit;
 
 	public MagicDbView() {
 	}
@@ -175,11 +175,6 @@ public class MagicDbView extends AbstractSingleControlCardsView {
 				exportDatabase();
 			}
 		};
-		/*
-		 * !!! RD edit = new Action("Edit...") {
-		 * 
-		 * @Override public void run() { editCard(); } };
-		 */
 	}
 
 	private Action chooseCopy;
@@ -225,15 +220,6 @@ public class MagicDbView extends AbstractSingleControlCardsView {
 		if (dest != null && dest.isDeck() && !dest.isVirtual())
 			return "owned deck: move cards in";
 		return super.deckDestinationVeto(dest, kind);
-	}
-
-	protected void editCard() {
-		IStructuredSelection selection = (IStructuredSelection) getSelectionProvider().getSelection();
-		Object el = selection.getFirstElement();
-		if (el instanceof MagicCard) {
-			MagicCard card = (MagicCard) el;
-			new EditMagicCardDialog(getShell(), card).open();
-		}
 	}
 
 	protected void exportDatabase() {
@@ -300,7 +286,6 @@ public class MagicDbView extends AbstractSingleControlCardsView {
 		super.fillContextMenu(manager);
 		manager.add(this.addToDeck);
 		manager.add(this.actionCopy);
-		// !!! RD		manager.add(this.edit);
 	}
 
 	@Override

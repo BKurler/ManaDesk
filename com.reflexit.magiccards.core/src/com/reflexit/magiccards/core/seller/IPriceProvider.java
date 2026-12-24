@@ -3,6 +3,7 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - getDbPriceEtched/setDbPriceEtched (3rd price bucket,
  *                         alongside normal/foil)
+ *     Rémi Dutil (2026) - removed buy() (the Buy cards feature is gone)
  */
 
 package com.reflexit.magiccards.core.seller;
@@ -16,8 +17,6 @@ import com.reflexit.magiccards.core.monitor.ICoreProgressMonitor;
 
 public interface IPriceProvider extends IPriceProviderStore {
 	URL getURL();
-
-	URL buy(Iterable<IMagicCard> cards);
 
 	public String export(Iterable<IMagicCard> cards);
 

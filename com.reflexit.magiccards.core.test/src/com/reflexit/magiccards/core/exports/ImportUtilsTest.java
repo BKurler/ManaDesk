@@ -2,10 +2,13 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - re-enabled testPerformPreImportWithDbOvNoUrl and testRank, reworked for the current import rules
+ *     Rémi Dutil (2026) - testGetSetCandidates: removed the fixSets() part (the method was removed)
  */
 
 package com.reflexit.magiccards.core.exports;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
@@ -125,10 +128,6 @@ public class ImportUtilsTest extends AbstarctImportTest {
 		assertTrue(setCandidates.toString(), setCandidates.containsKey("Foot1"));
 		assertNull(setCandidates.get("Foot"));
 		assertEquals(2, setCandidates.size());
-		setCandidates.put("Foot1", "Lorwyn");
-		ImportUtils.fixSets(preimport, setCandidates);
-		assertEquals("Bla1", card1.getSet());
-		assertEquals("Lorwyn", card2.getSet());
 	}
 
 	@Test
@@ -195,15 +194,23 @@ public class ImportUtilsTest extends AbstarctImportTest {
 		assertEquals("https://magiccards.info/scans/en/mgdc/31.jpg", card.getBase().getImageUrl());
 	}
 
-	/*
-	 * !!! RD Disable now, we're not updating the DB when importing
-	 * 
-	 * @Test public void testPerformPreImportWithDbOvNoUrl() { // addLine("NAME|SET|ARTIST|COLLNUM|TEXT"); // !!! RD addLine("Nighthowler|Theros Promos|Seb McKinnon|31|My Text");
-	 * 
-	 * addLine("NAME|SET|COUNT|ARTIST|COLLNUM|IMAGE_URL"); addLine("Nighthowler|Theros Promos|1|Seb McKinnon|31|My Text");
-	 * 
-	 * resolve = false; preimport(); ArrayList<IMagicCard> mdb = new ArrayList<>(); Editions.getInstance().addEdition("Theros Promos", "PTHS"); ImportUtils.performPreImportWithDb(preimport, mdb, result.getFields()); // ImportUtils.importIntoDb(mdb); assertEquals(1, mdb.size()); IMagicCard card = mdb.get(0); assertEquals("Enchantment Creature - Horror", card.getType().replace("—", "-")); assertEquals("Seb McKinnon", card.getArtist()); assertEquals("Theros Promos", card.getSet()); assertEquals("My Text", card.getText()); assertEquals("https://cards.scryfall.io/normal/front/7/7/77b85aef-2f4b-4318-8f29-8adfbee92628.jpg?1562636771", card.getBase().getImageUrl()); }
-	 */
+	@Test
+	public void testPerformPreImportWithDbOvNoUrl() {
+		addLine("NAME|SET|COUNT|ARTIST|COLLNUM|IMAGE_URL");
+		addLine("Nighthowler|Theros Promos|1|Seb McKinnon|31|My Text");
+		resolve = false;
+		preimport();
+		ArrayList<IMagicCard> mdb = new ArrayList<>();
+		Editions.getInstance().addEdition("Theros Promos", "PTHS");
+		ImportUtils.performPreImportWithDb(preimport, mdb, result.getFields());
+		assertEquals(1, mdb.size());
+		IMagicCard card = mdb.get(0);
+		assertEquals("Enchantment Creature - Horror", card.getType().replace("—", "-"));
+		assertEquals("Seb McKinnon", card.getArtist());
+		assertEquals("Theros Promos", card.getSet());
+		// the import does not override the text of the database card anymore
+		assertFalse("My Text".equals(card.getText()));
+	}
 
 	@Test
 	public void testValidateDbRecords() {
@@ -262,23 +269,27 @@ public class ImportUtilsTest extends AbstarctImportTest {
 		assertEquals(true, ((MagicCardPhysical) card2).isOwn());
 	}
 
-	/*
-	 * !!! RD To rework without using a Russian card
-	 * 
-	 * @Test public void testRank() { IMagicCard candidate = getDB().getCard("e768c957-3a1f-42f5-853a-96942f645df5");// Magic 2011 Lightning Bolt // Удар Молнии ImportUtils.loadLanguageForCard("Russian", Collections.singletonList(candidate), getDB(), monitor); IMagicCard candidate2 = getDB().getCard("225403"); // coll num 149
-	 * 
-	 * MagicCard card = new MagicCard(); card.setName("Lightning Bolt"); card.setSet("Magic 2010");
-	 * 
-	 * long rating1 = ImportUtils.matchRating(card, candidate); System.err.println(rating1); card.setSet("Magic 2011"); long rating2 = ImportUtils.matchRating(card, candidate); System.err.println(rating2); assertTrue(rating2 > rating1);
-	 * 
-	 * card.setCollNumber("149");
-	 * 
-	 * long rating5 = ImportUtils.matchRating(card, candidate2); System.err.println(rating5); assertTrue(rating5 > rating1);
-	 * 
-	 * card.setLanguage("Russian"); long rating3 = ImportUtils.matchRating(card, candidate); System.err.println(rating3);
-	 * 
-	 * long rating4 = ImportUtils.matchRating(card, candidate2); System.err.println(rating4);
-	 * 
-	 * assertTrue(rating4 > rating3); }
-	 */
+	@Test
+	public void testRank() {
+		MagicCard card = new MagicCard();
+		card.setName("Lightning Bolt");
+		MagicCard sameNumber = candidate("Lightning Bolt", "149");
+		MagicCard otherNumber = candidate("Lightning Bolt", "150");
+		MagicCard otherName = candidate("Shock", "149");
+		long nameOnly = ImportUtils.matchRating(card, otherNumber);
+		assertTrue(nameOnly > ImportUtils.matchRating(card, otherName));
+		// the set is always considered matching: it does not change the rating
+		card.setSet("Magic 2010");
+		assertEquals(nameOnly, ImportUtils.matchRating(card, otherNumber));
+		card.setCollNumber("149");
+		assertTrue(ImportUtils.matchRating(card, sameNumber) > ImportUtils.matchRating(card, otherNumber));
+		assertTrue(ImportUtils.matchRating(card, sameNumber) > ImportUtils.matchRating(card, otherName));
+	}
+
+	private static MagicCard candidate(String name, String collNumber) {
+		MagicCard c = new MagicCard();
+		c.setName(name);
+		c.setCollNumber(collNumber);
+		return c;
+	}
 }

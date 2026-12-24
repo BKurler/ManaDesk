@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed the disabled double-click action (and the empty runDoubleClick override)
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.gallery;
 
 import org.eclipse.swt.widgets.Composite;
@@ -139,19 +149,5 @@ public class GalleryView extends MagicDbView {
 				mcEventHandler(event);
 			}
 		};
-	}
-
-	@Override
-	protected void runDoubleClick() {
-		super.runDoubleClick();
-		/* !!! RD Disable for now		
-		try {
-		
-			IViewPart showView = getViewSite().getWorkbenchWindow().getActivePage().showView(GallerySelectionView.ID);
-			((GallerySelectionView) showView).setDetails(getSelection());
-		} catch (PartInitException e) {
-			MagicUIActivator.log(e);
-		}
-		*/
 	}
 }

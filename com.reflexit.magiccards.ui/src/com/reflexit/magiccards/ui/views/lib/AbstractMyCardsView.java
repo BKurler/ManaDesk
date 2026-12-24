@@ -11,6 +11,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed DataManager.add/remove/moveCards (generic collection and store parameters)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - removed the disabled Buy cards menu entry
  *******************************************************************************/
 
 /*
@@ -671,7 +672,6 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 		manager.add(this.addToDeck);
 		manager.add(this.split);
 		manager.add(this.edit);
-		// !!! RD		manager.add(this.buyCards);
 	}
 
 	@Override

@@ -24,6 +24,9 @@
  *                         Card Info displays changed (not for a count change: it re-fetched the image)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed two unused private methods
+ *     Rémi Dutil (2026) - removed the unused card field
+ *     Rémi Dutil (2026) - removed the disabled sync / as-scanned / open / edit actions (and the empty makeActions)
+ *     Rémi Dutil (2026) - removed the unreachable editCard() and getUrl()
  */
 
 package com.reflexit.magiccards.ui.views.card;
@@ -83,17 +86,13 @@ import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.model.CardGroup;
 import com.reflexit.magiccards.core.model.IMagicCard;
-import com.reflexit.magiccards.core.model.MagicCard;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
 import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.abs.ICardField;
 import com.reflexit.magiccards.core.model.abs.ICardGroup;
 import com.reflexit.magiccards.core.model.events.CardEvent;
 import com.reflexit.magiccards.core.model.events.CardEventUpdate;
-import com.reflexit.magiccards.core.sync.GatherHelper;
 import com.reflexit.magiccards.ui.MagicUIActivator;
-import com.reflexit.magiccards.ui.dialogs.EditMagicCardDialog;
-import com.reflexit.magiccards.ui.dialogs.EditMagicCardPhysicalDialog;
 import com.reflexit.magiccards.ui.preferences.PreferenceConstants;
 import com.reflexit.magiccards.ui.preferences.PreferenceInitializer;
 import com.reflexit.magiccards.ui.utils.WaitUtils;
@@ -110,14 +109,9 @@ public class CardDescView extends ViewPart implements ISelectionListener, IShowI
 	/** The card last selected (not a flipped face) - reloaded when it is updated. */
 	private volatile IMagicCard selectedCard;
 	private final LibraryEventListener eventListener = new LibraryEventListener();
-	// !!! RD private Action actionAsScanned;
-	// !!! RD private boolean asScanned;
 	private Action open;
-	// !!! RD 	private Action edit;
 	private Image cardImage;
 	private IWebBrowser browser;
-	// ensure this field exists in the class
-	private IMagicCard card;
 
 	public class LoadCardJob extends Job {
 		private IMagicCard jCard;
@@ -242,7 +236,6 @@ public class CardDescView extends ViewPart implements ISelectionListener, IShowI
 		PlatformUI.getWorkbench().getHelpSystem().setHelp(parent, MagicUIActivator.helpId("viewcard"));
 		// PlatformUI.getWorkbench().getHelpSystem().setHelp(panel,
 		// MagicUIActivator.helpId("viewcard"));
-		makeActions();
 		hookContextMenu();
 		contributeToActionBars();
 		revealCurrentSelection();
@@ -289,17 +282,10 @@ public class CardDescView extends ViewPart implements ISelectionListener, IShowI
 	}
 
 	private void fillLocalToolBar(IToolBarManager manager) {
-		// !!! RD manager.add(open);
-		// !!! RD manager.add(actionAsScanned);
-		// !!! RD manager.add(sync);
-		// !!! RD		manager.add(edit);
 	}
 
 	private void fillContextMenu(IMenuManager manager) {
 		fillShowInMenu(manager);
-		// !!! RD		manager.add(open);
-		//		!!! RD		manager.add(sync);
-		// !!! RD 		manager.add(edit);
 		// Other plug-ins can contribute there actions here
 		manager.add(new Separator(IWorkbenchActionConstants.MB_ADDITIONS));
 	}
@@ -312,55 +298,6 @@ public class CardDescView extends ViewPart implements ISelectionListener, IShowI
 		IMenuManager showInMenu = new MenuManager("Show In", eyeImage, "showin");
 		showInMenu.add(showViewItem);
 		manager.add(showInMenu);
-	}
-
-	void makeActions() {
-
-		/*
-		 * !!! RD must be Disabled this.sync = new Action("Update card info from web", SWT.NONE) { { setImageDescriptor(MagicUIActivator.getImageDescriptor( "icons/clcl16/software_update.png")); }
-		 * 
-		 * @Override public void run() { LoadCardJob job = new LoadCardJob(); job.setUser(true); job.schedule(); } };
-		 */
-		/*	this.actionAsScanned = new Action("When depressed - scanned image is not scaled", IAction.AS_CHECK_BOX) {
-				{
-					setImageDescriptor(MagicUIActivator.getImageDescriptor("icons/clcl16/zoom_original.png"));
-				}
-		
-				@Override
-				public void run() {
-					// Keep the UI state only. Do not change image loading or panel behavior.
-					asScanned = actionAsScanned.isChecked();
-		
-					// Optional: update the action state only, no reload, no panel flag changes.
-					// This makes the checkbox inert with respect to image scaling.
-				}
-			};
-		*/
-		/*
-		 * !!! RD this.open = new Action("Open card in browser", SWT.NONE) { { setImageDescriptor(MagicUIActivator.getImageDescriptor( "icons/clcl16/discovery.gif")); }
-		 * 
-		 * @Override public void run() { try { if (panel.getCard() == null) return; String url = getUrl(); IWebBrowser browser = getBrowser(); browser.openURL(new URL(url)); } catch (Exception e) { MessageDialog.openError(getControl().getShell(), "Error", "Well that kind of failed... " + e.getMessage()); MagicUIActivator.log(e); } } };
-		 * 
-		 * edit = new Action("Edit...") { { setImageDescriptor(MagicUIActivator.getImageDescriptor( "icons/clcl16/edit.png")); }
-		 * 
-		 * @Override public void run() { editCard(); } };
-		 */
-	}
-
-	protected void editCard() {
-		IMagicCard card = panel.getCard();
-		if (card instanceof MagicCard) {
-			new EditMagicCardDialog(panel.getShell(), (MagicCard) card).open();
-		} else if (card instanceof MagicCardPhysical) {
-			new EditMagicCardPhysicalDialog(panel.getShell(), (MagicCardPhysical) card).open();
-		}
-		this.loadCardJob = new LoadCardJob(card);
-		this.loadCardJob.schedule();
-	}
-
-	protected String getUrl() {
-		int gathererId = panel.getCard().getGathererId();
-		return GatherHelper.DETAILS_QUERY_URL_BASE + gathererId;
 	}
 
 	private void revealCurrentSelection() {

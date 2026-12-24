@@ -7,6 +7,7 @@
  *                         it was treated as a missing value and sorted after the proxies
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed the disabled original colour-type sort
  */
 package com.reflexit.magiccards.core.model;
 
@@ -123,12 +124,6 @@ public class MagicCardComparator implements Comparator<Object> {
 				switch ((MagicCardField) sort) {
 				case COST: {
 					// RD Sort by "cost" directly to provide a more useful sorting
-					/*
-					 * !!! rD String ct1 = (String) a1; String ct2 = (String) a2; d =
-					 * ct1.compareTo(ct2);
-					 */
-
-					/* !!! RD Original code, new code provide completly different result */
 					int i1 = Colors.getColorSort((String) a1);
 					int i2 = Colors.getColorSort((String) a2);
 					d = i1 - i2;

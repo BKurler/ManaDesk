@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - added MagicCardImageUrlTest
  *******************************************************************************/
 
 /*
@@ -27,7 +28,9 @@
  *     Rémi Dutil (2026) - registered SortOrderNewestFirstTest and LocationNavigatorOrderTest
  *     Rémi Dutil (2026) - registered CollectorNumberIdTest
  *     Rémi Dutil (2026) - registered TestFileUtilsFormatterTagsTest
- *     Rémi Dutil (2026) - registered AbstractFilteredCardStoreListenerTest, WorkspaceUrlsTest
+ *     Rémi Dutil (2026) - registered AbstractFilteredCardStoreListenerTest
+ *     Rémi Dutil (2026) - registered AbstractPriceProviderGetSizeTest
+ *     Rémi Dutil (2026) - removed WorkspaceUrlConversionTest (its subject, the legacy workspace file code, is gone)
  */
 
 package com.reflexit.magiccards.core.test;
@@ -53,6 +56,7 @@ import com.reflexit.magiccards.core.model.GrouppingPerformanceTest;
 import com.reflexit.magiccards.core.model.LegalityMapTest;
 import com.reflexit.magiccards.core.model.MagicCardComparatorTest;
 import com.reflexit.magiccards.core.model.MagicCardFilterTest;
+import com.reflexit.magiccards.core.model.MagicCardImageUrlTest;
 import com.reflexit.magiccards.core.model.MagicCardListTest;
 import com.reflexit.magiccards.core.model.MagicCardTest;
 import com.reflexit.magiccards.core.model.MagicCardTest_failure_1;
@@ -103,13 +107,12 @@ public class AllLocalTests {
 		suite.addTestSuite(CardCollectionStoreObjectTest.class);
 		suite.addTestSuite(CollectionStoreTest.class);
 		suite.addTestSuite(MagicCardFilterTest.class);
+		suite.addTestSuite(MagicCardImageUrlTest.class);
 		suite.addTestSuite(MagicXmlHandlerTest.class);
 		suite.addTestSuite(DataManagerTest.class);
 		suite.addTestSuite(NewCardCollectionSettingsTest.class);
 		suite.addTestSuite(FileUtilsTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.locale.NLSLocalTest.class);
-		suite.addTestSuite(com.reflexit.magiccards.core.WorkspaceUrlConversionTest.class);
-		suite.addTestSuite(com.reflexit.magiccards.core.WorkspaceUrlsTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.monitor.SubProgressAccountingTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.MagicLoggerTest.class);
 		suite.addTest(new JUnit4TestAdapter(com.reflexit.magiccards.core.MagicLoggerLogServiceTest.class));
@@ -157,6 +160,7 @@ public class AllLocalTests {
 		suite.addTestSuite(com.reflexit.magiccards.core.exports.LanguageMarkTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.exports.ExportTypeOrderTest.class);
 		suite.addTest(new JUnit4TestAdapter(PriceSourcesTest.class));
+		suite.addTestSuite(com.reflexit.magiccards.core.seller.AbstractPriceProviderGetSizeTest.class);
 		suite.addTest(new JUnit4TestAdapter(DeckAccessoriesTest.class));
 		suite.addTest(new JUnit4TestAdapter(com.reflexit.magiccards.core.model.LocationExtraTest.class));
 		suite.addTest(new JUnit4TestAdapter(com.reflexit.magiccards.core.model.LocationNavigatorOrderTest.class));

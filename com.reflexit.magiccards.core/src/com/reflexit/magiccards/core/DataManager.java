@@ -42,6 +42,7 @@
  *     Rémi Dutil (2026) - For Trade collections: add/copy/move/import tag every card, a proxy is
  *                         refused, the fortrade tag cannot be removed (ForTradeRules)
  *     Rémi Dutil (2026) - TRACE_SETFIELD: timing of the steps of setField (slow count change diagnosis)
+ *     Rémi Dutil (2026) - copyCards()/moveCards(): dropped an unused isUnsorted() read
  */
 
 package com.reflexit.magiccards.core;
@@ -299,7 +300,6 @@ public class DataManager {
 		if (store == null)
 			throw new NullPointerException();
 		boolean virtual = store.isVirtual();
-		boolean unsorted = store.isUnsorted();
 		ArrayList<IMagicCard> list = new ArrayList<>(cards.size());
 		for (IMagicCard card : cards) {
 			String digitalVeto = DigitalRules.addVeto(card, store);
@@ -386,7 +386,6 @@ public class DataManager {
 		if (store == null)
 			throw new NullPointerException();
 		boolean virtual = store.isVirtual();
-		boolean unsorted = store.isUnsorted();
 		ArrayList<IMagicCard> list = new ArrayList<>(cards.size());
 		for (Object card2 : cards) {
 			IMagicCard card = (IMagicCard) card2;

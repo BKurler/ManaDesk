@@ -15,6 +15,8 @@
  *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
  *     Rémi Dutil (2026) - typed DataManager.add/remove/moveCards (generic collection and store parameters)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - removed the disabled full-database search
+ *     Rémi Dutil (2026) - removed fixSets() (only a test used it)
  *******************************************************************************/
 
 /*
@@ -660,13 +662,6 @@ public class ImportUtils {
 				}
 			}
 		}
-		// Do Full Search across all the cards (more than 100k) as before, but this is
-		// very long
-		/*
-		 * !!! RD Disable for now if (maxRank == 0) { for (Object element : lookupStore) { MagicCard a = (MagicCard) element; long rank = matchRating(base, a); if (rank > maxRank && rank != 0) { ref = a; maxRank = rank;
-		 * 
-		 * if (rank > threashold) break; } } // System.err.println(base+" ----> "+ref+" ---> "+maxRank); }
-		 */
 
 		return ref;
 	}
@@ -811,21 +806,6 @@ public class ImportUtils {
 			magicDbHandler.add(newCard);
 		}
 		magicDbHandler.getStorage().save();
-	}
-
-	public static void fixSets(Collection<IMagicCard> result, Map<String, String> badSets) {
-		for (Iterator<?> iterator = result.iterator(); iterator.hasNext();) {
-			IMagicCard card = (IMagicCard) iterator.next();
-			String set = card.getSet();
-			String corr = badSets.get(set);
-			if (set != null && corr != null) {
-				if (corr.equals("Skip Import")) { // XXX!
-					iterator.remove();
-				}
-				MagicCard newCard = card.getBase();
-				newCard.setSet(corr);
-			}
-		}
 	}
 
 	public static void updateLocation(Collection<IMagicCard> cards, Location location) {

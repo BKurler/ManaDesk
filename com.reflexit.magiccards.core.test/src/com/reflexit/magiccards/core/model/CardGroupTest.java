@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - testGetBaseSPrice() re-enabled: a group price is the sum of its cards
  *     Rémi Dutil (2026) - removed the RATING fixtures/assertions (community
  *                         rating is not a concept this app tracks anymore)
  *     Rémi Dutil (2026) - testLiveFilterCollapsesSingleNameChild() and its two
@@ -151,11 +152,13 @@ public class CardGroupTest extends TestCase {
 		groupAndTest(MagicCardField.COLLNUM, "123");
 	}
 
-	/* !!! RD Not passing for now, just disable for now
+	@Test
 	public void testGetBaseSPrice() {
-		groupAndTest(MagicCardField.DBPRICE, "3.6");
+		// the price of a group is the sum of the prices of its cards
+		populateGroup(MagicCardField.DBPRICE, "3.6", 3.6f, 3, true);
+		assertEquals(3 * 3.6f, ((Number) group.get(MagicCardField.DBPRICE)).floatValue(), 0.001f);
 	}
-	*/
+
 	public void testGetBaseLang() {
 		groupAndTest(MagicCardField.LANG, "English", null);
 		groupAndTest(MagicCardField.LANG, "German");

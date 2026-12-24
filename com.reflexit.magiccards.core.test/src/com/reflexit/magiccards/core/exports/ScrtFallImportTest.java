@@ -4,6 +4,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed the unused private helpers parse() and preview()
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -27,17 +28,6 @@ import com.reflexit.magiccards.core.sync.WebUtils;
 
 public class ScrtFallImportTest extends AbstarctImportTest {
 	private ScryFallImportDelegate worker = new ScryFallImportDelegate();
-
-	private void parse() {
-		parse(worker);
-	}
-
-	private void preview() {
-		exception = null;
-		preview(worker);
-		if (exception != null)
-			fail(exception.getMessage());
-	}
 
 	@SuppressWarnings("unchecked")
 	protected void previewUrl(String url) {

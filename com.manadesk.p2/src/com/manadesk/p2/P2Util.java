@@ -5,6 +5,7 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - renamed Magic Assistant references to ManaDesk
  *     Rémi Dutil (2026) - the test update site (-Dma.repo) comes from UpdateSiteOverride
+ *     Rémi Dutil (2026) - reworded a comment
  */
 
 package com.manadesk.p2;
@@ -24,7 +25,7 @@ import org.eclipse.equinox.p2.repository.artifact.IArtifactRepositoryManager;
 import org.eclipse.equinox.p2.repository.metadata.IMetadataRepositoryManager;
 
 public class P2Util {
-	// XXX Check for updates to this application and return a status.
+	// Check for updates to this application and return a status.
 	public static IStatus checkForUpdates(IProvisioningAgent agent, IProgressMonitor monitor, boolean apply)
 			throws OperationCanceledException {
 		// IProvisioningAgent agent = (IProvisioningAgent)

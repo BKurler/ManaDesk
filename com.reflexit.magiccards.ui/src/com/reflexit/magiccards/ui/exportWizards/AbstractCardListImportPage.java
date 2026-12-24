@@ -150,6 +150,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed the disabled variant/language/set questions, the disabled DB import branch and the disabled URL input
  */
 package com.reflexit.magiccards.ui.exportWizards;
 
@@ -617,49 +618,13 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 		int totalerrors = total - noerrors;
 		submon.worked(noerrors);
 		submon.setWorkRemaining(totalerrors);
-		/*
-		 * !!! RD Integer varErrors = categorizeErrors.get(ImportError.NO_VARIANT); if
-		 * (varErrors != null) { boolean yes = askQuestion(
-		 * "Local database does not contain cards variants you trying to import (i.e. alternate land graphics) ("
-		 * + varErrors + " errors), do you want to load them?"); if (yes) {
-		 * fixVariantErrors(magicDb, result, submon.split(varErrors)); } else {
-		 * monitor.worked(varErrors); } } if (submon.isCanceled()) throw new
-		 * OperationCanceledException(); Integer langErrors =
-		 * categorizeErrors.get(ImportError.NO_LANG); if (langErrors != null) { boolean
-		 * yes =
-		 * askQuestion("Local database does not contain cards in the language you trying to import ("
-		 * + langErrors + " errors), do you want to load them? It will take A WHILE");
-		 * if (yes) { fixLangErrors(magicDb, result, submon.split(langErrors)); } else {
-		 * monitor.worked(langErrors); } } if (submon.isCanceled()) throw new
-		 * OperationCanceledException();
-		 */
 		int size = total;
-		/*
-		 * !!! RD Map<String, String> badSets = ImportUtils.getSetCandidates(result); if
-		 * (badSets.size() > 0) { boolean yes = askQuestion( "Cannot resolve " +
-		 * badSets.size() + " set(s). The following sets are not found or ambigues: " +
-		 * badSets.keySet() + ".\n Do you want to fix these?"); if (yes) { // ask user
-		 * to fix sets for (Iterator<String> iterator = badSets.keySet().iterator();
-		 * iterator.hasNext();) { String set = iterator.next(); CorrectSetDialog dialog
-		 * = new CorrectSetDialog(getShell(), set, badSets.get(set)); if
-		 * (openDialog(dialog)) { String newSet = dialog.getSet(); badSets.put(set,
-		 * newSet); } else { break; } } // fix cards for these sets
-		 * ImportUtils.fixSets(result, badSets); } }
-		 */
 		ArrayList<IMagicCard> newdbrecords = new ArrayList<>();
 		ImportUtils.performPreImportWithDb(result, newdbrecords,
 				reportType.getImportDelegate().getResult().getFields());
 		ArrayList<String> lerrors = new ArrayList<>();
 		ImportUtils.validateDbRecords(newdbrecords, lerrors);
-		if (false && newdbrecords.size() > 0 && lerrors.size() == 0) { // !!! RD Disable for now
-			boolean yes2 = dbImport;
-			if (yes2 == false) {
-				yes2 = askQuestion(newdbrecords.size()
-						+ " cards are not found in the database. Do you want to add new cards into database?");
-			}
-			if (yes2)
-				ImportUtils.importIntoDb(newdbrecords);
-		} else if (lerrors.size() > 0 && dbImport) {
+		if (lerrors.size() > 0 && dbImport) {
 			String message = newdbrecords.size() + " cards are not found in the database " + lerrors.size()
 					+ "\nThe following errors preventing import all of them into database:\n";
 			for (Iterator<?> iterator = lerrors.iterator(); iterator.hasNext();) {
@@ -1149,19 +1114,6 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 		// inputRadio.setToolTipText("Text editor will appear on the next page
 		// where you enter the text (or paste");
 		// inputRadio.setLayoutData(GridDataFactory.fillDefaults().create());
-		// url selector
-		/*
-		 * !!! RD urlRadio = toolkit.createButton(fileSelectionArea, "URL", SWT.RADIO,
-		 * (e) -> onInputChoice(e, ImportSource.URL));
-		 * 
-		 * urlText = toolkit.createText(fileSelectionArea, "", SWT.BORDER);
-		 * urlText.setToolTipText(
-		 * "You can select an url by copying it from browser, but only if there is a parser that understans its format it can be parsed"
-		 * ); urlText.addModifyListener((e) -> { urlName = urlText.getText(); if
-		 * (inputChoice != ImportSource.URL) { setInputChoice(ImportSource.URL); }
-		 * onInputChoice(null, ImportSource.URL); });
-		 * urlText.setLayoutData(textBoxFc.create());
-		 */
 	}
 
 	private void openEditDialog() {

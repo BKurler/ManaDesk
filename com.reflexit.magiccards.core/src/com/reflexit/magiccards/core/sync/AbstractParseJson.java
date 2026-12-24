@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - the commented-out throttle debug print is now a MagicLogger.trace
+ *******************************************************************************/
 package com.reflexit.magiccards.core.sync;
 
 import java.io.BufferedReader;
@@ -46,7 +56,7 @@ public abstract class AbstractParseJson {
 					String ts = java.time.LocalTime.now()
 							.format(java.time.format.DateTimeFormatter.ofPattern("mm:ss.SSS"));
 
-					// Debug System.out.println(ts + "  === Url sleep === " + sleep + "ms ===");
+					MagicLogger.trace(ts + "  === Url sleep === " + sleep + "ms ===");
 
 					try {
 						Thread.sleep(sleep);

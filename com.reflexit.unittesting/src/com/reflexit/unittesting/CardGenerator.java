@@ -11,6 +11,7 @@
  *     Rémi Dutil (2026) - dropped the RATING fixture value from genMagicCard()
  *                         (community rating is not a concept this app tracks
  *                         anymore)
+ *     Rémi Dutil (2026) - removed an unused import
  */
 
 package com.reflexit.unittesting;
@@ -19,7 +20,6 @@ import com.reflexit.magiccards.core.model.Edition;
 import com.reflexit.magiccards.core.model.Editions;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.MagicCard;
-import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
 import com.reflexit.magiccards.core.model.Rarity;
 

@@ -61,6 +61,7 @@
  *     Rémi Dutil (2026) - renamed the Magic Assistant p2 package import to ManaDesk
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - replaced the deprecated SubProgressMonitor with SubMonitor
+ *     Rémi Dutil (2026) - reworded a comment
  */
 
 package com.reflexit.magiccards_rcp;
@@ -709,7 +710,7 @@ public class ApplicationWorkbenchWindowAdvisor extends WorkbenchWindowAdvisor {
 					"No provisioning agent found.  This application is not set up for updates."));
 			return;
 		}
-		// XXX if we're restarting after updating, don't check again.
+		// if we're restarting after updating, don't check again.
 		final IPreferenceStore prefStore = Activator.getDefault().getPreferenceStore();
 		if (prefStore.getBoolean(JUSTUPDATED)) {
 			prefStore.setValue(JUSTUPDATED, false);

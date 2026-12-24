@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - removed the disabled MergeOnAdd update
  */
 package com.reflexit.magiccards.core.model.storage;
 
@@ -47,10 +48,6 @@ public abstract class AbstractCardStore<T extends ICard> extends EventManager im
 				} catch (final MagicException e) {
 					MagicLogger.log(e);
 				} finally {
-					// !!! RD Update MergeOnAdd
-					/*
-					 * if (this.isUnsorted()) { mergeOnAdd = false; }
-					 */
 					setInitialized(true);
 				}
 			}

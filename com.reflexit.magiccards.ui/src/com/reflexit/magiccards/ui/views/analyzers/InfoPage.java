@@ -15,6 +15,7 @@
  *     Rémi Dutil (2026) - the proxy / cost-to-replace rows do not apply to a digital deck
  *     Rémi Dutil (2026) - "Digital:" line (Yes / No), while the digital cards are enabled or the list is digital
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed the disabled Edit button (the properties dialog opens from the text area)
  */
 package com.reflexit.magiccards.ui.views.analyzers;
 
@@ -35,11 +36,9 @@ import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
-import org.eclipse.swt.widgets.Link;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 
@@ -75,7 +74,6 @@ public class InfoPage extends AbstractDeckPage implements IDeckPage {
 	DecimalFormat decimalFormat = new DecimalFormat("#0.00");
 	private Label colors;
 	private DynamicCombo ownership;
-	private Link editButton;
 	private Label decktype;
 	private Label digitalLabel;
 	private Label averagecost;
@@ -96,25 +94,8 @@ public class InfoPage extends AbstractDeckPage implements IDeckPage {
 	@Override
 	public void createPageContents(Composite parent) {
 		createTextArea().setLayoutData(GridDataFactory.fillDefaults().grab(true, true).minSize(-1, 40).create());
-		/*
-		 * !!! RD createEditButton(getArea())
-		 * .setLayoutData(GridDataFactory.fillDefaults().align(SWT.BEGINNING,
-		 * SWT.END).create());
-		 */
 		createStatsArea(getArea())
 				.setLayoutData(GridDataFactory.swtDefaults().align(SWT.BEGINNING, SWT.FILL).grab(false, true).create());
-	}
-
-	protected Control createEditButton(Composite parent) {
-		editButton = new Link(parent, SWT.PUSH);
-		editButton.setText("<a>Edit...</a>");
-		editButton.addSelectionListener(new SelectionAdapter() {
-			@Override
-			public void widgetSelected(SelectionEvent e) {
-				openEdit();
-			}
-		});
-		return editButton;
 	}
 
 	private Composite createStatsArea(Composite parent) {

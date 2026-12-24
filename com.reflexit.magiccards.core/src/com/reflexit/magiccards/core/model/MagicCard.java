@@ -18,10 +18,10 @@
  *                         data, never offered just because data is missing
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed the Gatherer default image URL: a card only has the image URL stored on it
  */
 package com.reflexit.magiccards.core.model;
 
-import java.net.URL;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -34,7 +34,6 @@ import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.legality.Format;
 import com.reflexit.magiccards.core.model.Languages.Language;
 import com.reflexit.magiccards.core.model.abs.ICardField;
-import com.reflexit.magiccards.core.sync.GatherHelper;
 
 public class MagicCard extends AbstractMagicCard implements IMagicCard {
 	private String id;
@@ -751,19 +750,7 @@ public class MagicCard extends AbstractMagicCard implements IMagicCard {
 	}
 
 	public String getImageUrl() {
-		String x = (String) getProperty(MagicCardField.IMAGE_URL);
-		if (x != null)
-			return x;
-		return getDefaultImageUrl();
-	}
-
-	public String getDefaultImageUrl() {
-		int gathererId = getGathererId();
-		if (gathererId != 0) {
-			URL url = GatherHelper.createImageURL(gathererId);
-			return url.toExternalForm();
-		}
-		return null;
+		return (String) getProperty(MagicCardField.IMAGE_URL);
 	}
 
 	@Override
@@ -833,9 +820,6 @@ public class MagicCard extends AbstractMagicCard implements IMagicCard {
 
 	void setImageUrl(String value) {
 		if (value == null || value.isEmpty())
-			return;
-		String x = getDefaultImageUrl();
-		if (value.equals(x))
 			return;
 		setPropertyString(MagicCardField.IMAGE_URL, value);
 	}

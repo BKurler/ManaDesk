@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - static members accessed in a static way (compilation warnings)
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -60,11 +61,11 @@ public class AnalysersTest extends AbstractSwtBotTest {
 	}
 
 	protected static String getImportData() {
-		AnalysersTest test = new AnalysersTest();
-		test.deck();
+		new AnalysersTest();
+		deck();
 		String res = "";
-		for (String string : test.deck.keySet()) {
-			res += test.deck.get(string) + " " + string + "\n";
+		for (String string : deck.keySet()) {
+			res += deck.get(string) + " " + string + "\n";
 		}
 		return res;
 	}

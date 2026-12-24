@@ -11,6 +11,7 @@
  *     Rémi Dutil (2026) - TRACE_PERF traces (flatten, render, pages loaded)
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed a disabled line
  *******************************************************************************/
 package com.reflexit.magiccards.ui.gallery;
 
@@ -377,7 +378,6 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 			return null;
 		}
 
-		// !!! RD java.util.List<ICard> list = flatInput;
 		// System.out.println("resolveElementFromId: input class = " + list.getClass());
 
 		// Case 1: input is a plain List<IMagicCard>

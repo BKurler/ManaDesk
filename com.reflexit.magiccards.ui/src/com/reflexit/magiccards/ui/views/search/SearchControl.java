@@ -9,6 +9,7 @@
  *     Rémi Dutil (2026) - removed the search-field key context (no key is bound there any more)
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed the unused view field
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.search;
 
@@ -47,11 +48,8 @@ public class SearchControl {
 	private boolean searchAsYouType;
 	private Composite comp;
 
-	private final AbstractMagicCardsListControl view;
-
 	public SearchControl(ISearchRunnable runnable, AbstractMagicCardsListControl view) {
 		this.runnable = runnable;
-		this.view = view;
 		this.context = new SearchContext();
 		this.context.setWrapAround(true);
 	}

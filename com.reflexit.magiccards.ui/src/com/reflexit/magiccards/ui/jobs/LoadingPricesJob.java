@@ -5,6 +5,7 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - removed a disabled call
  */
 
 package com.reflexit.magiccards.ui.jobs;
@@ -40,8 +41,6 @@ public class LoadingPricesJob extends Job {
 	protected IStatus run(IProgressMonitor monitor) {
 		IPriceProvider parser = DataManager.getDBPriceStore().getProvider();
 		try {
-			// !!! RD 
-			//			parser.updatePricesAndSync(list, new CoreMonitorAdapter(monitor));
 			parser.Sync(list, new CoreMonitorAdapter(monitor));
 		} catch (IOException e) {
 			return MagicUIActivator.getStatus(e);

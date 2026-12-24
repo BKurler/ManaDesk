@@ -11,6 +11,7 @@
  *                         Scryfall reports that isn't registered) start at
  *                         ordinal 100 instead of 6: they used to land inside
  *                         that chain and inherit Vintage's legality.
+ *     Rémi Dutil (2026) - removed the disabled Classic and Freeform formats
  */
 package com.reflexit.magiccards.core.legality;
 
@@ -33,8 +34,6 @@ public class Format {
 	public static final Format MODERN = new ConstructedFormat("Modern", 3);
 	public static final Format LEGACY = new ConstructedFormat("Legacy", 5);
 	public static final Format VINTAGE = new ConstructedFormat("Vintage", 6);
-	// !!! RD public static final Format CLASSIC = new ConstructedFormat("Classic", 7);
-	// !!! RD public static final Format FREEFORM = new Format("Freeform", 8);
 	public static final int SAN_ORDINAL = 10;
 	/** Ordinal of the next format created on the fly ({@link #valueOf} - a format Scryfall reports that
 	 *  isn't registered below): after every built-in one, never inside the Standard..Vintage
@@ -48,8 +47,6 @@ public class Format {
 		add(new CommanderFormat());
 		add(Format.LEGACY);
 		add(Format.VINTAGE);
-		// !!! RD add(Format.CLASSIC);
-		// !!! RD add(Format.FREEFORM);
 
 		// Every other real Scryfall format, matching the full legalities
 		// object (see ParseScryFallChecklist#BuildLegalities()). Ordinals

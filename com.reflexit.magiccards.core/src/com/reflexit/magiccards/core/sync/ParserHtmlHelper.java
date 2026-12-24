@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - removed the HTML scraping helpers and the duplicate Gatherer URL builders
  *                         (GatherHelper has the live ones); nothing called them
+ *     Rémi Dutil (2026) - removed the never-called constructor that threw UnsupportedOperationException
  */
 
 package com.reflexit.magiccards.core.sync;
@@ -143,13 +144,6 @@ public abstract class ParserHtmlHelper {
 		public Collection<MagicCard> getSecondary() {
 			return secondary;
 		}
-	}
-
-	public ParserHtmlHelper() {
-		// !!! RD Not supported anymore
-		throw new UnsupportedOperationException();
-
-		// super();
 	}
 
 	public abstract boolean loadSingleUrl(URL url, ILoadCardHander handler) throws IOException;

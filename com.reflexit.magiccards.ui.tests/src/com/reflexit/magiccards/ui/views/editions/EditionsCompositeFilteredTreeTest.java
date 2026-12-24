@@ -87,10 +87,6 @@ public class EditionsCompositeFilteredTreeTest extends TestCase {
 		return null;
 	}
 
-	private Text filterText() {
-		return filteredTree().getFilterControl();
-	}
-
 	public void testTheTreeIsACheckboxViewerInsideAFilteredTree() {
 		if (display == null)
 			return;

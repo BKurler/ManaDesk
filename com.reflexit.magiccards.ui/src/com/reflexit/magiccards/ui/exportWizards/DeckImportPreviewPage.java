@@ -56,6 +56,7 @@
  *     Rémi Dutil (2026) - name matching only offers the printings fit for the kind (digital / paper) of the target list
  *     Rémi Dutil (2026) - the "will be imported" summary is green when there is no error or warning
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed the disabled 'Attempt to Auto Fix Errors' button
  */
 
 package com.reflexit.magiccards.ui.exportWizards;
@@ -1603,13 +1604,6 @@ public class DeckImportPreviewPage extends WizardPage {
 			if (greenBg != null && !greenBg.isDisposed())
 				greenBg.dispose();
 		});
-		/*
-		 * !!! RD Button button = new Button(comp, SWT.PUSH); button.setText("Attempt to Auto Fix Errors"); button.addSelectionListener(new SelectionAdapter() {
-		 * 
-		 * @Override public void widgetSelected(SelectionEvent event) { Collection<IMagicCard> result = (Collection<IMagicCard>) importData.getList(); AbstractCardListImportPage mainPage = getMainPage(); int choice = mainPage.getIntoChoice(); final boolean dbImport = choice == 3; try { IRunnableWithProgress work = new IRunnableWithProgress() {
-		 * 
-		 * @Override public void run(IProgressMonitor monitor) throws InvocationTargetException, InterruptedException { mainPage.fixErrors(result, dbImport, monitor); } }; getRunnableContext().run(true, true, work); } catch (InvocationTargetException ite) { Throwable e = ite.getCause(); if (e instanceof OperationCanceledException) { reload(); return; } importData.setError(e); if (e instanceof RuntimeException && !(e instanceof MagicException)) MagicUIActivator.log(e); } catch (InterruptedException e) { importData.setError(e); reload(); } } });
-		 */
 	}
 
 	protected IRunnableContext getRunnableContext() {

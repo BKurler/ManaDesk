@@ -93,6 +93,7 @@
  *     Rémi Dutil (2026) - removed the unused GATHERER_* defaults
  *     Rémi Dutil (2026) - Collector / Instances defaults: card face columns no longer exist there
  *     Rémi Dutil (2026) - Finish now visible by default in Scryfall Database and Deck
+ *     Rémi Dutil (2026) - removed the disabled group-by and presentation defaults (the Table presentation is the default)
  */
 package com.reflexit.magiccards.ui.preferences;
 
@@ -176,11 +177,7 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 						+ "-Color Type,-Color Identity,-Extended Color Identity,-Artist,-Language,-Multiverse ID,"
 						+ "-TCGplayer ID,-Legality,-Text,-Oracle Text,Release Date");
 		getMdbStore().setDefault(PreferenceConstants.LOCAL_SHOW_QUICKFILTER, true);
-		// !!! RD getMdbStore().setDefault(PreferenceConstants.GROUP_FIELD,
-		// GroupOrder.createGroupKey(MagicCardField.SET));
 		getMdbStore().setDefault(PreferenceConstants.SORT_ORDER, UnsortAction.defaultSortString(DB_DEFAULT_SORT));
-		// !!! RD getMdbStore().setDefault(PreferenceConstants.PRESENTATION_VIEW,
-		// Presentation.SPLITTREE.key());
 		getMdbStore().setDefault(PreferenceConstants.PRESENTATION_VIEW, Presentation.TABLE.key());
 		// library store
 		getLibStore().setDefault(PreferenceConstants.LOCAL_COLUMNS,
@@ -191,10 +188,6 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 		getLibStore().setDefault(PreferenceConstants.LOCAL_SHOW_QUICKFILTER, true);
 		// My Cards starts in its "Default order" (by name), as the Scryfall Database does
 		getLibStore().setDefault(PreferenceConstants.SORT_ORDER, UnsortAction.defaultSortString(LIB_DEFAULT_SORT));
-		// !!! RD getLibStore().setDefault(PreferenceConstants.GROUP_FIELD,
-		// GroupOrder.createGroupKey(MagicCardField.LOCATION));
-		// !!! RD getLibStore().setDefault(PreferenceConstants.PRESENTATION_VIEW,
-		// Presentation.SPLITTREE.key());
 		getLibStore().setDefault(PreferenceConstants.PRESENTATION_VIEW, Presentation.TABLE.key());
 		// deck store
 		getDeckStore().setDefault(PreferenceConstants.LOCAL_COLUMNS,
@@ -203,10 +196,6 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 						+ "-Color Identity,-Extended Color Identity,-Artist,-Language,-Multiverse ID,-TCGplayer ID,"
 						+ "-Legality,-Text,-Oracle Text,-For Trade,-Date,-Release Date");
 		getDeckStore().setDefault(PreferenceConstants.LOCAL_SHOW_QUICKFILTER, false);
-		// !!! RD getDeckStore().setDefault(PreferenceConstants.GROUP_FIELD,
-		// GroupOrder.createGroupKey(MagicCardField.CMC));
-		// !!! RD getDeckStore().setDefault(PreferenceConstants.PRESENTATION_VIEW,
-		// Presentation.GALLERY.key());
 		getDeckStore().setDefault(PreferenceConstants.PRESENTATION_VIEW, Presentation.TABLE.key());
 
 		// collection store - same starting point as the deck store, but persisted
@@ -235,15 +224,11 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 		getCollectorStore().setDefault(PreferenceConstants.GROUP_FIELD,
 				new GroupOrder(MagicCardField.SET).getKey());
 		getCollectorStore().setDefault(PreferenceConstants.SORT_ORDER, UnsortAction.defaultSortString(COLLECTOR_DEFAULT_SORT));
-		// !!! RD getCollectorStore().setDefault(PreferenceConstants.PRESENTATION_VIEW,
-		// Presentation.TREE.key());
 		getCollectorStore().setDefault(PreferenceConstants.PRESENTATION_VIEW, Presentation.TABLE.key());
 
 		// gallery
 		IPersistentPreferenceStore gallerySettings = getLocalStore(GalleryPreferencePage.getId());
 		gallerySettings.setDefault(PreferenceConstants.LOCAL_SHOW_QUICKFILTER, true);
-		// !!! RD gallerySettings.setDefault(PreferenceConstants.GROUP_FIELD,
-		// GroupOrder.createGroupKey(MagicCardField.SET));
 		gallerySettings.setDefault(PreferenceConstants.SORT_ORDER, UnsortAction.defaultSortString(DB_DEFAULT_SORT));
 
 		// printings - card-database columns only; no SORT_ORDER default so the

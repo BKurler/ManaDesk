@@ -17,6 +17,7 @@
  *                         badge, finish, ...): flipOf() shows a display-only
  *                         clone on the other face instead of the bare printing.
  *     Rémi Dutil (2026) - getOracle(): a card with no rules text no longer shows "Oracle: null"
+ *     Rémi Dutil (2026) - removed the unused image scaling fields (imageUpdatePending, MIN_DISPLAY_WIDTH, SCALE_THRESHOLD_PX, IMAGE_BORDER)
  */
 
 package com.reflexit.magiccards.ui.views.card;
@@ -71,17 +72,8 @@ class CardDescComposite extends Composite {
 	private IMagicCard card;
 	private PowerColumn powerProvider;
 	private PowerColumn toughProvider;
-	// keep the true disk/original image separate so we can scale up to it
-	// Debounce / force flags
-	private final java.util.concurrent.atomic.AtomicInteger imageUpdatePending = new java.util.concurrent.atomic.AtomicInteger(
-			0);
-
-	// --- scaling / debug fields ---
+	// --- debug fields ---
 	private static final boolean DEBUG = false; // set false to silence debug logs
-	private final int MIN_DISPLAY_WIDTH = 120; // minimum width in pixels (adjust to taste)
-	private final int SCALE_THRESHOLD_PX = 16; // minimum pixel change to trigger a rescale
-	// unified border/margin used for image templates and layout calculations
-	private static final int IMAGE_BORDER = 10;
 
 	// int width = 223, hight = 310;
 	int width = 265, hight = 370;
