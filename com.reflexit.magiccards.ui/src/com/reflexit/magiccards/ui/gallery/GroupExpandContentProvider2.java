@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *******************************************************************************/
 /**
  *
  */
@@ -54,7 +64,7 @@ public class GroupExpandContentProvider2 implements ITreeContentProvider {
 			ICardGroup root = ((IFilteredCardStore<?>) element).getCardGroupRoot();
 			return root.getChildrenList();
 		} else if (element instanceof Collection) {
-			Collection<?> list = (Collection) element;
+			Collection<?> list = (Collection<?>) element;
 			if (list.size() == 1) {
 				Object first = list.iterator().next();
 				if (first instanceof CardGroup) {
@@ -135,10 +145,10 @@ public class GroupExpandContentProvider2 implements ITreeContentProvider {
 		if (element instanceof ICardGroup) {
 			return ((ICardGroup) element).size() > 0;
 		} else if (element instanceof IFilteredCardStore) {
-			IFilteredCardStore<?> fstore = (IFilteredCardStore) element;
+			IFilteredCardStore<?> fstore = (IFilteredCardStore<?>) element;
 			return fstore.getCardGroupRoot().size() > 0;
 		} else if (element instanceof Collection) {
-			return ((Collection) element).size() > 0;
+			return ((Collection<?>) element).size() > 0;
 		} else if (element instanceof Object[]) {
 			return ((Object[]) element).length > 0;
 		}

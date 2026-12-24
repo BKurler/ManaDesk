@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *******************************************************************************/
 package com.reflexit.magiccards.core.model.storage;
 
 import java.io.File;
@@ -92,7 +102,7 @@ public class MultiFileCollectionStoreTest extends junit.framework.TestCase {
 		((ILocatable) this.store).setLocation(LOC2);
 		this.store.add(m1);
 		assertEquals(this.store.size(), 2);
-		Iterator iterator = this.store.iterator();
+		Iterator<?> iterator = this.store.iterator();
 		IMagicCard card = (IMagicCard) iterator.next();
 		assertEquals(a.getCardId(), card.getCardId());
 		IMagicCard card2 = (IMagicCard) iterator.next();

@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 
 /*
@@ -293,6 +294,7 @@ public class ImportData {
 		return props;
 	}
 
+	@SuppressWarnings("unchecked")
 	public <T> T getProperty(String key) {
 		return (T) getProperties().get(key);
 	}

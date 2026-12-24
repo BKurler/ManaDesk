@@ -9,6 +9,7 @@
  *    Tym The Enchanter - initial API and implementation
  *    Alena Laskavaia - ui re-design
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 /*
  * Contributors:
@@ -247,6 +248,7 @@ public class DeckLegalityPage2 extends AbstractDeckListPage {
 	}
 
 	@Override
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public void refresh() {
 		setFStore();
 		deckLegalities = LegalityMap.calculateDeckLegality((ICardStore) fstore.getCardStore());
@@ -554,6 +556,7 @@ public class DeckLegalityPage2 extends AbstractDeckListPage {
 	}
 
 	@Override
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public String getStatusMessage() {
 		if (fstore == null || format == null || stats == null)
 			return "";

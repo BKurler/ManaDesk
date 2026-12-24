@@ -8,6 +8,7 @@
  *                         non-existent key returns null and
  *                         StringBuffer.append((String) null) appends the text
  *                         "null" rather than throwing or being a no-op
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 package com.reflexit.magiccards.core.exports;
 
@@ -27,7 +28,7 @@ import org.junit.Test;
  *  delegates (quoting / escaping / multi-line fields) - exercised directly here,
  *  without the heavier {@code AbstarctImportTest} delegate-level fixtures. */
 public class CsvImporterTest {
-	private List parse(String csv) throws IOException {
+	private List<String> parse(String csv) throws IOException {
 		CsvImporter importer = new CsvImporter(new ByteArrayInputStream(csv.getBytes(StandardCharsets.UTF_8)), ',');
 		try {
 			return importer.readLine();
@@ -55,9 +56,9 @@ public class CsvImporterTest {
 	 *  rejoined with a real line break, never the literal text "null". */
 	@Test
 	public void testQuotedFieldSpansMultipleLines() throws IOException {
-		List fields = parse("\"line1\nline2\",c");
+		List<String> fields = parse("\"line1\nline2\",c");
 		assertEquals(2, fields.size());
-		String rejoined = (String) fields.get(0);
+		String rejoined = fields.get(0);
 		assertFalse("line separator was replaced by the literal text \"null\" - see CsvImporter's lineSep bug",
 				rejoined.contains("null"));
 		assertTrue("expected \"line1\" and \"line2\" to still both be present",

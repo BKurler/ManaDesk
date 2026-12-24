@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.storage;
 
@@ -32,6 +33,7 @@ public class HashCollectionPart {
 	 * @param key
 	 * @return first card in the list
 	 */
+	@SuppressWarnings("unchecked")
 	public synchronized IMagicCard getCard(String key) {
 		Object obj = this.hash.get(key);
 		if (obj == null) {
@@ -50,6 +52,7 @@ public class HashCollectionPart {
 		return null;
 	}
 
+	@SuppressWarnings("unchecked")
 	public synchronized IMagicCard getCard(IMagicCard card) {
 		Object obj = this.hash.get(card.getCardId());
 		if (obj == null) {
@@ -85,6 +88,7 @@ public class HashCollectionPart {
 	/**
 	 * @param card
 	 */
+	@SuppressWarnings("unchecked")
 	public synchronized void storeCard(IMagicCard card) {
 		Object obj = this.hash.get(card.getCardId());
 		if (obj == null) {
@@ -109,6 +113,7 @@ public class HashCollectionPart {
 	/**
 	 * @param card
 	 */
+	@SuppressWarnings("unchecked")
 	public synchronized void removeCard(IMagicCard card) {
 		Object obj = this.hash.get(card.getCardId());
 		if (obj == null) {
@@ -131,6 +136,7 @@ public class HashCollectionPart {
 	 * @param id
 	 * @return
 	 */
+	@SuppressWarnings("unchecked")
 	public synchronized Collection<IMagicCard> getCards(String id) {
 		Object obj = this.hash.get(id);
 		if (obj == null) {

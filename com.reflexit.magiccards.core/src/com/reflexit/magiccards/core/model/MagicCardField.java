@@ -88,6 +88,7 @@
  *                         the same way FieldGenuineCount4Aggregator already
  *                         did it (see each class' own header)
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 package com.reflexit.magiccards.core.model;
 
@@ -735,6 +736,7 @@ public enum MagicCardField implements ICardField {
 			return System.identityHashCode(card);
 		};
 	},
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	PROPERTIES {
 		@Override
 		public void setM(MagicCard card, Object value) {

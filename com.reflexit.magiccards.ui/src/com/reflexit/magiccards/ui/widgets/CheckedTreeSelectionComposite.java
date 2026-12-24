@@ -10,6 +10,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.magiccards.ui.widgets;
 
@@ -48,6 +49,7 @@ public class CheckedTreeSelectionComposite extends Composite {
 	private CheckboxTreeViewer fViewer;
 	private ArrayList<?> fExpandedElements;
 	private IStructuredSelection result;
+	@SuppressWarnings("rawtypes")
 	private ArrayList fInitialSelections;
 
 	/**
@@ -85,6 +87,7 @@ public class CheckedTreeSelectionComposite extends Composite {
 	 * @param selection
 	 *            the initial selection.
 	 */
+	@SuppressWarnings("unchecked")
 	public void setInitialSelection(Object selection) {
 		this.fInitialSelections = new ArrayList<>();
 		this.fInitialSelections.add(selection);
@@ -201,6 +204,7 @@ public class CheckedTreeSelectionComposite extends Composite {
 	 *            the parent composite
 	 * @return Composite the composite the buttons were created in.
 	 */
+	@SuppressWarnings("restriction") // internal workbench API, no public equivalent
 	protected Composite createSelectionButtons(Composite composite) {
 		Composite buttonComposite = new Composite(composite, SWT.RIGHT);
 		GridLayout layout = new GridLayout();
@@ -253,7 +257,7 @@ public class CheckedTreeSelectionComposite extends Composite {
 		Button button = new Button(parent, SWT.PUSH);
 		button.setText(label);
 		button.setFont(parent.getFont());
-		button.setData(new Integer(id));
+		button.setData(Integer.valueOf(id));
 		if (defaultButton) {
 			Shell shell = parent.getShell();
 			if (shell != null) {

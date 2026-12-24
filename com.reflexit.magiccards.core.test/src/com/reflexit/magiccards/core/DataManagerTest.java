@@ -4,6 +4,7 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - genuine (proxy-excluded) own-count coverage
  *     Rémi Dutil (2026) - owned (non-virtual) deck rules: no created cards, no count increase
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.core;
@@ -372,9 +373,9 @@ public class DataManagerTest extends TestCase {
 		assertEquals(1, card1.getCount());
 	}
 
-	private Collection list(Object... args) {
-		ArrayList list = new ArrayList<>();
-		for (Object object : args) {
+	private Collection<IMagicCard> list(IMagicCard... args) {
+		ArrayList<IMagicCard> list = new ArrayList<>();
+		for (IMagicCard object : args) {
 			list.add(object);
 		}
 		return list;
@@ -482,7 +483,7 @@ public class DataManagerTest extends TestCase {
 			assertTrue("owned: " + mc.getName(), mc.getOwnCount() > 0);
 			assertFalse("proxy-only is not genuine: " + mc.getName(), mc.hasGenuineOwnedCopy());
 		}
-		com.reflexit.magiccards.core.model.storage.IFilteredCardStore fs = dm.getCardHandler()
+		com.reflexit.magiccards.core.model.storage.IFilteredCardStore<?> fs = DataManager.getCardHandler()
 				.getMagicDBFilteredStoreWorkingCopy();
 		fs.update();
 		com.reflexit.magiccards.core.model.CardGroup root = (com.reflexit.magiccards.core.model.CardGroup) fs

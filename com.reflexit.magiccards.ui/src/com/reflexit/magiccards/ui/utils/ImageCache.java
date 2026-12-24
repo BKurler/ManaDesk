@@ -3,6 +3,7 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - added serialVersionUID to the MRUCache subclass
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 package com.reflexit.magiccards.ui.utils;
 
@@ -34,7 +35,7 @@ public class ImageCache {
 		@Override
 		protected boolean removeEldestEntry(Map.Entry<Object, Image> eldest) {
 			if (super.removeEldestEntry(eldest)) {
-				Image image = (Image) eldest.getValue();
+				Image image = eldest.getValue();
 				if (image != CARD_NOT_FOUND_IMAGE_TEMPLATE) {
 					image.dispose();
 					eldest.setValue(null);

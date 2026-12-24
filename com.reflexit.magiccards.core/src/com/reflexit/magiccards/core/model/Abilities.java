@@ -10,12 +10,12 @@
  *    Rémi Dutil (2026) - abilities are what Scryfall says each card has (its keywords array,
  *                        MagicCardField.KEYWORDS), named after Scryfall's keyword abilities,
  *                        ability words and keyword actions (ScryfallReference)
+ *    Rémi Dutil (2026) - removed the unused TextSeach/TextSeachNot classes (compilation warnings)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -129,67 +129,5 @@ public class Abilities {
 		String sep = Pattern.quote(String.valueOf(SEPARATOR));
 		return Pattern.compile("(^|" + sep + ")" + Pattern.quote(ability.trim()) + "($|" + sep + ")",
 				Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
-	}
-
-	static class TextSeach implements ISearchableProperty {
-		@Override
-		public String getIdPrefix() {
-			return getFilterField().toString();
-		}
-
-		@Override
-		public FilterField getFilterField() {
-			return FilterField.TEXT_LINE;
-		}
-
-		@Override
-		public Collection getIds() {
-			Collection list = new ArrayList<String>();
-			list.add(FilterField.TEXT_LINE);
-			list.add(FilterField.TEXT_LINE_2);
-			list.add(FilterField.TEXT_LINE_3);
-			return list;
-		}
-
-		@Override
-		public String getNameById(String id) {
-			// TODO Auto-generated method stub
-			return null;
-		}
-	}
-
-	static class TextSeachNot implements ISearchableProperty {
-		@Override
-		public String getIdPrefix() {
-			return getFilterField().toString();
-		}
-
-		@Override
-		public FilterField getFilterField() {
-			return FilterField.TEXT_LINE;
-		}
-
-		@Override
-		public Collection getIds() {
-			Collection list = new ArrayList<String>();
-			list.add(FilterField.TEXT_NOT_1);
-			list.add(FilterField.TEXT_NOT_2);
-			list.add(FilterField.TEXT_NOT_3);
-			return list;
-		}
-
-		@Override
-		public String getNameById(String id) {
-			// TODO Auto-generated method stub
-			return null;
-		}
-	}
-
-	static ISearchableProperty getTextFields() {
-		return new TextSeach();
-	}
-
-	static ISearchableProperty getTextNotFields() {
-		return new TextSeachNot();
 	}
 }

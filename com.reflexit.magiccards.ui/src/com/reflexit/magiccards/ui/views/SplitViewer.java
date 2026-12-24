@@ -23,6 +23,7 @@
  *                         Ownership, Condition...), so its table did not share the
  *                         columns of the same list shown as a table
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -234,7 +235,7 @@ public class SplitViewer implements IMagicColumnViewer {
 		if (viewer == null || this.viewer.getControl().isDisposed())
 			return;
 		if (input instanceof IFilteredCardStore) {
-			fstore = (IFilteredCardStore) input;
+			fstore = (IFilteredCardStore<?>) input;
 			IStructuredSelection selection = (IStructuredSelection) treeviewer.getSelection();
 			treeviewer.setSelection(new StructuredSelection());
 			treeviewer.setInput(input);

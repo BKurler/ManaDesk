@@ -42,6 +42,7 @@
  *     Rémi Dutil (2026) - matching(): the finish is compared too - adding a
  *                         non-foil copy used to merge into a foil pile of the
  *                         same printing (and the reverse).
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.core.model;
@@ -79,6 +80,7 @@ public class MagicCardPhysical extends AbstractMagicCard implements ICardModifia
 		this.ownership = !virtual;
 	}
 
+	@SuppressWarnings("unchecked")
 	public MagicCardPhysical(IMagicCard card, Location location) {
 		if (card instanceof ICardGroup) {
 			IMagicCard card1 = (IMagicCard) ((ICardGroup) card).getFirstCard();
@@ -104,6 +106,7 @@ public class MagicCardPhysical extends AbstractMagicCard implements ICardModifia
 	}
 
 	@Override
+	@SuppressWarnings("unchecked")
 	public Object clone() {
 		try {
 			MagicCardPhysical obj = (MagicCardPhysical) super.clone();

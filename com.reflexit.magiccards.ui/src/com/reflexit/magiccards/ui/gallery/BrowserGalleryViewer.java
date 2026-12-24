@@ -10,6 +10,7 @@
  *     Rémi Dutil (2026) - proxy flag in the gallery card JSON
  *     Rémi Dutil (2026) - TRACE_PERF traces (flatten, render, pages loaded)
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.magiccards.ui.gallery;
 
@@ -200,7 +201,6 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 	 * IFilteredCardStore (root group) - List<ICardGroup> - List<ICard> - Single
 	 * ICardGroup - Already-flat lists
 	 */
-	@SuppressWarnings("unchecked")
 	private List<IMagicCard> flatten(Object input) {
 		List<IMagicCard> result = new ArrayList<>();
 
@@ -210,7 +210,7 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 
 		// Case 1 — Store root
 		if (input instanceof IFilteredCardStore) {
-			IFilteredCardStore<?> store = (IFilteredCardStore) input;
+			IFilteredCardStore<?> store = (IFilteredCardStore<?>) input;
 			return flatten(store.getCardGroupRoot());
 		}
 

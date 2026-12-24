@@ -3,6 +3,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.core.model;
@@ -22,8 +23,8 @@ public class GrouppingPerformanceTest extends TestCase {
 	public void testGroupDb() {
 		long start = System.currentTimeMillis();
 		for (int i = 0; i < 10; i++) {
-			IFilteredCardStore store = DataManager.getCardHandler().getMagicDBFilteredStore();
-			store.getFilter().setGroupFields(null);
+			IFilteredCardStore<?> store = DataManager.getCardHandler().getMagicDBFilteredStore();
+			store.getFilter().setGroupFields((com.reflexit.magiccards.core.model.abs.ICardField[]) null);
 			store.update();
 			store.getFilter().setGroupFields(MagicCardField.SET_CORE, MagicCardField.SET_BLOCK, MagicCardField.SET,
 					MagicCardField.RARITY);

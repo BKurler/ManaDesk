@@ -9,6 +9,7 @@
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 
 /*
@@ -78,6 +79,7 @@ public class DbMultiFileCardStore extends AbstractMultiStore<IMagicCard> impleme
 		handler = new GlobalDbHandler();
 	}
 
+	@SuppressWarnings("unchecked")
 	public class GlobalDbHandler {
 		private HashMap<String, IMagicCard> hash = new HashMap<>();
 		// map from name to latest card
@@ -122,7 +124,7 @@ public class DbMultiFileCardStore extends AbstractMultiStore<IMagicCard> impleme
 				primeMap.put(card.getName(), card);
 			else {
 				if (sibCard instanceof Collection) {
-					((Collection) sibCard).add(card);
+					((Collection<IMagicCard>) sibCard).add(card);
 				} else {
 					TreeSet<MagicCard> list = new TreeSet<>(comp);
 					list.add((MagicCard) sibCard);

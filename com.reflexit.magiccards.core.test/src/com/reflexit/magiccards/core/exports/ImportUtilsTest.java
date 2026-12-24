@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -59,6 +60,7 @@ public class ImportUtilsTest extends AbstarctImportTest {
 		assertNotNull(card1.getSet());
 	}
 
+	@SuppressWarnings("unchecked")
 	public void preimport() {
 		try {
 			ImportData importData = new ImportData(virtual, deck.getLocation(), line);
@@ -142,12 +144,13 @@ public class ImportUtilsTest extends AbstarctImportTest {
 	}
 
 	@Test
+	@SuppressWarnings("unchecked")
 	public void testPerformPreview() throws InvocationTargetException, InterruptedException {
 		addLine("NAME|SET|COUNT");
 		addLine("Counterspell|Bla|2");
 		ImportData importData = new ImportData(virtual, Location.createLocation("test"), line);
 		ImportData performPreview = ImportUtils.performPreImport(tableImport, importData, monitor);
-		List values = performPreview.getList();
+		List<IMagicCard> values = (List<IMagicCard>) performPreview.getList();
 		if (resolve) {
 			ImportUtils.resolve(values);
 		}
@@ -222,7 +225,7 @@ public class ImportUtilsTest extends AbstarctImportTest {
 
 	@Test
 	public void testLookup() {
-		IDbCardStore magicDBStore = DataManager.getCardHandler().getMagicDBStore();
+		IDbCardStore<IMagicCard> magicDBStore = DataManager.getCardHandler().getMagicDBStore();
 		LookupHash lookupHash = new ImportUtils.LookupHash(magicDBStore);
 		assertTrue(lookupHash.getCandidates("Junún Efreet").size() > 0);
 	}

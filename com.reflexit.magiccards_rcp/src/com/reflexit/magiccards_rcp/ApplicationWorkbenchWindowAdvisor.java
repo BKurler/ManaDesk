@@ -59,6 +59,7 @@
  *                         every ManaDesk view opens in its zone
  *     Rémi Dutil (2026) - views the user moved stay there until closed (ViewZones moves back closed ones only)
  *     Rémi Dutil (2026) - renamed the Magic Assistant p2 package import to ManaDesk
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards_rcp;
@@ -236,6 +237,7 @@ public class ApplicationWorkbenchWindowAdvisor extends WorkbenchWindowAdvisor {
 	 * {@code MASplashHandler}) - so the window is settled when it appears. Bounded
 	 * so a stuck load can never hold startup.
 	 */
+	@SuppressWarnings("unused") // dead code: constant flag/switch is off
 	private void drainInitialCardLoads() {
 		IWorkbenchWindow window = PlatformUI.getWorkbench().getActiveWorkbenchWindow();
 		Shell shell = window == null ? null : window.getShell();
@@ -689,6 +691,7 @@ public class ApplicationWorkbenchWindowAdvisor extends WorkbenchWindowAdvisor {
 		}.schedule(1000 * 15 * 1);
 	}
 
+	@SuppressWarnings("restriction") // internal workbench API, no public equivalent
 	protected void installSoftwareUpdate() {
 		final boolean updates = MagicUIActivator.getDefault().getPreferenceStore()
 				.getBoolean(PreferenceConstants.CHECK_FOR_UPDATES);

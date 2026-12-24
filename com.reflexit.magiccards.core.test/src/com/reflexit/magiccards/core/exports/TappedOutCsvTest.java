@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.magiccards.core.exports;
 
@@ -63,7 +64,6 @@ public class TappedOutCsvTest extends TestCase {
 		return c;
 	}
 
-	@SuppressWarnings({ "rawtypes", "unchecked" })
 	private String export(MagicCardPhysical... cards) throws Exception {
 		MemCardHandler store = new MemCardHandler();
 		for (MagicCardPhysical c : cards)

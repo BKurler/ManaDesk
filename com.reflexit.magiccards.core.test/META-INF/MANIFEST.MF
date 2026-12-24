@@ -6,8 +6,7 @@ Automatic-Module-Name: com.reflexit.magiccards.core.test
 Bundle-Version: 1.0.0
 Bundle-Vendor: Rémi Dutil
 Bundle-RequiredExecutionEnvironment: JavaSE-17
-Require-Bundle: com.reflexit.magiccards.core,
- com.reflexit.magiccards.db,
+Require-Bundle: com.reflexit.magiccards.db,
  com.reflexit.unittesting;bundle-version="1.0.0",
  org.mockito.mockito-core;bundle-version="4.8.0",
  net.bytebuddy.byte-buddy;bundle-version="1.12.0",

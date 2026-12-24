@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil 2026 - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
  
  package com.reflexit.magiccards.ui.view.model;
@@ -31,7 +32,7 @@ public class RootTreeViewerContentProviderTest {
 	protected Object input;
 
 	private Collection<Object> cards(Object... objects) {
-		ArrayList res = new ArrayList<>();
+		ArrayList<Object> res = new ArrayList<>();
 		for (Object object : objects) {
 			if (object instanceof ICard)
 				res.add(object);
@@ -41,7 +42,7 @@ public class RootTreeViewerContentProviderTest {
 		return res;
 	}
 
-	protected void checkCollection(Collection treeBoo) {
+	protected void checkCollection(Collection<?> treeBoo) {
 		if (treeBoo == input) {
 			int rootSize = treeBoo.size() > 0 ? 1 : 0;
 			assertEquals(rootSize, getSize(treeBoo));

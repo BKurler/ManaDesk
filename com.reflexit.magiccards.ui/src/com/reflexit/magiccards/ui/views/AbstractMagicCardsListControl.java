@@ -103,6 +103,7 @@ $L
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -2009,6 +2010,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	/**
 	 * Update view in UI thread after data load is finished.
 	 */
+	@SuppressWarnings("unused") // dead code: constant flag/switch is off
 	public void refreshViewer() {
 		IFilteredCardStore<?> filteredStore = getFilteredStore();
 		Location location = filteredStore.getLocation();
@@ -2799,6 +2801,7 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 		}
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public void runPaste() {
 		MagicCardTransfer mt = MagicCardTransfer.getInstance();
 		Object contents = mt.fromClipboard();

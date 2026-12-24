@@ -13,6 +13,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - setGroupsVisible(): a card's size when the placeholder image is missing
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.ui.gallery;
@@ -262,7 +263,7 @@ public class LazyGalleryTreeViewer extends GalleryTreeViewer implements ISelecti
 	}
 
 	@Override
-	public void setExpandedElements(Object[] elements) {
+	public void setExpandedElements(Object... elements) {
 		assertElementsNotNull(elements);
 		if (checkBusy()) {
 			return;

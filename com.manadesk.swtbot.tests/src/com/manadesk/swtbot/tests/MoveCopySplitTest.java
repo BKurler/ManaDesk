@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -82,7 +83,7 @@ public class MoveCopySplitTest extends AbstractSwtBotTest {
 	}
 
 	private static String menuLabel(CardCollection deck) {
-		boolean active = DataManager.getInstance().getCardHandler().getActiveStore() == deck.getStore();
+		boolean active = DataManager.getCardHandler().getActiveStore() == deck.getStore();
 		String tags = deck.isVirtual() ? " (virtual)" : "";
 		return "Deck - " + deck.getName() + (active ? " (Active)" : "") + tags;
 	}

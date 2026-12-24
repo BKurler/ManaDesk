@@ -11,6 +11,7 @@
  *                         wanted / owned / boxed / shortfall /
  *                         genuineShortfall / per-list breakdown.
  *     Rémi Dutil (2026) - an owned (non-virtual) deck claims its copies.
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.nav;
 
@@ -20,7 +21,6 @@ import java.util.List;
 
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.model.IMagicCard;
-import com.reflexit.magiccards.core.model.Location;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
 import com.reflexit.magiccards.core.model.nav.DeckNeeds.Row;
 import com.reflexit.magiccards.core.model.storage.IStorageInfo;

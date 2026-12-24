@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *******************************************************************************/
 package com.reflexit.magiccards.core.xml;
 
 import java.io.BufferedOutputStream;
@@ -121,6 +131,7 @@ public class MagicXmlStreamWriter {
 
 	private static ICardField[] values = MagicCardField.allNonTransientFields(false);
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public void marshal(MagicCard card) throws XMLStreamException {
 		for (ICardField field : values) {
 			Object o = card.get(field);

@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - marked @GeneratedDisabledFeature (disabled format, excluded from code coverage)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -26,6 +27,7 @@ public class CompactPlusHtmlExportDelegate extends CompactHtmlExportDelegate {
 	}
 
 	@Override
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public void init(OutputStream st, boolean header, IFilteredCardStore cards) {
 		super.init(st, header, cards);
 		showImage = false;

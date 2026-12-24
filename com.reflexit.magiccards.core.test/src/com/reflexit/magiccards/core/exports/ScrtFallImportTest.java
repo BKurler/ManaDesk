@@ -3,6 +3,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -38,6 +39,7 @@ public class ScrtFallImportTest extends AbstarctImportTest {
 			fail(exception.getMessage());
 	}
 
+	@SuppressWarnings("unchecked")
 	protected void previewUrl(String url) {
 		try {
 			ImportData importData = new ImportData();
@@ -49,7 +51,7 @@ public class ScrtFallImportTest extends AbstarctImportTest {
 		} catch (Exception e) {
 			fail(e.getMessage());
 		}
-		result = (List) worker.getResult().getList();
+		result = (List<IMagicCard>) worker.getResult().getList();
 		exception = worker.getResult().getError();
 		setout(result);
 	}
@@ -72,7 +74,7 @@ public class ScrtFallImportTest extends AbstarctImportTest {
 		assertEquals(5, resSize);
 	}
 
-	private IMagicCard findById(String id, Collection<IMagicCard> list ) {
+	private IMagicCard findById(String id, Collection<? extends IMagicCard> list ) {
 		for(IMagicCard m: list) {
 			if (id.equals(m.getCardId())) return m;
 		}
@@ -85,8 +87,8 @@ public class ScrtFallImportTest extends AbstarctImportTest {
 		new ParseScryFallChecklist().loadSet("STX", handler, ICoreProgressMonitor.NONE);
 		List<MagicCard> list = handler.getPrimary();
 		assertEquals(415, list.size());
-		IMagicCard rowan = findById("2cca8cf1-27f8-408d-b4bc-1d4090837f8a", (Collection) list);		
-		IMagicCard will = findById("-2cca8cf1-27f8-408d-b4bc-1d4090837f8a", (Collection) list);
+		IMagicCard rowan = findById("2cca8cf1-27f8-408d-b4bc-1d4090837f8a", list);		
+		IMagicCard will = findById("-2cca8cf1-27f8-408d-b4bc-1d4090837f8a", list);
 		assertNotNull(rowan);
 		assertNotNull(will);
 		assertEquals(will.getCardId(), rowan.get(MagicCardField.FLIPID));

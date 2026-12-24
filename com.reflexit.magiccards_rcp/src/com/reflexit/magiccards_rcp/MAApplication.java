@@ -22,6 +22,7 @@
  *     Rémi Dutil (2026) - resetFiltersAndSorting() leaves the decks' and
  *                         collections' own settings alone: they are restored
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 /*******************************************************************************
@@ -90,12 +91,12 @@ public class MAApplication implements IApplication, IExecutableExtension {
 	/**
 	 * A special return code that will be recognized by the launcher and used to restart the workbench.
 	 */
-	private static final Integer EXIT_RELAUNCH = new Integer(24);
+	private static final Integer EXIT_RELAUNCH = Integer.valueOf(24);
 	/**
 	 * A special return code that will be recognized by the PDE launcher and used to show an error dialog if the
 	 * workspace is locked.
 	 */
-	private static final Integer EXIT_WORKSPACE_LOCKED = new Integer(15);
+	private static final Integer EXIT_WORKSPACE_LOCKED = Integer.valueOf(15);
 
 	/**
 	 * Creates a new IDE application.
@@ -110,6 +111,7 @@ public class MAApplication implements IApplication, IExecutableExtension {
 	 * @see org.eclipse.equinox.app.IApplication#start(org.eclipse.equinox.app. IApplicationContext context)
 	 */
 	@Override
+	@SuppressWarnings("restriction") // internal workbench API, no public equivalent
 	public Object start(IApplicationContext appContext) throws Exception {
 		System.setProperty("file.encoding", "utf-8");
 		// The card group tree is sorted while the background DataManager.reconcile()

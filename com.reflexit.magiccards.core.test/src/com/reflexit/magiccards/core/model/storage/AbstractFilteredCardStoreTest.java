@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 
 /*
@@ -160,7 +161,7 @@ public class AbstractFilteredCardStoreTest extends TestCase {
 	@Test
 	public void testFilterByColor() {
 		add3cards();
-		HashMap map = new HashMap();
+		HashMap<String, String> map = new HashMap<>();
 		String id = Colors.getInstance().getPrefConstant(Colors.getColorName(BLACK_COST));
 		map.put(id, "true");
 		this.filter.update(map);
@@ -172,7 +173,7 @@ public class AbstractFilteredCardStoreTest extends TestCase {
 	@Test
 	public void testFilterByColor2() {
 		add3cards();
-		HashMap map = new HashMap();
+		HashMap<String, String> map = new HashMap<>();
 		map.put(Colors.getInstance().getPrefConstant(Colors.getColorName(BLACK_COST)), "true");
 		map.put(Colors.getInstance().getPrefConstant(Colors.getColorName(WHITE_COST)), "true");
 		this.filter.update(map);
@@ -185,7 +186,7 @@ public class AbstractFilteredCardStoreTest extends TestCase {
 	@Test
 	public void testFilterByColorAndType() {
 		add3cards();
-		HashMap map = new HashMap();
+		HashMap<String, String> map = new HashMap<>();
 		map.put(Colors.getInstance().getPrefConstant(Colors.getColorName(RED_COST)), "true");
 		map.put(CardTypes.getInstance().getPrefConstant("Creature"), "true");
 		this.filter.update(map);
@@ -197,7 +198,7 @@ public class AbstractFilteredCardStoreTest extends TestCase {
 	@Test
 	public void testFilterByTypeText() {
 		add3cards();
-		HashMap map = new HashMap();
+		HashMap<String, String> map = new HashMap<>();
 		String typeId = FilterField.TYPE_LINE.getPrefConstant();
 		map.put(typeId, "Elf");
 		this.filter.update(map);

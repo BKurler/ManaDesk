@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *******************************************************************************/
 /**
  *
  */
@@ -41,7 +51,7 @@ public class FlatTreeContentProvider implements ITreeContentProvider {
 	@Override
 	public void inputChanged(Viewer viewer, Object oldInput, Object newInput) {
 		if (newInput instanceof IFilteredCardStore) {
-			this.fstore = (IFilteredCardStore) newInput;
+			this.fstore = (IFilteredCardStore<?>) newInput;
 			groupped = this.fstore.getFilter().isGroupped();
 			cache.clear();
 			top = new CardGroup(null, "Groups");
@@ -128,7 +138,7 @@ public class FlatTreeContentProvider implements ITreeContentProvider {
 		if (element instanceof ICardGroup) {
 			return ((ICardGroup) element).size() > 0;
 		} else if (element instanceof IFilteredCardStore) {
-			IFilteredCardStore<?> fstore = (IFilteredCardStore) element;
+			IFilteredCardStore<?> fstore = (IFilteredCardStore<?>) element;
 			return fstore.getCardGroupRoot().size() > 0;
 		}
 		return false;

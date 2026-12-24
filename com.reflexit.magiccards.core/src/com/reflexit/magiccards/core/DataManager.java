@@ -10,6 +10,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed DataManager.add/remove/moveCards (generic collection and store parameters)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 
 /*
@@ -251,7 +252,7 @@ public class DataManager {
 			root.resetRoot(dir);
 		}
 		((DbMultiFileCardStore) (getCardHandler().getMagicDBStore())).reload();
-		((AbstractFilteredCardStore) (getCardHandler().getLibraryFilteredStore())).reload();
+		((AbstractFilteredCardStore<?>) (getCardHandler().getLibraryFilteredStore())).reload();
 		reconcile();
 	}
 
@@ -283,7 +284,7 @@ public class DataManager {
 			root.resetRoot(dir);
 		}
 		((DbMultiFileCardStore) (getCardHandler().getMagicDBStore())).reload();
-		((AbstractFilteredCardStore) (getCardHandler().getLibraryFilteredStore())).reload();
+		((AbstractFilteredCardStore<?>) (getCardHandler().getLibraryFilteredStore())).reload();
 		reconcile();
 	}
 
@@ -317,6 +318,7 @@ public class DataManager {
 		return add(list, store);
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public boolean copyCards(Collection cards1, ICardStore<IMagicCard> sto) {
 		return copyCards(cards1, sto, sto.getLocation());
 	}
@@ -939,6 +941,7 @@ public class DataManager {
 		return expandGroups(result, cards, new CardGroup.NonGroupPredicate());
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public static Collection expandGroups(Collection result, Collection cards, Predicate<Object> filter) {
 		for (Object o : cards) {
 			if (filter.test(o))
@@ -949,6 +952,7 @@ public class DataManager {
 		return result;
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public static Collection expandGroups(Collection result, ICard[] cards, Predicate<Object> filter) {
 		for (ICard o : cards) {
 			if (filter.test(o))

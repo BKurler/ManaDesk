@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -50,6 +51,7 @@ public class GeneralPreferencePage extends PreferencePage implements IWorkbenchP
 	private Button singleClick;
 	private Button heapStatus;
 
+	@SuppressWarnings("restriction") // internal workbench API, no public equivalent
 	private static IPreferenceStore wbStore() {
 		return WorkbenchPlugin.getDefault().getPreferenceStore();
 	}
@@ -92,6 +94,7 @@ public class GeneralPreferencePage extends PreferencePage implements IWorkbenchP
 	}
 
 	@Override
+	@SuppressWarnings("restriction") // internal workbench API, no public equivalent
 	public boolean performOk() {
 		wbStore().setValue(RUN_IN_BACKGROUND, runInBackground.getSelection());
 

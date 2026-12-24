@@ -3,6 +3,7 @@
  *     Rémi Dutil (2026) - groupsByLocation(): Group By Location only where the list spans several (My Cards)
  *     Rémi Dutil (2026) - Sort By offers this view's own columns only (getSortColumnCollection() override removed, see the base class)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 package com.reflexit.magiccards.ui.views.lib;
 
@@ -15,7 +16,6 @@ import org.eclipse.ui.IActionBars;
 
 import com.reflexit.magiccards.core.model.GroupOrder;
 import com.reflexit.magiccards.core.model.MagicCardField;
-import com.reflexit.magiccards.core.model.abs.ICard;
 import com.reflexit.magiccards.core.model.events.CardEvent;
 import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
 import com.reflexit.magiccards.ui.actions.CopyPasteActionGroup;

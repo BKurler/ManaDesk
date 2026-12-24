@@ -17,6 +17,7 @@
  *                         Etched must be positively confirmed by Scryfall
  *                         data, never offered just because data is missing
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 package com.reflexit.magiccards.core.model;
 
@@ -404,6 +405,7 @@ public class MagicCard extends AbstractMagicCard implements IMagicCard {
 	}
 
 	@Override
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public Object clone() {
 		try {
 			MagicCard obj = (MagicCard) super.clone();
@@ -643,6 +645,7 @@ public class MagicCard extends AbstractMagicCard implements IMagicCard {
 	}
 
 	/** Every copy of this printing in any list - unlike {@link #getPhysicalCards()}, not limited by the owned kind (paper / digital) Collector may have set. */
+	@SuppressWarnings("unchecked")
 	public Collection<MagicCardPhysical> getAllPhysicalCards() {
 		CardGroup rc = DataManager.getInstance().getAllRealCards(this);
 		if (rc == null)
@@ -650,6 +653,7 @@ public class MagicCard extends AbstractMagicCard implements IMagicCard {
 		return (Collection<MagicCardPhysical>) rc.getChildrenList();
 	}
 
+	@SuppressWarnings("unchecked")
 	public Collection<MagicCardPhysical> getPhysicalCards() {
 		CardGroup rc = getRealCards();
 		if (rc == null)

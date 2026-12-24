@@ -3,6 +3,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -135,6 +136,7 @@ public abstract class AbstractExportDelegate<T extends ICard> implements IExport
 		return true;
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public IFilteredCardStore<T> getExampleData() {
 		MemoryFilteredCardStore<T> fstore = new MemoryFilteredCardStore<>();
 		IImportDelegate del = ImportExportFactory.TABLE_PIPED.getImportDelegate();

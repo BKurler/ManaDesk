@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 
 /*
@@ -168,6 +169,7 @@ public abstract class NewCardElementWizardPage extends WizardPage {
 	 * Uses the standard container selection dialog to choose the new value for the
 	 * container field.
 	 */
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	private void handleBrowse() {
 		CardOrganizer root = getRootContainer();
 		ArrayList sup = new ArrayList();

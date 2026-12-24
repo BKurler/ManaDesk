@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *******************************************************************************/
 package com.reflexit.magiccards.core.locale;
 
 import java.io.IOException;
@@ -117,7 +127,7 @@ public abstract class NLSLocal {
 	 * Load the given resource bundle using the specified class loader.
 	 */
 	static void load(final String bundleName, Object obj, Locale locale) {
-		final Class<?> clazz = (obj instanceof Class) ? ((Class) obj) : obj.getClass();
+		final Class<?> clazz = (obj instanceof Class) ? ((Class<?>) obj) : obj.getClass();
 		long start = System.currentTimeMillis();
 		final Field[] fieldArray = clazz.getDeclaredFields();
 		ClassLoader loader = clazz.getClassLoader();

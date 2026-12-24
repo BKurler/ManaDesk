@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.mtgtournament.core.model;
 
@@ -194,6 +195,7 @@ public class Round implements Cloneable {
 	}
 
 	@Override
+	@SuppressWarnings("unchecked")
 	public Object clone() {
 		Round r;
 		try {

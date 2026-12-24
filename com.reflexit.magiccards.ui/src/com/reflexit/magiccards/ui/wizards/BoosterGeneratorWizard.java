@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.ui.wizards;
@@ -143,6 +144,7 @@ public class BoosterGeneratorWizard extends NewCardElementWizard implements INew
 	 * @see com.reflexit.magiccards.ui.wizards.NewCardElementWizard#beforeFinish()
 	 */
 	@Override
+	@SuppressWarnings("unchecked")
 	protected void beforeFinish() {
 		IStructuredSelection sel = this.page2.edi.getSelection();
 		this.sets = new ArrayList<Edition>();

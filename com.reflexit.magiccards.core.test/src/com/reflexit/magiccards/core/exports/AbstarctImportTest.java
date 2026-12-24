@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *******************************************************************************/
 package com.reflexit.magiccards.core.exports;
 
 import java.lang.reflect.InvocationTargetException;
@@ -91,6 +101,7 @@ public class AbstarctImportTest extends AbstractMagicTest {
 		return importData;
 	}
 
+	@SuppressWarnings("unchecked")
 	protected void preview(IImportDelegate worker) {
 		try {
 			ImportData importData = new ImportData(virtual, deck.getLocation(), line);
@@ -98,7 +109,7 @@ public class AbstarctImportTest extends AbstractMagicTest {
 		} catch (Exception e) {
 			fail(e.getMessage());
 		}
-		result = (List) worker.getResult().getList();
+		result = (List<IMagicCard>) worker.getResult().getList();
 		if (resolve) {
 			ImportUtils.resolve(result);
 		}

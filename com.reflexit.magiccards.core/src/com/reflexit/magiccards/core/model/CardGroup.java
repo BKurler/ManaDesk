@@ -9,6 +9,7 @@
  *     Rémi Dutil (2026) - TRACE_SORT: logs the sort and first rows of a big sorted list
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 /*******************************************************************************
@@ -404,6 +405,7 @@ public final class CardGroup extends MagicCardHash implements ICardGroup, Iterab
 		return false;
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public Collection expand(Collection result, Predicate<Object> filter) {
 		if (filter.test(this))
 			result.add(this);
@@ -416,6 +418,7 @@ public final class CardGroup extends MagicCardHash implements ICardGroup, Iterab
 		return result;
 	}
 
+	@SuppressWarnings("unchecked")
 	public synchronized Collection<IMagicCard> expand() {
 		return expand(new ArrayList<IMagicCard>(), new NonGroupPredicate());
 	}
@@ -503,6 +506,7 @@ public final class CardGroup extends MagicCardHash implements ICardGroup, Iterab
 		return list;
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public synchronized void addAll(Iterable<?> cards) {
 		if (cards == null)
 			return;

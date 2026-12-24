@@ -260,10 +260,10 @@
  *                         settle-time poll per real site checked).
  *     Rémi Dutil (2026) - removed testMoxfieldFlavorNamedCardLink: its Moxfield
  *                         deck was deleted and no replacement deck is known yet.
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.magiccards.ui.tests;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;

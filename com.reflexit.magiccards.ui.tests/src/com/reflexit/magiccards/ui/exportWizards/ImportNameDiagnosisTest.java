@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 
 package com.reflexit.magiccards.ui.exportWizards;
@@ -33,7 +34,6 @@ public class ImportNameDiagnosisTest {
 		return new String[] { set, num };
 	}
 
-	@SafeVarargs
 	private static List<String[]> db(String[]... p) {
 		return Arrays.asList(p);
 	}

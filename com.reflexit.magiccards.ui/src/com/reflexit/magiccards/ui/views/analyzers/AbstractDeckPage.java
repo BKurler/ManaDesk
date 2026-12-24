@@ -8,6 +8,7 @@
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.analyzers;
 
@@ -24,6 +25,7 @@ import com.reflexit.magiccards.ui.views.lib.IDeckPage;
  * AbstractDeckPage class
  */
 public abstract class AbstractDeckPage extends AbstractViewPage implements IDeckPage {
+	@SuppressWarnings("rawtypes")
 	protected ICardStore store;
 
 	protected IStorageInfo getStorageInfo() {
@@ -44,6 +46,7 @@ public abstract class AbstractDeckPage extends AbstractViewPage implements IDeck
 		getCardStore(); // init card store
 	}
 
+	@SuppressWarnings("unchecked")
 	public ICardStore<IMagicCard> getCardStore() {
 		if (store == null && getViewPart() != null && getDeckView().getCardCollection() != null)
 			store = getDeckView().getCardCollection().getStore();

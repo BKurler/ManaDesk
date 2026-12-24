@@ -4,6 +4,7 @@
  *     Rémi Dutil (2026) - dropped the dead getCommunityRating()/setCommunityRating()
  *                         stub placeholders (community rating is not a concept
  *                         this app tracks anymore)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.core.model;
@@ -19,7 +20,6 @@ import com.reflexit.unittesting.CardGenerator;
 
 
 import static org.mockito.Mockito.*; 
-import static org.mockito.ArgumentMatchers.*;
 
 import junit.framework.TestCase;
 
@@ -101,6 +101,7 @@ public class MagicCardTest extends TestCase {
 	}
 
 	@Test
+	@SuppressWarnings("unchecked")
 	public void testGetPrimeId() {
 		card.setName("Bla");
 		String id = "22";

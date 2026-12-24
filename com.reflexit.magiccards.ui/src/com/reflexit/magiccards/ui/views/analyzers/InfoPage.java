@@ -14,6 +14,7 @@
  *                         the main collection cannot be made read-only
  *     Rémi Dutil (2026) - the proxy / cost-to-replace rows do not apply to a digital deck
  *     Rémi Dutil (2026) - "Digital:" line (Yes / No), while the digital cards are enabled or the list is digital
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 package com.reflexit.magiccards.ui.views.analyzers;
 
@@ -263,6 +264,7 @@ public class InfoPage extends AbstractDeckPage implements IDeckPage {
 	}
 
 	@Override
+	@SuppressWarnings("unchecked")
 	public void activate() {
 		super.activate();
 		storageInfo = getStorageInfo();
@@ -414,6 +416,7 @@ public class InfoPage extends AbstractDeckPage implements IDeckPage {
 		manaSources.setText(sources.length() == 0 ? "-" : sources.toString());
 	}
 
+	@SuppressWarnings("unchecked")
 	private void updateProxyStats(ICardStore<IMagicCard> mainStore, ICardStore<IMagicCard> sideboardStore) {
 		if (storageInfo != null && storageInfo.isDigital()) {
 			// a digital deck has no proxies to replace and nothing to buy

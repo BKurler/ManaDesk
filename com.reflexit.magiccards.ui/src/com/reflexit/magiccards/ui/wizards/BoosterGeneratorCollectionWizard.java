@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 package com.reflexit.magiccards.ui.wizards;
 
@@ -57,6 +58,7 @@ import com.reflexit.magiccards.ui.views.lib.DeckView;
 public class BoosterGeneratorCollectionWizard extends NewCardElementWizard implements INewWizard {
 	public static final String ID = "com.reflexit.magiccards.ui.wizards.BoosterGeneratorCollectionWizard";
 	private BoosterGeneratorCollectionWizardPage page2;
+	@SuppressWarnings("rawtypes")
 	private List sets;
 	private int packs;
 	private int countRare;
@@ -195,6 +197,7 @@ public class BoosterGeneratorCollectionWizard extends NewCardElementWizard imple
 	}
 
 	@Override
+	@SuppressWarnings("unchecked")
 	protected void beforeFinish() {
 		page2.locPage.performOk();
 		this.sets = new ArrayList<CardElement>();
@@ -362,6 +365,7 @@ public class BoosterGeneratorCollectionWizard extends NewCardElementWizard imple
 		}
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	private void generateRandom(IFilteredCardStore<IMagicCard> sourceCards, ICardStore<IMagicCard> store) {
 		boolean succ = false;
 		while (!succ) {

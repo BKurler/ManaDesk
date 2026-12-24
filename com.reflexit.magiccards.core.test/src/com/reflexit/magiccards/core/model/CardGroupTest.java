@@ -29,6 +29,7 @@
  *                         headers) - and one genuine, non-bug semantic gap
  *                         (FINISH_AWARE_PERCENT_FIELDS, now explicitly
  *                         excluded with its own comment explaining why)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 package com.reflexit.magiccards.core.model;
 
@@ -100,7 +101,7 @@ public class CardGroupTest extends TestCase {
 	}
 
 	public void setCardsInGroup(ICardField field, Object value) {
-		for (Iterator iterator = group.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = group.iterator(); iterator.hasNext();) {
 			IMagicCardPhysical card = (IMagicCardPhysical) iterator.next();
 			((ICardModifiable) card).set(field, value);
 		}
@@ -515,7 +516,7 @@ public class CardGroupTest extends TestCase {
 	}
 
 	public void printTree(CardGroup g, int level) {
-		for (Iterator iterator = g.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = g.iterator(); iterator.hasNext();) {
 			IMagicCardPhysical o = (IMagicCardPhysical) iterator.next();
 			for (int i = 0; i < level; i++) {
 				System.err.print("--");
@@ -580,7 +581,7 @@ public class CardGroupTest extends TestCase {
 		CardGroup realcards = new CardGroup(MagicCardField.ID, m.getName());
 		when(m.getRealCards()).thenReturn(realcards);
 		for (int j = 0; j < 2; j++) {
-			MagicCardPhysical mcp = (MagicCardPhysical) CardGenerator.generatePhysicalCardWithValues(m);
+			MagicCardPhysical mcp = CardGenerator.generatePhysicalCardWithValues(m);
 			mcp.setOwn(true);
 			mcp.setProxy(true);
 			mcp.setCount(2);

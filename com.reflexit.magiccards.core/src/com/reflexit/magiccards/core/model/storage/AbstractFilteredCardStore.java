@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.core.model.storage;
@@ -77,6 +78,7 @@ public class AbstractFilteredCardStore<T> implements IFilteredCardStore<T> {
 	}
 
 	@Override
+	@SuppressWarnings("unchecked")
 	public Iterator<T> iterator() {
 		return (Iterator<T>) rootGroup.iterator();
 	}
@@ -126,6 +128,7 @@ public class AbstractFilteredCardStore<T> implements IFilteredCardStore<T> {
 		super.finalize();
 	}
 
+	@SuppressWarnings("unchecked")
 	protected T doGetCard(int index) {
 		return (T) rootGroup.getChildAtIndex(index);
 	}

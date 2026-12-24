@@ -13,6 +13,7 @@
  *                         real value
  *     Rémi Dutil (2026) - in a For Trade collection the "fortrade" tag cannot be removed, nor a proxy set
  *     Rémi Dutil (2026) - a Count change is refused in an owned (non-virtual) deck
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.ui.dialogs;
@@ -120,6 +121,7 @@ public class EditMagicCardPhysicalDialog extends EditCardsPropertiesDialog {
 	}
 
 	@Override
+	@SuppressWarnings({ "unchecked", "rawtypes" })
 	protected void okPressed() {
 		String veto = countVeto();
 		if (veto != null) {

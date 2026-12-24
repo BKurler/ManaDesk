@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.magiccards.core.sync;
 
@@ -39,6 +40,7 @@ import com.reflexit.unittesting.TestFileUtils;
  * Offline: a tiny fake bulk file is built on disk. Plain JUnit, but it needs the database
  * fixtures of the core test plug-in, like {@code ScryfallCardFactsTest}.
  */
+@SuppressWarnings("unchecked") // json-simple JSONObject/JSONArray are raw collections
 public class ScryfallFacesTest extends AbstractMagicTest {
 	private static final String IMG_CARD = "https://example.com/card.jpg";
 	private static final String IMG_FRONT = "https://example.com/front.jpg";
@@ -65,7 +67,6 @@ public class ScryfallFacesTest extends AbstractMagicTest {
 
 	// ------------------------------------------------------------ builders
 
-	@SuppressWarnings("unchecked")
 	private static JSONObject obj(Object... kv) {
 		JSONObject o = new JSONObject();
 		for (int i = 0; i < kv.length; i += 2)
@@ -73,7 +74,6 @@ public class ScryfallFacesTest extends AbstractMagicTest {
 		return o;
 	}
 
-	@SuppressWarnings("unchecked")
 	private static JSONArray arr(Object... items) {
 		JSONArray a = new JSONArray();
 		a.addAll(Arrays.asList(items));
@@ -85,7 +85,6 @@ public class ScryfallFacesTest extends AbstractMagicTest {
 	}
 
 	/** A whole-card object; every field {@code parseRecord} needs is there, faces are added by the caller. */
-	@SuppressWarnings("unchecked")
 	private static JSONObject card(String layout, String name, String set) {
 		JSONObject c = obj("id", name.replaceAll("\\W", "") + "-" + set, "lang", "en", "games", arr("paper"),
 				"layout", layout, "set", set, "set_name", set.toUpperCase() + " Set", "name", name, "rarity", "rare",
@@ -106,7 +105,6 @@ public class ScryfallFacesTest extends AbstractMagicTest {
 	}
 
 	/** A two-faced card whose images are on the card (split, adventure...). */
-	@SuppressWarnings("unchecked")
 	private static JSONObject sharedImageCard(String layout, String set) {
 		JSONObject c = card(layout, "Front // Back", set);
 		c.put("image_uris", images(IMG_CARD));
@@ -115,7 +113,6 @@ public class ScryfallFacesTest extends AbstractMagicTest {
 	}
 
 	/** A two-faced card whose images are on each face (transform, modal DFC...). */
-	@SuppressWarnings("unchecked")
 	private static JSONObject faceImageCard(String layout, String set) {
 		JSONObject c = card(layout, "Front // Back", set);
 		c.remove("mana_cost");

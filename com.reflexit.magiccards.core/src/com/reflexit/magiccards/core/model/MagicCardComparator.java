@@ -6,6 +6,7 @@
  *     Rémi Dutil (2026) - PROXY: a copy without the flag (null) is a genuine copy and sorts first,
  *                         it was treated as a missing value and sorted after the proxies
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 package com.reflexit.magiccards.core.model;
 
@@ -75,7 +76,6 @@ public class MagicCardComparator implements Comparator<Object> {
 		return 0;
 	}
 
-	@SuppressWarnings({ "unchecked", "rawtypes" })
 	public int compare(ICard c1, ICard c2) {
 		if (c1 == c2)
 			return 0;
@@ -94,6 +94,7 @@ public class MagicCardComparator implements Comparator<Object> {
 		return 0;
 	}
 
+	@SuppressWarnings("unchecked")
 	protected int compare(ICard c1, ICard c2, ICardField sort) {
 		Object a1 = c1.get(sort);
 		Object a2 = c2.get(sort);
@@ -240,7 +241,7 @@ public class MagicCardComparator implements Comparator<Object> {
 			if (a1 != a2 && d == 0) {
 				if (generic) {
 					if (a1 instanceof Comparable) {
-						d = ((Comparable) a1).compareTo(a2);
+						d = ((Comparable<Object>) a1).compareTo(a2);
 					}
 				}
 			}

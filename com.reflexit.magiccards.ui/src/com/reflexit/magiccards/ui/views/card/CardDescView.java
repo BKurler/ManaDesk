@@ -22,6 +22,7 @@
  *     Rémi Dutil (2026) - Gatherer details URL comes from GatherHelper
  *     Rémi Dutil (2026) - an update of the shown copy only reloads the picture and text when a field
  *                         Card Info displays changed (not for a count change: it re-fetched the image)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.ui.views.card;
@@ -401,7 +402,7 @@ public class CardDescView extends ViewPart implements ISelectionListener, IShowI
 			@Override
 			protected IStatus run(IProgressMonitor monitor) {
 				WaitUtils.waitForDb();
-				IMagicCard card = (IMagicCard) DataManager.getCardHandler().getMagicDBStore().getCard(id);
+				IMagicCard card = DataManager.getCardHandler().getMagicDBStore().getCard(id);
 				if (card == null)
 					return Status.OK_STATUS;
 				// the saved card was a copy in a deck / collection (e.g. a proxy):
@@ -524,6 +525,7 @@ public class CardDescView extends ViewPart implements ISelectionListener, IShowI
 	}
 
 	@Override
+	@SuppressWarnings("unused") // dead code: constant flag/switch is off
 	public void selectionChanged(IWorkbenchPart part, ISelection sel) {
 		if (DEBUG && sel != null && !sel.isEmpty())
 			trace("selectionChanged from " + (part == null ? null : part.getClass().getSimpleName()), getCard(sel));

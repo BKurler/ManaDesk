@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *******************************************************************************/
 /**
  *
  */
@@ -23,7 +33,7 @@ public class LazyTableViewContentProvider implements ILazyContentProvider, ISize
 			this.tableViewer = (TableViewer) viewer;
 		}
 		if (newInput instanceof IFilteredCardStore) {
-			this.root = (IFilteredCardStore) newInput;
+			this.root = (IFilteredCardStore<?>) newInput;
 			tableViewer.setItemCount(root.getSize());
 		} else
 			this.root = null;
@@ -38,7 +48,7 @@ public class LazyTableViewContentProvider implements ILazyContentProvider, ISize
 	@Override
 	public int getSize(Object newInput) {
 		if (newInput instanceof IFilteredCardStore) {
-			return ((IFilteredCardStore) newInput).getSize();
+			return ((IFilteredCardStore<?>) newInput).getSize();
 		}
 		return 0;
 	}
