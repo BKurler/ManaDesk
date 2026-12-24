@@ -151,14 +151,14 @@
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed the disabled variant/language/set questions, the disabled DB import branch and the disabled URL input
+ *     Rémi Dutil (2026) - removed the unused urlRadio field
+ *     Rémi Dutil (2026) - removed the unreachable URL input source (no radio button, and a saved URL choice is turned into the clipboard)
  */
 package com.reflexit.magiccards.ui.exportWizards;
 
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -234,7 +234,6 @@ import com.reflexit.magiccards.core.model.nav.CardElement;
 import com.reflexit.magiccards.core.model.nav.CollectionsContainer;
 import com.reflexit.magiccards.core.model.storage.ICardStore;
 import com.reflexit.magiccards.core.model.storage.IStorageInfo;
-import com.reflexit.magiccards.core.sync.WebUtils;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.dialogs.BrowseWebsiteDialog;
 import com.reflexit.magiccards.ui.dialogs.EditTextDialog;
@@ -289,9 +288,6 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 	private ImportData importData;
 	private String fileName = "";
 	private ReportType reportType;
-	private Button urlRadio;
-	private Text urlText;
-	private String urlName = "";
 	private Text clipboardPreviewText;
 	protected Button websiteRadio;
 	private Button browseWebsiteButton;
@@ -608,7 +604,6 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 		return result.get();
 	}
 
-	@SuppressWarnings("unused") // dead code: constant flag/switch is off
 	boolean fixErrors(final Collection<IMagicCard> result, final boolean dbImport, IProgressMonitor monitor) {
 		int total = result.size();
 		SubMonitor submon = SubMonitor.convert(monitor, "Fixing Errors...", total);
@@ -760,19 +755,6 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 			text = getClipboardText();
 			importData.setText(text);
 			importData.setProperty(inputChoice.name(), "clipboard");
-			break;
-		case URL:
-			importData.setProperty(inputChoice.name(), urlName);
-			if (!urlName.isEmpty()) {
-				try {
-					text = WebUtils.openUrlText(new URL(urlName));
-				} catch (IOException e) {
-					if (WebUtils.isWebUnavailable(e))
-						throw new IOException(BrowseWebsiteDialog.WEB_NOT_ACCESSIBLE, e);
-					throw e;
-				}
-				importData.setText(text);
-			}
 			break;
 		case BROWSER:
 			// no re-fetch: BrowseWebsiteDialog is already closed by the time this
@@ -1009,8 +991,6 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 		switch (inputChoice) {
 		case FILE:
 			return (fileName == null || fileName.isEmpty()) ? "file (none selected)" : "file \"" + fileName + "\"";
-		case URL:
-			return (urlName == null || urlName.isEmpty()) ? "URL (none)" : "URL \"" + urlName + "\"";
 		case TEXT:
 			return "clipboard";
 		case BROWSER:
@@ -1188,14 +1168,6 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 				case TEXT:
 					type = ReportType.autoDetectType(getClipboardText(), types);
 					break;
-				case URL:
-					try {
-						if (!urlName.isEmpty())
-							type = ReportType.autoDetectType(new URL(urlName), types);
-					} catch (MalformedURLException e) {
-						break;
-					}
-					break;
 				case BROWSER:
 					// content-sniffing overload, same as TEXT above - NOT the URL
 					// overload (regex-matched, only wired to ScryFallImportDelegate,
@@ -1352,18 +1324,6 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 				return false;
 			}
 			return true;
-		}
-		if (inputChoice == ImportSource.URL) {
-			if (urlText.getText().isEmpty()) {
-				//				setErrorMessage("URL is selected but empty");
-				return true;
-			}
-			try {
-				new URL(urlText.getText());
-			} catch (MalformedURLException e) {
-				setErrorMessage("Malformed URL: " + e.getMessage());
-				return false;
-			}
 		}
 		if (inputChoice == ImportSource.BROWSER) {
 			if (capturedWebsiteText == null || capturedWebsiteText.trim().isEmpty()) {

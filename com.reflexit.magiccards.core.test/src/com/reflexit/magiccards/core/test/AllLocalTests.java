@@ -8,6 +8,7 @@
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - added MagicCardImageUrlTest
+ *     Rémi Dutil (2026) - added the coverage-gap tests (ReportType delegate loading, currency load, GatherHelper, expandGroups, DbFileCardStore.getCards)
  *******************************************************************************/
 
 /*
@@ -159,6 +160,11 @@ public class AllLocalTests {
 		suite.addTestSuite(com.reflexit.magiccards.core.exports.ImportLanguageResolveTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.exports.LanguageMarkTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.exports.ExportTypeOrderTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.exports.ReportTypeDelegateLoadingTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.sync.CurrencyConvertorLoadTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.sync.GatherHelperTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.DataManagerExpandGroupsTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.model.storage.DbFileCardStoreGetCardsTest.class);
 		suite.addTest(new JUnit4TestAdapter(PriceSourcesTest.class));
 		suite.addTestSuite(com.reflexit.magiccards.core.seller.AbstractPriceProviderGetSizeTest.class);
 		suite.addTest(new JUnit4TestAdapter(DeckAccessoriesTest.class));

@@ -5,6 +5,7 @@
  *                         quiet log line, cached rates kept.
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - removed the unused private rate loader of the old currency service
+ *     Rémi Dutil (2026) - load(InputStream) package-private for unit tests
  */
 package com.reflexit.magiccards.core.sync;
 
@@ -188,7 +189,8 @@ public class CurrencyConvertor {
 		saveRate("USD", "RUB", 70.0, date);
 	}
 
-	private static synchronized void load(InputStream st) throws IOException {
+	/** Package-private so that the record parsing can be unit tested. */
+	static synchronized void load(InputStream st) throws IOException {
 		BufferedReader r = new BufferedReader(new InputStreamReader(st));
 		try {
 			String line;

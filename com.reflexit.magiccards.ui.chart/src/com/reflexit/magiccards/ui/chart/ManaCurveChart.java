@@ -7,6 +7,7 @@
  *
  * Contributors:
  *  Actuate Corporation  - initial API and implementation
+ *     Rémi Dutil (2026) - removed an unused local variable
  *******************************************************************************/
 package com.reflexit.magiccards.ui.chart;
 
@@ -43,7 +44,6 @@ import org.eclipse.birt.chart.model.data.impl.TextDataSetImpl;
 import org.eclipse.birt.chart.model.data.impl.TriggerImpl;
 import org.eclipse.birt.chart.model.impl.ChartWithAxesImpl;
 import org.eclipse.birt.chart.model.layout.Legend;
-import org.eclipse.birt.chart.model.layout.Plot;
 import org.eclipse.birt.chart.model.layout.TitleBlock;
 import org.eclipse.birt.chart.model.type.BarSeries;
 import org.eclipse.birt.chart.model.type.impl.BarSeriesImpl;
@@ -78,7 +78,6 @@ public class ManaCurveChart implements IChartGenerator {
 		//cwaBar.setSubType("Side-by-side"); //$NON-NLS-1$
 		// Plot
 		// cwaBar.getBlock().setBackground(ColorDefinitionImpl.WHITE());
-		Plot p = this.cwaBar.getPlot();
 		// p.getClientArea().setBackground(ColorDefinitionImpl.create(255, 255, 225));
 		// System.err.println(p.getColumn() + " - " + p.getRow());
 		// Legend

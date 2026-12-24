@@ -27,6 +27,7 @@
  *     Rémi Dutil (2026) - removed the unused card field
  *     Rémi Dutil (2026) - removed the disabled sync / as-scanned / open / edit actions (and the empty makeActions)
  *     Rémi Dutil (2026) - removed the unreachable editCard() and getUrl()
+ *     Rémi Dutil (2026) - removed the unused open field and the unused context-menu methods (the view uses an empty menu)
  */
 
 package com.reflexit.magiccards.ui.views.card;
@@ -42,13 +43,7 @@ import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.IJobChangeEvent;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.core.runtime.jobs.JobChangeAdapter;
-import org.eclipse.jface.action.Action;
-import org.eclipse.jface.action.IContributionItem;
-import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.IToolBarManager;
-import org.eclipse.jface.action.MenuManager;
-import org.eclipse.jface.action.Separator;
-import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.ISelectionChangedListener;
 import org.eclipse.jface.viewers.ISelectionProvider;
@@ -66,14 +61,11 @@ import org.eclipse.ui.IActionBars;
 import org.eclipse.ui.ISelectionListener;
 import org.eclipse.ui.IViewPart;
 import org.eclipse.ui.IViewSite;
-import org.eclipse.ui.IWorkbench;
-import org.eclipse.ui.IWorkbenchActionConstants;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
-import org.eclipse.ui.actions.ContributionItemFactory;
 import org.eclipse.ui.browser.IWebBrowser;
 import org.eclipse.ui.browser.IWorkbenchBrowserSupport;
 import org.eclipse.ui.part.IShowInSource;
@@ -109,7 +101,6 @@ public class CardDescView extends ViewPart implements ISelectionListener, IShowI
 	/** The card last selected (not a flipped face) - reloaded when it is updated. */
 	private volatile IMagicCard selectedCard;
 	private final LibraryEventListener eventListener = new LibraryEventListener();
-	private Action open;
 	private Image cardImage;
 	private IWebBrowser browser;
 
@@ -282,22 +273,6 @@ public class CardDescView extends ViewPart implements ISelectionListener, IShowI
 	}
 
 	private void fillLocalToolBar(IToolBarManager manager) {
-	}
-
-	private void fillContextMenu(IMenuManager manager) {
-		fillShowInMenu(manager);
-		// Other plug-ins can contribute there actions here
-		manager.add(new Separator(IWorkbenchActionConstants.MB_ADDITIONS));
-	}
-
-	protected void fillShowInMenu(IMenuManager manager) {
-		IWorkbench workbench = PlatformUI.getWorkbench();
-		IWorkbenchWindow window = workbench.getActiveWorkbenchWindow();
-		IContributionItem showViewItem = ContributionItemFactory.VIEWS_SHOW_IN.create(window);
-		ImageDescriptor eyeImage = MagicUIActivator.getImageDescriptor("icons/clcl16/eye.png");
-		IMenuManager showInMenu = new MenuManager("Show In", eyeImage, "showin");
-		showInMenu.add(showViewItem);
-		manager.add(showInMenu);
 	}
 
 	private void revealCurrentSelection() {

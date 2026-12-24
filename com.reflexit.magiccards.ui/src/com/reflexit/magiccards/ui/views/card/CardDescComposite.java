@@ -18,6 +18,7 @@
  *                         clone on the other face instead of the bare printing.
  *     Rémi Dutil (2026) - getOracle(): a card with no rules text no longer shows "Oracle: null"
  *     Rémi Dutil (2026) - removed the unused image scaling fields (imageUpdatePending, MIN_DISPLAY_WIDTH, SCALE_THRESHOLD_PX, IMAGE_BORDER)
+ *     Rémi Dutil (2026) - removed the unused DEBUG flag
  */
 
 package com.reflexit.magiccards.ui.views.card;
@@ -72,9 +73,6 @@ class CardDescComposite extends Composite {
 	private IMagicCard card;
 	private PowerColumn powerProvider;
 	private PowerColumn toughProvider;
-	// --- debug fields ---
-	private static final boolean DEBUG = false; // set false to silence debug logs
-
 	// int width = 223, hight = 310;
 	int width = 265, hight = 370;
 	private StoredSelectionProvider selectionProvider = new StoredSelectionProvider();

@@ -5,6 +5,7 @@
  *     Rémi Dutil (2026) - genuine (proxy-excluded) own-count coverage
  *     Rémi Dutil (2026) - owned (non-virtual) deck rules: no created cards, no count increase
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - added testMoveToAnotherList and testMoveThatFailsKeepsTheCardInItsList
  */
 
 package com.reflexit.magiccards.core;
@@ -92,6 +93,31 @@ public class DataManagerTest extends TestCase {
 		card.setOwn(true);
 		card.setCount(1);
 		return card;
+	}
+
+	@Test
+	public void testMoveToAnotherList() {
+		card.setOwn(true);
+		setVirtual(false);
+		dm.move(card, deck2.getLocation());
+		assertEquals(0, deck1.getStore().size());
+		assertEquals(1, store2.size());
+		assertEquals(deck2.getLocation(), card.getLocation());
+	}
+
+	@Test
+	public void testMoveThatFailsKeepsTheCardInItsList() {
+		// the destination has no store: the add fails after the card left its list
+		Location ghost = Location.valueOf("no such list");
+		Location from = card.getLocation();
+		try {
+			dm.move(card, ghost);
+			fail("moved to a list that does not exist");
+		} catch (RuntimeException e) {
+			// good: the move is refused
+		}
+		assertEquals("the card is still in its list", 1, deck1.getStore().size());
+		assertEquals(from, card.getLocation());
 	}
 
 	@Test

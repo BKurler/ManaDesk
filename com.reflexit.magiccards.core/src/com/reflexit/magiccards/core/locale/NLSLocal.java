@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed the deprecated SecurityManager/AccessController branch
+ *     Rémi Dutil (2026) - removed an unused local variable
  *******************************************************************************/
 package com.reflexit.magiccards.core.locale;
 
@@ -119,7 +120,6 @@ public abstract class NLSLocal {
 	 */
 	static void load(final String bundleName, Object obj, Locale locale) {
 		final Class<?> clazz = (obj instanceof Class) ? ((Class<?>) obj) : obj.getClass();
-		long start = System.currentTimeMillis();
 		final Field[] fieldArray = clazz.getDeclaredFields();
 		ClassLoader loader = clazz.getClassLoader();
 		boolean isAccessible = (clazz.getModifiers() & Modifier.PUBLIC) != 0;

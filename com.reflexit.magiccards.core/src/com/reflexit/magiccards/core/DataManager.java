@@ -11,6 +11,7 @@
  *     Rémi Dutil (2026) - typed DataManager.add/remove/moveCards (generic collection and store parameters)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - move(): a failed add puts the card back in its list
  *******************************************************************************/
 
 /*
@@ -546,9 +547,21 @@ public class DataManager {
 		String tradeVeto = ForTradeRules.addVeto(card, getCardStore(toLoc));
 		if (tradeVeto != null)
 			throw new MagicException(tradeVeto);
+		Location from = card.getLocation();
 		remove(card);
 		card.setLocation(toLoc);
-		add(card); // XXX if fails we need to undo the remove
+		try {
+			add(card);
+		} catch (RuntimeException e) {
+			// the add failed after the card left its list: put it back, then report the failure
+			card.setLocation(from);
+			try {
+				add(card);
+			} catch (RuntimeException restore) {
+				e.addSuppressed(restore);
+			}
+			throw e;
+		}
 	}
 
 	public MagicCardPhysical split(MagicCardPhysical card, int right) {
