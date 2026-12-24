@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - replaced the deprecated Activator use (log, state location, version) by the core bundle
  */
 package com.reflexit.magiccards.core;
 
@@ -25,6 +26,9 @@ import java.util.Properties;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
+
+import org.eclipse.core.runtime.Platform;
+import org.osgi.framework.FrameworkUtil;
 
 import com.reflexit.magiccards.db.DbActivator;
 
@@ -360,7 +364,7 @@ public class FileUtils {
 	public static File getStateLocationFile() {
 		if (runningInWorkbench()) {
 			// System.err.println("Eclipse home: " + inEclipse);
-			return Activator.getDefault().getStateLocation().toFile();
+			return Platform.getStateLocation(FrameworkUtil.getBundle(FileUtils.class)).toFile();
 		} else {
 			return getWorkspaceFile(".metadata/.plugins/" + DataManager.ID);
 		}

@@ -17,6 +17,7 @@
  *                         substitution chain actually handles (bare, "or X
  *                         card", ", or X card").
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed an unused local variable, keeping the call as a statement
  */
 
 package com.reflexit.magiccards.core.model;
@@ -135,7 +136,7 @@ public class ColorsTest {
 
 	@Test
 	public void testColorName() {
-		Colors cs = Colors.getInstance();
+		Colors.getInstance();
 		assertEquals("Costless", Colors.getColorName(""));
 		assertEquals("Colorless", Colors.getColorName("{10}"));
 		assertEquals("Black-Red", Colors.getColorName("{B/R}"));

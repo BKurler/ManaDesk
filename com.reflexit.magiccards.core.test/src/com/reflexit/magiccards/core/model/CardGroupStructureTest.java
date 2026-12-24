@@ -232,7 +232,7 @@ public class CardGroupStructureTest extends TestCase {
 		assertEquals(p1.hashCode(), p2.hashCode());
 		assertFalse(p1.equals(other));
 		assertFalse(p1.equals(null));
-		assertFalse(p1.equals("p"));
+		assertFalse(p1.equals((Object) "p"));
 		CardGroup child1 = new CardGroup(MagicCardField.TYPE, "c");
 		CardGroup child2 = new CardGroup(MagicCardField.TYPE, "c");
 		p1.add(child1);

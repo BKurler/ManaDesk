@@ -23,6 +23,7 @@
  *                         collections' own settings alone: they are restored
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - replaced the deprecated Platform.endSplash() and Location.setURL()
  */
 
 /*******************************************************************************
@@ -148,7 +149,8 @@ public class MAApplication implements IApplication, IExecutableExtension {
 			Object instanceLocationCheck = checkInstanceLocation(shell, appContext.getArguments());
 			if (instanceLocationCheck != null) {
 				WorkbenchPlugin.unsetSplashShell(display);
-				Platform.endSplash();
+				// same as the deprecated Platform.endSplash(), which calls this on the main-thread context
+				appContext.applicationRunning();
 				return instanceLocationCheck;
 			}
 			resetFiltersAndSorting();
@@ -388,7 +390,7 @@ public class MAApplication implements IApplication, IExecutableExtension {
 			try {
 				// the operation will fail if the url is not a valid
 				// instance data area, so other checking is unneeded
-				if (instanceLoc.setURL(workspaceUrl, true)) {
+				if (setInstanceLocation(instanceLoc, workspaceUrl)) {
 					launchData.writePersistedData();
 					writeWorkspaceVersion();
 					return null;
@@ -402,6 +404,19 @@ public class MAApplication implements IApplication, IExecutableExtension {
 			// already in use -- force the user to choose again
 			MessageDialog.openError(shell, MAWorkbenchMessages.IDEApplication_workspaceInUseTitle,
 					MAWorkbenchMessages.IDEApplication_workspaceInUseMessage);
+		}
+	}
+
+	/**
+	 * Locks and sets the instance location. Same as the deprecated Location.setURL(url, true),
+	 * which is Location.set(url, true) with an IOException turned into <code>false</code> (the
+	 * caller then reports the workspace as unusable/in use and lets the user choose again).
+	 */
+	private static boolean setInstanceLocation(Location instanceLoc, URL workspaceUrl) throws IllegalStateException {
+		try {
+			return instanceLoc.set(workspaceUrl, true);
+		} catch (IOException e) {
+			return false;
 		}
 	}
 

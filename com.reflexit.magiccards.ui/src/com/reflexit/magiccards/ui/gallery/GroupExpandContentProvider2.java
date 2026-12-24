@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed an unused private method
  *******************************************************************************/
 /**
  *
@@ -107,21 +108,6 @@ public class GroupExpandContentProvider2 implements ITreeContentProvider {
 
 	private Collection<ICard> daexpand(ICardGroup cardGroup) {
 		return daexpand((CardGroup) cardGroup, new ArrayList<>());
-	}
-
-	private Collection<ICard> daexpand(Collection<?> collection) {
-		return daexpand(collection, new ArrayList<>());
-	}
-
-	private Collection<ICard> daexpand(Collection<?> collection, List<ICard> result) {
-		for (Object object : collection) {
-			if (object instanceof CardGroup) {
-				daexpand((CardGroup) object, result);
-			} else if (object instanceof ICard) {
-				result.add((ICard) object);
-			}
-		}
-		return result;
 	}
 
 	private Collection<ICard> daexpand(CardGroup cardGroup, List<ICard> result) {

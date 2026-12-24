@@ -23,6 +23,7 @@
  *     Rémi Dutil (2026) - an update of the shown copy only reloads the picture and text when a field
  *                         Card Info displays changed (not for a count change: it re-fetched the image)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed two unused private methods
  */
 
 package com.reflexit.magiccards.ui.views.card;
@@ -55,7 +56,6 @@ import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Menu;
@@ -279,10 +279,6 @@ public class CardDescView extends ViewPart implements ISelectionListener, IShowI
 		// Just create a raw empty SWT menu and attach it.
 		Menu empty = new Menu(panel); // or textBrowser if that’s what you right-click
 		panel.setMenu(empty);
-	}
-
-	private Control getControl() {
-		return panel;
 	}
 
 	private void contributeToActionBars() {
@@ -671,10 +667,6 @@ public class CardDescView extends ViewPart implements ISelectionListener, IShowI
 		browser = browserSupport.createBrowser(IWorkbenchBrowserSupport.AS_VIEW | IWorkbenchBrowserSupport.STATUS,
 				MagicUIActivator.PLUGIN_ID, "Browser", null);
 		return browser;
-	}
-
-	private boolean isLoadingOnClickEnabled() {
-		return MagicUIActivator.getDefault().getPreferenceStore().getBoolean(PreferenceConstants.LOAD_IMAGES);
 	}
 
 	@Override

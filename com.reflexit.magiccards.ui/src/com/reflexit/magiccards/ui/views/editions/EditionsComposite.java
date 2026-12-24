@@ -8,6 +8,7 @@
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - replaced the deprecated FilteredTree constructors by the 5-argument one and CheckboxTreeViewer.setAllChecked
  *******************************************************************************/
 
 /*
@@ -91,6 +92,7 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.TreeColumn;
+import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.ui.dialogs.FilteredTree;
 import org.eclipse.ui.dialogs.PatternFilter;
 
@@ -154,7 +156,7 @@ public class EditionsComposite extends Composite {
 		this.panel.setLayout(layout);
 		this.panel.setFont(parent.getFont());
 		PatternFilter filter = new PatternFilter();
-		FilteredTree filteredTree = new FilteredTree(panel, treeStyle, filter, true) {
+		FilteredTree filteredTree = new FilteredTree(panel, treeStyle, filter, true, false) {
 			@Override
 			protected TreeViewer doCreateTreeViewer(Composite parent, int style) {
 				if ((style & SWT.CHECK) != 0) {
@@ -386,10 +388,22 @@ public class EditionsComposite extends Composite {
 			initialize();
 		} else {
 			if (this.treeViewer instanceof CheckboxTreeViewer) {
-				((CheckboxTreeViewer) this.treeViewer).setAllChecked(false);
+				setAllChecked(this.treeViewer.getTree().getItems(), false);
 			} else {
 				this.treeViewer.getTree().deselectAll();
 			}
+		}
+	}
+
+	/**
+	 * Sets the check state of the given tree items and of all their descendants (those
+	 * already created in the tree). Replaces the deprecated
+	 * CheckboxTreeViewer.setAllChecked(boolean), which does the same walk.
+	 */
+	static void setAllChecked(TreeItem[] items, boolean state) {
+		for (TreeItem item : items) {
+			item.setChecked(state);
+			setAllChecked(item.getItems(), state);
 		}
 	}
 
@@ -403,7 +417,7 @@ public class EditionsComposite extends Composite {
 			initialize();
 		} else {
 			if (this.treeViewer instanceof CheckboxTreeViewer) {
-				((CheckboxTreeViewer) this.treeViewer).setAllChecked(true);
+				setAllChecked(this.treeViewer.getTree().getItems(), true);
 			} else {
 				this.treeViewer.getTree().selectAll();
 			}

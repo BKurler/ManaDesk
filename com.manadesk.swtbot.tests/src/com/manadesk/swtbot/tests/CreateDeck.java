@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed an unused local variable, keeping the call as a statement
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -117,7 +118,7 @@ public class CreateDeck extends AbstractSwtBotTest {
 		deckView.switchPresentation(Presentation.GALLERY);
 		// drag a drop card in the new deck
 		SWTBotTableItem row = selectFirstRowInDb();
-		String name = itemText(row, "Name");
+		itemText(row, "Name");
 		// add card using + shortcut (well = actually)
 		runCommand(CMD_INCREASE_COUNT);
 		bot.sleep(500);

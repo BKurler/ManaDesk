@@ -13,12 +13,12 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - getPersistenceUrl() uses WorkspaceUrls (core, tested) instead of the deprecated File.toURL()
  */
 
 package com.reflexit.magiccards_rcp;
 
 import java.io.File;
-import java.io.IOException;
 import java.net.URL;
 import java.util.StringTokenizer;
 
@@ -29,6 +29,8 @@ import org.eclipse.ui.IMemento;
 import org.eclipse.ui.preferences.ScopedPreferenceStore;
 import org.osgi.service.prefs.BackingStoreException;
 import org.osgi.service.prefs.Preferences;
+
+import com.reflexit.magiccards.core.WorkspaceUrls;
 
 /**
  * This class stores the information behind the "Launch Workspace" dialog. The class is able to read and write itself to a well known configuration file.
@@ -324,23 +326,7 @@ public class ChooseWorkspaceData {
 		if (baseUrl == null) {
 			return null;
 		}
-		try {
-			// make sure the directory exists
-			URL url = new URL(baseUrl, PERS_FOLDER);
-			File dir = new File(url.getFile());
-			if (!dir.exists() && (!create || !dir.mkdir())) {
-				return null;
-			}
-			// make sure the file exists
-			url = new URL(dir.toURL(), PERS_FILENAME);
-			File persFile = new File(url.getFile());
-			if (!persFile.exists() && (!create || !persFile.createNewFile())) {
-				return null;
-			}
-			return persFile.toURL();
-		} catch (IOException e) {
-			// cannot log because instance area has not been set
-			return null;
-		}
+		// no logging on failure: the instance area has not been set yet
+		return WorkspaceUrls.findOrCreateFileUrl(baseUrl, PERS_FOLDER, PERS_FILENAME, create);
 	}
 }

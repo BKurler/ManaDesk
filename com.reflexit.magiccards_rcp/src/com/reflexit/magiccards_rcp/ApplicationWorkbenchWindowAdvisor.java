@@ -60,6 +60,7 @@
  *     Rémi Dutil (2026) - views the user moved stay there until closed (ViewZones moves back closed ones only)
  *     Rémi Dutil (2026) - renamed the Magic Assistant p2 package import to ManaDesk
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - replaced the deprecated SubProgressMonitor with SubMonitor
  */
 
 package com.reflexit.magiccards_rcp;
@@ -70,7 +71,7 @@ import java.util.List;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
-import org.eclipse.core.runtime.SubProgressMonitor;
+import org.eclipse.core.runtime.SubMonitor;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.equinox.internal.p2.core.helpers.ServiceHelper;
 import org.eclipse.equinox.p2.core.IProvisioningAgent;
@@ -719,8 +720,8 @@ public class ApplicationWorkbenchWindowAdvisor extends WorkbenchWindowAdvisor {
 			protected IStatus run(IProgressMonitor monitor) {
 				if (updates == false || MagicUIActivator.TRACE_TESTING || MagicUIActivator.isJunitRunning())
 					return Status.CANCEL_STATUS;
-				monitor.beginTask("Checking for application updates...", 100);
-				IStatus updateStatus = P2Util.checkForUpdates(agent, new SubProgressMonitor(monitor, 50), false);
+				SubMonitor sm = SubMonitor.convert(monitor, "Checking for application updates...", 100);
+				IStatus updateStatus = P2Util.checkForUpdates(agent, sm.newChild(50), false);
 				if (updateStatus.getCode() != UpdateOperation.STATUS_NOTHING_TO_UPDATE) {
 					if (updateStatus.getSeverity() != IStatus.ERROR) {
 						// update is available

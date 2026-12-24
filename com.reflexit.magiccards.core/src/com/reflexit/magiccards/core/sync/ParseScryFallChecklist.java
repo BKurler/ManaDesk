@@ -87,6 +87,7 @@
  *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed an unused local variable
  */
 
 package com.reflexit.magiccards.core.sync;
@@ -729,8 +730,6 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 
 		// Skip some languages for now
 		// We could improve this later
-		String lang = (String) elem.get("lang");
-
 		// We have a card we support, let check the info
 		MagicCard frontCard = new MagicCard();
 		MagicCard backCard = new MagicCard();

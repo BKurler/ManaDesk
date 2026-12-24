@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - replaced the deprecated Activator use (log, state location, version) by the core bundle
  *     Rémi Dutil (2026) - "Work Offline" replaced by the debug-only
  *                         setSimulateWebDown(); no-hang policy: 8s connect
  *                         timeout, no retry on connection-level failures, a
@@ -39,7 +40,6 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
-import com.reflexit.magiccards.core.Activator;
 import com.reflexit.magiccards.core.FileUtils;
 import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.WebUnavailableException;
@@ -320,9 +320,9 @@ public class WebUtils {
 	public static String userAgent() {
 		String version = null;
 		try {
-			Activator a = Activator.getDefault();
-			if (a != null && a.getBundle() != null) {
-				org.osgi.framework.Version v = a.getBundle().getVersion();
+			org.osgi.framework.Bundle bundle = org.osgi.framework.FrameworkUtil.getBundle(WebUtils.class);
+			if (bundle != null) {
+				org.osgi.framework.Version v = bundle.getVersion();
 				version = v.getMajor() + "." + v.getMinor() + "." + v.getMicro();
 			}
 		} catch (RuntimeException | LinkageError e) {

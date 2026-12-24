@@ -24,6 +24,7 @@
  *                         columns of the same list shown as a table
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - replaced the deprecated setSorter(null) with setComparator(null)
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -110,7 +111,7 @@ public class SplitViewer implements IMagicColumnViewer {
 			}
 		};
 		viewer.getTable().setLayoutData(null);
-		viewer.setSorter(null);
+		viewer.setComparator(null);
 		viewer.setContentProvider(new ExpandContentProvider(true));
 		// viewer.hookDragAndDrop();
 		viewer.getControl().setLayoutData(null);

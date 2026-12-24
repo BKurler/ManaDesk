@@ -7,6 +7,8 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - BUTTON1_DOWN_MASK instead of the deprecated BUTTON1_MASK
+ *     Rémi Dutil (2026) - removed an unused local variable (pure computation)
  *******************************************************************************/
 package com.manadesk.swtbot.utils;
 
@@ -133,7 +135,6 @@ public class DndUtil {
 	public void dragAndDrop(final AbstractSWTBot<? extends Widget> source, final Point target) {
 		// Rectangle sourceBounds = getBounds(source);
 		final Rectangle sourceLocation = absoluteLocation(source);
-		final Point slightOffset = Geometry.add(Geometry.getLocation(sourceLocation), new Point(DRAG_THRESHOLD, DRAG_THRESHOLD));
 		// System.err.println(sourceBounds);
 		System.err.println(sourceLocation);
 		Point sourceCenter = Geometry.centerPoint(sourceLocation);
@@ -173,7 +174,7 @@ public class DndUtil {
 				@Override
 				public void run() {
 					awtRobot.mouseMove(source.x, source.y);
-					awtRobot.mousePress(InputEvent.BUTTON1_MASK);
+					awtRobot.mousePress(InputEvent.BUTTON1_DOWN_MASK);
 					awtRobot.mouseMove(source.x + DRAG_THRESHOLD, source.y);
 				}
 			});
@@ -191,7 +192,7 @@ public class DndUtil {
 			syncExec(new VoidResult() {
 				@Override
 				public void run() {
-					awtRobot.mouseRelease(InputEvent.BUTTON1_MASK);
+					awtRobot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK);
 				}
 			});
 		} catch (final AWTException e) {

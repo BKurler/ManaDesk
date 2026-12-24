@@ -58,7 +58,7 @@ public class ArrayCardStorage<T> extends AbstractStorage<T> {
 		throw new UnsupportedOperationException();
 	}
 
-	protected boolean doUpdate(@SuppressWarnings("unused") T card) {
+	protected boolean doUpdate(T card) {
 		return true;
 	}
 

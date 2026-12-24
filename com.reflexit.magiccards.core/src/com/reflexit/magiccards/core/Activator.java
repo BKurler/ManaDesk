@@ -12,14 +12,13 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - replaced the deprecated Activator use (log, state location, version) by the core bundle
  */
 
 package com.reflexit.magiccards.core;
 
-import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.Plugin;
-import org.eclipse.core.runtime.Status;
 import org.osgi.framework.BundleContext;
 
 import com.reflexit.magiccards.core.exports.ImportExportFactory;
@@ -85,26 +84,5 @@ public class Activator extends Plugin {
 	 */
 	public static Activator getDefault() {
 		return plugin;
-	}
-
-	static void log(String message) {
-		if (getDefault() == null) {
-			System.err.println(message);
-		} else
-			getDefault().getLog().log(new Status(IStatus.ERROR, PLUGIN_ID, message));
-	}
-
-	static void info(String message) {
-		if (getDefault() == null) {
-			System.out.println(message);
-		} else
-			getDefault().getLog().log(new Status(IStatus.INFO, PLUGIN_ID, message));
-	}
-
-	static void log(Throwable e) {
-		if (getDefault() == null) {
-			e.printStackTrace();
-		} else
-			getDefault().getLog().log(new Status(IStatus.ERROR, PLUGIN_ID, 1, e.getMessage(), e));
 	}
 }

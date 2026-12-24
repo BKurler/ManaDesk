@@ -10,6 +10,7 @@
  *    Rémi Dutil (2026) - ability groups / stats from the card's Scryfall keywords (Abilities.of)
  *    Rémi Dutil (2026) - buildGameChangers() / buildManaSources() for the deck info; printingsByOracleId()
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed an unused local variable
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.utils;
 
@@ -95,7 +96,6 @@ public final class CardStoreUtils {
 		if (store == null)
 			return res;
 		HashSet<String> colors = new HashSet<String>();
-		Colors cinstance = Colors.getInstance();
 		for (Object element : store) {
 			IMagicCard elem = (IMagicCard) element;
 			String cost = elem.getCost();

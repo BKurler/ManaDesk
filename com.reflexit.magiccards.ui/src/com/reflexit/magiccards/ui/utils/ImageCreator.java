@@ -311,6 +311,7 @@ public final class ImageCreator {
 	/** keys already queued - every paint of a missing icon asks again */
 	private final Set<String> pendingIcons = ConcurrentHashMap.newKeySet();
 
+	@SuppressWarnings("deprecation")
 	private void scheduleSetIconLoad(EditionFileCache efc, String rarity, File file, String key, Edition edition) {
 		if (!pendingIcons.add(key))
 			return;

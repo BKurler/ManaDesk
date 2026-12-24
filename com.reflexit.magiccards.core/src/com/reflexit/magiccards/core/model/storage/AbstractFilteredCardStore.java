@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - replaced the deprecated finalize() with an explicit dispose()
  */
 
 package com.reflexit.magiccards.core.model.storage;
@@ -121,11 +122,15 @@ public class AbstractFilteredCardStore<T> implements IFilteredCardStore<T> {
 		getCardStore().addListener(cardStoreListener);
 	}
 
-	@Override
-	protected void finalize() throws Throwable {
+	/**
+	 * Stops following the card store. Call it when this filtered store is no longer used: the
+	 * card store keeps its listeners strongly, so it would otherwise keep this object alive and
+	 * keep marking it for refresh (the former finalize() could not run while that was the case).
+	 * Calling update() again installs the listener again.
+	 */
+	public void dispose() {
 		if (getCardStore() != null)
 			getCardStore().removeListener(cardStoreListener);
-		super.finalize();
 	}
 
 	@SuppressWarnings("unchecked")

@@ -75,7 +75,7 @@ public class MemoryCardStorage<T> extends AbstractStorage<T> {
 		return this.getList().add(card);
 	}
 
-	protected boolean doUpdate(@SuppressWarnings("unused") T card) {
+	protected boolean doUpdate(T card) {
 		return true;
 	}
 

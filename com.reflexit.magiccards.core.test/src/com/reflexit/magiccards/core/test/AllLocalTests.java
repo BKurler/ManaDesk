@@ -27,6 +27,7 @@
  *     Rémi Dutil (2026) - registered SortOrderNewestFirstTest and LocationNavigatorOrderTest
  *     Rémi Dutil (2026) - registered CollectorNumberIdTest
  *     Rémi Dutil (2026) - registered TestFileUtilsFormatterTagsTest
+ *     Rémi Dutil (2026) - registered AbstractFilteredCardStoreListenerTest, WorkspaceUrlsTest
  */
 
 package com.reflexit.magiccards.core.test;
@@ -64,6 +65,7 @@ import com.reflexit.magiccards.core.model.SortOrderTest;
 import com.reflexit.magiccards.core.model.nav.CardElementTest;
 import com.reflexit.magiccards.core.model.nav.NewCardCollectionSettingsTest;
 import com.reflexit.magiccards.core.model.nav.CardOrganizerTest;
+import com.reflexit.magiccards.core.model.storage.AbstractFilteredCardStoreListenerTest;
 import com.reflexit.magiccards.core.model.storage.AbstractFilteredCardStoreTest;
 import com.reflexit.magiccards.core.model.storage.CardCollectionStoreObjectTest;
 import com.reflexit.magiccards.core.model.storage.CollectionStoreTest;
@@ -96,6 +98,7 @@ public class AllLocalTests {
 		suite.addTestSuite(MultiFileCollectionStoreTest.class);
 		suite.addTestSuite(CardOrganizerTest.class);
 		suite.addTestSuite(AbstractFilteredCardStoreTest.class);
+		suite.addTestSuite(AbstractFilteredCardStoreListenerTest.class);
 		suite.addTestSuite(DeckStoreTest.class);
 		suite.addTestSuite(CardCollectionStoreObjectTest.class);
 		suite.addTestSuite(CollectionStoreTest.class);
@@ -104,6 +107,12 @@ public class AllLocalTests {
 		suite.addTestSuite(DataManagerTest.class);
 		suite.addTestSuite(NewCardCollectionSettingsTest.class);
 		suite.addTestSuite(FileUtilsTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.locale.NLSLocalTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.WorkspaceUrlConversionTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.WorkspaceUrlsTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.monitor.SubProgressAccountingTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.MagicLoggerTest.class);
+		suite.addTest(new JUnit4TestAdapter(com.reflexit.magiccards.core.MagicLoggerLogServiceTest.class));
 		// suite.addTestSuite(CardTextNL1Test.class); TODO needs the Russian pack of com.reflexit.magiccards.core.nl1
 		suite.addTestSuite(CardElementTest.class);
 		suite.addTestSuite(CardGroupTest.class);

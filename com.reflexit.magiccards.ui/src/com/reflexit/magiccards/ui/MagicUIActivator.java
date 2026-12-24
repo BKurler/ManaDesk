@@ -118,6 +118,7 @@ public class MagicUIActivator extends AbstractUIPlugin {
 		return Boolean.valueOf(System.getProperty("junit.testing"));
 	}
 
+	@SuppressWarnings("deprecation")
 	private void activateCoreSettings() {
 		// start the Network plugin to set proxy
 		// org.eclipse.ui.internal.net.Activator.getDefault();

@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed the deprecated SecurityManager/AccessController branch
  *******************************************************************************/
 package com.reflexit.magiccards.core.locale;
 
@@ -14,8 +15,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
-import java.security.AccessController;
-import java.security.PrivilegedAction;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
@@ -77,17 +76,9 @@ public abstract class NLSLocal {
 	 *            the class where the constants will exist
 	 */
 	public static void initializeMessages(final String bundleName, final Object obj, final Locale locale) {
-		if (System.getSecurityManager() == null) {
-			load(bundleName, obj, locale);
-			return;
-		}
-		AccessController.doPrivileged(new PrivilegedAction<Object>() {
-			@Override
-			public Object run() {
-				load(bundleName, obj, locale);
-				return null;
-			}
-		});
+		// no SecurityManager branch: AccessController/SecurityManager are deprecated for removal and
+		// Java 17 does not allow installing one by default (ManaDesk never does)
+		load(bundleName, obj, locale);
 	}
 
 	/*

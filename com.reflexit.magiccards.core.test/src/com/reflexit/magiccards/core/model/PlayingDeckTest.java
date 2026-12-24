@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed an unused local variable, keeping the call as a statement
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
@@ -500,7 +501,7 @@ public class PlayingDeckTest {
 	@Test
 	public void mulliganShufflesEverythingAndDrawsSevenAgain() {
 		int turn = deck.getTurn();
-		MagicCardGame before = deck.getListInZone(Zone.HAND).get(0);
+		deck.getListInZone(Zone.HAND).get(0);
 		deck.mulligan();
 		assertEquals("seven cards in the hand", 7, deck.countInZone(Zone.HAND));
 		assertEquals(0, deck.countInZone(Zone.BATTLEFIELD));

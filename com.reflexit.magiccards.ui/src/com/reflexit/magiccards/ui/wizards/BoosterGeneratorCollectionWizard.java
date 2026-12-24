@@ -3,6 +3,7 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - replaced the deprecated SubProgressMonitor with SubMonitor
  */
 package com.reflexit.magiccards.ui.wizards;
 
@@ -15,7 +16,7 @@ import java.util.List;
 
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.SubProgressMonitor;
+import org.eclipse.core.runtime.SubMonitor;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.preference.PreferenceStore;
 import org.eclipse.jface.viewers.CheckStateChangedEvent;
@@ -219,18 +220,18 @@ public class BoosterGeneratorCollectionWizard extends NewCardElementWizard imple
 	protected void doFinish(final String containerName, final String name, boolean virtual, boolean unsorted,
 			final IProgressMonitor monitor) throws CoreException {
 		// create a sample file
-		monitor.beginTask("Creating " + name, 10);
+		SubMonitor sm = SubMonitor.convert(monitor, "Creating " + name, 10);
 		ModelRoot root = getModelRoot();
 		final CardElement resource = root.findElement(new LocationPath(containerName));
 		if (!(resource instanceof CardOrganizer)) {
 			throwCoreException("Container \"" + containerName + "\" does not exist.");
 		}
-		monitor.worked(1);
+		sm.worked(1);
 		CardOrganizer parent = (CardOrganizer) resource;
 		CardCollection col = populateLibrary(BoosterGeneratorCollectionWizard.this.sets,
 				BoosterGeneratorCollectionWizard.this.packs, name, parent, virtual, unsorted,
-				new SubProgressMonitor(monitor, 7));
-		monitor.worked(1);
+				sm.newChild(7));
+		sm.worked(1);
 		if (col != null)
 			DeckView.openCollection(col, null);
 		monitor.done();

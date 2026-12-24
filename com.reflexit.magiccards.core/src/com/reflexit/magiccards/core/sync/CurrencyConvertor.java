@@ -4,6 +4,7 @@
  *     Rémi Dutil (2026) - dropped the "Work Offline" check; no web = one
  *                         quiet log line, cached rates kept.
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed the unused private rate loader of the old currency service
  */
 package com.reflexit.magiccards.core.sync;
 
@@ -15,7 +16,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
-import java.net.MalformedURLException;
 import java.net.URL;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -63,31 +63,6 @@ public class CurrencyConvertor {
 		}
 		MagicLogger.log("Cannot convert currency "+from+" "+to);
 		return 1.0;
-	}
-
-	private static synchronized double doLoadRateFromCC(String cu) {
-		try {
-			URL url = getURL(convertCu(cu));
-			// {"USD_PHP":50.310001}
-			String res = WebUtils.openUrlText(url);
-			String[] parts = res.split(":");
-			if (parts.length < 2)
-				throw new IllegalArgumentException("Cannot parse " + res);
-			double rate = Double.parseDouble(parts[1].replace("}", ""));
-			rates.put(cu, rate);
-			Date date = Calendar.getInstance().getTime();
-			MagicLogger.trace("Convertion rate " + cu + "=" + rate);
-			dates.put(cu, date);
-			return rate;
-		} catch (Exception e) {
-			return 0;
-		}
-	}
-
-	private static URL getURL(String cu) throws MalformedURLException {
-		URL url = new URL("https://free.currencyconverterapi.com/api/v5/convert?q=" + cu
-				+ "&compact=ultra&apiKey=8280553d986bdbde5834");
-		return url;
 	}
 
 	/** When {@link #loadEuroBankRates()} last succeeded, to avoid re-fetching the

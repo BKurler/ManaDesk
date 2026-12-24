@@ -116,7 +116,7 @@ public class TableViewerContentProvider<T> implements IStructuredContentProvider
 		return fstore.getFilter().getGroupField() == null;
 	}
 
-	public Object getParent(@SuppressWarnings("unused") Object element) {
+	public Object getParent(Object element) {
 		return null;
 	}
 }

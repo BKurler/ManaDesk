@@ -1,10 +1,19 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed an unused local variable and its import
+ *******************************************************************************/
 package com.reflexit.magiccards.core.model.utils;
 
 import java.util.ArrayList;
 
 import junit.framework.TestCase;
 
-import com.reflexit.magiccards.core.model.expr.BinaryExpr;
 import com.reflexit.magiccards.core.model.utils.SearchStringTokenizer.SearchToken;
 import com.reflexit.magiccards.core.model.utils.SearchStringTokenizer.TokenType;
 
@@ -20,7 +29,6 @@ public class SearchStringTokenizerTest extends TestCase {
 	private int tokenize(String text) {
 		tokenizer.init(text);
 		SearchToken token;
-		BinaryExpr res = null;
 		while ((token = tokenizer.nextToken()) != null) {
 			tokens.add(token);
 		}

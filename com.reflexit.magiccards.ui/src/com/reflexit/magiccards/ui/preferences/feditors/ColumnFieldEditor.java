@@ -13,6 +13,7 @@
  *                         because of this; only reordering via Up/Down
  *                         happened to survive.
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - replaced the deprecated FilteredTree constructors by the 5-argument one
  */
 package com.reflexit.magiccards.ui.preferences.feditors;
 
@@ -75,7 +76,7 @@ public class ColumnFieldEditor extends CheckedTreeEditor {
 		filter.setIncludeLeadingWildcard(true);
 		FilteredTree filteredTree = new FilteredTree(parent, SWT.BORDER | SWT.MULTI | SWT.V_SCROLL
 				| SWT.H_SCROLL | SWT.FULL_SELECTION,
-				filter, true) {
+				filter, true, false) {
 			@Override
 			protected TreeViewer doCreateTreeViewer(Composite parent, int style) {
 				return new CheckboxTreeViewer(parent, style);
