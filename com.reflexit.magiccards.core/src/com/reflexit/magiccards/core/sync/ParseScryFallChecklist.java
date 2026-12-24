@@ -83,11 +83,15 @@
  *                         the image come from the data (card_faces, image_uris), no
  *                         longer from a hard-coded list of layout names; missing fields
  *                         no longer throw
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed an unused local variable
  */
 
 package com.reflexit.magiccards.core.sync;
 
-import java.io.BufferedInputStream;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -209,7 +213,7 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 	private static final Currency EUR = Currency.getInstance("EUR");
 	public static final String BASE_SEARCH_URL = "https://api.scryfall.com/cards/search?";
 	public static final String TEXT_EXPORT_DIR = "/tmp/madatabase";
-	public ICardStore store = DataManager.getInstance().getMagicDBStore();
+	public ICardStore<?> store = DataManager.getInstance().getMagicDBStore();
 
 	private final Set<String> costSymbols = new TreeSet<>();
 	private final Set<String> textSymbols = new TreeSet<>();
@@ -311,17 +315,6 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 	// Convert from Scryfall to MA language string
 	private String BuildLanguage(String Language) {
 		return Languages.fromScryfallCode(Language);
-	}
-
-	private String BuildText(String header, String text) {
-		assert (header != null);
-		assert (text != null);
-
-		String line = "";
-		if (text == null || text.isEmpty() || text.equals("false")) {
-			return line;
-		}
-		return header + text + "<br>";
 	}
 
 	private String BuildFinishes(JSONArray list) {
@@ -737,8 +730,6 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 
 		// Skip some languages for now
 		// We could improve this later
-		String lang = (String) elem.get("lang");
-
 		// We have a card we support, let check the info
 		MagicCard frontCard = new MagicCard();
 		MagicCard backCard = new MagicCard();
@@ -767,7 +758,6 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 		JSONArray gids = (JSONArray) elem.get("multiverse_ids");
 		String frontMultiverseString = "";
 		String backMultiverseString = "";
-		String cardText = "";
 		Object tcgId = elem.get("tcgplayer_id");
 		Object tcgEtchedId = elem.get("tcgplayer_etched_id");
 		Object rulings_uri = elem.get("rulings_uri");

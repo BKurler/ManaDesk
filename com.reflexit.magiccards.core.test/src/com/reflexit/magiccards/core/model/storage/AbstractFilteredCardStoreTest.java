@@ -7,6 +7,8 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed the obsolete testFilterLastSet (setOnlyLastSet no longer exists)
  *******************************************************************************/
 
 /*
@@ -160,7 +162,7 @@ public class AbstractFilteredCardStoreTest extends TestCase {
 	@Test
 	public void testFilterByColor() {
 		add3cards();
-		HashMap map = new HashMap();
+		HashMap<String, String> map = new HashMap<>();
 		String id = Colors.getInstance().getPrefConstant(Colors.getColorName(BLACK_COST));
 		map.put(id, "true");
 		this.filter.update(map);
@@ -172,7 +174,7 @@ public class AbstractFilteredCardStoreTest extends TestCase {
 	@Test
 	public void testFilterByColor2() {
 		add3cards();
-		HashMap map = new HashMap();
+		HashMap<String, String> map = new HashMap<>();
 		map.put(Colors.getInstance().getPrefConstant(Colors.getColorName(BLACK_COST)), "true");
 		map.put(Colors.getInstance().getPrefConstant(Colors.getColorName(WHITE_COST)), "true");
 		this.filter.update(map);
@@ -185,7 +187,7 @@ public class AbstractFilteredCardStoreTest extends TestCase {
 	@Test
 	public void testFilterByColorAndType() {
 		add3cards();
-		HashMap map = new HashMap();
+		HashMap<String, String> map = new HashMap<>();
 		map.put(Colors.getInstance().getPrefConstant(Colors.getColorName(RED_COST)), "true");
 		map.put(CardTypes.getInstance().getPrefConstant("Creature"), "true");
 		this.filter.update(map);
@@ -197,7 +199,7 @@ public class AbstractFilteredCardStoreTest extends TestCase {
 	@Test
 	public void testFilterByTypeText() {
 		add3cards();
-		HashMap map = new HashMap();
+		HashMap<String, String> map = new HashMap<>();
 		String typeId = FilterField.TYPE_LINE.getPrefConstant();
 		map.put(typeId, "Elf");
 		this.filter.update(map);
@@ -267,20 +269,6 @@ public class AbstractFilteredCardStoreTest extends TestCase {
 		assertEquals(a0, cards[4]);
 	}
 
-	/* !!! RD I don't understand what we're testing with this, so I don't understand why this is failing
-	@Test
-	public void testFilterLastSet() {
-		add3cards();
-		MagicCard card4 = card1.cloneCard();
-		card4.setSet("New set");
-		card4.setCardId(card1.getCardId() + 10);
-		this.deck.getCardStore().add(card4);
-		this.filter.setOnlyLastSet(true);
-		Object[] cards = getFilteredCards();
-		assertEquals(3, cards.length);
-		assertEquals(card4.getCardId(), ((IMagicCard) cards[0]).getCardId());
-	}
-*/
 	public void testGroupByName() {
 		add3cards();
 		card1.setName("aaa");

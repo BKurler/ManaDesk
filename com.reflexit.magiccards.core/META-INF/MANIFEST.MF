@@ -46,3 +46,4 @@ Bundle-ClassPath: .,
  lib/trove-3.0.3.jar,
  lib/json-simple-1.1.1.jar
 Bundle-RequiredExecutionEnvironment: JavaSE-17
+Automatic-Module-Name: com.reflexit.magiccards.core

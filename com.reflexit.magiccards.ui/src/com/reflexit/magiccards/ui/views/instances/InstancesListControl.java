@@ -4,6 +4,8 @@
  *     Rémi Dutil (2026) - isDefaultOrderLabelled(): Unsort is called "Default order"
  *     Rémi Dutil (2026) - default order = My Cards': location (Cards Navigator order), name, release date, set, number
  *     Rémi Dutil (2026) - createColumnCollection(): Instances' own column set
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.ui.views.instances;
 
@@ -197,10 +199,10 @@ public class InstancesListControl extends AbstractMagicCardsListControl {
 	}
 
 	public String getStatusMessage1() {
-		IFilteredCardStore filteredStore = getFilteredStore();
+		IFilteredCardStore<?> filteredStore = getFilteredStore();
 		if (filteredStore == null)
 			return "";
-		ICardStore cardStore = filteredStore.getCardStore();
+		ICardStore<?> cardStore = filteredStore.getCardStore();
 		int totalSize = cardStore.size();
 		int count = totalSize;
 		if (cardStore instanceof ICardCountable) {
@@ -224,7 +226,8 @@ public class InstancesListControl extends AbstractMagicCardsListControl {
 		if (fstore == null) {
 			fstore = doGetFilteredStore();
 		}
-		MemoryFilteredCardStore mstore = (MemoryFilteredCardStore) fstore;
+		@SuppressWarnings("unchecked")
+		MemoryFilteredCardStore<IMagicCard> mstore = (MemoryFilteredCardStore<IMagicCard>) fstore;
 		mstore.clear();
 		// sort here, at the model level, so the default order is by-location even
 		// for a SWT.VIRTUAL tree and survives a plain refresh; a column-header
@@ -291,8 +294,8 @@ public class InstancesListControl extends AbstractMagicCardsListControl {
 	}
 
 	@Override
-	public IFilteredCardStore doGetFilteredStore() {
-		return new MemoryFilteredCardStore();
+	public IFilteredCardStore<?> doGetFilteredStore() {
+		return new MemoryFilteredCardStore<>();
 	}
 
 	@Override

@@ -9,6 +9,7 @@
  *     Rémi Dutil (2026) - a blank name alias (the empty 8th field of editions.txt) is not an alias, and a blank
  *                         set name finds no set: it used to find the last set read, so a card with no set
  *                         showed that set in the import preview
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.core.model;
@@ -258,22 +259,10 @@ public class Editions implements ISearchableProperty {
 	}
 
 	private void initializeEditions() throws IOException, FileNotFoundException {
-		if (false) {
-			// Magic 2012|M12||July 2011|Core|
-			Edition ed = addEdition("Magic 2012", "M12");
-			try {
-				ed.setReleaseDate("July 2011");
-			} catch (ParseException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
-			ed.setType("Core");
-		} else {
-			InputStream ist = FileUtils.loadDbResource(EDITIONS_FILE);
-			if (ist != null) {
-				loadEditions(ist);
-				ist.close();
-			}
+		InputStream ist = FileUtils.loadDbResource(EDITIONS_FILE);
+		if (ist != null) {
+			loadEditions(ist);
+			ist.close();
 		}
 	}
 

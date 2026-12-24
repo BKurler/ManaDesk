@@ -22,6 +22,9 @@
  *                         used the Scryfall Database's columns (no Count,
  *                         Ownership, Condition...), so its table did not share the
  *                         columns of the same list shown as a table
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - replaced the deprecated setSorter(null) with setComparator(null)
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -58,7 +61,7 @@ public class SplitViewer implements IMagicColumnViewer {
 	private ExtendedTableViewer viewer;
 	private SelectionProviderIntermediate selProvider;
 	private int expansionLevel = 3;
-	private IFilteredCardStore fstore;
+	private IFilteredCardStore<?> fstore;
 	private Composite main;
 
 	private SashForm form;
@@ -108,7 +111,7 @@ public class SplitViewer implements IMagicColumnViewer {
 			}
 		};
 		viewer.getTable().setLayoutData(null);
-		viewer.setSorter(null);
+		viewer.setComparator(null);
 		viewer.setContentProvider(new ExpandContentProvider(true));
 		// viewer.hookDragAndDrop();
 		viewer.getControl().setLayoutData(null);
@@ -117,7 +120,7 @@ public class SplitViewer implements IMagicColumnViewer {
 			public void selectionChanged(SelectionChangedEvent event) {
 				IStructuredSelection ssel = (IStructuredSelection) event.getSelection();
 				// System.err.println("selection changed " + ssel);
-				List root = ssel.toList();
+				List<?> root = ssel.toList();
 				if (!ssel.isEmpty()) {
 					viewer.setSelection(new StructuredSelection());
 					// ExpandContentProvider expandProvider = new
@@ -233,7 +236,7 @@ public class SplitViewer implements IMagicColumnViewer {
 		if (viewer == null || this.viewer.getControl().isDisposed())
 			return;
 		if (input instanceof IFilteredCardStore) {
-			fstore = (IFilteredCardStore) input;
+			fstore = (IFilteredCardStore<?>) input;
 			IStructuredSelection selection = (IStructuredSelection) treeviewer.getSelection();
 			treeviewer.setSelection(new StructuredSelection());
 			treeviewer.setInput(input);

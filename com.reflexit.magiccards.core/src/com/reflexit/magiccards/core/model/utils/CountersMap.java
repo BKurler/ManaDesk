@@ -3,6 +3,8 @@ package com.reflexit.magiccards.core.model.utils;
 import java.util.HashMap;
 
 public class CountersMap extends HashMap<String, Integer> {
+	private static final long serialVersionUID = 1L;
+
 	private static final Integer ZERO = Integer.valueOf(0);
 
 	public Integer inc(String name, int count) {

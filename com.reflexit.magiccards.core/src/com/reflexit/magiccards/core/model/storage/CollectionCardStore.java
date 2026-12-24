@@ -3,6 +3,8 @@
  * of the Eclipse Public License v1.0 which accompanies this distribution, and is available at http://www.eclipse.org/legal/epl-v10.html
  *
  * Contributors: Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *******************************************************************************/
 
 /*
@@ -147,7 +149,7 @@ public class CollectionCardStore extends AbstractCardStoreWithStorage<IMagicCard
 		if (!(card instanceof MagicCardPhysical))
 			return false;
 		MagicCardPhysical phi = (MagicCardPhysical) card;
-		Collection cards = this.hashpart.getCards(card.getCardId());
+		Collection<?> cards = this.hashpart.getCards(card.getCardId());
 		MagicCardPhysical found = null;
 		MagicCardPhysical max = null;
 		if (cards != null) {
@@ -218,7 +220,7 @@ public class CollectionCardStore extends AbstractCardStoreWithStorage<IMagicCard
 	}
 
 	@Override
-	public synchronized Collection getCards(String id) {
+	public synchronized Collection<IMagicCard> getCards(String id) {
 		return this.hashpart.getCards(id);
 	}
 

@@ -46,7 +46,7 @@ public class MagicCopyAction extends AbstractMagicAction {
 			if (sel.isEmpty())
 				return;
 			StringBuffer buf = new StringBuffer();
-			for (Iterator iterator = sel.iterator(); iterator.hasNext();) {
+			for (Iterator<?> iterator = sel.iterator(); iterator.hasNext();) {
 				Object line = iterator.next();
 				buf.append(TextConvertor.toText(line));
 			}
@@ -55,8 +55,8 @@ public class MagicCopyAction extends AbstractMagicAction {
 				final Clipboard cb = new Clipboard(PlatformUI.getWorkbench().getDisplay());
 				TextTransfer textTransfer = TextTransfer.getInstance();
 				MagicCardTransfer mt = MagicCardTransfer.getInstance();
-				Collection list = DataManager.expandGroups(sel.toList());
-				IMagicCard[] cards = (IMagicCard[]) list.toArray(new IMagicCard[sel.size()]);
+				Collection<?> list = DataManager.expandGroups(sel.toList());
+				IMagicCard[] cards = list.toArray(new IMagicCard[sel.size()]);
 				cb.setContents(new Object[] { textData, cards }, new Transfer[] { textTransfer, mt });
 			}
 		}

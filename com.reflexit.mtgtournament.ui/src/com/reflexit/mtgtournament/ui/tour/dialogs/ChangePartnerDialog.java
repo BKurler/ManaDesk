@@ -52,7 +52,7 @@ public class ChangePartnerDialog extends TrayDialog {
 		combo = new Combo(parent, SWT.READ_ONLY);
 		playersInfo = new ArrayList<PlayerTourInfo>(input.getRound().getTournament().getPlayersInfo());
 		playersInfo.add(new PlayerTourInfo(Player.DUMMY));
-		for (Iterator iterator = playersInfo.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = playersInfo.iterator(); iterator.hasNext();) {
 			PlayerTourInfo pti = (PlayerTourInfo) iterator.next();
 			if (!pti.isActive() || pti.getPlayer() == playerInfo.getPlayer())
 				iterator.remove();

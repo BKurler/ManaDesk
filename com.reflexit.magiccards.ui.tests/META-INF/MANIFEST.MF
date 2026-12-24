@@ -7,3 +7,4 @@ Bundle-Vendor: Rémi Dutil
 Fragment-Host: com.reflexit.magiccards.ui
 Bundle-RequiredExecutionEnvironment: JavaSE-17
 Require-Bundle: com.reflexit.unittesting
+Automatic-Module-Name: com.reflexit.magiccards.ui.tests

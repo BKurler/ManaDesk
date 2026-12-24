@@ -22,6 +22,7 @@
  *                         shipped app no longer bundles a card database
  *     Rémi Dutil (2026) - extractComments() ignores "// @formatter:off/on" lines, so the
  *                         Eclipse formatter can be switched off around test data
+ *     Rémi Dutil (2026) - removed an unnecessary @SuppressWarnings
  */
 
 /*
@@ -85,7 +86,6 @@ public class TestFileUtils {
 
 	/** Load the {@code testdb/*.txt} card fixtures into the (freshly reset) card DB. */
 	private static void seedTestCardDb() {
-		@SuppressWarnings("unchecked")
 		com.reflexit.magiccards.core.model.storage.IDbCardStore<IMagicCard> db = DataManager.getInstance()
 				.getMagicDBStore();
 		for (String set : TESTDB_SETS) {

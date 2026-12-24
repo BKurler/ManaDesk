@@ -7,6 +7,9 @@
  *                         collapseSingleNameChildren()'s own header
  *     Rémi Dutil (2026) - getChildren(): an unsorted list marked newest first is shown reversed
  *     Rémi Dutil (2026) - TRACE_SORT: logs the sort and first rows of a big sorted list
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 /*******************************************************************************
@@ -129,7 +132,7 @@ public final class CardGroup extends MagicCardHash implements ICardGroup, Iterab
 				result = filter.filterCards(children);
 				SortOrder sortOrder = filter.getSortOrder();
 				if (!sortOrder.isEmpty()) {
-					Comparator<ICard> comparator = sortOrder.getComparator();
+					Comparator<Object> comparator = sortOrder.getComparator();
 					long t0 = System.nanoTime();
 					Arrays.sort(result, comparator);
 					if (TRACE_SORT && result.length > 1000)
@@ -279,7 +282,7 @@ public final class CardGroup extends MagicCardHash implements ICardGroup, Iterab
 	@Override
 	public synchronized void remove(ICard elem) {
 		// children.remove(elem); cannot use it, use identity removal
-		for (Iterator iterator = children.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = children.iterator(); iterator.hasNext();) {
 			Object o = iterator.next();
 			if (o == elem) {
 				iterator.remove();
@@ -402,6 +405,7 @@ public final class CardGroup extends MagicCardHash implements ICardGroup, Iterab
 		return false;
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public Collection expand(Collection result, Predicate<Object> filter) {
 		if (filter.test(this))
 			result.add(this);
@@ -414,6 +418,7 @@ public final class CardGroup extends MagicCardHash implements ICardGroup, Iterab
 		return result;
 	}
 
+	@SuppressWarnings("unchecked")
 	public synchronized Collection<IMagicCard> expand() {
 		return expand(new ArrayList<IMagicCard>(), new NonGroupPredicate());
 	}
@@ -501,7 +506,8 @@ public final class CardGroup extends MagicCardHash implements ICardGroup, Iterab
 		return list;
 	}
 
-	public synchronized void addAll(Iterable cards) {
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	public synchronized void addAll(Iterable<?> cards) {
 		if (cards == null)
 			return;
 		for (Object elem : new CardList(cards).getList()) {

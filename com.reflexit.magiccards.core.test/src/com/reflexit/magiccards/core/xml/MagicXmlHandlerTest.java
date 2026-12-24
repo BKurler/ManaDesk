@@ -25,6 +25,7 @@
  *                         "/*-" as plain code, so a stray method name here can
  *                         false-match before the real fixture is even reached
  *     Rémi Dutil (2026) - data comments wrapped in @formatter:off/on
+ *     Rémi Dutil (2026) - unused locals replaced by the same cast, kept as a check
  */
 
 package com.reflexit.magiccards.core.xml;
@@ -179,7 +180,7 @@ public class MagicXmlHandlerTest extends TestCase {
 		CardCollectionStoreObject object = handler.fromXML(xml);
 		Object o = object.list.get(0);
 		assertEquals(phi, o);
-		MagicCardPhysical p = (MagicCardPhysical) o;
+		MagicCardPhysical.class.cast(o);
 	}
 
 	public void testXStreamAround() {
@@ -190,7 +191,7 @@ public class MagicXmlHandlerTest extends TestCase {
 		CardCollectionStoreObject object = handler.fromXML(xml);
 		Object o = object.list.get(0);
 		assertEquals(phi, o);
-		MagicCardPhysical p = (MagicCardPhysical) o;
+		MagicCardPhysical.class.cast(o);
 	}
 
 	public void testXStreamAroundCondition() {

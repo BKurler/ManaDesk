@@ -13,6 +13,8 @@
  *                         real value
  *     Rémi Dutil (2026) - in a For Trade collection the "fortrade" tag cannot be removed, nor a proxy set
  *     Rémi Dutil (2026) - a Count change is refused in an owned (non-virtual) deck
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed the disabled 'Edit card printing instead' link
  */
 
 package com.reflexit.magiccards.ui.dialogs;
@@ -29,18 +31,11 @@ import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.preference.PreferenceStore;
-import org.eclipse.swt.SWT;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
-import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Label;
-import org.eclipse.swt.widgets.Link;
 import org.eclipse.swt.widgets.Shell;
 
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.model.CardCondition;
 import com.reflexit.magiccards.core.model.CardFinish;
-import com.reflexit.magiccards.core.model.MagicCard;
 import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
 import com.reflexit.magiccards.core.model.ForTradeRules;
@@ -94,32 +89,7 @@ public class EditMagicCardPhysicalDialog extends EditCardsPropertiesDialog {
 	}
 
 	@Override
-	protected void createBodyArea(Composite parent) {
-		super.createBodyArea(parent);
-		// !!! RD createLinkToCardPritingEditor();
-	}
-
-	public void createLinkToCardPritingEditor() {
-		if (cards.size() > 0) {
-			@SuppressWarnings("unused")
-			Label label = new Label(area, SWT.NONE);
-			Link link = new Link(area, SWT.NONE);
-			link.setText("<a>Edit card printing instead</a>");
-			link.addSelectionListener(new SelectionAdapter() {
-				@Override
-				public void widgetSelected(SelectionEvent e) {
-					Object el = cards.iterator().next();
-					if (el instanceof MagicCardPhysical) {
-						MagicCard card = ((MagicCardPhysical) el).getBase();
-						new EditMagicCardDialog(getShell(), card).open();
-						close();
-					}
-				}
-			});
-		}
-	}
-
-	@Override
+	@SuppressWarnings({ "unchecked", "rawtypes" })
 	protected void okPressed() {
 		String veto = countVeto();
 		if (veto != null) {

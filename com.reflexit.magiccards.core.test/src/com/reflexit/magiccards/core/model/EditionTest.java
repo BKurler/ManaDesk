@@ -245,7 +245,7 @@ public class EditionTest extends TestCase {
 		assertEquals(a.hashCode(), b.hashCode());
 		assertFalse(a.equals(c));
 		assertFalse(a.equals(null));
-		assertFalse(a.equals("Same Name"));
+		assertFalse(a.equals((Object) "Same Name"));
 		assertTrue(a.equals(a));
 	}
 }

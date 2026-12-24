@@ -7,10 +7,10 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
@@ -232,7 +232,7 @@ public class CardGroupStructureTest extends TestCase {
 		assertEquals(p1.hashCode(), p2.hashCode());
 		assertFalse(p1.equals(other));
 		assertFalse(p1.equals(null));
-		assertFalse(p1.equals("p"));
+		assertFalse(p1.equals((Object) "p"));
 		CardGroup child1 = new CardGroup(MagicCardField.TYPE, "c");
 		CardGroup child2 = new CardGroup(MagicCardField.TYPE, "c");
 		p1.add(child1);

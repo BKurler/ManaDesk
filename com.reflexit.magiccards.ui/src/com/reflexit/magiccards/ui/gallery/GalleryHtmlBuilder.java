@@ -17,6 +17,8 @@
  *                         badges in a row UNDER the image, a proxy gets a
  *                         dashed frame around it (no greyscale/fade), and the
  *                         selection ring moved outside the image.
+ *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *******************************************************************************/
 
 package com.reflexit.magiccards.ui.gallery;
@@ -28,12 +30,6 @@ import com.reflexit.magiccards.ui.utils.ImageCreator;
 public final class GalleryHtmlBuilder {
 
 	private GalleryHtmlBuilder() {
-	}
-
-	private static String escapeHtml(String s) {
-		if (s == null)
-			return "";
-		return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
 	}
 
 	public static String buildHtml(Object input) {

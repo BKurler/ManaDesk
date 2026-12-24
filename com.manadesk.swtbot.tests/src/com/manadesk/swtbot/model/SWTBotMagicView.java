@@ -1,7 +1,15 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed the unused esckey field
+ *******************************************************************************/
 package com.manadesk.swtbot.model;
 
-import org.eclipse.jface.bindings.keys.KeyStroke;
-import org.eclipse.jface.bindings.keys.ParseException;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swtbot.eclipse.finder.SWTWorkbenchBot;
 import org.eclipse.swtbot.eclipse.finder.widgets.SWTBotView;
@@ -12,16 +20,6 @@ import org.eclipse.ui.IViewReference;
 import com.reflexit.magiccards.ui.views.Presentation;
 
 public class SWTBotMagicView extends SWTBotView {
-	private static KeyStroke esckey;
-	static {
-		try {
-			esckey = KeyStroke.getInstance("ESC");
-		} catch (ParseException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-	}
-
 
 	public SWTBotMagicView(IViewReference partReference, SWTWorkbenchBot bot) {
 		super(partReference, bot);

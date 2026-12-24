@@ -22,7 +22,7 @@ import com.reflexit.magiccards.ui.dialogs.CardReconcileDialog;
 import com.reflexit.magiccards.ui.dialogs.LocationPickerDialog;
 
 public class MaterializeAction extends org.eclipse.jface.action.Action {
-	private ICardStore store;
+	private ICardStore<?> store;
 
 	public MaterializeAction() {
 		super("Materialize...");
@@ -30,7 +30,7 @@ public class MaterializeAction extends org.eclipse.jface.action.Action {
 				+ " all virtual cards with own cards from inventory");
 	}
 
-	public MaterializeAction(ICardStore store) {
+	public MaterializeAction(ICardStore<?> store) {
 		this();
 		this.store = store;
 	}
@@ -65,7 +65,9 @@ public class MaterializeAction extends org.eclipse.jface.action.Action {
 					ICardStore<IMagicCard> cardStore = getCardStore();
 					getStorageInfo().setVirtual(false);
 					DataManager.getInstance().remove(orig, cardStore);
-					DataManager.getInstance().moveCards((Collection<IMagicCard>) elements, cardStore);
+					@SuppressWarnings("unchecked")
+					Collection<IMagicCard> reconciled = (Collection<IMagicCard>) elements;
+					DataManager.getInstance().moveCards(reconciled, cardStore);
 					super.okPressed();
 				}
 			};
@@ -88,7 +90,9 @@ public class MaterializeAction extends org.eclipse.jface.action.Action {
 		return null;
 	}
 
-	public ICardStore getCardStore() {
-		return store;
+	// this action is created with the store of a card list, which holds IMagicCard cards
+	@SuppressWarnings("unchecked")
+	public ICardStore<IMagicCard> getCardStore() {
+		return (ICardStore<IMagicCard>) store;
 	}
 }

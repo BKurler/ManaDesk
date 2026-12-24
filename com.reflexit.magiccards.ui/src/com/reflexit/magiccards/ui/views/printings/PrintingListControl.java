@@ -6,6 +6,8 @@
  *     Rémi Dutil (2026) - no Group By Condition / Proxy / Ownership for printings (showsCopies())
  *     Rémi Dutil (2026) - isDefaultOrderLabelled(): Unsort is called "Default order"
  *     Rémi Dutil (2026) - oldest print first, then set name, then collector number (was number before set)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.ui.views.printings;
 
@@ -170,10 +172,10 @@ public class PrintingListControl extends AbstractMagicCardsListControl {
 	}
 
 	public String getStatusMessage1() {
-		IFilteredCardStore filteredStore = getFilteredStore();
+		IFilteredCardStore<?> filteredStore = getFilteredStore();
 		if (filteredStore == null)
 			return "";
-		ICardStore cardStore = filteredStore.getCardStore();
+		ICardStore<?> cardStore = filteredStore.getCardStore();
 		int totalSize = cardStore.size();
 		if (totalSize == 1)
 			return "Only one version found";
@@ -192,7 +194,8 @@ public class PrintingListControl extends AbstractMagicCardsListControl {
 		if (fstore == null) {
 			fstore = doGetFilteredStore();
 		}
-		MemoryFilteredCardStore mstore = (MemoryFilteredCardStore) fstore;
+		@SuppressWarnings("unchecked")
+		MemoryFilteredCardStore<IMagicCard> mstore = (MemoryFilteredCardStore<IMagicCard>) fstore;
 		mstore.clear();
 		// sort here, at the model level, so the order is right even for a
 		// SWT.VIRTUAL tree (where a JFace ViewerComparator is not reliably
@@ -248,8 +251,8 @@ public class PrintingListControl extends AbstractMagicCardsListControl {
 	}
 
 	@Override
-	public IFilteredCardStore doGetFilteredStore() {
-		return new MemoryFilteredCardStore();
+	public IFilteredCardStore<?> doGetFilteredStore() {
+		return new MemoryFilteredCardStore<>();
 	}
 
 }

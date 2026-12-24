@@ -21,6 +21,9 @@
  *                         the list up to date with the deck; replaces the
  *                         menu-only "Fill from Deck", which never showed
  *     Rémi Dutil (2026) - Open Sideboard / Open Extra are greyed while a game is played (setGameInProgress)
+ *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - setStore(): the call is kept as a statement (its result was an unused local)
  */
 package com.reflexit.magiccards.ui.views.lib;
 
@@ -51,7 +54,6 @@ import com.reflexit.magiccards.core.model.Location;
 import com.reflexit.magiccards.core.model.events.CardEvent;
 import com.reflexit.magiccards.core.model.nav.CardCollection;
 import com.reflexit.magiccards.core.model.nav.CardElement;
-import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
 import com.reflexit.magiccards.core.model.storage.IStorage;
 import com.reflexit.magiccards.core.model.storage.IStorageInfo;
 import com.reflexit.magiccards.core.model.xml.DeckFilteredCardFileStore;
@@ -169,7 +171,8 @@ public class DeckView extends AbstractMyCardsView {
 	// getPreferencePageId());
 	// }
 	protected IStorageInfo getStorageInfo() {
-		IStorage<IMagicCard> storage = getFilteredStore().getCardStore().getStorage();
+		@SuppressWarnings("unchecked")
+		IStorage<IMagicCard> storage = (IStorage<IMagicCard>) getFilteredStore().getCardStore().getStorage();
 		if (storage instanceof IStorageInfo) {
 			IStorageInfo si = ((IStorageInfo) storage);
 			return si;
@@ -263,10 +266,6 @@ public class DeckView extends AbstractMyCardsView {
 		if (!newName.equals(getPartName())) {
 			setPartName(newName);
 		}
-	}
-
-	private void setTitleImageIfChanged(String iconPath) {
-		setTitleImageIfChanged(iconPath, false, false, false, false, false);
 	}
 
 	/**
@@ -531,7 +530,7 @@ public class DeckView extends AbstractMyCardsView {
 
 	protected void setStore() {
 		WaitUtils.waitForCondition(() -> (DeckFilteredCardFileStore.getStoreForKey(getDeckId()) != null), 5000, 300);
-		IFilteredCardStore<IMagicCard> store = getFilteredStore();
+		getFilteredStore(); // creates the filtered store when it does not exist yet
 	}
 
 	public String getDeckId() {

@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.gallery;
 
 import org.eclipse.jface.action.IMenuManager;
@@ -22,6 +32,7 @@ import com.reflexit.magiccards.ui.views.model.GroupExpandContentProvider;
 
 public class GallerySelectionView extends GalleryView {
 	public static final String ID = "com.reflexit.magiccards.ui.gallery.GallerySelectionView";
+	@SuppressWarnings("rawtypes")
 	protected MemoryFilteredCardStore gsstore;
 	private ISelectionListener selectionListener;
 
@@ -35,7 +46,7 @@ public class GallerySelectionView extends GalleryView {
 		return MagicUIActivator.helpId("viewselection");
 	}
 
-	public synchronized MemoryFilteredCardStore getGsstore() {
+	public synchronized MemoryFilteredCardStore<?> getGsstore() {
 		if (gsstore == null)
 			gsstore = new MemoryFilteredCardStore<>();
 		return gsstore;
@@ -50,7 +61,7 @@ public class GallerySelectionView extends GalleryView {
 			}
 
 			@Override
-			public IFilteredCardStore doGetFilteredStore() {
+			public IFilteredCardStore<?> doGetFilteredStore() {
 				return getGsstore();
 			}
 
@@ -107,6 +118,7 @@ public class GallerySelectionView extends GalleryView {
 		setDetails(selection);
 	}
 
+	@SuppressWarnings("unchecked")
 	public void setDetails(ISelection selection) {
 		if (!(selection instanceof IStructuredSelection) || selection.isEmpty())
 			return;

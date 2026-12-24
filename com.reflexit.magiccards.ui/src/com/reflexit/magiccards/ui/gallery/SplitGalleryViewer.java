@@ -2,6 +2,8 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - hookContext(): the key bindings context is also active while the cards (browser) have the focus
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.ui.gallery;
@@ -25,7 +27,6 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Menu;
 
-import com.reflexit.magiccards.core.model.abs.ICardGroup;
 import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.views.IColumnSortAction;
@@ -154,14 +155,14 @@ public class SplitGalleryViewer implements IMagicColumnViewer {
 		if (galleryviewer == null || this.galleryviewer.getControl().isDisposed())
 			return;
 		if (selection.isEmpty())
-			selection = new StructuredSelection(((IFilteredCardStore) input).getCardGroupRoot());
+			selection = new StructuredSelection(((IFilteredCardStore<?>) input).getCardGroupRoot());
 		viewer.setSelection(selection, true);
 		// When the view isn't grouped the tree is collapsed out of the sash
 		// (0x0). On GTK such a tree doesn't take a programmatic selection, so
 		// no selectionChanged reached the gallery and it stayed empty - feed it
 		// directly then (Windows selects fine, which fires the listener).
 		if (viewer.getSelection().isEmpty())
-			galleryviewer.setInput(Collections.singletonList(((IFilteredCardStore) input).getCardGroupRoot()));
+			galleryviewer.setInput(Collections.singletonList(((IFilteredCardStore<?>) input).getCardGroupRoot()));
 	}
 
 	@Override

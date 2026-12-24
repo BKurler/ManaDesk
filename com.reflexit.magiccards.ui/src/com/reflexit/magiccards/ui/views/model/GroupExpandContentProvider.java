@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *******************************************************************************/
 /**
  *
  */
@@ -112,10 +122,10 @@ public class GroupExpandContentProvider implements ITreeContentProvider, ISizeCo
 		} else if (element instanceof ICard) {
 			return false;
 		} else if (element instanceof IFilteredCardStore) {
-			IFilteredCardStore fstore = (IFilteredCardStore) element;
+			IFilteredCardStore<?> fstore = (IFilteredCardStore<?>) element;
 			return fstore.getCardGroupRoot().size() > 0;
 		} else if (element instanceof Collection) {
-			return ((Collection) element).size() > 0;
+			return ((Collection<?>) element).size() > 0;
 		} else if (element instanceof Object[]) {
 			return ((Object[]) element).length > 0;
 		}
@@ -129,10 +139,10 @@ public class GroupExpandContentProvider implements ITreeContentProvider, ISizeCo
 		} else if (element instanceof ICard) {
 			return 0;
 		} else if (element instanceof IFilteredCardStore) {
-			IFilteredCardStore fstore = (IFilteredCardStore) element;
+			IFilteredCardStore<?> fstore = (IFilteredCardStore<?>) element;
 			return fstore.getCardGroupRoot().size();
 		} else if (element instanceof Collection) {
-			return ((Collection) element).size();
+			return ((Collection<?>) element).size();
 		} else if (element instanceof Object[]) {
 			return ((Object[]) element).length;
 		}

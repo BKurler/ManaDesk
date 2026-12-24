@@ -22,7 +22,7 @@ public class FieldProggressAggregator extends AbstractGroupAggregator {
 	}
 
 	@Override
-	public Object visitIterable(Iterable it, Object data) {
+	public Object visitIterable(Iterable<?> it, Object data) {
 		float per = 0;
 		if (it instanceof CardGroup) {
 			CardGroup g = (CardGroup) it;

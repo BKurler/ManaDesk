@@ -1,11 +1,21 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed the deprecated SecurityManager/AccessController branch
+ *     Rémi Dutil (2026) - removed an unused local variable
+ *******************************************************************************/
 package com.reflexit.magiccards.core.locale;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
-import java.security.AccessController;
-import java.security.PrivilegedAction;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
@@ -67,17 +77,9 @@ public abstract class NLSLocal {
 	 *            the class where the constants will exist
 	 */
 	public static void initializeMessages(final String bundleName, final Object obj, final Locale locale) {
-		if (System.getSecurityManager() == null) {
-			load(bundleName, obj, locale);
-			return;
-		}
-		AccessController.doPrivileged(new PrivilegedAction() {
-			@Override
-			public Object run() {
-				load(bundleName, obj, locale);
-				return null;
-			}
-		});
+		// no SecurityManager branch: AccessController/SecurityManager are deprecated for removal and
+		// Java 17 does not allow installing one by default (ManaDesk never does)
+		load(bundleName, obj, locale);
 	}
 
 	/*
@@ -98,7 +100,7 @@ public abstract class NLSLocal {
 		String[] nlSuffixes = null;
 		// build list of suffixes for loading resource bundles
 		String nl = locale.toString();
-		ArrayList result = new ArrayList(4);
+		ArrayList<String> result = new ArrayList<>(4);
 		int lastSeparator;
 		while (true) {
 			result.add('_' + nl + EXTENSION);
@@ -109,7 +111,7 @@ public abstract class NLSLocal {
 		}
 		// add the empty suffix last (most general)
 		result.add(EXTENSION);
-		nlSuffixes = (String[]) result.toArray(new String[result.size()]);
+		nlSuffixes = result.toArray(new String[result.size()]);
 		return nlSuffixes;
 	}
 
@@ -117,14 +119,13 @@ public abstract class NLSLocal {
 	 * Load the given resource bundle using the specified class loader.
 	 */
 	static void load(final String bundleName, Object obj, Locale locale) {
-		final Class clazz = (obj instanceof Class) ? ((Class) obj) : obj.getClass();
-		long start = System.currentTimeMillis();
+		final Class<?> clazz = (obj instanceof Class) ? ((Class<?>) obj) : obj.getClass();
 		final Field[] fieldArray = clazz.getDeclaredFields();
 		ClassLoader loader = clazz.getClassLoader();
 		boolean isAccessible = (clazz.getModifiers() & Modifier.PUBLIC) != 0;
 		// build a map of field names to CardFieldExpr objects
 		final int len = fieldArray.length;
-		Map fields = new HashMap(len * 2);
+		Map<Object, Object> fields = new HashMap<>(len * 2);
 		for (int i = 0; i < len; i++)
 			fields.put(fieldArray[i].getName(), fieldArray[i]);
 		// search the variants from most specific to most general, since
@@ -201,11 +202,11 @@ public abstract class NLSLocal {
 		private static final int MOD_MASK = MOD_EXPECTED | Modifier.FINAL;
 		private static final long serialVersionUID = 1L;
 		private final String bundleName;
-		private final Map fields;
+		private final Map<Object, Object> fields;
 		private final boolean isAccessible;
 		private Object obj;
 
-		public MessagesProperties(Map fieldMap, String bundleName, boolean isAccessible, Object obj) {
+		public MessagesProperties(Map<Object, Object> fieldMap, String bundleName, boolean isAccessible, Object obj) {
 			super();
 			this.fields = fieldMap;
 			this.bundleName = bundleName;

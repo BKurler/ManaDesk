@@ -7,6 +7,8 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *******************************************************************************/
 
 /*
@@ -36,6 +38,7 @@ import org.eclipse.core.runtime.Platform;
 
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.MagicLogger;
+import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.Location;
 import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
 import com.reflexit.magiccards.core.model.storage.MemoryFilteredCardStore;
@@ -115,7 +118,7 @@ public class ImportExportFactory {
 
 	public static Collection<ReportType> getImportTypes() {
 		ArrayList<ReportType> res = new ArrayList<ReportType>();
-		for (Iterator iterator = types.values().iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = types.values().iterator(); iterator.hasNext();) {
 			ReportType type = (ReportType) iterator.next();
 			if (type.importWorker != null)
 				res.add(type);
@@ -131,7 +134,7 @@ public class ImportExportFactory {
 	 */
 	public static Collection<ReportType> getExportTypes() {
 		ArrayList<ReportType> res = new ArrayList<ReportType>();
-		for (Iterator iterator = types.values().iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = types.values().iterator(); iterator.hasNext();) {
 			ReportType type = (ReportType) iterator.next();
 			if (type.exportWorker != null)
 				res.add(type);
@@ -181,13 +184,16 @@ public class ImportExportFactory {
 		types.remove(label);
 	}
 
-	public static IFilteredCardStore getExampleData() {
-		MemoryFilteredCardStore fstore = new MemoryFilteredCardStore<>();
+	public static IFilteredCardStore<?> getExampleData() {
+		MemoryFilteredCardStore<IMagicCard> fstore = new MemoryFilteredCardStore<>();
 		IImportDelegate del = new TableImportDelegate();
 		del.init(new ImportData(true, Location.NO_WHERE, TableExportDelegate.getTablePiped()));
 		try {
 			del.run(ICoreProgressMonitor.NONE);
-			fstore.addAll(del.getResult().getList());
+			// the example import (table delegate) yields IMagicCard cards
+			@SuppressWarnings("unchecked")
+			List<IMagicCard> cards = (List<IMagicCard>) del.getResult().getList();
+			fstore.addAll(cards);
 			fstore.update();
 		} catch (InvocationTargetException | InterruptedException e) {
 			MagicLogger.log(e);

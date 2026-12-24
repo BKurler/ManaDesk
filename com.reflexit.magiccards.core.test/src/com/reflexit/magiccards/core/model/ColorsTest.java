@@ -16,6 +16,8 @@
  *                         types across the three grammatical shapes the
  *                         substitution chain actually handles (bare, "or X
  *                         card", ", or X card").
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed an unused local variable, keeping the call as a statement
  */
 
 package com.reflexit.magiccards.core.model;
@@ -134,24 +136,24 @@ public class ColorsTest {
 
 	@Test
 	public void testColorName() {
-		Colors cs = Colors.getInstance();
-		assertEquals("Costless", cs.getColorName(""));
-		assertEquals("Colorless", cs.getColorName("{10}"));
-		assertEquals("Black-Red", cs.getColorName("{B/R}"));
-		assertEquals("Black", cs.getColorName("{B}"));
-		assertEquals("Black-Colorless", cs.getColorName("{B}{1}"));
-		assertEquals("Black-Colorless", cs.getColorName("{B}{X}"));
-		assertEquals("Black-Colorless", cs.getColorName("{B}{B}{X}"));
-		assertEquals("Black-Red", cs.getColorName("{B}{R}"));
-		assertEquals("Red", cs.getColorName("{RP}"));
-		assertEquals("Red-Colorless", cs.getColorName("{2/R}"));
-		assertEquals("Red-Colorless", cs.getColorName("{2}{2/R}"));
-		assertEquals("White-Red-Colorless", cs.getColorName("{2/W}{2/R}"));
-		assertEquals("White-Blue-Black", cs.getColorName("{W}{B}{U}"));
-		assertEquals("White-Blue-Black", cs.getColorName("{W}{U}{B}"));
-		assertEquals("White-Blue-Black", cs.getColorName("{W/B}{U}"));
-		assertEquals("White-Blue-Black-Colorless", cs.getColorName("{W/B}{U}{1}"));
-		assertEquals("White-Blue-Black-Red-Green-Colorless", cs.getColorName("{1}{G}{R}{B}{U}{W}"));
+		Colors.getInstance();
+		assertEquals("Costless", Colors.getColorName(""));
+		assertEquals("Colorless", Colors.getColorName("{10}"));
+		assertEquals("Black-Red", Colors.getColorName("{B/R}"));
+		assertEquals("Black", Colors.getColorName("{B}"));
+		assertEquals("Black-Colorless", Colors.getColorName("{B}{1}"));
+		assertEquals("Black-Colorless", Colors.getColorName("{B}{X}"));
+		assertEquals("Black-Colorless", Colors.getColorName("{B}{B}{X}"));
+		assertEquals("Black-Red", Colors.getColorName("{B}{R}"));
+		assertEquals("Red", Colors.getColorName("{RP}"));
+		assertEquals("Red-Colorless", Colors.getColorName("{2/R}"));
+		assertEquals("Red-Colorless", Colors.getColorName("{2}{2/R}"));
+		assertEquals("White-Red-Colorless", Colors.getColorName("{2/W}{2/R}"));
+		assertEquals("White-Blue-Black", Colors.getColorName("{W}{B}{U}"));
+		assertEquals("White-Blue-Black", Colors.getColorName("{W}{U}{B}"));
+		assertEquals("White-Blue-Black", Colors.getColorName("{W/B}{U}"));
+		assertEquals("White-Blue-Black-Colorless", Colors.getColorName("{W/B}{U}{1}"));
+		assertEquals("White-Blue-Black-Red-Green-Colorless", Colors.getColorName("{1}{G}{R}{B}{U}{W}"));
 	}
 
 	private static final String[] LAND_TYPES = { "Island", "Plains", "Mountain", "Swamp", "Forest" };

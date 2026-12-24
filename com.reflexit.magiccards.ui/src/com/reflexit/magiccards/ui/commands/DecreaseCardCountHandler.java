@@ -27,9 +27,9 @@ public class DecreaseCardCountHandler extends AbstractCardCommandHandler {
 			String veto = OwnershipRules.countChangeVeto(activeDeckHandler, 1, 0);
 			if (veto != null)
 				throw new MagicException(veto);
-			List list = iss.toList();
+			List<?> list = iss.toList();
 			ArrayList<IMagicCard> toRemove = new ArrayList<IMagicCard>();
-			for (Iterator iterator = list.iterator(); iterator.hasNext();) {
+			for (Iterator<?> iterator = list.iterator(); iterator.hasNext();) {
 				IMagicCard magicCard = (IMagicCard) iterator.next();
 				if (magicCard instanceof MagicCardPhysical) {
 					MagicCardPhysical mc = (MagicCardPhysical) magicCard;

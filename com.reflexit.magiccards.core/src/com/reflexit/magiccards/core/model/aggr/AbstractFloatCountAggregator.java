@@ -13,10 +13,10 @@ public class AbstractFloatCountAggregator extends AbstractFloatAggregator {
 	}
 
 	@Override
-	public Object visitIterable(Iterable group, Object data) {
+	public Object visitIterable(Iterable<?> group, Object data) {
 		float sum = 0;
-		for (Iterator<ICard> iterator = group.iterator(); iterator.hasNext();) {
-			ICard card = iterator.next();
+		for (Iterator<?> iterator = group.iterator(); iterator.hasNext();) {
+			ICard card = (ICard) iterator.next();
 			float x;
 			if (card instanceof CardGroup)
 				x = getFloat(card);

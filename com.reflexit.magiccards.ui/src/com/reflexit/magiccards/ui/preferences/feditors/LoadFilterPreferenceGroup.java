@@ -47,11 +47,11 @@ public class LoadFilterPreferenceGroup extends MFieldEditorPreferencePage {
 				InputDialog d = new InputDialog(getShell(), "Filter Name", "Save filter as", dname, null);
 				if (d.open() == Dialog.OK) {
 					String name = d.getValue();
-					Collection allIds = FilterField.getAllIds();
+					Collection<?> allIds = FilterField.getAllIds();
 					dialog.performOk(); // saved current values
 					IPreferenceStore store = getPreferenceStore();
 					Properties props = new Properties();
-					for (Iterator iterator = allIds.iterator(); iterator.hasNext();) {
+					for (Iterator<?> iterator = allIds.iterator(); iterator.hasNext();) {
 						String id = (String) iterator.next();
 						String value = store.getString(id);
 						props.put(id, value);

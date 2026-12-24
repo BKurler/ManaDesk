@@ -7,6 +7,11 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed DataManager.add/remove/moveCards (generic collection and store parameters)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - move(): a failed add puts the card back in its list
  *******************************************************************************/
 
 /*
@@ -38,6 +43,7 @@
  *     Rémi Dutil (2026) - For Trade collections: add/copy/move/import tag every card, a proxy is
  *                         refused, the fortrade tag cannot be removed (ForTradeRules)
  *     Rémi Dutil (2026) - TRACE_SETFIELD: timing of the steps of setField (slow count change diagnosis)
+ *     Rémi Dutil (2026) - copyCards()/moveCards(): dropped an unused isUnsorted() read
  */
 
 package com.reflexit.magiccards.core;
@@ -206,7 +212,7 @@ public class DataManager {
 		return instance.handler;
 	}
 
-	public ICardStore getLibraryCardStore() {
+	public ICardStore<IMagicCard> getLibraryCardStore() {
 		return handler.getLibraryCardStore();
 	}
 
@@ -248,7 +254,7 @@ public class DataManager {
 			root.resetRoot(dir);
 		}
 		((DbMultiFileCardStore) (getCardHandler().getMagicDBStore())).reload();
-		((AbstractFilteredCardStore) (getCardHandler().getLibraryFilteredStore())).reload();
+		((AbstractFilteredCardStore<?>) (getCardHandler().getLibraryFilteredStore())).reload();
 		reconcile();
 	}
 
@@ -280,7 +286,7 @@ public class DataManager {
 			root.resetRoot(dir);
 		}
 		((DbMultiFileCardStore) (getCardHandler().getMagicDBStore())).reload();
-		((AbstractFilteredCardStore) (getCardHandler().getLibraryFilteredStore())).reload();
+		((AbstractFilteredCardStore<?>) (getCardHandler().getLibraryFilteredStore())).reload();
 		reconcile();
 	}
 
@@ -295,7 +301,6 @@ public class DataManager {
 		if (store == null)
 			throw new NullPointerException();
 		boolean virtual = store.isVirtual();
-		boolean unsorted = store.isUnsorted();
 		ArrayList<IMagicCard> list = new ArrayList<>(cards.size());
 		for (IMagicCard card : cards) {
 			String digitalVeto = DigitalRules.addVeto(card, store);
@@ -314,6 +319,7 @@ public class DataManager {
 		return add(list, store);
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public boolean copyCards(Collection cards1, ICardStore<IMagicCard> sto) {
 		return copyCards(cards1, sto, sto.getLocation());
 	}
@@ -329,7 +335,7 @@ public class DataManager {
 		return resolve(input, new ArrayList<>(), getMagicDBStore());
 	}
 
-	private Collection<IMagicCard> resolve(Collection<IMagicCard> input, Collection<IMagicCard> output, ICardStore db) {
+	private Collection<IMagicCard> resolve(Collection<IMagicCard> input, Collection<IMagicCard> output, ICardStore<?> db) {
 		for (Object element : input) {
 			IMagicCard card = (IMagicCard) element;
 			if (card instanceof CardGroup) {
@@ -344,7 +350,7 @@ public class DataManager {
 		return output;
 	}
 
-	private Collection<IMagicCard> resolve(ICard[] input, Collection<IMagicCard> output, ICardStore db) {
+	private Collection<IMagicCard> resolve(ICard[] input, Collection<IMagicCard> output, ICardStore<?> db) {
 		for (ICard card : input) {
 			if (card instanceof CardGroup) {
 				resolve(((CardGroup) card).getChildren(), output, db);
@@ -358,7 +364,7 @@ public class DataManager {
 		return output;
 	}
 
-	public IMagicCard resolve(IMagicCard card, ICardStore db) {
+	public IMagicCard resolve(IMagicCard card, ICardStore<?> db) {
 		if (card instanceof MagicCard) {
 			card = (IMagicCard) db.getCard(card.getCardId());
 			return card;
@@ -377,11 +383,10 @@ public class DataManager {
 		return moveCards(cards1, sto, sto.getLocation());
 	}
 
-	boolean moveCards(Collection cards, ICardStore<IMagicCard> store, Location to) {
+	boolean moveCards(Collection<? extends IMagicCard> cards, ICardStore<IMagicCard> store, Location to) {
 		if (store == null)
 			throw new NullPointerException();
 		boolean virtual = store.isVirtual();
-		boolean unsorted = store.isUnsorted();
 		ArrayList<IMagicCard> list = new ArrayList<>(cards.size());
 		for (Object card2 : cards) {
 			IMagicCard card = (IMagicCard) card2;
@@ -426,7 +431,7 @@ public class DataManager {
 		return res;
 	}
 
-	public Location getLocation(Collection<IMagicCard> cards) {
+	public Location getLocation(Collection<? extends IMagicCard> cards) {
 		Location from = null;
 		for (Object card2 : cards) {
 			IMagicCard card = (IMagicCard) card2;
@@ -481,7 +486,7 @@ public class DataManager {
 		return x;
 	}
 
-	public boolean add(Collection list, ICardStore store) {
+	public boolean add(Collection<? extends IMagicCard> list, ICardStore<IMagicCard> store) {
 		for (Object card : list) {
 			String digitalVeto = DigitalRules.addVeto(card, store);
 			if (digitalVeto != null)
@@ -498,7 +503,7 @@ public class DataManager {
 		return res;
 	}
 
-	public void remove(Collection list, ICardStore store) {
+	public void remove(Collection<? extends IMagicCard> list, ICardStore<IMagicCard> store) {
 		if (list == null) {
 			store.removeAll();
 			reconcile();/// XXX
@@ -542,9 +547,21 @@ public class DataManager {
 		String tradeVeto = ForTradeRules.addVeto(card, getCardStore(toLoc));
 		if (tradeVeto != null)
 			throw new MagicException(tradeVeto);
+		Location from = card.getLocation();
 		remove(card);
 		card.setLocation(toLoc);
-		add(card); // XXX if fails we need to undo the remove
+		try {
+			add(card);
+		} catch (RuntimeException e) {
+			// the add failed after the card left its list: put it back, then report the failure
+			card.setLocation(from);
+			try {
+				add(card);
+			} catch (RuntimeException restore) {
+				e.addSuppressed(restore);
+			}
+			throw e;
+		}
 	}
 
 	public MagicCardPhysical split(MagicCardPhysical card, int right) {
@@ -605,7 +622,7 @@ public class DataManager {
 			MagicLogger.log("[perf] setField " + step + ": " + (System.nanoTime() - startNanos) / 1000000 + " ms");
 	}
 
-	public void setField(ICardStore cardStore, MagicCardPhysical mc, ICardField field, Object newValue) {
+	public void setField(ICardStore<IMagicCard> cardStore, MagicCardPhysical mc, ICardField field, Object newValue) {
 		long perfT = System.nanoTime();
 		Object oldValue = mc.get(field);
 		if ((newValue != null && newValue.equals(oldValue)) || (newValue == null && oldValue == null))
@@ -743,17 +760,17 @@ public class DataManager {
 	public void reconcile() {
 		links.clear();
 		kindLinks.clear();
-		ICardStore lib = getLibraryCardStore();
-		ICardStore db = getMagicDBStore();
+		ICardStore<IMagicCard> lib = getLibraryCardStore();
+		ICardStore<?> db = getMagicDBStore();
 		db.initialize();
 		reconcile(lib);
 	}
 
-	public void reconcile(Iterable cards) {
+	public void reconcile(Iterable<? extends IMagicCard> cards) {
 		if (cards == null)
 			return;
-		ICardStore db = getMagicDBStore();
-		ICardStore library = getLibraryCardStore();
+		ICardStore<?> db = getMagicDBStore();
+		ICardStore<?> library = getLibraryCardStore();
 		List<IMagicCard> list = new MagicCardList(cards).getList();
 		int total = list.size();
 		int done = 0;
@@ -776,7 +793,7 @@ public class DataManager {
 		reconcile(mcp, getMagicDBStore(), getLibraryCardStore(), true);
 	}
 
-	private void reconcile(MagicCardPhysical mcp, ICardStore db, ICardStore library, boolean update) {
+	private void reconcile(MagicCardPhysical mcp, ICardStore<?> db, ICardStore<?> library, boolean update) {
 		// System.err.println("reconcile " + mcp + " " +
 		// System.identityHashCode(mcp));
 		String id = mcp.getCardId();
@@ -796,7 +813,7 @@ public class DataManager {
 			} else {
 				// RD To allow automatic "link" for collections and decks using different ids
 				// This is not "updating" the source file, just linking them
-				ImportUtils.updateCardReference((MagicCardPhysical) mcp);
+				ImportUtils.updateCardReference(mcp);
 			}
 
 			id = mcp.getCardId();
@@ -926,14 +943,17 @@ public class DataManager {
 		return pricesDir;
 	}
 
-	public static Collection expandGroups(Collection cards) {
-		return expandGroups(new ArrayList(cards.size()), cards, new CardGroup.NonGroupPredicate());
+	public static Collection<IMagicCard> expandGroups(Collection<?> cards) {
+		Collection<IMagicCard> result = new ArrayList<>(cards.size());
+		expandGroups(result, cards, new CardGroup.NonGroupPredicate());
+		return result;
 	}
 
-	public static Collection expandGroups(Collection result, Collection cards) {
+	public static Collection<?> expandGroups(Collection<?> result, Collection<?> cards) {
 		return expandGroups(result, cards, new CardGroup.NonGroupPredicate());
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public static Collection expandGroups(Collection result, Collection cards, Predicate<Object> filter) {
 		for (Object o : cards) {
 			if (filter.test(o))
@@ -944,6 +964,7 @@ public class DataManager {
 		return result;
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public static Collection expandGroups(Collection result, ICard[] cards, Predicate<Object> filter) {
 		for (ICard o : cards) {
 			if (filter.test(o))

@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.mtgtournament.ui.tour.views;
 
@@ -263,6 +264,7 @@ public class RoundListSection extends TSectionPart {
 		}
 	}
 
+	@SuppressWarnings("unchecked")
 	protected void createButtons(Composite sectionClient) {
 		Composite buttons = new Composite(sectionClient, SWT.NONE);
 		GridLayout layout = new GridLayout(1, true);

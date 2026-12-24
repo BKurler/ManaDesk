@@ -5,6 +5,7 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - removed the RATING fixture (community rating is not
  *                         a concept this app tracks anymore)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.core.model;
@@ -234,7 +235,6 @@ public class SortOrderTest extends TestCase {
 		assertTrue(d1 != 0);
 		assertEquals(-sign(d1), sign(order.compare(loose, g)));
 
-		@SuppressWarnings("unchecked")
 		java.util.List<Object> l = new java.util.ArrayList<>(java.util.Arrays.asList(g, loose, loose2));
 		l.sort(order);
 		java.util.List<Object> l2 = new java.util.ArrayList<>(l);

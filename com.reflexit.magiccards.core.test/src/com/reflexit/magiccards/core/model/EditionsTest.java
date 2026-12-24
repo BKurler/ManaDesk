@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - testSortSetNames(): alphabetical / release date
+ *     Rémi Dutil (2026) - removed the obsolete testParseOld (legacy editions format)
  */
 package com.reflexit.magiccards.core.model;
 
@@ -142,18 +143,6 @@ public class EditionsTest extends TestCase {
 		String legalitiesString = ed.getLegalityMap().getFirstLegal().name();
 		assertEquals("Standard", legalitiesString);
 	}
-
-	/* !!! RD Forget about that one
-	@Test
-	public void testParseOld() throws IOException {
-		getExFile().delete();
-		InputStream resourceAsStream = getClass().getClassLoader().getResourceAsStream("1x_" + EDITIONS_FILE);
-		FileUtils.saveStream(resourceAsStream, getExFile());
-		editions.init();
-		Collection<Edition> editionsList = editions.getEditions();
-		assertEquals(EDITIONS_SIZE, editionsList.size());
-	}
-	*/
 
 	@Test
 	public void testBlocks() {

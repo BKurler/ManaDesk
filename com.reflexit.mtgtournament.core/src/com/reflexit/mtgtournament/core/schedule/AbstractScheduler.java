@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 package com.reflexit.mtgtournament.core.schedule;
 
@@ -86,7 +87,7 @@ public abstract class AbstractScheduler implements IScheduler {
 	}
 
 	protected void removeDropOff(Collection<PlayerTourInfo> players) {
-		for (Iterator iterator = players.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = players.iterator(); iterator.hasNext();) {
 			PlayerTourInfo pti = (PlayerTourInfo) iterator.next();
 			if (!pti.isActive())
 				iterator.remove();

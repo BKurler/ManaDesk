@@ -9,6 +9,10 @@
  *                         rules as the Export wizard's "Append to the existing
  *                         file" - ExportAppender)
  *     Rémi Dutil (2026) - the two link constants are kept here: CompactHtmlExportDelegate is disabled
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.ui.views.analyzers;
@@ -172,7 +176,7 @@ public class ExportDeckPage extends AbstractDeckPage {
 							if (string.startsWith(CARDID)) {
 								event.doit = false;
 								String cardId = string.substring(CARDID.length());
-								IDbCardStore magicDBStore = DataManager.getCardHandler().getMagicDBStore();
+								IDbCardStore<?> magicDBStore = DataManager.getCardHandler().getMagicDBStore();
 								IMagicCard card = (IMagicCard) magicDBStore.getCard(cardId);
 								if (card != null)
 									selProvider.setSelection(new StructuredSelection(card));
@@ -216,11 +220,6 @@ public class ExportDeckPage extends AbstractDeckPage {
 			if (exportArea != null && !exportArea.isDisposed())
 				exportArea.layout();
 		}
-	}
-
-	private boolean isSecondaryView() {
-		return store != null && store.getLocation() != null
-				&& (store.getLocation().isSideboard() || store.getLocation().isExtra());
 	}
 
 	@Override
@@ -579,6 +578,7 @@ public class ExportDeckPage extends AbstractDeckPage {
 		return DataManager.getInstance().getCardStore(loc);
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	private String getText() throws InvocationTargetException, InterruptedException {
 		// setFStore();
 		if (fstore == null)
@@ -729,6 +729,7 @@ public class ExportDeckPage extends AbstractDeckPage {
 				d != null && d.isPrintSheet(), reportType.isXmlFormat(), includeHeader && !reportType.isXmlFormat());
 	}
 
+	@SuppressWarnings("unchecked")
 	public void setReportType(final ReportType rt) {
 		reportType = rt;
 		actionShowPrefs.setEnabled(true);

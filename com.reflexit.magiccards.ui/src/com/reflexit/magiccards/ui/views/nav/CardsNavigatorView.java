@@ -7,6 +7,8 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 
 /*
@@ -188,6 +190,7 @@ public class CardsNavigatorView extends ViewPart implements ICardEventListener, 
 	/** Move the selected deck(s) / collection(s) / folder(s) to another folder -
 	 *  same side only (Decks stay under Decks, Collections under Collections).
 	 *  Replaces the old Cut/Paste pair: no clipboard state, one dialog. */
+	@SuppressWarnings("unchecked")
 	class MoveToAction extends Action {
 		public MoveToAction() {
 			super("Move to…");
@@ -270,7 +273,7 @@ public class CardsNavigatorView extends ViewPart implements ICardEventListener, 
 			IStructuredSelection sel = (IStructuredSelection) getViewSite().getSelectionProvider().getSelection();
 			if (sel.isEmpty())
 				return false;
-			for (Iterator iterator = sel.iterator(); iterator.hasNext();) {
+			for (Iterator<?> iterator = sel.iterator(); iterator.hasNext();) {
 				Object o = iterator.next();
 				if (!(o instanceof CardElement) || isFixedNode((CardElement) o))
 					return false;
@@ -428,6 +431,7 @@ public class CardsNavigatorView extends ViewPart implements ICardEventListener, 
 		dialog.open();
 	}
 
+	@SuppressWarnings("restriction") // internal workbench API, no public equivalent
 	private void makeActions() {
 		// double cick
 		this.doubleClickAction = new Action() {

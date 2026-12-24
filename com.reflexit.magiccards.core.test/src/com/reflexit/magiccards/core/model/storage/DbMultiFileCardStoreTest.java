@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *******************************************************************************/
 package com.reflexit.magiccards.core.model.storage;
 
 import java.io.File;
@@ -22,7 +32,7 @@ public class DbMultiFileCardStoreTest extends TestCase {
 	DbMultiFileCardStore store;
 	protected MagicCard m1;
 	protected MagicCard m2;
-	private HashMap<String, File> files = new HashMap();
+	private HashMap<String, File> files = new HashMap<>();
 
 	@Override
 	protected void setUp() throws Exception {
@@ -81,7 +91,7 @@ public class DbMultiFileCardStoreTest extends TestCase {
 	}
 
 	public void testAddAll() {
-		ArrayList co = new ArrayList();
+		ArrayList<MagicCard> co = new ArrayList<>();
 		co.add(m1);
 		co.add(m2);
 		this.store.addAll(co);

@@ -6,6 +6,6 @@ Bundle-Version: 0.9.9.qualifier
 Bundle-Vendor: Rémi Dutil
 Fragment-Host: com.reflexit.magiccards.core
 Bundle-RequiredExecutionEnvironment: JavaSE-17
-Bundle-ClassPath: $nl$,
- .
+Bundle-ClassPath: .
 Export-Package: com.reflexit.magiccards.core.locale
+Automatic-Module-Name: com.reflexit.magiccards.core.nl1

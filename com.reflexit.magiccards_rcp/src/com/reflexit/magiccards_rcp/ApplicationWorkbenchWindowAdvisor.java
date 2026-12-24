@@ -59,6 +59,9 @@
  *                         every ManaDesk view opens in its zone
  *     Rémi Dutil (2026) - views the user moved stay there until closed (ViewZones moves back closed ones only)
  *     Rémi Dutil (2026) - renamed the Magic Assistant p2 package import to ManaDesk
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - replaced the deprecated SubProgressMonitor with SubMonitor
+ *     Rémi Dutil (2026) - reworded a comment
  */
 
 package com.reflexit.magiccards_rcp;
@@ -69,7 +72,7 @@ import java.util.List;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
-import org.eclipse.core.runtime.SubProgressMonitor;
+import org.eclipse.core.runtime.SubMonitor;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.equinox.internal.p2.core.helpers.ServiceHelper;
 import org.eclipse.equinox.p2.core.IProvisioningAgent;
@@ -236,6 +239,7 @@ public class ApplicationWorkbenchWindowAdvisor extends WorkbenchWindowAdvisor {
 	 * {@code MASplashHandler}) - so the window is settled when it appears. Bounded
 	 * so a stuck load can never hold startup.
 	 */
+	@SuppressWarnings("unused") // dead code: constant flag/switch is off
 	private void drainInitialCardLoads() {
 		IWorkbenchWindow window = PlatformUI.getWorkbench().getActiveWorkbenchWindow();
 		Shell shell = window == null ? null : window.getShell();
@@ -689,6 +693,7 @@ public class ApplicationWorkbenchWindowAdvisor extends WorkbenchWindowAdvisor {
 		}.schedule(1000 * 15 * 1);
 	}
 
+	@SuppressWarnings("restriction") // internal workbench API, no public equivalent
 	protected void installSoftwareUpdate() {
 		final boolean updates = MagicUIActivator.getDefault().getPreferenceStore()
 				.getBoolean(PreferenceConstants.CHECK_FOR_UPDATES);
@@ -705,7 +710,7 @@ public class ApplicationWorkbenchWindowAdvisor extends WorkbenchWindowAdvisor {
 					"No provisioning agent found.  This application is not set up for updates."));
 			return;
 		}
-		// XXX if we're restarting after updating, don't check again.
+		// if we're restarting after updating, don't check again.
 		final IPreferenceStore prefStore = Activator.getDefault().getPreferenceStore();
 		if (prefStore.getBoolean(JUSTUPDATED)) {
 			prefStore.setValue(JUSTUPDATED, false);
@@ -716,8 +721,8 @@ public class ApplicationWorkbenchWindowAdvisor extends WorkbenchWindowAdvisor {
 			protected IStatus run(IProgressMonitor monitor) {
 				if (updates == false || MagicUIActivator.TRACE_TESTING || MagicUIActivator.isJunitRunning())
 					return Status.CANCEL_STATUS;
-				monitor.beginTask("Checking for application updates...", 100);
-				IStatus updateStatus = P2Util.checkForUpdates(agent, new SubProgressMonitor(monitor, 50), false);
+				SubMonitor sm = SubMonitor.convert(monitor, "Checking for application updates...", 100);
+				IStatus updateStatus = P2Util.checkForUpdates(agent, sm.newChild(50), false);
 				if (updateStatus.getCode() != UpdateOperation.STATUS_NOTHING_TO_UPDATE) {
 					if (updateStatus.getSeverity() != IStatus.ERROR) {
 						// update is available

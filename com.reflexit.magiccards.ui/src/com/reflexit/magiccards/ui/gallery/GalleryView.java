@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed the disabled double-click action (and the empty runDoubleClick override)
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.gallery;
 
 import org.eclipse.swt.widgets.Composite;
@@ -86,7 +96,7 @@ public class GalleryView extends MagicDbView {
 	@Override
 	protected AbstractMagicCardsListControl createViewControl() {
 		return new GalleryListControl() {
-			private IFilteredCardStore galleryStore;
+			private IFilteredCardStore<?> galleryStore;
 
 			@Override
 			protected String getPreferencePageId() {
@@ -94,7 +104,7 @@ public class GalleryView extends MagicDbView {
 			}
 
 			@Override
-			public IFilteredCardStore doGetFilteredStore() {
+			public IFilteredCardStore<?> doGetFilteredStore() {
 				// its own store (like the Collector): the Scryfall Database's one carries that view's
 				// filter and sort, so the two views overwrote each other's at every reload
 				if (galleryStore == null)
@@ -139,19 +149,5 @@ public class GalleryView extends MagicDbView {
 				mcEventHandler(event);
 			}
 		};
-	}
-
-	@Override
-	protected void runDoubleClick() {
-		super.runDoubleClick();
-		/* !!! RD Disable for now		
-		try {
-		
-			IViewPart showView = getViewSite().getWorkbenchWindow().getActivePage().showView(GallerySelectionView.ID);
-			((GallerySelectionView) showView).setDetails(getSelection());
-		} catch (PartInitException e) {
-			MagicUIActivator.log(e);
-		}
-		*/
 	}
 }

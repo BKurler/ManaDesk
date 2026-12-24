@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -292,6 +293,7 @@ public class HiddenCommands {
 		}
 	}
 
+	@SuppressWarnings("unchecked")
 	private static void hideContexts(IContextService contexts) {
 		if (contexts == null)
 			return;

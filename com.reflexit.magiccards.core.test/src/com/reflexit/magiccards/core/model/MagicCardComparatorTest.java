@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - removed the obsolete testCMC_Land2 (costless cards are not ordered by type)
  */
 
 package com.reflexit.magiccards.core.model;
@@ -268,19 +269,6 @@ public class MagicCardComparatorTest extends TestCase {
 		setField(card2, MagicCardField.TYPE, "Basic Land");
 		checkInvariantLessAndGroups(card2, card1);
 	}
-
-	/* !!! RD Need to come back later, unknown type to manage differently???
-	public void testCMC_Land2() {
-		makeComparator(MagicCardField.CMC);
-		setField(card1, MagicCardField.COST, "");
-		setField(card1, MagicCardField.NAME, "Forest");
-		setField(card1, MagicCardField.TYPE, "Basic Land");
-		setField(card2, MagicCardField.COST, "");
-		setField(card2, MagicCardField.NAME, "Something");
-		setField(card2, MagicCardField.TYPE, "Some Type");
-		checkInvariantLessAndGroups(card1, card2);
-	}
-*/
 
 	@Test
 	public void testCount() {

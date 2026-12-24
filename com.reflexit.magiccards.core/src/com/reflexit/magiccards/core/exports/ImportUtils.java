@@ -11,6 +11,12 @@
  *    Rémi Dutil (2026) - forceKind(): an import into a digital (or paper) list swaps each card to a fitting printing of the same set, or flags it (never another set)
  *    Rémi Dutil (2026) - performImport(): a card that does not fit the list is left out (and logged) instead of failing the import
  *    Rémi Dutil (2026) - performImport(): a proxy is left out of a For Trade collection
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
+ *     Rémi Dutil (2026) - typed DataManager.add/remove/moveCards (generic collection and store parameters)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - removed the disabled full-database search
+ *     Rémi Dutil (2026) - removed fixSets() (only a test used it)
  *******************************************************************************/
 
 /*
@@ -36,7 +42,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -282,9 +287,14 @@ public class ImportUtils {
 		resolver.apply(card);
 	}
 
-	public static void performImport(Collection importedCards, ICardStore cardStore) {
+	public static void performImport(Collection<?> importedCards, ICardStore<?> cardStore) {
 		if (importedCards != null) {
-			Collection<Location> importedLocations = getLocations(importedCards);
+			// the lists handed to an import hold IMagicCard cards and go into a card list
+			@SuppressWarnings("unchecked")
+			Collection<IMagicCard> cards = (Collection<IMagicCard>) importedCards;
+			@SuppressWarnings("unchecked")
+			ICardStore<IMagicCard> store = (ICardStore<IMagicCard>) cardStore;
+			Collection<Location> importedLocations = getLocations(cards);
 			createDecks(importedLocations);
 			// import into card store
 			// an import is never refused as a whole because of one card: a card that does not fit the list it is
@@ -300,7 +310,7 @@ public class ImportUtils {
 					it.remove();
 				}
 			}
-			DataManager.getInstance().add(importedCards, cardStore);
+			DataManager.getInstance().add(cards, store);
 		}
 	}
 
@@ -330,7 +340,7 @@ public class ImportUtils {
 		}
 	}
 
-	private static Collection<Location> getLocations(Collection importedCards) {
+	private static Collection<Location> getLocations(Collection<? extends IMagicCard> importedCards) {
 		return new MagicCardList(importedCards).<Location>getUnique(MagicCardField.LOCATION);
 	}
 
@@ -472,7 +482,7 @@ public class ImportUtils {
 			card.getBase().setSet(ed.getName());
 			originalSet = ed.getName();
 		}
-		ICardStore lookupStore = DataManager.getInstance().getMagicDBStore();
+		ICardStore<?> lookupStore = DataManager.getInstance().getMagicDBStore();
 		if (lookupStore == null) {
 			card.setError(ImportError.NO_DB_ERROR);
 			return base;
@@ -554,10 +564,8 @@ public class ImportUtils {
 			return 0;
 
 		String collectorId = base.getCollectorId();
-		int collectorNumberId = base.getCollectorNumberId();
 		String candName = candidate.getName();
 		String name = base.getName();
-		String set = base.getSet();
 
 		int essential = 0;
 		boolean namematched = false;
@@ -599,7 +607,7 @@ public class ImportUtils {
 		return result;
 	}
 
-	public static MagicCard findRef(MagicCard base, ICardStore lookupStore) {
+	public static MagicCard findRef(MagicCard base, ICardStore<?> lookupStore) {
 		// System.err.println("*** LOOKING FOR " + base);
 		MagicCard ref = null;
 
@@ -626,10 +634,10 @@ public class ImportUtils {
 		Location set = Location.valueOf(locBase);
 
 		if (set != Location.NO_WHERE) {
-			ICardStore setStore = dbM.getStore(set);
+			ICardStore<?> setStore = dbM.getStore(set);
 
 			if (setStore != null) {
-				IStorage storage = setStore.getStorage();
+				IStorage<?> storage = setStore.getStorage();
 
 				// Search within the right set
 				for (Object element : storage) {
@@ -654,13 +662,6 @@ public class ImportUtils {
 				}
 			}
 		}
-		// Do Full Search across all the cards (more than 100k) as before, but this is
-		// very long
-		/*
-		 * !!! RD Disable for now if (maxRank == 0) { for (Object element : lookupStore) { MagicCard a = (MagicCard) element; long rank = matchRating(base, a); if (rank > maxRank && rank != 0) { ref = a; maxRank = rank;
-		 * 
-		 * if (rank > threashold) break; } } // System.err.println(base+" ----> "+ref+" ---> "+maxRank); }
-		 */
 
 		return ref;
 	}
@@ -670,7 +671,7 @@ public class ImportUtils {
 		private HashMap<String, HashMap<String, List<IMagicCard>>> mapSetNames = new HashMap<>();
 		private Pattern brackers = Pattern.compile("(.*) \\((.*)\\)");
 
-		public LookupHash(ICardStore lookupStore) {
+		public LookupHash(ICardStore<?> lookupStore) {
 			mapSetNames.put(ALL, new HashMap<>());
 			if (lookupStore != null)
 				for (Object element : lookupStore) {
@@ -729,10 +730,10 @@ public class ImportUtils {
 		public List<IMagicCard> getCandidates(String name, String set) {
 			HashMap<String, List<IMagicCard>> map = mapSetNames.get(set);
 			if (map == null)
-				return Collections.EMPTY_LIST;
+				return Collections.emptyList();
 			List<IMagicCard> list = map.get(name.toLowerCase(Locale.ENGLISH));
 			if (list == null)
-				return Collections.EMPTY_LIST;
+				return Collections.emptyList();
 			// only the printings that fit the kind of list being imported into
 			List<IMagicCard> fit = null;
 			for (int i = 0; i < list.size(); i++) {
@@ -777,7 +778,7 @@ public class ImportUtils {
 	}
 
 	public static void validateDbRecords(ArrayList<IMagicCard> newdbrecords, ArrayList<String> lerrors) {
-		for (Iterator iterator = newdbrecords.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = newdbrecords.iterator(); iterator.hasNext();) {
 			IMagicCard card = (IMagicCard) iterator.next();
 			MagicCard newCard = card.getBase();
 			String prefix = TextPrinter.getString(newCard) + ": Cannot import new card into db: ";
@@ -798,28 +799,13 @@ public class ImportUtils {
 	}
 
 	public static void importIntoDb(Collection<IMagicCard> newdbrecords) {
-		ICardStore magicDbHandler = DataManager.getInstance().getMagicDBStore();
+		ICardStore<IMagicCard> magicDbHandler = DataManager.getInstance().getMagicDBStore();
 		for (Object newdbrecord : newdbrecords) {
 			IMagicCard card = (IMagicCard) newdbrecord;
 			MagicCard newCard = card.getBase();
 			magicDbHandler.add(newCard);
 		}
 		magicDbHandler.getStorage().save();
-	}
-
-	public static void fixSets(Collection<IMagicCard> result, Map<String, String> badSets) {
-		for (Iterator iterator = result.iterator(); iterator.hasNext();) {
-			IMagicCard card = (IMagicCard) iterator.next();
-			String set = card.getSet();
-			String corr = badSets.get(set);
-			if (set != null && corr != null) {
-				if (corr.equals("Skip Import")) { // XXX!
-					iterator.remove();
-				}
-				MagicCard newCard = card.getBase();
-				newCard.setSet(corr);
-			}
-		}
 	}
 
 	public static void updateLocation(Collection<IMagicCard> cards, Location location) {

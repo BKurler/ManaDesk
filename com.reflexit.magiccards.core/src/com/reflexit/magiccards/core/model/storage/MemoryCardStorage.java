@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *******************************************************************************/
 
 /*
@@ -40,7 +41,7 @@ public class MemoryCardStorage<T> extends AbstractStorage<T> {
 	@Override
 	public Iterator<T> iterator() {
 		synchronized (list) {
-			ArrayList x = new ArrayList(list);
+			ArrayList<T> x = new ArrayList<>(list);
 			return x.iterator();
 		}
 	}
@@ -74,7 +75,7 @@ public class MemoryCardStorage<T> extends AbstractStorage<T> {
 		return this.getList().add(card);
 	}
 
-	protected boolean doUpdate(@SuppressWarnings("unused") T card) {
+	protected boolean doUpdate(T card) {
 		return true;
 	}
 

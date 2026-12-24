@@ -1,6 +1,8 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - replaced the deprecated SubProgressMonitor with SubMonitor
  */
 
 package com.reflexit.magiccards.ui.wizards;
@@ -10,7 +12,7 @@ import java.util.HashMap;
 
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.SubProgressMonitor;
+import org.eclipse.core.runtime.SubMonitor;
 import org.eclipse.jface.viewers.ISelectionChangedListener;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.SelectionChangedEvent;
@@ -143,6 +145,7 @@ public class BoosterGeneratorWizard extends NewCardElementWizard implements INew
 	 * @see com.reflexit.magiccards.ui.wizards.NewCardElementWizard#beforeFinish()
 	 */
 	@Override
+	@SuppressWarnings("unchecked")
 	protected void beforeFinish() {
 		IStructuredSelection sel = this.page2.edi.getSelection();
 		this.sets = new ArrayList<Edition>();
@@ -160,18 +163,18 @@ public class BoosterGeneratorWizard extends NewCardElementWizard implements INew
 	protected void doFinish(final String containerName, final String name, boolean virtual, boolean unsorted,
 			final IProgressMonitor monitor) throws CoreException {
 		// create a sample file
-		monitor.beginTask("Creating " + name, 10);
+		SubMonitor sm = SubMonitor.convert(monitor, "Creating " + name, 10);
 		ModelRoot root = getModelRoot();
 		final CardElement resource = root.findElement(new LocationPath(containerName));
 		if (!(resource instanceof CardOrganizer)) {
 			throwCoreException("Container \"" + containerName + "\" does not exist.");
 		}
-		monitor.worked(1);
+		sm.worked(1);
 		CardOrganizer parent = (CardOrganizer) resource;
 		final CardCollection col = new CardCollection(name + ".xml", parent, false, virtual, false);
 		populateLibrary(BoosterGeneratorWizard.this.sets, BoosterGeneratorWizard.this.packs, col,
-				new SubProgressMonitor(monitor, 7));
-		monitor.worked(1);
+				sm.newChild(7));
+		sm.worked(1);
 		DeckView.openCollection(col, null);
 		monitor.done();
 	}

@@ -70,7 +70,7 @@ public class MagicCardComparatorFieldsTest extends TestCase {
 		assertEquals(up(MagicCardField.COST).hashCode(), new MagicCardComparator(MagicCardField.COST, false).hashCode());
 		assertFalse(up(MagicCardField.COST).equals(up(MagicCardField.NAME)));
 		assertFalse(up(MagicCardField.COST).equals(null));
-		assertFalse(up(MagicCardField.COST).equals("COST"));
+		assertFalse(up(MagicCardField.COST).equals((Object) "COST"));
 	}
 
 	public void testComparingThingsThatAreNotCardsOrTheSameObject() {

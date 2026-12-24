@@ -13,19 +13,18 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - removed the unused legacy file persistence (getPersistenceUrl, compatibleFileProtocol, XML tags)
  */
 
 package com.reflexit.magiccards_rcp;
 
 import java.io.File;
-import java.io.IOException;
 import java.net.URL;
 import java.util.StringTokenizer;
 
 import org.eclipse.core.runtime.Path;
 import org.eclipse.core.runtime.preferences.ConfigurationScope;
 import org.eclipse.jface.preference.IPreferenceStore;
-import org.eclipse.ui.IMemento;
 import org.eclipse.ui.preferences.ScopedPreferenceStore;
 import org.osgi.service.prefs.BackingStoreException;
 import org.osgi.service.prefs.Preferences;
@@ -38,20 +37,6 @@ public class ChooseWorkspaceData {
 	 * The default max length of the recent workspace mru list.
 	 */
 	private static final int RECENT_MAX_LENGTH = 5;
-	/**
-	 * The directory within the config area that will be used for the receiver's persisted data.
-	 */
-	private static final String PERS_FOLDER = "org.eclipse.ui.ide"; //$NON-NLS-1$
-	/**
-	 * The name of the file within the config area that will be used for the recever's persisted data.
-	 * 
-	 * @see PERS_FOLDER
-	 */
-	private static final String PERS_FILENAME = "recentWorkspaces.xml"; //$NON-NLS-1$
-	/**
-	 * In the past a file was used to store persist these values. This file was written with this value as its protocol identifier.
-	 */
-	private static final int PERS_ENCODING_VERSION = 1;
 	/**
 	 * This is the first version of the encode/decode protocol that uses the config area preference store for persistence. The only encoding done is to convert the recent workspace list into a comma-separated list.
 	 */
@@ -66,18 +51,6 @@ public class ChooseWorkspaceData {
 	private String initialDefault;
 	private String selection;
 	private String[] recentWorkspaces;
-
-	// xml tags
-	private static interface XML {
-		public static final String PROTOCOL = "protocol"; //$NON-NLS-1$
-		public static final String VERSION = "version"; //$NON-NLS-1$
-		public static final String ALWAYS_ASK = "alwaysAsk"; //$NON-NLS-1$
-		public static final String SHOW_DIALOG = "showDialog"; //$NON-NLS-1$
-		public static final String WORKSPACE = "workspace"; //$NON-NLS-1$
-		public static final String RECENT_WORKSPACES = "recentWorkspaces"; //$NON-NLS-1$
-		public static final String MAX_LENGTH = "maxLength"; //$NON-NLS-1$
-		public static final String PATH = "path"; //$NON-NLS-1$
-	}
 
 	/**
 	 * Creates a new instance, loading persistent data if its found.
@@ -300,47 +273,5 @@ public class ChooseWorkspaceData {
 			paths[i] = tokenizer.nextToken();
 		}
 		return paths;
-	}
-
-	/**
-	 * Return true if the protocol used to encode the argument memento is compatible with the receiver's implementation and false otherwise.
-	 */
-	private static boolean compatibleFileProtocol(IMemento memento) {
-		IMemento protocolMemento = memento.getChild(XML.PROTOCOL);
-		if (protocolMemento == null) {
-			return false;
-		}
-		Integer version = protocolMemento.getInteger(XML.VERSION);
-		return version != null && version.intValue() == PERS_ENCODING_VERSION;
-	}
-
-	/**
-	 * The workspace data is stored in the well known file pointed to by the result of this method.
-	 * 
-	 * @param create If the directory and file does not exist this parameter controls whether it will be created.
-	 * @return An url to the file and null if it does not exist or could not be created.
-	 */
-	private static URL getPersistenceUrl(URL baseUrl, boolean create) {
-		if (baseUrl == null) {
-			return null;
-		}
-		try {
-			// make sure the directory exists
-			URL url = new URL(baseUrl, PERS_FOLDER);
-			File dir = new File(url.getFile());
-			if (!dir.exists() && (!create || !dir.mkdir())) {
-				return null;
-			}
-			// make sure the file exists
-			url = new URL(dir.toURL(), PERS_FILENAME);
-			File persFile = new File(url.getFile());
-			if (!persFile.exists() && (!create || !persFile.createNewFile())) {
-				return null;
-			}
-			return persFile.toURL();
-		} catch (IOException e) {
-			// cannot log because instance area has not been set
-			return null;
-		}
 	}
 }

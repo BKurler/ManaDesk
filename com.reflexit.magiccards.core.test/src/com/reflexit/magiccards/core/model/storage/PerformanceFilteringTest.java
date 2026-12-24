@@ -5,6 +5,7 @@
  *     Rémi Dutil (2026) - the two full-DB count assertions only run against a
  *                         large database; the app no longer bundles one and the
  *                         test fixture (TestFileUtils, ~20 sets) is far smaller
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.core.model.storage;
@@ -24,13 +25,13 @@ import junit.framework.TestCase;
 
 @FixMethodOrder(MethodSorters.JVM)
 public class PerformanceFilteringTest extends TestCase {
-	private IFilteredCardStore fstore;
+	private IFilteredCardStore<?> fstore;
 	private MagicCardFilter filter;
 
 	@Override
 	protected void setUp() {
 		db().initialize();
-		fstore = DataManager.getInstance().getCardHandler().getMagicDBFilteredStoreWorkingCopy();
+		fstore = DataManager.getCardHandler().getMagicDBFilteredStoreWorkingCopy();
 		filter = fstore.getFilter();
 	}
 

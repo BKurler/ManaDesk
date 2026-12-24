@@ -9,6 +9,9 @@
  *                         helpers so all three read/write the same way (a
  *                         missing 3rd segment on an older cached entry reads
  *                         back as 0, same as a missing entry always has)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - getSize(): counts with an iterator (no unused loop variable)
+ *     Rémi Dutil (2026) - removed buy() (the Buy cards feature is gone)
  */
 
 package com.reflexit.magiccards.core.seller;
@@ -18,6 +21,7 @@ import java.net.URL;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Properties;
 import java.util.Set;
 
@@ -76,14 +80,14 @@ public class AbstractPriceProvider implements IPriceProvider {
 
 	public int getSize(Iterable<IMagicCard> iterable) {
 		int size = 0;
-		for (IMagicCard magicCard : iterable) {
+		for (Iterator<IMagicCard> it = iterable.iterator(); it.hasNext(); it.next()) {
 			size++;
 		}
 		return size;
 	}
 
 	public Set<String> getSets(Iterable<IMagicCard> iterable) {
-		HashSet<String> sets = new HashSet();
+		HashSet<String> sets = new HashSet<>();
 		for (IMagicCard magicCard : iterable) {
 			String set = magicCard.getSet();
 			sets.add(set);
@@ -110,11 +114,6 @@ public class AbstractPriceProvider implements IPriceProvider {
 	@Override
 	public String toString() {
 		return name;
-	}
-
-	@Override
-	public URL buy(Iterable<IMagicCard> cards) {
-		return null;
 	}
 
 	@Override

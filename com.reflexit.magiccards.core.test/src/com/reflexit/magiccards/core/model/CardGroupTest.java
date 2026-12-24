@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - testGetBaseSPrice() re-enabled: a group price is the sum of its cards
  *     Rémi Dutil (2026) - removed the RATING fixtures/assertions (community
  *                         rating is not a concept this app tracks anymore)
  *     Rémi Dutil (2026) - testLiveFilterCollapsesSingleNameChild() and its two
@@ -29,6 +30,7 @@
  *                         headers) - and one genuine, non-bug semantic gap
  *                         (FINISH_AWARE_PERCENT_FIELDS, now explicitly
  *                         excluded with its own comment explaining why)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 package com.reflexit.magiccards.core.model;
 
@@ -100,7 +102,7 @@ public class CardGroupTest extends TestCase {
 	}
 
 	public void setCardsInGroup(ICardField field, Object value) {
-		for (Iterator iterator = group.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = group.iterator(); iterator.hasNext();) {
 			IMagicCardPhysical card = (IMagicCardPhysical) iterator.next();
 			((ICardModifiable) card).set(field, value);
 		}
@@ -150,11 +152,13 @@ public class CardGroupTest extends TestCase {
 		groupAndTest(MagicCardField.COLLNUM, "123");
 	}
 
-	/* !!! RD Not passing for now, just disable for now
+	@Test
 	public void testGetBaseSPrice() {
-		groupAndTest(MagicCardField.DBPRICE, "3.6");
+		// the price of a group is the sum of the prices of its cards
+		populateGroup(MagicCardField.DBPRICE, "3.6", 3.6f, 3, true);
+		assertEquals(3 * 3.6f, ((Number) group.get(MagicCardField.DBPRICE)).floatValue(), 0.001f);
 	}
-	*/
+
 	public void testGetBaseLang() {
 		groupAndTest(MagicCardField.LANG, "English", null);
 		groupAndTest(MagicCardField.LANG, "German");
@@ -515,7 +519,7 @@ public class CardGroupTest extends TestCase {
 	}
 
 	public void printTree(CardGroup g, int level) {
-		for (Iterator iterator = g.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = g.iterator(); iterator.hasNext();) {
 			IMagicCardPhysical o = (IMagicCardPhysical) iterator.next();
 			for (int i = 0; i < level; i++) {
 				System.err.print("--");
@@ -580,7 +584,7 @@ public class CardGroupTest extends TestCase {
 		CardGroup realcards = new CardGroup(MagicCardField.ID, m.getName());
 		when(m.getRealCards()).thenReturn(realcards);
 		for (int j = 0; j < 2; j++) {
-			MagicCardPhysical mcp = (MagicCardPhysical) CardGenerator.generatePhysicalCardWithValues(m);
+			MagicCardPhysical mcp = CardGenerator.generatePhysicalCardWithValues(m);
 			mcp.setOwn(true);
 			mcp.setProxy(true);
 			mcp.setCount(2);

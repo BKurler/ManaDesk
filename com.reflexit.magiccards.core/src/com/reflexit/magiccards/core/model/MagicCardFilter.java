@@ -43,6 +43,9 @@
  *                         [watermark: x]... any label of the Traits list (CardTraits)
  *     Rémi Dutil (2026) - createColorGroup(): new "Produced" checkbox (ColorTypes.PRODUCED_ID)
  *                         searches the mana a card can produce instead of its identity
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed the disabled 'only last set' code
  */
 
 package com.reflexit.magiccards.core.model;
@@ -52,7 +55,6 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
-import java.util.regex.Pattern;
 
 import com.reflexit.magiccards.core.model.abs.ICard;
 import com.reflexit.magiccards.core.model.abs.ICardField;
@@ -69,7 +71,6 @@ public class MagicCardFilter implements Cloneable {
 	private Expr root = Expr.TRUE;
 	private SortOrder sortOrder = new SortOrder();
 	private GroupOrder groupOrder = new GroupOrder();
-	// !!! RD Disable	private boolean onlyLastSet = false;
 	private boolean nameGroupping = true;
 
 	@Override
@@ -341,15 +342,6 @@ public class MagicCardFilter implements Cloneable {
 		return res;
 	}
 
-	/* !!! RD Disable 
-	public boolean isOnlyLastSet() {
-		return onlyLastSet;
-	}
-	
-	public void setOnlyLastSet(boolean onlyLastSet) {
-		this.onlyLastSet = onlyLastSet;
-	}
-	*/
 	public void setNoSort() {
 		sortOrder.clear();
 	}
@@ -363,7 +355,7 @@ public class MagicCardFilter implements Cloneable {
 		final int prime = 31;
 		int result = 1;
 		result = prime * result + groupOrder.hashCode();
-		result = prime * result + (false ? 1231 : 1237); // !!! RD onlyLastSet
+		result = prime * result + 1237; // was the removed "only last set" option (always false)
 		result = prime * result + root.hashCode();
 		result = prime * result + ((sortOrder == null) ? 0 : sortOrder.hashCode());
 		return result;
@@ -376,8 +368,6 @@ public class MagicCardFilter implements Cloneable {
 		if (!(obj instanceof MagicCardFilter))
 			return false;
 		MagicCardFilter other = (MagicCardFilter) obj;
-		/* !!! RD 		if (onlyLastSet != other.onlyLastSet)
-					return false;*/
 		if (!groupOrder.equals(other.groupOrder))
 			return false;
 		if (!sortOrder.equals(other.sortOrder))
@@ -408,13 +398,11 @@ public class MagicCardFilter implements Cloneable {
 				filteredList.add(elem);
 			}
 		}
-		/* !!! RD 		
-				if (isOnlyLastSet())
-					filteredList = removeSetDuplicates(filteredList);*/
 		// MagicLogger.traceEnd(key);
 		return filteredList.toArray(new ICard[filteredList.size()]);
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public Collection removeSetDuplicates(Collection filteredList) {
 		LinkedHashMap<String, IMagicCard> unique = new LinkedHashMap<>();
 		for (Iterator<IMagicCard> iterator = filteredList.iterator(); iterator.hasNext();) {

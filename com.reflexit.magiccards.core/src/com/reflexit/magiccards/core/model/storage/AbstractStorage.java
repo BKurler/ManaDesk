@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.storage;
 
@@ -98,6 +99,7 @@ public abstract class AbstractStorage<T> implements IStorage<T> {
 	}
 
 	@Override
+	@SuppressWarnings("unchecked")
 	public boolean removeAll(Collection<? extends T> list) {
 		load();
 		boolean modified = false;

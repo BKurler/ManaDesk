@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 package com.reflexit.mtgtournament.ui.tour.views;
 
@@ -90,8 +91,8 @@ public class MasterPlayersSection extends TSectionPart {
 		});
 	}
 
-	protected void deletePlayers(List list) {
-		for (Iterator iterator = list.iterator(); iterator.hasNext();) {
+	protected void deletePlayers(List<?> list) {
+		for (Iterator<?> iterator = list.iterator(); iterator.hasNext();) {
 			Object object = iterator.next();
 			if (object instanceof Player) {
 				plist.removePlayer((Player) object);

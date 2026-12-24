@@ -5,6 +5,8 @@
  *     Rémi Dutil (2026) - adjustFilterMap(): Collector is paper or digital (the D button), whatever the stored filter says
  *     Rémi Dutil (2026) - getDefaultSortFields(): "Default order" (set, collector number) replaces Unsort
  *     Rémi Dutil (2026) - holdsPhysicalCards() is false: no scan of 116k cards on every add
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.ui.views.collector;
 
@@ -91,9 +93,9 @@ public class CollectorListControl extends AbstractMagicCardsListControl {
 		super.fillContextMenu(manager);
 	}
 
-	public int getOwnSize(Iterable children) {
+	public int getOwnSize(Iterable<?> children) {
 		int count = 0;
-		for (Iterator iterator = children.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = children.iterator(); iterator.hasNext();) {
 			Object object = iterator.next();
 			if (object instanceof MagicCardPhysical) {
 				if (((IMagicCardPhysical) object).isOwn())
@@ -112,10 +114,10 @@ public class CollectorListControl extends AbstractMagicCardsListControl {
 
 	@Override
 	public String getStatusMessage() {
-		IFilteredCardStore filteredStore = getFilteredStore();
+		IFilteredCardStore<?> filteredStore = getFilteredStore();
 		if (filteredStore == null)
 			return "";
-		ICardStore cardStore = filteredStore.getCardStore();
+		ICardStore<?> cardStore = filteredStore.getCardStore();
 		return "Total " + getOwnSize(cardStore) + " unique card(s) in your collections";
 	}
 
@@ -131,7 +133,7 @@ public class CollectorListControl extends AbstractMagicCardsListControl {
 	}
 
 	@Override
-	public IFilteredCardStore doGetFilteredStore() {
+	public IFilteredCardStore<?> doGetFilteredStore() {
 		return DataManager.getCardHandler().getMagicDBFilteredStoreWorkingCopy();
 	}
 	/*

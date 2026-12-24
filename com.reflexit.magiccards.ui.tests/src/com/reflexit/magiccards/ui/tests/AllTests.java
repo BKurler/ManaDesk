@@ -39,6 +39,7 @@
  *     Rémi Dutil (2026) - registered InPlaceUpdateTest
  *     Rémi Dutil (2026) - registered AddToLibraryHandlerTest
  *     Rémi Dutil (2026) - registered TableTopLayoutTest, TableTopViewerTest, DrawPageRulesTest, DrawTableLayoutTest and NewGameDialogTest
+ *     Rémi Dutil (2026) - registered EditionsCompositeFilteredTreeTest, ColumnFieldEditorFilteredTreeTest, SimpleTableViewerNoSorterTest
  */
 
 package com.reflexit.magiccards.ui.tests;
@@ -85,6 +86,9 @@ import com.reflexit.magiccards.ui.exportWizards.ImportNameDiagnosisTest;
 import com.reflexit.magiccards.ui.view.model.RootTreeViewerContentProviderTest;
 import com.reflexit.magiccards.ui.view.model.TreeViewerContentProviderTest;
 import com.reflexit.magiccards.ui.widgets.ContextAssistTest;
+import com.reflexit.magiccards.ui.views.SimpleTableViewerNoSorterTest;
+import com.reflexit.magiccards.ui.views.editions.EditionsCompositeFilteredTreeTest;
+import com.reflexit.magiccards.ui.preferences.feditors.ColumnFieldEditorFilteredTreeTest;
 import com.reflexit.magiccards.ui.views.ViewSettingsTest;
 import com.reflexit.magiccards.ui.views.lib.ListViewSettingsTest;
 import com.reflexit.magiccards.ui.views.tabletop.TableTopLayoutTest;
@@ -112,6 +116,7 @@ import com.reflexit.magiccards.ui.views.LastUsedDestinationTest;
 		PrintOrderSortTest.class,
 		PrintingsColumnCollectionTest.class, InstanceLocationSortTest.class, DeckExportPageSelectionTest.class,
 		EditCardsPropertiesDialogFinishTest.class, EditCardsPropertiesDialogImageTest.class, EditDeckPropertiesDialogBoxedTest.class, DeckColumnCollectionTest.class, CollectorColumnCollectionTest.class, InstancesColumnCollectionTest.class, ViewSettingsTest.class, ListViewSettingsTest.class, ContextAssistTest.class,
+		EditionsCompositeFilteredTreeTest.class, SimpleTableViewerNoSorterTest.class, ColumnFieldEditorFilteredTreeTest.class,
 		DigitalColumnTest.class, ForTradeCountColumnTest.class, ForTradeImportNoteTest.class, DigitalBlockMessageTest.class, CardsNavigatorLabelProviderTest.class,
 		GalleryHtmlBuilderTest.class, ProgressColumnTest.class, ContentProvidersTest.class, ColumnCollectionTest.class, UtilsTest.class,
 		ImageCacheTest.class, StatusDotsTest.class, SymbolRendererTest.class, MagicCardTransferTest.class,

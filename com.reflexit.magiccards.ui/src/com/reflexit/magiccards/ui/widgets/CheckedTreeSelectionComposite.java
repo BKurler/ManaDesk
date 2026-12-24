@@ -7,6 +7,10 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.magiccards.ui.widgets;
 
@@ -43,8 +47,9 @@ import org.eclipse.ui.internal.WorkbenchMessages;
  */
 public class CheckedTreeSelectionComposite extends Composite {
 	private CheckboxTreeViewer fViewer;
-	private ArrayList fExpandedElements;
+	private ArrayList<?> fExpandedElements;
 	private IStructuredSelection result;
+	@SuppressWarnings("rawtypes")
 	private ArrayList fInitialSelections;
 
 	/**
@@ -59,16 +64,16 @@ public class CheckedTreeSelectionComposite extends Composite {
 	 */
 	public CheckedTreeSelectionComposite(Composite parent) {
 		super(parent, SWT.NONE);
-		setResult(new ArrayList(0));
-		this.fExpandedElements = new ArrayList(0);
-		this.fInitialSelections = new ArrayList(0);
+		setResult(new ArrayList<>(0));
+		this.fExpandedElements = new ArrayList<>(0);
+		this.fInitialSelections = new ArrayList<>(0);
 		createCompositeArea();
 	}
 
 	/**
 	 * @param arrayList
 	 */
-	protected void setResult(Collection col) {
+	protected void setResult(Collection<?> col) {
 		this.result = new StructuredSelection(col);
 	}
 
@@ -82,8 +87,9 @@ public class CheckedTreeSelectionComposite extends Composite {
 	 * @param selection
 	 *            the initial selection.
 	 */
+	@SuppressWarnings("unchecked")
 	public void setInitialSelection(Object selection) {
-		this.fInitialSelections = new ArrayList();
+		this.fInitialSelections = new ArrayList<>();
 		this.fInitialSelections.add(selection);
 	}
 
@@ -93,8 +99,8 @@ public class CheckedTreeSelectionComposite extends Composite {
 	 * @param selectedElements
 	 *            the array of elements to select
 	 */
-	public void setInitialSelections(Collection selected) {
-		this.fInitialSelections = new ArrayList(selected);
+	public void setInitialSelections(Collection<?> selected) {
+		this.fInitialSelections = new ArrayList<>(selected);
 	}
 
 	/**
@@ -113,8 +119,8 @@ public class CheckedTreeSelectionComposite extends Composite {
 	 * @param elements
 	 *            The elements that will be expanded.
 	 */
-	public void setExpandedElements(Collection elements) {
-		this.fExpandedElements = new ArrayList(elements);
+	public void setExpandedElements(Collection<?> elements) {
+		this.fExpandedElements = new ArrayList<>(elements);
 	}
 
 	/*
@@ -150,7 +156,7 @@ public class CheckedTreeSelectionComposite extends Composite {
 		Composite composite = this;
 		composite.setLayout(new GridLayout());
 		CheckboxTreeViewer treeViewer = createTreeViewer(composite, SWT.BORDER | SWT.SCROLL_PAGE);
-		Control buttonComposite = createSelectionButtons(composite);
+		createSelectionButtons(composite);
 		GridData data = new GridData(GridData.FILL_BOTH);
 		Tree treeWidget = treeViewer.getTree();
 		treeWidget.setLayoutData(data);
@@ -198,6 +204,7 @@ public class CheckedTreeSelectionComposite extends Composite {
 	 *            the parent composite
 	 * @return Composite the composite the buttons were created in.
 	 */
+	@SuppressWarnings("restriction") // internal workbench API, no public equivalent
 	protected Composite createSelectionButtons(Composite composite) {
 		Composite buttonComposite = new Composite(composite, SWT.RIGHT);
 		GridLayout layout = new GridLayout();
@@ -250,7 +257,7 @@ public class CheckedTreeSelectionComposite extends Composite {
 		Button button = new Button(parent, SWT.PUSH);
 		button.setText(label);
 		button.setFont(parent.getFont());
-		button.setData(new Integer(id));
+		button.setData(Integer.valueOf(id));
 		if (defaultButton) {
 			Shell shell = parent.getShell();
 			if (shell != null) {

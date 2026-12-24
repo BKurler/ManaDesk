@@ -55,6 +55,8 @@
  *                         English: yellow Language cell + a warning
  *     Rémi Dutil (2026) - name matching only offers the printings fit for the kind (digital / paper) of the target list
  *     Rémi Dutil (2026) - the "will be imported" summary is green when there is no error or warning
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed the disabled 'Attempt to Auto Fix Errors' button
  */
 
 package com.reflexit.magiccards.ui.exportWizards;
@@ -64,8 +66,6 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.util.Collection;
-import java.util.Iterator;
 
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
@@ -101,13 +101,11 @@ import com.reflexit.magiccards.core.model.MagicCard;
 import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
 import com.reflexit.magiccards.core.model.abs.ICardField;
-import com.reflexit.magiccards.core.model.nav.CardElement;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.dnd.CopySupport;
 import com.reflexit.magiccards.ui.utils.SetListOrder;
 import com.reflexit.magiccards.ui.utils.WaitUtils;
 import com.reflexit.magiccards.ui.views.IMagicColumnViewer;
-import com.reflexit.magiccards.ui.views.SimpleTableViewer;
 import com.reflexit.magiccards.ui.views.columns.AbstractColumn;
 import com.reflexit.magiccards.ui.views.columns.ColumnCollection;
 import com.reflexit.magiccards.ui.views.columns.ConditionColumn;
@@ -1606,13 +1604,6 @@ public class DeckImportPreviewPage extends WizardPage {
 			if (greenBg != null && !greenBg.isDisposed())
 				greenBg.dispose();
 		});
-		/*
-		 * !!! RD Button button = new Button(comp, SWT.PUSH); button.setText("Attempt to Auto Fix Errors"); button.addSelectionListener(new SelectionAdapter() {
-		 * 
-		 * @Override public void widgetSelected(SelectionEvent event) { Collection<IMagicCard> result = (Collection<IMagicCard>) importData.getList(); AbstractCardListImportPage mainPage = getMainPage(); int choice = mainPage.getIntoChoice(); final boolean dbImport = choice == 3; try { IRunnableWithProgress work = new IRunnableWithProgress() {
-		 * 
-		 * @Override public void run(IProgressMonitor monitor) throws InvocationTargetException, InterruptedException { mainPage.fixErrors(result, dbImport, monitor); } }; getRunnableContext().run(true, true, work); } catch (InvocationTargetException ite) { Throwable e = ite.getCause(); if (e instanceof OperationCanceledException) { reload(); return; } importData.setError(e); if (e instanceof RuntimeException && !(e instanceof MagicException)) MagicUIActivator.log(e); } catch (InterruptedException e) { importData.setError(e); reload(); } } });
-		 */
 	}
 
 	protected IRunnableContext getRunnableContext() {

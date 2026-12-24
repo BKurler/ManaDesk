@@ -9,6 +9,8 @@
  *                         and Collections/Decks toggles make sense (see
  *                         AbstractMagicCardsListControl#showOwnershipKindFilters())
  *     Rémi Dutil (2026) - getDefaultSortFields(): "Default order" (location first) replaces Unsort
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.ui.views.lib;
 
@@ -33,7 +35,7 @@ import com.reflexit.magiccards.ui.views.ViewPageContribution;
 
 public class MyCardsView extends AbstractMyCardsView {
 	public static final String ID = "com.reflexit.magiccards.ui.views.lib.MyCardsView";
-	private IFilteredCardStore mystore;
+	private IFilteredCardStore<?> mystore;
 	private MyCardsListControl page;
 
 	public MyCardsView() {
@@ -41,7 +43,7 @@ public class MyCardsView extends AbstractMyCardsView {
 
 	class MyCardPresentation extends MyCardsListControl {
 		@Override
-		public IFilteredCardStore doGetFilteredStore() {
+		public IFilteredCardStore<?> doGetFilteredStore() {
 			return mystore;
 		}
 
@@ -129,9 +131,9 @@ public class MyCardsView extends AbstractMyCardsView {
 			// (read by AbstractMagicCardsListControl.syncFilter()), not the columns
 			// store - writing there silently did nothing
 			IPreferenceStore preferenceStore = getFilterPreferenceStore();
-			Collection ids = Locations.getInstance().getIds();
+			Collection<?> ids = Locations.getInstance().getIds();
 			String locId = Locations.getInstance().getPrefConstant(loc);
-			for (Iterator iterator = ids.iterator(); iterator.hasNext();) {
+			for (Iterator<?> iterator = ids.iterator(); iterator.hasNext();) {
 				String id = (String) iterator.next();
 				if (id.startsWith(locId + ".") || id.startsWith(locId + "/") || id.equals(locId)
 						|| id.equals(locId + Location.SIDEBOARD_SUFFIX) || id.equals(locId + Location.EXTRA_SUFFIX)) {

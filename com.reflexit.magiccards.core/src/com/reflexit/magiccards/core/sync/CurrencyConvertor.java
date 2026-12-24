@@ -3,6 +3,9 @@
  *     Rémi Dutil (2026) - avoid re-fetching exchange rates several times per session
  *     Rémi Dutil (2026) - dropped the "Work Offline" check; no web = one
  *                         quiet log line, cached rates kept.
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed the unused private rate loader of the old currency service
+ *     Rémi Dutil (2026) - load(InputStream) package-private for unit tests
  */
 package com.reflexit.magiccards.core.sync;
 
@@ -14,7 +17,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
-import java.net.MalformedURLException;
 import java.net.URL;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -22,12 +24,10 @@ import java.util.Calendar;
 import java.util.Currency;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import com.reflexit.magiccards.core.Activator;
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.FileUtils;
 import com.reflexit.magiccards.core.MagicLogger;
@@ -64,31 +64,6 @@ public class CurrencyConvertor {
 		}
 		MagicLogger.log("Cannot convert currency "+from+" "+to);
 		return 1.0;
-	}
-
-	private static synchronized double doLoadRateFromCC(String cu) {
-		try {
-			URL url = getURL(convertCu(cu));
-			// {"USD_PHP":50.310001}
-			String res = WebUtils.openUrlText(url);
-			String[] parts = res.split(":");
-			if (parts.length < 2)
-				throw new IllegalArgumentException("Cannot parse " + res);
-			double rate = Double.parseDouble(parts[1].replace("}", ""));
-			rates.put(cu, rate);
-			Date date = Calendar.getInstance().getTime();
-			MagicLogger.trace("Convertion rate " + cu + "=" + rate);
-			dates.put(cu, date);
-			return rate;
-		} catch (Exception e) {
-			return 0;
-		}
-	}
-
-	private static URL getURL(String cu) throws MalformedURLException {
-		URL url = new URL("https://free.currencyconverterapi.com/api/v5/convert?q=" + cu
-				+ "&compact=ultra&apiKey=8280553d986bdbde5834");
-		return url;
 	}
 
 	/** When {@link #loadEuroBankRates()} last succeeded, to avoid re-fetching the
@@ -214,7 +189,8 @@ public class CurrencyConvertor {
 		saveRate("USD", "RUB", 70.0, date);
 	}
 
-	private static synchronized void load(InputStream st) throws IOException {
+	/** Package-private so that the record parsing can be unit tested. */
+	static synchronized void load(InputStream st) throws IOException {
 		BufferedReader r = new BufferedReader(new InputStreamReader(st));
 		try {
 			String line;

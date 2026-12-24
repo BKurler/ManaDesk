@@ -171,7 +171,7 @@ public class SortOrderStateTest extends TestCase {
 		b.setSortField(MagicCardField.COST, false);
 		assertFalse("the direction of the top field counts", a.equals(b));
 		assertFalse(a.equals(null));
-		assertFalse(a.equals("COST^/"));
+		assertFalse(a.equals((Object) "COST^/"));
 		assertTrue(a.equals(a));
 	}
 

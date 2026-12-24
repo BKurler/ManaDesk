@@ -41,12 +41,12 @@ public class ColorsPreferenceGroup extends MFieldEditorPreferencePage {
 		right.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
 		right.setFont(font);
 		Colors coreColors = Colors.getInstance();
-		for (Iterator iterator = coreColors.getIds().iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = coreColors.getIds().iterator(); iterator.hasNext();) {
 			String id = (String) iterator.next();
 			addCheckBox(id, coreColors.getNameById(id), left);
 		}
 		ColorTypes colorTypes = ColorTypes.getInstance();
-		for (Iterator iterator = colorTypes.getIds().iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = colorTypes.getIds().iterator(); iterator.hasNext();) {
 			String id = (String) iterator.next();
 			addCheckBox(id, colorTypes.getNameById(id), right);
 		}

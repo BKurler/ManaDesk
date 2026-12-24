@@ -4,6 +4,8 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - genuine (proxy-excluded) own-count coverage
  *     Rémi Dutil (2026) - owned (non-virtual) deck rules: no created cards, no count increase
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - added testMoveToAnotherList and testMoveThatFailsKeepsTheCardInItsList
  */
 
 package com.reflexit.magiccards.core;
@@ -91,6 +93,31 @@ public class DataManagerTest extends TestCase {
 		card.setOwn(true);
 		card.setCount(1);
 		return card;
+	}
+
+	@Test
+	public void testMoveToAnotherList() {
+		card.setOwn(true);
+		setVirtual(false);
+		dm.move(card, deck2.getLocation());
+		assertEquals(0, deck1.getStore().size());
+		assertEquals(1, store2.size());
+		assertEquals(deck2.getLocation(), card.getLocation());
+	}
+
+	@Test
+	public void testMoveThatFailsKeepsTheCardInItsList() {
+		// the destination has no store: the add fails after the card left its list
+		Location ghost = Location.valueOf("no such list");
+		Location from = card.getLocation();
+		try {
+			dm.move(card, ghost);
+			fail("moved to a list that does not exist");
+		} catch (RuntimeException e) {
+			// good: the move is refused
+		}
+		assertEquals("the card is still in its list", 1, deck1.getStore().size());
+		assertEquals(from, card.getLocation());
 	}
 
 	@Test
@@ -372,9 +399,9 @@ public class DataManagerTest extends TestCase {
 		assertEquals(1, card1.getCount());
 	}
 
-	private Collection list(Object... args) {
-		ArrayList list = new ArrayList<>();
-		for (Object object : args) {
+	private Collection<IMagicCard> list(IMagicCard... args) {
+		ArrayList<IMagicCard> list = new ArrayList<>();
+		for (IMagicCard object : args) {
 			list.add(object);
 		}
 		return list;
@@ -482,7 +509,7 @@ public class DataManagerTest extends TestCase {
 			assertTrue("owned: " + mc.getName(), mc.getOwnCount() > 0);
 			assertFalse("proxy-only is not genuine: " + mc.getName(), mc.hasGenuineOwnedCopy());
 		}
-		com.reflexit.magiccards.core.model.storage.IFilteredCardStore fs = dm.getCardHandler()
+		com.reflexit.magiccards.core.model.storage.IFilteredCardStore<?> fs = DataManager.getCardHandler()
 				.getMagicDBFilteredStoreWorkingCopy();
 		fs.update();
 		com.reflexit.magiccards.core.model.CardGroup root = (com.reflexit.magiccards.core.model.CardGroup) fs

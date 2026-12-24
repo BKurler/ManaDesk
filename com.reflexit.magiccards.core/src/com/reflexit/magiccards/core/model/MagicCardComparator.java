@@ -5,6 +5,9 @@
  *     Rémi Dutil (2026) - sort by LOCATION in the Cards Navigator's order (sideboard, extra after their deck)
  *     Rémi Dutil (2026) - PROXY: a copy without the flag (null) is a genuine copy and sorts first,
  *                         it was treated as a missing value and sorted after the proxies
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed the disabled original colour-type sort
  */
 package com.reflexit.magiccards.core.model;
 
@@ -14,7 +17,7 @@ import com.reflexit.magiccards.core.legality.Format;
 import com.reflexit.magiccards.core.model.abs.ICard;
 import com.reflexit.magiccards.core.model.abs.ICardField;
 
-public class MagicCardComparator implements Comparator {
+public class MagicCardComparator implements Comparator<Object> {
 	private ICardField field;
 	private boolean accending;
 
@@ -74,7 +77,6 @@ public class MagicCardComparator implements Comparator {
 		return 0;
 	}
 
-	@SuppressWarnings({ "unchecked", "rawtypes" })
 	public int compare(ICard c1, ICard c2) {
 		if (c1 == c2)
 			return 0;
@@ -93,6 +95,7 @@ public class MagicCardComparator implements Comparator {
 		return 0;
 	}
 
+	@SuppressWarnings("unchecked")
 	protected int compare(ICard c1, ICard c2, ICardField sort) {
 		Object a1 = c1.get(sort);
 		Object a2 = c2.get(sort);
@@ -121,12 +124,6 @@ public class MagicCardComparator implements Comparator {
 				switch ((MagicCardField) sort) {
 				case COST: {
 					// RD Sort by "cost" directly to provide a more useful sorting
-					/*
-					 * !!! rD String ct1 = (String) a1; String ct2 = (String) a2; d =
-					 * ct1.compareTo(ct2);
-					 */
-
-					/* !!! RD Original code, new code provide completly different result */
 					int i1 = Colors.getColorSort((String) a1);
 					int i2 = Colors.getColorSort((String) a2);
 					d = i1 - i2;
@@ -150,7 +147,7 @@ public class MagicCardComparator implements Comparator {
 					} else {
 						a1 = String.valueOf(a1);
 						a2 = String.valueOf(a2);
-						d = ((Comparable) a1).compareTo(a2);
+						d = ((String) a1).compareTo((String) a2);
 					}
 					if (d == 0) {
 						d = compare(c1, c2, MagicCardField.CTYPE);
@@ -239,7 +236,7 @@ public class MagicCardComparator implements Comparator {
 			if (a1 != a2 && d == 0) {
 				if (generic) {
 					if (a1 instanceof Comparable) {
-						d = ((Comparable) a1).compareTo(a2);
+						d = ((Comparable<Object>) a1).compareTo(a2);
 					}
 				}
 			}

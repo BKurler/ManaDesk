@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *******************************************************************************/
 package com.reflexit.magiccards.core.model.storage;
 
 import java.io.File;
@@ -29,7 +39,7 @@ public class CardCollectionStoreObjectTest extends TestCase {
 		tempFile = File.createTempFile("deck", ".xml");
 		tempFile.deleteOnExit();
 		store = CardCollectionStoreObject.initFromFile(tempFile);
-		store.list = new ArrayList();
+		store.list = new ArrayList<>();
 		store.name = "bla";
 		m1 = CardGenerator.generateCardWithValues();
 		mcp = CardGenerator.generatePhysicalCardWithValues(m1);

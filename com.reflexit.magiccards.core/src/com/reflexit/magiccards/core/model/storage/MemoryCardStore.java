@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - clarified the mergeOnAdd comment
  *******************************************************************************/
 
 /*
@@ -94,7 +95,7 @@ public class MemoryCardStore<T extends ICard> extends AbstractCardStoreWithStora
 	@Override
 	public void setUnsorted(boolean value) {
 		this.unsorted = value;
-		this.mergeOnAdd = !value; // !!! RD Disable merge on add
+		this.mergeOnAdd = !value; // an unsorted store does not merge on add
 	}
 
 }

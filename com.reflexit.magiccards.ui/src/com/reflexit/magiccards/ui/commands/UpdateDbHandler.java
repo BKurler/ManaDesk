@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - replaced the deprecated SubProgressMonitor with SubMonitor
  *******************************************************************************/
 
 /*
@@ -76,7 +77,7 @@ import org.eclipse.core.commands.ExecutionException;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
-import org.eclipse.core.runtime.SubProgressMonitor;
+import org.eclipse.core.runtime.SubMonitor;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.dialogs.MessageDialog;
@@ -194,8 +195,8 @@ public class UpdateDbHandler extends AbstractHandler {
 					// re-processing the same card file (offer to rebuild anyway)
 					if (requireWeb && isAlreadyUpToDate() && !askRebuildAnyway())
 						return Status.OK_STATUS;
-					pm.beginTask("Updating card database", 100);
-					pm.subTask("Backing up your decks and collections…");
+					SubMonitor sm = SubMonitor.convert(pm, "Updating card database", 100);
+					sm.subTask("Backing up your decks and collections…");
 					try {
 						BackupHandler.createBackup();
 					} catch (IOException e) {
@@ -204,22 +205,22 @@ public class UpdateDbHandler extends AbstractHandler {
 								+ "Check the Error Log for details.");
 						return Status.OK_STATUS;
 					}
-					pm.worked(10);
-					if (pm.isCanceled())
+					sm.worked(10);
+					if (sm.isCanceled())
 						return Status.CANCEL_STATUS;
 
 					ICardHandler ch = DataManager.getCardHandler();
 					final int rec = ch.downloadUpdates(null, new Properties(),
-							new CoreMonitorAdapter(new SubProgressMonitor(pm, 75)));
-					if (pm.isCanceled())
+							new CoreMonitorAdapter(sm.newChild(75)));
+					if (sm.isCanceled())
 						return Status.CANCEL_STATUS;
 
-					pm.subTask("Refreshing prices…");
+					sm.subTask("Refreshing prices…");
 					DbPricesMultiFileStore.getInstance().reloadPrices();
-					pm.worked(10);
-					pm.subTask("Relinking your collections…");
+					sm.worked(10);
+					sm.subTask("Relinking your collections…");
 					DataManager.getInstance().reconcile();
-					pm.worked(5);
+					sm.worked(5);
 					int sets = ((DbMultiFileCardStore) DataManager.getInstance().getMagicDBStore()).loadedSetCount();
 					if (sets > 0) {
 						// which card file this build came from: the startup pre-download can leave a newer one

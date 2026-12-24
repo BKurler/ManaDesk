@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 /*
  * Contributors:
@@ -191,7 +192,7 @@ public class CardNavigatorSelectionDialog extends SelectionDialog {
 	/**
 	 * @return
 	 */
-	private List getSelectionAsList() {
+	private List<?> getSelectionAsList() {
 		return getSelection().toList();
 	}
 

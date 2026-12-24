@@ -2,6 +2,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - removed the unused, commented removeDeck()
  */
 
 package com.reflexit.magiccards.core.model.nav;
@@ -133,26 +134,6 @@ public class CollectionsContainer extends CardOrganizer {
 
 		return d;
 	}
-
-	/* !!! RD Never used
-	public void removeDeck(CardCollection el) {
-		System.out.println("Removing Deck: " + el.getName());
-	
-		IStorageInfo info = el.getStorageInfo();
-	
-		if (info instanceof SingleFileCardStorage) {
-			SingleFileCardStorage storage = (SingleFileCardStorage) info;
-			storage.setSuppressSave(true);
-			try {
-				el.remove(); // supprime le fichier + retire du parent
-			} finally {
-				storage.setSuppressSave(false);
-			}
-		} else {
-			el.remove();
-		}
-	}
-	*/
 
 	@Override
 	public CardElement newElement(String name, CardOrganizer parent) {

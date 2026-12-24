@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *******************************************************************************/
 /**
  *
  */
@@ -40,12 +50,11 @@ public class TreeViewerContentProvider implements ITreeContentProvider, ISelecti
 	protected int getChildCount(Object element) {
 		int count = 0;
 		if (element instanceof IFilteredCardStore) {
-			IFilteredCardStore fstore = (IFilteredCardStore) element;
+			IFilteredCardStore<?> fstore = (IFilteredCardStore<?>) element;
 			ICardGroup root = fstore.getCardGroupRoot();
 			count = getChildCount(root);
 		} else if (element instanceof Collection) {
-			Collection children = (Collection) element;
-			count = ((Collection) element).size();
+			count = ((Collection<?>) element).size();
 		} else if (element instanceof ICardGroup) {
 			count = ((ICardGroup) element).size();
 		}
@@ -77,11 +86,11 @@ public class TreeViewerContentProvider implements ITreeContentProvider, ISelecti
 		if (element instanceof ICardGroup) {
 			res = ((ICardGroup) element).getChildren();
 		} else if (element instanceof IFilteredCardStore) {
-			IFilteredCardStore fstore = (IFilteredCardStore) element;
+			IFilteredCardStore<?> fstore = (IFilteredCardStore<?>) element;
 			ICardGroup root = fstore.getCardGroupRoot();
 			res = root.getChildren();
 		} else if (element instanceof Collection) {
-			Collection children = (Collection) element;
+			Collection<?> children = (Collection<?>) element;
 			res = children.toArray();
 		} else {
 			return EMPTY_CHILDREN;

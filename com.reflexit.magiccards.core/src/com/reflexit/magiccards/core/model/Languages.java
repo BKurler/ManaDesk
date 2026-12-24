@@ -2,6 +2,8 @@
  * Contributors:
  *     Rémi Dutil (2026) - fromScryfallCode() / toScryfallCode(): the language
  *                         codes Scryfall (and ManaBox) use ("en", "zhs"...)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.core.model;
 
@@ -71,7 +73,7 @@ public class Languages implements ISearchableProperty {
 		}
 	}
 
-	private LinkedHashMap names;
+	private LinkedHashMap<String, String> names;
 
 	/** Scryfall language codes, in Language order. */
 	private static final String[][] SCRYFALL_CODES = { { "en", "English" }, { "es", "Spanish" },
@@ -114,7 +116,7 @@ public class Languages implements ISearchableProperty {
 	private static Languages instance = new Languages();
 
 	private Languages() {
-		this.names = new LinkedHashMap();
+		this.names = new LinkedHashMap<>();
 		Language[] langs = Language.values();
 		for (int i = 0; i < langs.length; i++) {
 			Language lang = langs[i];
@@ -141,13 +143,13 @@ public class Languages implements ISearchableProperty {
 		return FilterField.LANG;
 	}
 
-	public Collection getNames() {
-		return new ArrayList(this.names.values());
+	public Collection<?> getNames() {
+		return new ArrayList<>(this.names.values());
 	}
 
 	@Override
-	public Collection getIds() {
-		return new ArrayList(this.names.keySet());
+	public Collection<String> getIds() {
+		return new ArrayList<>(this.names.keySet());
 	}
 
 	public String getPrefConstant(String name) {
@@ -156,7 +158,7 @@ public class Languages implements ISearchableProperty {
 
 	@Override
 	public String getNameById(String id) {
-		return (String) this.names.get(id);
+		return this.names.get(id);
 	}
 
 	public static Locale getLocale(String language) {

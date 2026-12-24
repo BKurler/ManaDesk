@@ -55,3 +55,4 @@ Bundle-ClassPath: .,
  imagetransfer.jar
 Import-Package: org.osgi.service.event
 Bundle-RequiredExecutionEnvironment: JavaSE-17
+Automatic-Module-Name: com.reflexit.magiccards.ui

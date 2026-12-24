@@ -58,7 +58,7 @@ public class CmdChangePairing implements ITCommand {
 
 	private void deleteDummyPairing() {
 		List<TableInfo> tables = table.getRound().getTables();
-		for (Iterator iterator = tables.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = tables.iterator(); iterator.hasNext();) {
 			TableInfo tableInfo = (TableInfo) iterator.next();
 			PlayerRoundInfo[] playerRoundInfo = tableInfo.getPlayerRoundInfo();
 			int dum = 0;

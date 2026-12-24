@@ -1,3 +1,15 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - BUTTON1_DOWN_MASK instead of the deprecated BUTTON1_MASK
+ *     Rémi Dutil (2026) - removed an unused local variable (pure computation)
+ *******************************************************************************/
 package com.manadesk.swtbot.utils;
 
 import java.awt.AWTException;
@@ -123,7 +135,6 @@ public class DndUtil {
 	public void dragAndDrop(final AbstractSWTBot<? extends Widget> source, final Point target) {
 		// Rectangle sourceBounds = getBounds(source);
 		final Rectangle sourceLocation = absoluteLocation(source);
-		final Point slightOffset = Geometry.add(Geometry.getLocation(sourceLocation), new Point(DRAG_THRESHOLD, DRAG_THRESHOLD));
 		// System.err.println(sourceBounds);
 		System.err.println(sourceLocation);
 		Point sourceCenter = Geometry.centerPoint(sourceLocation);
@@ -163,7 +174,7 @@ public class DndUtil {
 				@Override
 				public void run() {
 					awtRobot.mouseMove(source.x, source.y);
-					awtRobot.mousePress(InputEvent.BUTTON1_MASK);
+					awtRobot.mousePress(InputEvent.BUTTON1_DOWN_MASK);
 					awtRobot.mouseMove(source.x + DRAG_THRESHOLD, source.y);
 				}
 			});
@@ -181,7 +192,7 @@ public class DndUtil {
 			syncExec(new VoidResult() {
 				@Override
 				public void run() {
-					awtRobot.mouseRelease(InputEvent.BUTTON1_MASK);
+					awtRobot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK);
 				}
 			});
 		} catch (final AWTException e) {
@@ -272,7 +283,7 @@ public class DndUtil {
 		return (Rectangle) result;
 	}
 
-	public static Object callPrivateMethod(Class cl, String method, Object o, Object... args) {
+	public static Object callPrivateMethod(Class<?> cl, String method, Object o, Object... args) {
 		Object result = null;
 		try {
 			Method m = cl.getDeclaredMethod(method);

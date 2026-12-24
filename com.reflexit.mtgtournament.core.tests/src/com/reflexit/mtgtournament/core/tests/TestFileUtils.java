@@ -18,6 +18,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - extractComments() ignores "// @formatter:off/on" lines
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 /*
  * Created by: Elena Laskavaia
@@ -132,7 +133,7 @@ public class TestFileUtils {
 	 * @throws SecurityException
 	 * @throws NoSuchMethodException
 	 */
-	public static StringBuilder[] getContentsForTest(String srcRoot, Class clazz, final String testName,
+	public static StringBuilder[] getContentsForTest(String srcRoot, Class<?> clazz, final String testName,
 			int numSections)
 			throws IOException, NoSuchMethodException, SecurityException {
 		// Walk up the class inheritance chain until we find the test method.
@@ -144,7 +145,7 @@ public class TestFileUtils {
 			String fqn = clazz.getName().replace('.', '/');
 			fqn = fqn.indexOf("$") == -1 ? fqn : fqn.substring(0, fqn.indexOf("$"));
 			String classFile = fqn + ".java";
-			Class superclass = clazz.getSuperclass();
+			Class<?> superclass = clazz.getSuperclass();
 			InputStream in = clazz.getResourceAsStream('/' + classFile);
 			if (in == null) {
 				throw new IOException(classFile + " is not found");

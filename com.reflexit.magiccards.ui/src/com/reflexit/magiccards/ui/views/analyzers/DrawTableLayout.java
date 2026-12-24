@@ -9,6 +9,8 @@
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - the Table menu saves and restores the window bounds and the size and order of the two tables, per arrangement
  *     Rémi Dutil (2026) - the Rulings view is shown under the Card Info while a table is maximized, the right trim bar is hidden
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed the write-only RulingsMove.maximized field
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.analyzers;
 
@@ -422,7 +424,7 @@ final class DrawTableLayout {
 
 	private static void saveWorkbenchLayout(IViewPart view, MPartSashContainer box) {
 		try {
-			MElementContainer persp = perspectiveOf(box);
+			MElementContainer<?> persp = perspectiveOf(box);
 			if (persp == null) {
 				trace("workbench layout: no perspective");
 				return;
@@ -919,7 +921,6 @@ final class DrawTableLayout {
 		MStackElement placeholder;
 		MElementContainer<?> oldParent;
 		int oldIndex;
-		MPartStack maximized;
 		MPartStack newStack;
 		/** the container that replaced the Card Info stack when it was not in a vertical one, or null */
 		MPartSashContainer wrapper;
@@ -999,7 +1000,6 @@ final class DrawTableLayout {
 			m.placeholder = rulings;
 			m.oldParent = rulings.getParent();
 			m.oldIndex = m.oldParent.getChildren().indexOf(rulings);
-			m.maximized = maximized;
 			m.cardInfoStack = cardInfoStack;
 			m.cardInfoParent = cardInfoStack.getParent();
 			m.cardInfoIndex = m.cardInfoParent.getChildren().indexOf(cardInfoStack);

@@ -7,6 +7,7 @@
  *                         launch.
  *     Rémi Dutil (2026) - COLOR_YELLOWISH (warning yellow)
  *     Rémi Dutil (2026) - the "Enable digital cards" setting is handed to the core before the database loads
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
  
  package com.reflexit.magiccards.ui;
@@ -117,7 +118,7 @@ public class MagicUIActivator extends AbstractUIPlugin {
 		return Boolean.valueOf(System.getProperty("junit.testing"));
 	}
 
-	@SuppressWarnings({ "restriction" })
+	@SuppressWarnings("deprecation")
 	private void activateCoreSettings() {
 		// start the Network plugin to set proxy
 		// org.eclipse.ui.internal.net.Activator.getDefault();
@@ -196,6 +197,7 @@ public class MagicUIActivator extends AbstractUIPlugin {
 		}
 	}
 
+	@SuppressWarnings("restriction") // internal workbench API, no public equivalent
 	public static Image getImage(String key) {
 		if (getDefault() == null) {
 			try {

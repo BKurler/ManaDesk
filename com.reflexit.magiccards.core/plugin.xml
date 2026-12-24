@@ -10,30 +10,6 @@
    <extension
          point="com.reflexit.magiccards.core.deckFormat">
          
-        <!-- !!! RD 
-      <deckFormat
-            extension="xml"
-            id="xml"
-            importDelegate="com.reflexit.magiccards.core.exports.XmlImportDelegate"
-            exportDelegate="com.reflexit.magiccards.core.exports.XmlExportDelegate"
-            label="ManaDesk XML"
-            xmlFormat="true">
-      </deckFormat>
-      <deckFormat
-            exportDelegate="com.reflexit.magiccards.core.exports.ClassicExportDelegate"
-            extension="txt"
-            id="classic"
-            importDelegate="com.reflexit.magiccards.core.exports.ClassicImportDelegate"
-            label="Deck Classic Text: 1 x Name">
-      </deckFormat>
-            <deckFormat
-            exportDelegate="com.reflexit.magiccards.core.exports.ClassicNoXExportDelegate"
-            extension="txt"
-            id="classic2"
-            importDelegate="com.reflexit.magiccards.core.exports.ClassicImportDelegate"
-            label="Deck Classic Text: 2 Name">
-      </deckFormat>
-      -->
       <!-- strict ManaDesk CSV importer: the header must use ManaDesk's exact
            field ids (SET/EDITION_ABBR for the set); database columns a "Full
            CSV" also carries are recognised and ignored, anything else is
@@ -225,106 +201,6 @@
             label="Magic Assistant CSV">
       </deckFormat>
 
-<!-- !!! RD
-      <deckFormat
-            exportDelegate="com.reflexit.magiccards.core.exports.TableExportDelegate"
-            id="table"
-            importDelegate="com.reflexit.magiccards.core.exports.TableImportDelegate"
-            label="ManaDesk Full Piped Table">
-      </deckFormat>
-
-
-      <deckFormat
-             exportDelegate="com.reflexit.magiccards.core.exports.MinScsvExportDelegate"
-             extension="csv"
-             id="scsv"
-             label="ManaDesk Minimal CSV Semicolon">
-       </deckFormat>
-       
-       
-      <deckFormat
-            id="csv"
-            importDelegate="com.reflexit.magiccards.core.exports.MACsvImportDelegate"
-            label="Magic Assistant CSV"
-            xmlFormat="false">
-      </deckFormat>      
-      -->
-      <!-- !!! RD 
-
-      <deckFormat
-            id="mtgo"
-            importDelegate="com.reflexit.magiccards.core.exports.MtgoImportDelegate"
-            label="Magic the Gathering Online CSV"
-            xmlFormat="false">
-      </deckFormat>
-      <deckFormat
-            extension="mwCsv"
-            id="mwcsv"
-            importDelegate="com.reflexit.magiccards.core.exports.MagicWorkstationCsvImportDelegate"
-            label="Magic Workstation CSV"
-            xmlFormat="false">
-      </deckFormat>
-      <deckFormat
-            exportDelegate="com.reflexit.magiccards.core.exports.WagicExportDelegate"
-            extension="wth"
-            id="wth"
-            application="true"
-            label="Wagic: The Homebrew"
-            xmlFormat="false">
-      </deckFormat>
-     
-     <deckFormat
-           exportDelegate="com.reflexit.magiccards.core.exports.HtmlTableExportDelegate"
-           extension="html"
-           id="htmlWithSymbols"
-           importDelegate="com.reflexit.magiccards.core.exports.HtmlTableImportDelegate"
-           label="ManaDesk HTML Table "
-           xmlFormat="true">
-     </deckFormat>  
-      <deckFormat
-            extension="mwDeck"
-            id="mwdeck"
-            importDelegate="com.reflexit.magiccards.core.exports.MagicWorkstationDeckImportDelegate"
-            label="Magic Workstation .mwDeck"
-            xmlFormat="false">      
-      </deckFormat>
-      <deckFormat
-            extension="dec"
-            id="apprentice"
-            importDelegate="com.reflexit.magiccards.core.exports.MagicWorkstationDeckImportDelegate"
-            label="Apprentice .dec"
-            xmlFormat="false">
-      </deckFormat>
-      <deckFormat
-            extension="dck"
-            id="sha"
-            importDelegate="com.reflexit.magiccards.core.exports.ShandalarDeckDckImportDelegate"
-            label="Shandalar .dck"
-            xmlFormat="false">
-      </deckFormat>
-      <deckFormat
-            extension="dck"
-            id="manadeck"
-            importDelegate="com.reflexit.magiccards.core.exports.ManaDeckDckImportDelegate"
-            label="Mana Deck .dck"
-            xmlFormat="false">
-      </deckFormat>
-       <deckFormat
-            extension="csv"
-            id="mtgstudiocsv"
-            importDelegate="com.reflexit.magiccards.core.exports.MTGStudioCsvImportDelegate"
-            label="MTG Studio CSV"
-            xmlFormat="false">
-      </deckFormat>
-
-      <deckFormat
-             exportDelegate="com.reflexit.magiccards.core.exports.PrintProxyHtmlExportDelegate"
-             extension="html"
-             id="htmlProxy"
-             label="Print Proxies HTML"
-             xmlFormat="true">
-       </deckFormat>
-      -->       
        <deckFormat
              exportDelegate="com.reflexit.magiccards.core.exports.PrintProxyHtmlExporMobileDelegate"
              extension="html"
@@ -339,44 +215,5 @@
              label="Print Sideboard List"
              xmlFormat="true">
        </deckFormat>
-              <!-- !!! RD       
-       <deckFormat
-             exportDelegate="com.reflexit.magiccards.core.exports.CompactHtmlExportDelegate"
-             extension="html"
-             id="htmlWizards"
-             label="Compact HTML"
-             xmlFormat="true">
-       </deckFormat>
-
-       <deckFormat
-             exportDelegate="com.reflexit.magiccards.core.exports.CompactPlusHtmlExportDelegate"
-             extension="html"
-             id="htmlCompact2"
-             label="Compact Plus HTML"
-             xmlFormat="true">
-       </deckFormat>
-
-      <deckFormat
-            extension="html"
-            id="htmlTcgPlayer"
-            importDelegate="com.reflexit.magiccards.core.exports.HtmlTableImportDelegate"
-            label="TCGplayer HTML Table "
-            xmlFormat="true">
-      </deckFormat>
-      <deckFormat
-            extension="js"
-            id="scryFall"
-            importDelegate="com.reflexit.magiccards.core.exports.ScryFallImportDelegate"
-            label="https://scryfall.com"
-            xmlFormat="false">
-      </deckFormat>
-      <deckFormat
-            extension="scry"
-            id="scryGlass"
-            importDelegate="com.reflexit.magiccards.core.exports.ScryGlassImportDelegate"
-            label="Scry Glass: 4 Name [Set]"
-            xmlFormat="false">
-      </deckFormat>
-      -->
    </extension>
 </plugin>

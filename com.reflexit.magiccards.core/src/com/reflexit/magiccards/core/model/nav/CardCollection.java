@@ -11,6 +11,8 @@
  *     Rémi Dutil (2026) - getCollectionType() / persistInitialSettings(type):
  *                         a collection's type (Standard / For Trade / Wishlist/To Print)
  *     Rémi Dutil (2026) - a sideboard / extra list uses the main deck's default format (effectiveDefaultFormat)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.core.model.nav;
@@ -121,7 +123,7 @@ public class CardCollection extends CardElement {
 		} catch (MagicException e) {
 			return null;
 		}
-		IStorage storage = ((IStorageContainer) getStore()).getStorage();
+		IStorage<?> storage = ((IStorageContainer<?>) getStore()).getStorage();
 		if (storage instanceof IStorageInfo) {
 			return (IStorageInfo) storage;
 		}
@@ -138,7 +140,7 @@ public class CardCollection extends CardElement {
 			return;
 		opening = true;
 		try {
-			IFilteredCardStore<IMagicCard> fi = DataManager.getInstance().getCardHandler()
+			IFilteredCardStore<IMagicCard> fi = DataManager.getCardHandler()
 					.getCardCollectionFilteredStore(getId());
 			associate(fi.getCardStore());
 		} finally {

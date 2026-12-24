@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 
 /*
@@ -54,7 +55,7 @@ public class CollectionMultiFileCardStore extends AbstractMultiStore<IMagicCard>
 	}
 
 	@Override
-	protected AbstractCardStoreWithStorage newStorage(IMagicCard card) {
+	protected AbstractCardStoreWithStorage<IMagicCard> newStorage(IMagicCard card) {
 		CollectionSingleFileCardStore store = new CollectionSingleFileCardStore(getFile(card),
 				getLocation(card), false);
 		store.getStorage().setAutoCommit(getStorage().isAutoCommit());
@@ -75,7 +76,7 @@ public class CollectionMultiFileCardStore extends AbstractMultiStore<IMagicCard>
 	@Override
 	public int getCount() {
 		int count = 0;
-		for (AbstractCardStoreWithStorage table : map.values()) {
+		for (AbstractCardStoreWithStorage<IMagicCard> table : map.values()) {
 			if (table instanceof ICardCountable) {
 				count += ((ICardCountable) table).getCount();
 			}
@@ -95,7 +96,7 @@ public class CollectionMultiFileCardStore extends AbstractMultiStore<IMagicCard>
 	}
 
 	public File getFile(Location location) {
-		AbstractCardStoreWithStorage storage = getStorage(location);
+		AbstractCardStoreWithStorage<IMagicCard> storage = getStorage(location);
 		if (storage == null)
 			return null;
 		File file = ((SingleFileCardStorage) storage.getStorage()).getFile();

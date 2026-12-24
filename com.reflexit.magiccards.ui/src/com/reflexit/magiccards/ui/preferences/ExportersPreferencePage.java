@@ -3,6 +3,8 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 
 package com.reflexit.magiccards.ui.preferences;
@@ -113,7 +115,7 @@ public class ExportersPreferencePage extends FieldEditorPreferencePage implement
 		Collection<ReportType> types = ImportExportFactory.getExportTypes();
 		String ids[] = new String[types.size()];
 		int i = 0;
-		for (Iterator iterator = types.iterator(); iterator.hasNext(); i++) {
+		for (Iterator<?> iterator = types.iterator(); iterator.hasNext(); i++) {
 			ReportType reportType = (ReportType) iterator.next();
 			ids[i] = reportType.getLabel();
 		}
@@ -196,14 +198,14 @@ public class ExportersPreferencePage extends FieldEditorPreferencePage implement
 	public static String exportDeck(IProgressMonitor monitor, ReportType reportType, boolean header, boolean sideboard)
 			throws FileNotFoundException, IOException, InvocationTargetException, InterruptedException {
 		final ByteArrayOutputStream outStream = new ByteArrayOutputStream();
-		IFilteredCardStore filteredLibrary = createExample(sideboard);
+		IFilteredCardStore<IMagicCard> filteredLibrary = createExample(sideboard);
 		new ExportDeckJob(outStream, reportType, header, filteredLibrary).syncRun();
 		outStream.close();
 		return outStream.toString();
 	}
 
-	private static IFilteredCardStore createExample(boolean sideboard) {
-		IFilteredCardStore store = new MemoryFilteredCardStore<IMagicCard>();
+	private static IFilteredCardStore<IMagicCard> createExample(boolean sideboard) {
+		IFilteredCardStore<IMagicCard> store = new MemoryFilteredCardStore<IMagicCard>();
 		Location xxx = Location.createLocation("xxx");
 		store.setLocation(xxx);
 		IDbCardStore<IMagicCard> db = DataManager.getInstance().getMagicDBStore();

@@ -12,6 +12,8 @@
  *     Rémi Dutil (2026) - setAlphaBlendingForCorners(): radius = width / 20, the
  *                         real card's own corner, so no more of the image than
  *                         the card's rounding is cut (Scryfall image rules).
+ *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 package com.reflexit.magiccards.ui.utils;
 
@@ -309,6 +311,7 @@ public final class ImageCreator {
 	/** keys already queued - every paint of a missing icon asks again */
 	private final Set<String> pendingIcons = ConcurrentHashMap.newKeySet();
 
+	@SuppressWarnings("deprecation")
 	private void scheduleSetIconLoad(EditionFileCache efc, String rarity, File file, String key, Edition edition) {
 		if (!pendingIcons.add(key))
 			return;
@@ -468,7 +471,6 @@ public final class ImageCreator {
 		}
 
 		Image scaled = scale(new Image(Display.getDefault(), src), newW, newH);
-		ImageData scaledData = scaled.getImageData();
 
 		Image result = new Image(Display.getDefault(), targetW, targetH);
 		GC gc = new GC(result);

@@ -20,3 +20,4 @@ Export-Package: com.kitfox.svg,
  com.kitfox.svg.util,
  com.kitfox.svg.xml,
  com.kitfox.svg.xml.cpx
+Automatic-Module-Name: com.reflexit.magiccards.libs.salamander

@@ -48,6 +48,7 @@
  *     Rémi Dutil (2026) - "List sets by release date" checkbox
  *     Rémi Dutil (2026) - "Enable digital cards" checkbox (applied after a restart);
  *                         refused while a digital deck or collection exists
+ *     Rémi Dutil (2026) - removed the disabled 'Load rulings' and 'Add Software Update Site' code
  */
 
 package com.reflexit.magiccards.ui.preferences;
@@ -184,32 +185,10 @@ public class MagicPreferencePage extends FieldEditorPreferencePage implements IW
 		BooleanFieldEditor load = new BooleanFieldEditor(PreferenceConstants.LOAD_IMAGES,
 				"Load card graphics from the web when a card is selected", inetOptions);
 		addField(load);
-		/*
-		 * !!! RD Deprecated, all extras loaded all the time now BooleanFieldEditor
-		 * rulings = new BooleanFieldEditor(PreferenceConstants.LOAD_RULINGS,
-		 * "Load rulings from the web", inetOptions); addField(rulings);
-		 * BooleanFieldEditor other = new
-		 * BooleanFieldEditor(PreferenceConstants.LOAD_EXTRAS,
-		 * "Load extra fields and update oracle text from the web", inetOptions);
-		 * addField(other); BooleanFieldEditor printings = new
-		 * BooleanFieldEditor(PreferenceConstants.LOAD_PRINTINGS,
-		 * "Load all card's printings (all sets and artworks) from the web",
-		 * inetOptions); addField(printings);
-		 */
 	}
 
 	private void createButtons(Composite fieldEditorParent) {
 
-		/*
-		 * !!!! RD No software update for now Button pressMe = new
-		 * Button(fieldEditorParent, SWT.PUSH);
-		 * pressMe.setText("Add Software Update Site...");
-		 * pressMe.addSelectionListener(new SelectionAdapter() {
-		 * 
-		 * @Override public void widgetSelected(SelectionEvent e) { new
-		 * UpdateHandlerP2().openManipulateRepositories(); } }); GridData ld = new
-		 * GridData(); ld.horizontalSpan = 2; pressMe.setLayoutData(ld);
-		 */
 	}
 
 	@Override

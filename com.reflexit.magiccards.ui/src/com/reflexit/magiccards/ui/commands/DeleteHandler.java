@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 /*
  * Contributors:
@@ -66,7 +67,7 @@ public class DeleteHandler extends AbstractHandler {
 		if (sel.isEmpty())
 			return;
 		ArrayList<CardElement> toBeRemoved = new ArrayList<>();
-		for (Iterator iterator = sel.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = sel.iterator(); iterator.hasNext();) {
 			CardElement el = (CardElement) iterator.next();
 			if (isApplicable(el))
 				toBeRemoved.add(el);
@@ -74,7 +75,7 @@ public class DeleteHandler extends AbstractHandler {
 		if (toBeRemoved.size() == 0)
 			return;
 		int sum = 0;
-		for (Iterator iterator = toBeRemoved.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = toBeRemoved.iterator(); iterator.hasNext();) {
 			CardElement el = (CardElement) iterator.next();
 			sum += getOwnCount(el);
 			// if we delete a deck we also delete its sideboard and accessories list

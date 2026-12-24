@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.mtgtournament.ui.tour.dialogs;
 
@@ -173,6 +174,7 @@ public class SelectPlayerDialog extends TrayDialog {
 		this.sel = selection;
 	}
 
+	@SuppressWarnings("unchecked")
 	public Collection<Player> getPlayers() {
 		return sel.toList();
 	}

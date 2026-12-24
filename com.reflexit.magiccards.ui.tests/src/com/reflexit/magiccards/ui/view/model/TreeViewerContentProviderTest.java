@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.view.model;
 
 import static org.junit.Assert.assertArrayEquals;
@@ -31,7 +41,7 @@ public class TreeViewerContentProviderTest {
 	}
 
 	private Collection<Object> cards(Object... objects) {
-		ArrayList res = new ArrayList<>();
+		ArrayList<Object> res = new ArrayList<>();
 		for (Object object : objects) {
 			if (object instanceof ICard)
 				res.add(object);
@@ -99,7 +109,7 @@ public class TreeViewerContentProviderTest {
 		return ((ISizeContentProvider) provider).getSize(element);
 	}
 
-	protected void checkCollection(Collection treeBoo) {
+	protected void checkCollection(Collection<?> treeBoo) {
 		assertEquals(treeBoo.size(), getSize(treeBoo));
 		assertEquals(treeBoo.size() > 0, provider.hasChildren(treeBoo));
 		assertArrayEquals(treeBoo.toArray(), provider.getChildren(treeBoo));

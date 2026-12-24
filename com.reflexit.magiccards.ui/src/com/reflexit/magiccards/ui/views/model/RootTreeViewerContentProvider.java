@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.views.model;
 
 import org.eclipse.jface.viewers.IStructuredSelection;
@@ -34,12 +44,12 @@ public class RootTreeViewerContentProvider implements ITreeContentProvider, ISel
 
 	private Object getRoot(Object element) {
 		if (element instanceof IFilteredCardStore) {
-			ICardGroup root = ((IFilteredCardStore) element).getCardGroupRoot();
+			ICardGroup root = ((IFilteredCardStore<?>) element).getCardGroupRoot();
 			return root;
 		}
 		if (element instanceof Iterable) {
 			CardGroup root = new CardGroup(null, "All");
-			root.addAll((Iterable) element);
+			root.addAll((Iterable<?>) element);
 			return root;
 		}
 		return null;

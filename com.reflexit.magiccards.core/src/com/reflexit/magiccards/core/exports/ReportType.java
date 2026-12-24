@@ -3,6 +3,7 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - isApplication(): the format of another application
  *                         (DeckBox, ManaBox, Wagic...), for the format lists' order
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -157,15 +158,15 @@ public class ReportType {
 		return file;
 	}
 
-	public IExportDelegate getExportDelegate() {
+	public IExportDelegate<?> getExportDelegate() {
 		Object className = exportWorker;
 		if (className instanceof IExportDelegate) {
 			return (IExportDelegate) className;
 		}
 		if (className instanceof String) {
 			try {
-				Class loadClass = getClass().getClassLoader().loadClass((String) className);
-				IExportDelegate newInstance = (IExportDelegate) loadClass.newInstance();
+				Class<?> loadClass = getClass().getClassLoader().loadClass((String) className);
+				IExportDelegate<?> newInstance = (IExportDelegate<?>) loadClass.getDeclaredConstructor().newInstance();
 				newInstance.setReportType(this);
 				exportWorker = newInstance;
 				return newInstance;
@@ -183,8 +184,8 @@ public class ReportType {
 		}
 		if (className instanceof String) {
 			try {
-				Class loadClass = getClass().getClassLoader().loadClass((String) className);
-				IImportDelegate newInstance = (IImportDelegate) loadClass.newInstance();
+				Class<?> loadClass = getClass().getClassLoader().loadClass((String) className);
+				IImportDelegate newInstance = (IImportDelegate) loadClass.getDeclaredConstructor().newInstance();
 				newInstance.setReportType(this);
 				importWorker = newInstance;
 				return newInstance;
@@ -195,7 +196,7 @@ public class ReportType {
 		return null;
 	}
 
-	public void setExportDelegate(IExportDelegate delegate) {
+	public void setExportDelegate(IExportDelegate<?> delegate) {
 		exportWorker = delegate;
 	}
 

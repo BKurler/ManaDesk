@@ -3,6 +3,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - removed a disabled condition comment
  */
 
 package com.reflexit.magiccards.core.seller;
@@ -82,7 +83,6 @@ public class CustomPriceProvider extends AbstractPriceProvider {
 
 	@Override
 	public void save() throws IOException {
-		//	!!! RD if (getURL() != null)
 		super.save();
 	}
 }

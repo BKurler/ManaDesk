@@ -8,6 +8,8 @@
  * Contributors:
  *     Rémi Dutil (2026) - removed the search-field key context (no key is bound there any more)
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed the unused view field
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.search;
 
@@ -46,11 +48,8 @@ public class SearchControl {
 	private boolean searchAsYouType;
 	private Composite comp;
 
-	private final AbstractMagicCardsListControl view;
-
 	public SearchControl(ISearchRunnable runnable, AbstractMagicCardsListControl view) {
 		this.runnable = runnable;
-		this.view = view;
 		this.context = new SearchContext();
 		this.context.setWrapAround(true);
 	}
@@ -110,7 +109,7 @@ public class SearchControl {
 		toolbar.setLayoutData(new GridData(GridData.FILL_BOTH));
 		// hide
 		ToolItem hideButton = new ToolItem(toolbar, SWT.PUSH);
-		hideButton.setImage(getPlugin().getImage("icons/clcl16/delete_obj.gif"));
+		hideButton.setImage(MagicUIActivator.getImage("icons/clcl16/delete_obj.gif"));
 		hideButton.addSelectionListener(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent e) {
@@ -151,7 +150,7 @@ public class SearchControl {
 		text.setWidth(300);
 		// next
 		ToolItem next = new ToolItem(toolbar, SWT.PUSH);
-		next.setImage(getPlugin().getImage("icons/clcl16/arrow_down.png"));
+		next.setImage(MagicUIActivator.getImage("icons/clcl16/arrow_down.png"));
 		next.addSelectionListener(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent e) {
@@ -162,7 +161,7 @@ public class SearchControl {
 
 		// prev
 		ToolItem prev = new ToolItem(toolbar, SWT.PUSH);
-		prev.setImage(getPlugin().getImage("icons/clcl16/arrow_up.png"));
+		prev.setImage(MagicUIActivator.getImage("icons/clcl16/arrow_up.png"));
 		prev.setToolTipText("Previous");
 		prev.addSelectionListener(new SelectionAdapter() {
 			@Override
@@ -173,7 +172,7 @@ public class SearchControl {
 		});
 		// // case check
 		// final ToolItem csCheck = new ToolItem(toolbar, SWT.CHECK);
-		// csCheck.setImage(getPlugin().getImage("icons/clcl16/match_case.png"));
+		// csCheck.setImage(MagicUIActivator.getImage("icons/clcl16/match_case.png"));
 		// csCheck.setToolTipText("Match case");
 		// csCheck.addSelectionListener(new SelectionAdapter() {
 		// @Override
@@ -183,7 +182,7 @@ public class SearchControl {
 		// });
 		// word check
 		final ToolItem wordCheck = new ToolItem(toolbar, SWT.CHECK);
-		wordCheck.setImage(getPlugin().getImage("icons/clcl16/whole_word.png"));
+		wordCheck.setImage(MagicUIActivator.getImage("icons/clcl16/whole_word.png"));
 		wordCheck.setToolTipText("Whole word");
 		wordCheck.addSelectionListener(new SelectionAdapter() {
 			@Override
@@ -243,11 +242,11 @@ public class SearchControl {
 		synchronized (context) {
 			if (this.context.isDidWrap()) {
 				this.status.setText("Wrap around");
-				this.statusImage.setImage(getPlugin().getImage("icons/clcl16/wrap_around.png"));
+				this.statusImage.setImage(MagicUIActivator.getImage("icons/clcl16/wrap_around.png"));
 			}
 			if (this.context.isFound() == false) {
 				this.status.setText("String not found");
-				this.statusImage.setImage(getPlugin().getImage("icons/clcl16/showwarn_tsk.gif"));
+				this.statusImage.setImage(MagicUIActivator.getImage("icons/clcl16/showwarn_tsk.gif"));
 				this.searchText.setBackground(this.parent.getDisplay().getSystemColor(SWT.COLOR_RED));
 				this.searchText.setForeground(this.parent.getDisplay().getSystemColor(SWT.COLOR_WHITE));
 			}

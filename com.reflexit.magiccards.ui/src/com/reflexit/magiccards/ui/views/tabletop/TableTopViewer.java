@@ -8,6 +8,8 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - the cards of the table include the shared stack
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.tabletop;
 
@@ -129,7 +131,7 @@ public class TableTopViewer extends StructuredViewer implements IMagicViewer {
 	}
 
 	@Override
-	protected List getSelectionFromWidget() {
+	protected List<?> getSelectionFromWidget() {
 		return canvas.getRevealedSelection(); // the other views do not see a card of the library pile
 	}
 
@@ -144,6 +146,7 @@ public class TableTopViewer extends StructuredViewer implements IMagicViewer {
 	}
 
 	@Override
+	@SuppressWarnings("rawtypes")
 	protected void setSelectionToWidget(List l, boolean reveal) {
 		canvas.setSelectedCards(l);
 	}

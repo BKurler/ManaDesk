@@ -7,6 +7,7 @@
  *                         control-dispose pass calls resetContentCreated() so a
  *                         later rebuild does not skip a page whose old control
  *                         just got disposed out from under it
+ *     Rémi Dutil (2026) - removed a commented-out line
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -190,7 +191,6 @@ public class ViewPageGroup {
 	}
 
 	public void refresh() {
-		// getActivePage().activate();// XXX
 	}
 
 	public IViewPage getPage(int i) {

@@ -4,6 +4,7 @@
  *     Rémi Dutil (2026) - setContainersOnly()/setSideFilter(): folder-only and
  *                         one-side-only filters, for a "pick a destination
  *                         folder" picker (LocationPickerDialog)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 
 package com.reflexit.magiccards.ui.preferences;
@@ -218,7 +219,7 @@ public class LocationFilterPreferencePage extends PreferencePage implements IWor
 	public void loadPreferenceFromSelection(IStructuredSelection sel) {
 		IPreferenceStore store = getPreferenceStore();
 		PreferenceInitializer.setToDefault(store);
-		for (Iterator iterator = sel.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = sel.iterator(); iterator.hasNext();) {
 			CardElement el = (CardElement) iterator.next();
 			String id = Locations.getInstance().getPrefConstant(el.getLocation());
 			store.setValue(id, true);
@@ -235,7 +236,7 @@ public class LocationFilterPreferencePage extends PreferencePage implements IWor
 			checked = box.getChecked(root) && !box.getGrayed(root);
 		} else {
 			IStructuredSelection sel = (IStructuredSelection) treeViewer.getSelection();
-			for (Iterator iterator = sel.iterator(); iterator.hasNext();) {
+			for (Iterator<?> iterator = sel.iterator(); iterator.hasNext();) {
 				CardElement el = (CardElement) iterator.next();
 				if (el.equals(root)) {
 					checked = true;

@@ -1,3 +1,14 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed an unused local variable, keeping the call as a statement
+ *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
 import static org.junit.Assert.assertEquals;
@@ -7,7 +18,6 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swtbot.eclipse.finder.widgets.SWTBotView;
 import org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable;
 import org.eclipse.swtbot.swt.finder.junit.SWTBotJunit4ClassRunner;
-import org.eclipse.swtbot.swt.finder.exceptions.AssertionFailedException;
 import org.eclipse.swtbot.swt.finder.keyboard.KeyboardFactory;
 import org.eclipse.swtbot.swt.finder.keyboard.Keystrokes;
 import org.eclipse.swtbot.swt.finder.utils.SWTBotPreferences;
@@ -108,7 +118,7 @@ public class CreateDeck extends AbstractSwtBotTest {
 		deckView.switchPresentation(Presentation.GALLERY);
 		// drag a drop card in the new deck
 		SWTBotTableItem row = selectFirstRowInDb();
-		String name = itemText(row, "Name");
+		itemText(row, "Name");
 		// add card using + shortcut (well = actually)
 		runCommand(CMD_INCREASE_COUNT);
 		bot.sleep(500);

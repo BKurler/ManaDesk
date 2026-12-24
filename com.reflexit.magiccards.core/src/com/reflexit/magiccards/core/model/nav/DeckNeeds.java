@@ -19,6 +19,7 @@
  *     Rémi Dutil (2026) - an owned (non-virtual) deck claims its copies, like a
  *                         boxed deck.
  *     Rémi Dutil (2026) - a digital deck claims no paper copy
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.nav;
 
@@ -242,7 +243,7 @@ public final class DeckNeeds {
 		List<MagicCard> printings = new ArrayList<>();
 		if (exact) {
 			if (mcp.getCard() instanceof MagicCard)
-				printings.add((MagicCard) mcp.getCard());
+				printings.add(mcp.getCard());
 		} else {
 			for (IMagicCard c : DataManager.getInstance().getMagicDBStore().getCandidates(mcp.getName()))
 				if (c instanceof MagicCard)
@@ -267,7 +268,7 @@ public final class DeckNeeds {
 		List<MagicCard> printings = new ArrayList<>();
 		if (exact) {
 			if (mcp.getCard() instanceof MagicCard)
-				printings.add((MagicCard) mcp.getCard());
+				printings.add(mcp.getCard());
 		} else {
 			for (IMagicCard c : DataManager.getInstance().getMagicDBStore().getCandidates(mcp.getName()))
 				if (c instanceof MagicCard)

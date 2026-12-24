@@ -71,7 +71,7 @@ public abstract class AbstractGroupPageCardsViewPage extends AbstractViewPage {
 		return pageGroup.getActivePage();
 	}
 
-	public IFilteredCardStore getFilteredStore() {
+	public IFilteredCardStore<?> getFilteredStore() {
 		return ((IMagicCardListControl) getMainPage()).getFilteredStore();
 	}
 

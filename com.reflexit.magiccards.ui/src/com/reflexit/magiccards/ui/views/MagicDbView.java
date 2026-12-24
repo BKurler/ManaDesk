@@ -8,6 +8,11 @@
  *                         (the split-tree viewer now takes its list's own columns)
  *     Rémi Dutil (2026) - no Group By Condition / Proxy / Ownership for printings (showsCopies())
  *     Rémi Dutil (2026) - getDefaultSortFields(): "Default order" (name, release date, set, number) replaces Unsort
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed the disabled Edit action
+ *     Rémi Dutil (2026) - removed the unreachable editCard()
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -41,7 +46,6 @@ import com.reflexit.magiccards.core.model.storage.ICardStore;
 import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
 import com.reflexit.magiccards.core.sync.TextPrinter;
 import com.reflexit.magiccards.ui.MagicUIActivator;
-import com.reflexit.magiccards.ui.dialogs.EditMagicCardDialog;
 import com.reflexit.magiccards.ui.preferences.MagicDbViewPreferencePage;
 import com.reflexit.magiccards.ui.preferences.PreferenceInitializer;
 import com.reflexit.magiccards.ui.views.card.CardDescView;
@@ -54,7 +58,6 @@ public class MagicDbView extends AbstractSingleControlCardsView {
 	protected MenuManager addToDeck;
 	protected IDeckAction copyToDeck;
 	protected Action exportDatabase;
-	// !!! RD	protected Action edit;
 
 	public MagicDbView() {
 	}
@@ -97,7 +100,7 @@ public class MagicDbView extends AbstractSingleControlCardsView {
 		}
 
 		@Override
-		public IFilteredCardStore doGetFilteredStore() {
+		public IFilteredCardStore<?> doGetFilteredStore() {
 			return DataManager.getCardHandler().getMagicDBFilteredStore();
 		}
 
@@ -133,6 +136,7 @@ public class MagicDbView extends AbstractSingleControlCardsView {
 	}
 
 	@Override
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	protected void makeActions() {
 		super.makeActions();
 		this.chooseCopy = new Action("Choose...") {
@@ -160,7 +164,7 @@ public class MagicDbView extends AbstractSingleControlCardsView {
 					IStructuredSelection iss = (IStructuredSelection) selection;
 					if (!iss.isEmpty()) {
 						DataManager dm = DataManager.getInstance();
-						dm.copyCards(dm.expandGroups(iss.toList()), fstore.getCardStore());
+						dm.copyCards(DataManager.expandGroups(iss.toList()), fstore.getCardStore());
 					}
 				}
 			}
@@ -171,11 +175,6 @@ public class MagicDbView extends AbstractSingleControlCardsView {
 				exportDatabase();
 			}
 		};
-		/*
-		 * !!! RD edit = new Action("Edit...") {
-		 * 
-		 * @Override public void run() { editCard(); } };
-		 */
 	}
 
 	private Action chooseCopy;
@@ -223,17 +222,9 @@ public class MagicDbView extends AbstractSingleControlCardsView {
 		return super.deckDestinationVeto(dest, kind);
 	}
 
-	protected void editCard() {
-		IStructuredSelection selection = (IStructuredSelection) getSelectionProvider().getSelection();
-		Object el = selection.getFirstElement();
-		if (el instanceof MagicCard) {
-			MagicCard card = (MagicCard) el;
-			new EditMagicCardDialog(getShell(), card).open();
-		}
-	}
-
 	protected void exportDatabase() {
-		ICardStore<IMagicCard> store = getFilteredStore().getCardStore();
+		@SuppressWarnings("unchecked")
+		ICardStore<IMagicCard> store = (ICardStore<IMagicCard>) getFilteredStore().getCardStore();
 		String curset = null;
 		File dir = new File("/tmp/madatabase");
 		FileUtils.deleteTree(dir);
@@ -295,7 +286,6 @@ public class MagicDbView extends AbstractSingleControlCardsView {
 		super.fillContextMenu(manager);
 		manager.add(this.addToDeck);
 		manager.add(this.actionCopy);
-		// !!! RD		manager.add(this.edit);
 	}
 
 	@Override

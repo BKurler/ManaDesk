@@ -9,6 +9,8 @@
  *    Alena Laskavaia - initial API and implementation
  *    Rémi Dutil (2026) - ability groups / stats from the card's Scryfall keywords (Abilities.of)
  *    Rémi Dutil (2026) - buildGameChangers() / buildManaSources() for the deck info; printingsByOracleId()
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed an unused local variable
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.utils;
 
@@ -59,7 +61,7 @@ public final class CardStoreUtils {
 		// CardTextEN.EN = "EN"; // fake initializion
 	}
 
-	public static ICardGroup buildManaCurveGroup(Iterable iterable) {
+	public static ICardGroup buildManaCurveGroup(Iterable<?> iterable) {
 		CardGroup manaNode = new CardGroup(MagicCardField.COST, "Mana Curve");
 		CardGroup zeroNode = new CardGroup(MagicCardField.COST, "0");
 		CardGroup oneNode = new CardGroup(MagicCardField.COST, "1");
@@ -71,7 +73,7 @@ public final class CardStoreUtils {
 		CardGroup sevenOrMoreNode = new CardGroup(MagicCardField.COST, "7+");
 		CardGroup[] cardGroups = { zeroNode, oneNode, twoNode, threeNode, fourNode, fiveNode, sixNode,
 				sevenOrMoreNode };
-		for (Iterator iterator = iterable.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = iterable.iterator(); iterator.hasNext();) {
 			IMagicCard elem = (IMagicCard) iterator.next();
 			int cost = elem.getCmc();
 			if (elem.getCost() == null || elem.getCost().length() == 0)
@@ -89,33 +91,32 @@ public final class CardStoreUtils {
 		return root;
 	}
 
-	public static String buildColors(Iterable store) {
+	public static String buildColors(Iterable<?> store) {
 		String res = "";
 		if (store == null)
 			return res;
 		HashSet<String> colors = new HashSet<String>();
-		Colors cinstance = Colors.getInstance();
 		for (Object element : store) {
 			IMagicCard elem = (IMagicCard) element;
 			String cost = elem.getCost();
 			if (cost == null || cost.isEmpty())
 				continue;
-			Collection<String> colorIdentify = cinstance.getColorPresense(cost);
+			Collection<String> colorIdentify = Colors.getColorPresense(cost);
 			if (colorIdentify.isEmpty())
 				colors.add(Colors.ManaColor.COLORLESS.tag());
 			else
 				colors.addAll(colorIdentify);
 		}
-		for (String tag : cinstance.sortTags(colors)) {
+		for (String tag : Colors.sortTags(colors)) {
 			res += "{" + tag + "}";
 		}
 		return res;
 	}
 
-	public static ICardGroup buildCreatureGroups(Iterable iterable) {
+	public static ICardGroup buildCreatureGroups(Iterable<?> iterable) {
 		CardGroup unknownNode = new CardGroup(MagicCardField.TYPE, CardText.Type_Unknown);
 		CardGroup creatureNode = new CardGroup(MagicCardField.TYPE, CardText.Type_Creature);
-		for (Iterator iterator = iterable.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = iterable.iterator(); iterator.hasNext();) {
 			IMagicCard elem = (IMagicCard) iterator.next();
 			try {
 				String type = elem.getType();
@@ -192,7 +193,7 @@ public final class CardStoreUtils {
 		int i = 0;
 		Integer iothers = stats.get(OTHERS);
 		int others = iothers == null ? 0 : iothers;
-		for (Iterator iterator = list.iterator(); iterator.hasNext(); i++) {
+		for (Iterator<?> iterator = list.iterator(); iterator.hasNext(); i++) {
 			Pair pair = (Pair) iterator.next();
 			if (i < n)
 				res.put(pair.key, pair.value);
@@ -204,9 +205,9 @@ public final class CardStoreUtils {
 		return res;
 	}
 
-	public static HashMap<String, Integer> buildCreatureStats(ICardStore store) {
+	public static HashMap<String, Integer> buildCreatureStats(ICardStore<?> store) {
 		HashMap<String, Integer> subCreaturesCount = new HashMap<String, Integer>();
-		for (Iterator iterator = store.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = store.iterator(); iterator.hasNext();) {
 			IMagicCard elem = (IMagicCard) iterator.next();
 			int count = 1;
 			try {
@@ -254,9 +255,9 @@ public final class CardStoreUtils {
 	 * @param store
 	 * @return mana curve for given store
 	 */
-	public static int[] buildManaCurveStats(ICardStore store) {
+	public static int[] buildManaCurveStats(ICardStore<?> store) {
 		int bars[] = new int[8];
-		for (Iterator iterator = store.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = store.iterator(); iterator.hasNext();) {
 			IMagicCard elem = (IMagicCard) iterator.next();
 			int cost = elem.getCmc();
 			if (elem.getCost().length() == 0)
@@ -275,7 +276,7 @@ public final class CardStoreUtils {
 		return bars;
 	}
 
-	public static ICardGroup buildSpellColorGroups(Iterable store) {
+	public static ICardGroup buildSpellColorGroups(Iterable<?> store) {
 		CardGroup colorNode = new CardGroup(MagicCardField.COST, "Color");
 		for (Object element : store) {
 			IMagicCard elem = (IMagicCard) element;
@@ -306,11 +307,11 @@ public final class CardStoreUtils {
 		return groupsList;
 	}
 
-	public static HashMap<String, Integer> buildSpellColorStats(Iterable store) {
+	public static HashMap<String, Integer> buildSpellColorStats(Iterable<?> store) {
 		return countStats((ICardGroup) buildSpellColorGroups(store).getChildAtIndex(0));
 	}
 
-	public static CardGroup buildTypeGroups(Iterable iterable) {
+	public static CardGroup buildTypeGroups(Iterable<?> iterable) {
 		CardGroup typeNode = new CardGroup(MagicCardField.TYPE, "Type");
 		CardGroup landNode = new CardGroup(MagicCardField.TYPE, CardText.Type_Land);
 		typeNode.add(landNode);
@@ -333,7 +334,7 @@ public final class CardStoreUtils {
 		noncreatureNode.add(artifact);
 		CardGroup walker = new CardGroup(MagicCardField.TYPE, CardText.Type_Planeswalker);
 		noncreatureNode.add(walker);
-		for (Iterator iterator = iterable.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = iterable.iterator(); iterator.hasNext();) {
 			IMagicCard elem = (IMagicCard) iterator.next();
 			try {
 				String type = elem.getType();
@@ -412,9 +413,9 @@ public final class CardStoreUtils {
 		return root;
 	}
 
-	public static int[] buildTypeStats(ICardStore store) {
+	public static int[] buildTypeStats(ICardStore<?> store) {
 		int bars[] = new int[3]; // land, creatures, non-creatures
-		for (Iterator iterator = store.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = store.iterator(); iterator.hasNext();) {
 			IMagicCard elem = (IMagicCard) iterator.next();
 			String type = elem.getType();
 			if (type == null)
@@ -434,7 +435,7 @@ public final class CardStoreUtils {
 		return bars;
 	}
 
-	public static int countCards(Iterable store) {
+	public static int countCards(Iterable<?> store) {
 		int count = 0;
 		synchronized (store) {
 			for (Object element : store) {
@@ -448,7 +449,7 @@ public final class CardStoreUtils {
 		}
 	}
 
-	public static int getManaCost(Iterable store) {
+	public static int getManaCost(Iterable<?> store) {
 		if (store == null)
 			return 0;
 		int sum = 0;
@@ -466,7 +467,7 @@ public final class CardStoreUtils {
 		return sum;
 	}
 
-	public static int getCount(Iterable store) {
+	public static int getCount(Iterable<?> store) {
 		if (store == null)
 			return 0;
 		int sum = 0;
@@ -483,10 +484,10 @@ public final class CardStoreUtils {
 		return sum;
 	}
 
-	public static ICardGroup buildAbilityGroups(Iterable iterable) {
+	public static ICardGroup buildAbilityGroups(Iterable<?> iterable) {
 		// what Scryfall says each card has (Abilities.of), in sorted order
 		Map<String, CardGroup> abilityGroups = new TreeMap<String, CardGroup>(String.CASE_INSENSITIVE_ORDER);
-		for (Iterator iterator = iterable.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = iterable.iterator(); iterator.hasNext();) {
 			IMagicCard elem = (IMagicCard) iterator.next();
 			for (String name : Abilities.of(elem)) {
 				CardGroup group = abilityGroups.get(name);
@@ -508,9 +509,9 @@ public final class CardStoreUtils {
 		return root;
 	}
 
-	public static HashMap<String, Integer> buildAbilityStats(ICardStore store) {
+	public static HashMap<String, Integer> buildAbilityStats(ICardStore<?> store) {
 		HashMap<String, Integer> abilityCount = new HashMap<String, Integer>();
-		for (Iterator iterator = store.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = store.iterator(); iterator.hasNext();) {
 			IMagicCard elem = (IMagicCard) iterator.next();
 			int count = 1;
 			if (elem instanceof ICardCountable) {
@@ -585,12 +586,12 @@ public final class CardStoreUtils {
 		return res;
 	}
 
-	public static int getMaxRepeats(Iterable store) {
+	public static int getMaxRepeats(Iterable<?> store) {
 		CountersMap buildRepeats = buildRepeats(store, null);
 		return buildRepeats.max();
 	}
 
-	public static CountersMap buildRepeats(Iterable store, CountersMap nameToCount) {
+	public static CountersMap buildRepeats(Iterable<?> store, CountersMap nameToCount) {
 		if (nameToCount == null)
 			nameToCount = new CountersMap();
 		if (store != null) {

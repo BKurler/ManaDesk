@@ -147,17 +147,20 @@
  *     Rémi Dutil (2026) - removed the unused Gatherer fixLangErrors / fixVariantErrors
  *     Rémi Dutil (2026) - updatePageCompletion() always refreshes the status line (a format that cannot
  *                         read the data no longer leaves the previous format's status)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed the disabled variant/language/set questions, the disabled DB import branch and the disabled URL input
+ *     Rémi Dutil (2026) - removed the unused urlRadio field
+ *     Rémi Dutil (2026) - removed the unreachable URL input source (no radio button, and a saved URL choice is turned into the clipboard)
  */
 package com.reflexit.magiccards.ui.exportWizards;
 
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -214,7 +217,6 @@ import com.reflexit.magiccards.core.exports.DeckBoxImportDelegate;
 import com.reflexit.magiccards.core.exports.DeckTextExtractor;
 import com.reflexit.magiccards.core.exports.IImportDelegate;
 import com.reflexit.magiccards.core.exports.ImportData;
-import com.reflexit.magiccards.core.exports.ImportError;
 import com.reflexit.magiccards.core.exports.ImportExportFactory;
 import com.reflexit.magiccards.core.exports.ImportSource;
 import com.reflexit.magiccards.core.exports.ImportUtils;
@@ -229,11 +231,9 @@ import com.reflexit.magiccards.core.model.abs.ICard;
 import com.reflexit.magiccards.core.model.OwnershipRules;
 import com.reflexit.magiccards.core.model.nav.CardCollection;
 import com.reflexit.magiccards.core.model.nav.CardElement;
-import com.reflexit.magiccards.core.model.nav.CardOrganizer;
 import com.reflexit.magiccards.core.model.nav.CollectionsContainer;
 import com.reflexit.magiccards.core.model.storage.ICardStore;
 import com.reflexit.magiccards.core.model.storage.IStorageInfo;
-import com.reflexit.magiccards.core.sync.WebUtils;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.dialogs.BrowseWebsiteDialog;
 import com.reflexit.magiccards.ui.dialogs.EditTextDialog;
@@ -288,9 +288,6 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 	private ImportData importData;
 	private String fileName = "";
 	private ReportType reportType;
-	private Button urlRadio;
-	private Text urlText;
-	private String urlName = "";
 	private Text clipboardPreviewText;
 	protected Button websiteRadio;
 	private Button browseWebsiteButton;
@@ -610,58 +607,22 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 	boolean fixErrors(final Collection<IMagicCard> result, final boolean dbImport, IProgressMonitor monitor) {
 		int total = result.size();
 		SubMonitor submon = SubMonitor.convert(monitor, "Fixing Errors...", total);
-		ICardStore magicDb = DataManager.getCardHandler().getMagicDBStore();
+		ICardStore<?> magicDb = DataManager.getCardHandler().getMagicDBStore();
 		Map<Object, Integer> categorizeErrors = categorizeErrors(result);
 		int noerrors = categorizeErrors.get(NOERROR);
 		int totalerrors = total - noerrors;
 		submon.worked(noerrors);
 		submon.setWorkRemaining(totalerrors);
-		/*
-		 * !!! RD Integer varErrors = categorizeErrors.get(ImportError.NO_VARIANT); if
-		 * (varErrors != null) { boolean yes = askQuestion(
-		 * "Local database does not contain cards variants you trying to import (i.e. alternate land graphics) ("
-		 * + varErrors + " errors), do you want to load them?"); if (yes) {
-		 * fixVariantErrors(magicDb, result, submon.split(varErrors)); } else {
-		 * monitor.worked(varErrors); } } if (submon.isCanceled()) throw new
-		 * OperationCanceledException(); Integer langErrors =
-		 * categorizeErrors.get(ImportError.NO_LANG); if (langErrors != null) { boolean
-		 * yes =
-		 * askQuestion("Local database does not contain cards in the language you trying to import ("
-		 * + langErrors + " errors), do you want to load them? It will take A WHILE");
-		 * if (yes) { fixLangErrors(magicDb, result, submon.split(langErrors)); } else {
-		 * monitor.worked(langErrors); } } if (submon.isCanceled()) throw new
-		 * OperationCanceledException();
-		 */
 		int size = total;
-		/*
-		 * !!! RD Map<String, String> badSets = ImportUtils.getSetCandidates(result); if
-		 * (badSets.size() > 0) { boolean yes = askQuestion( "Cannot resolve " +
-		 * badSets.size() + " set(s). The following sets are not found or ambigues: " +
-		 * badSets.keySet() + ".\n Do you want to fix these?"); if (yes) { // ask user
-		 * to fix sets for (Iterator<String> iterator = badSets.keySet().iterator();
-		 * iterator.hasNext();) { String set = iterator.next(); CorrectSetDialog dialog
-		 * = new CorrectSetDialog(getShell(), set, badSets.get(set)); if
-		 * (openDialog(dialog)) { String newSet = dialog.getSet(); badSets.put(set,
-		 * newSet); } else { break; } } // fix cards for these sets
-		 * ImportUtils.fixSets(result, badSets); } }
-		 */
 		ArrayList<IMagicCard> newdbrecords = new ArrayList<>();
 		ImportUtils.performPreImportWithDb(result, newdbrecords,
 				reportType.getImportDelegate().getResult().getFields());
 		ArrayList<String> lerrors = new ArrayList<>();
 		ImportUtils.validateDbRecords(newdbrecords, lerrors);
-		if (false && newdbrecords.size() > 0 && lerrors.size() == 0) { // !!! RD Disable for now
-			boolean yes2 = dbImport;
-			if (yes2 == false) {
-				yes2 = askQuestion(newdbrecords.size()
-						+ " cards are not found in the database. Do you want to add new cards into database?");
-			}
-			if (yes2)
-				ImportUtils.importIntoDb(newdbrecords);
-		} else if (lerrors.size() > 0 && dbImport) {
+		if (lerrors.size() > 0 && dbImport) {
 			String message = newdbrecords.size() + " cards are not found in the database " + lerrors.size()
 					+ "\nThe following errors preventing import all of them into database:\n";
-			for (Iterator iterator = lerrors.iterator(); iterator.hasNext();) {
+			for (Iterator<?> iterator = lerrors.iterator(); iterator.hasNext();) {
 				String str = (String) iterator.next();
 				message += str + "\n";
 			}
@@ -671,7 +632,7 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 				ImportUtils.importIntoDb(newdbrecords);
 		}
 		ArrayList<String> cerrors = new ArrayList<>();
-		for (Iterator iterator = result.iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = result.iterator(); iterator.hasNext();) {
 			IMagicCard card = (IMagicCard) iterator.next();
 			if (card.getCardId() == null || magicDb.getCard(card.getCardId()) == null) {
 				iterator.remove();
@@ -692,7 +653,7 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 			}
 			String message = "After all this effort I cannot resolve " + cerrors.size() + " cards of " + size + ":\n";
 			int i = 0;
-			for (Iterator iterator = cerrors.iterator(); iterator.hasNext() && i < 10; i++) {
+			for (Iterator<?> iterator = cerrors.iterator(); iterator.hasNext() && i < 10; i++) {
 				String str = (String) iterator.next();
 				message += str + "\n";
 			}
@@ -794,19 +755,6 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 			text = getClipboardText();
 			importData.setText(text);
 			importData.setProperty(inputChoice.name(), "clipboard");
-			break;
-		case URL:
-			importData.setProperty(inputChoice.name(), urlName);
-			if (!urlName.isEmpty()) {
-				try {
-					text = WebUtils.openUrlText(new URL(urlName));
-				} catch (IOException e) {
-					if (WebUtils.isWebUnavailable(e))
-						throw new IOException(BrowseWebsiteDialog.WEB_NOT_ACCESSIBLE, e);
-					throw e;
-				}
-				importData.setText(text);
-			}
 			break;
 		case BROWSER:
 			// no re-fetch: BrowseWebsiteDialog is already closed by the time this
@@ -1043,8 +991,6 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 		switch (inputChoice) {
 		case FILE:
 			return (fileName == null || fileName.isEmpty()) ? "file (none selected)" : "file \"" + fileName + "\"";
-		case URL:
-			return (urlName == null || urlName.isEmpty()) ? "URL (none)" : "URL \"" + urlName + "\"";
 		case TEXT:
 			return "clipboard";
 		case BROWSER:
@@ -1148,19 +1094,6 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 		// inputRadio.setToolTipText("Text editor will appear on the next page
 		// where you enter the text (or paste");
 		// inputRadio.setLayoutData(GridDataFactory.fillDefaults().create());
-		// url selector
-		/*
-		 * !!! RD urlRadio = toolkit.createButton(fileSelectionArea, "URL", SWT.RADIO,
-		 * (e) -> onInputChoice(e, ImportSource.URL));
-		 * 
-		 * urlText = toolkit.createText(fileSelectionArea, "", SWT.BORDER);
-		 * urlText.setToolTipText(
-		 * "You can select an url by copying it from browser, but only if there is a parser that understans its format it can be parsed"
-		 * ); urlText.addModifyListener((e) -> { urlName = urlText.getText(); if
-		 * (inputChoice != ImportSource.URL) { setInputChoice(ImportSource.URL); }
-		 * onInputChoice(null, ImportSource.URL); });
-		 * urlText.setLayoutData(textBoxFc.create());
-		 */
 	}
 
 	private void openEditDialog() {
@@ -1234,14 +1167,6 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 					break;
 				case TEXT:
 					type = ReportType.autoDetectType(getClipboardText(), types);
-					break;
-				case URL:
-					try {
-						if (!urlName.isEmpty())
-							type = ReportType.autoDetectType(new URL(urlName), types);
-					} catch (MalformedURLException e) {
-						break;
-					}
 					break;
 				case BROWSER:
 					// content-sniffing overload, same as TEXT above - NOT the URL
@@ -1400,18 +1325,6 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 			}
 			return true;
 		}
-		if (inputChoice == ImportSource.URL) {
-			if (urlText.getText().isEmpty()) {
-				//				setErrorMessage("URL is selected but empty");
-				return true;
-			}
-			try {
-				new URL(urlText.getText());
-			} catch (MalformedURLException e) {
-				setErrorMessage("Malformed URL: " + e.getMessage());
-				return false;
-			}
-		}
 		if (inputChoice == ImportSource.BROWSER) {
 			if (capturedWebsiteText == null || capturedWebsiteText.trim().isEmpty()) {
 				setErrorMessage("No page captured yet - click Browse Website... and press Import this page");
@@ -1508,7 +1421,9 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 						ForTradeRules.tagAll(importData.getList());
 					}
 				} else {
-					ImportUtils.performPreImportWithDb((Collection<IMagicCard>) importData.getList(), new ArrayList<>(),
+					@SuppressWarnings("unchecked")
+					Collection<IMagicCard> imported = (Collection<IMagicCard>) importData.getList();
+					ImportUtils.performPreImportWithDb(imported, new ArrayList<>(),
 							importData.getFields());
 				}
 				submon.worked(10);
@@ -1517,6 +1432,7 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 					ImportUtils.performPreImport(worker, importData, new CoreMonitorAdapter(submon.split(50)));
 				}
 				if (importData.isOk()) {
+					@SuppressWarnings("unchecked")
 					Collection<IMagicCard> result = (Collection<IMagicCard>) importData.getList();
 					if (resolve) {
 						ImportUtils.resolve(importData.getList(), importData);

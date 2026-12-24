@@ -215,6 +215,6 @@ public class FormatValidationTest extends TestCase {
 		assertEquals(Format.MODERN.hashCode(), Format.get("Modern").hashCode());
 		assertFalse(Format.MODERN.equals(Format.STANDARD));
 		assertFalse(Format.MODERN.equals(null));
-		assertFalse(Format.MODERN.equals("Modern"));
+		assertFalse(Format.MODERN.equals((Object) "Modern"));
 	}
 }

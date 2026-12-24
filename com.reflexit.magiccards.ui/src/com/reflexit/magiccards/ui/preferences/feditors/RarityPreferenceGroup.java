@@ -25,7 +25,7 @@ public class RarityPreferenceGroup extends MFieldEditorPreferencePage {
 		this.group.setFont(getFieldEditorParent().getFont());
 		Composite parent = this.group;
 		Rarity coreTypes = Rarity.getInstance();
-		for (Iterator iterator = coreTypes.getIds().iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = coreTypes.getIds().iterator(); iterator.hasNext();) {
 			String id = (String) iterator.next();
 			addCheckBox(id, coreTypes.getNameById(id), parent);
 		}

@@ -1,3 +1,14 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - static members accessed in a static way (compilation warnings)
+ *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
 import static org.junit.Assert.assertEquals;
@@ -6,7 +17,6 @@ import java.util.LinkedHashMap;
 
 import org.eclipse.swtbot.eclipse.finder.widgets.SWTBotView;
 import org.eclipse.swtbot.swt.finder.junit.SWTBotJunit4ClassRunner;
-import org.eclipse.swtbot.swt.finder.widgets.SWTBotShell;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTree;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTreeItem;
 import org.junit.BeforeClass;
@@ -51,11 +61,11 @@ public class AnalysersTest extends AbstractSwtBotTest {
 	}
 
 	protected static String getImportData() {
-		AnalysersTest test = new AnalysersTest();
-		test.deck();
+		new AnalysersTest();
+		deck();
 		String res = "";
-		for (String string : test.deck.keySet()) {
-			res += test.deck.get(string) + " " + string + "\n";
+		for (String string : deck.keySet()) {
+			res += deck.get(string) + " " + string + "\n";
 		}
 		return res;
 	}

@@ -24,6 +24,7 @@
  *                         it) depend on which printing's value happened to
  *                         land first, silently dropping colors that came
  *                         after a mismatched fragment
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.aggr;
 
@@ -40,10 +41,10 @@ public class ColorUnionAggregator extends AbstractGroupAggregator {
 	}
 
 	@Override
-	public Object visitIterable(Iterable group, Object data) {
+	public Object visitIterable(Iterable<?> group, Object data) {
 		LinkedHashSet<String> union = new LinkedHashSet<>();
-		for (Iterator<ICard> iterator = group.iterator(); iterator.hasNext();) {
-			ICard object = iterator.next();
+		for (Iterator<?> iterator = group.iterator(); iterator.hasNext();) {
+			ICard object = (ICard) iterator.next();
 			Object value = object.get(field);
 			if (value != null)
 				Colors.getColorPresense(value.toString(), union);

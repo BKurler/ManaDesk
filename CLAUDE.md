@@ -44,7 +44,30 @@ Assistant. It ships for **Windows, Linux and macOS**.
 ```
 
 - **Existing files** keep their header; add one contributor line describing the
-  change: ` *     Rémi Dutil (2026) - <what changed>`.
+  change: ` *     Rémi Dutil (2026) - <what changed>`. If the header has no `Contributors:`
+  block, add one (only the contributor line) before the closing `*****/` line.
+- **Existing files with no header** (a file that has existed for a long time in GitHub, i.e. not
+  created by the user - most of the inherited Magic Assistant code, whatever the first git commit
+  says) get this **modification header**, which does not claim the whole file, above `package`
+  (an empty Eclipse `/** * */` stub is not a header: put the header above it):
+
+```
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - <what changed>
+ *******************************************************************************/
+```
+
+- A file the user creates is a **new file**: full header, never the modification one.
+- Before finishing a task, check every modified/new `.java` file for its header (new: full; existing
+  with header: contributor line; existing without: modification header). Scripts that add the line
+  must report the files they skip - never skip silently.
 - Help pages (`com.reflexit.magiccards.help/html/**`) carry the copyright + EPL
   text as an HTML comment right after `<!DOCTYPE html>`; `help.css` as a `/* */`
   comment. Not `toc.xml`, `contexts.xml` or the generated `toc.html`.
@@ -158,3 +181,7 @@ Every change must work on all three. In particular:
 - `com.reflexit.magiccards.help` - online help (Eclipse help system).
 - `com.reflexit.magiccards.product` - product, release archives.
 - `com.manadesk.monetization` - support dialog and Buyer view.
+- `com.reflexit.mtgtournament.*` (core, ui, core.tests) - **dormant**: the tournament feature is
+  not available in the app today, and its tests are not run. The code is kept (keep or delete not decided yet):
+  do not extend it, do not add warning fixes or features there, and do not count it in test runs. Ask first
+  before touching it or removing it.

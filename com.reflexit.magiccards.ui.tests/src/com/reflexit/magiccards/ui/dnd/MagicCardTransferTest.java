@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed unused local variables (no side effects)
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.dnd;
 
 import junit.framework.TestCase;
@@ -31,7 +41,6 @@ public class MagicCardTransferTest extends TestCase {
 	public void testFromByteArrayRoundtrip() {
 		IMagicCard[] cards = new IMagicCard[] { m1, m2 };
 		byte[] byteArray = trans.toByteArray(cards);
-		String str = new String(byteArray);
 		IMagicCard[] res = trans.fromByteArray(byteArray);
 		assertEquals(cards.length, res.length);
 		assertEquals(cards[0], res[0]);
@@ -42,8 +51,7 @@ public class MagicCardTransferTest extends TestCase {
 	public void testFromByteArrayRoundtripMcp() {
 		MagicCardPhysical[] cards = new MagicCardPhysical[] { mcp };
 		byte[] byteArray = trans.toByteArray(cards);
-		String str = new String(byteArray);
-		// System.err.println(str);
+		// System.err.println(new String(byteArray));
 		IMagicCard[] res = trans.fromByteArray(byteArray);
 		assertEquals(cards.length, res.length);
 		assertEquals(cards[0], res[0]);

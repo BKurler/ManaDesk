@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  */
 
 package com.reflexit.magiccards.ui.jobs;
@@ -41,7 +42,7 @@ public class ExportDeckJob extends Job {
 	}
 
 	public ExportDeckJob(OutputStream outStream2, ReportType reportType2, boolean header2,
-			IFilteredCardStore filteredLibrary2,
+			IFilteredCardStore<IMagicCard> filteredLibrary2,
 			ICardField[] columns) {
 		this(outStream2, reportType2, header2, filteredLibrary2);
 		this.columns = columns;
@@ -58,7 +59,10 @@ public class ExportDeckJob extends Job {
 	protected IStatus run(IProgressMonitor monitor) {
 		final IExportDelegate<IMagicCard> worker;
 		try {
-			worker = reportType.getExportDelegate();
+			// the delegates of an export type work on IMagicCard cards
+			@SuppressWarnings("unchecked")
+			IExportDelegate<IMagicCard> delegate = (IExportDelegate<IMagicCard>) reportType.getExportDelegate();
+			worker = delegate;
 			if (worker == null)
 				return new Status(IStatus.ERROR, MagicUIActivator.PLUGIN_ID, "No exporter defined for "
 						+ reportType.getLabel());

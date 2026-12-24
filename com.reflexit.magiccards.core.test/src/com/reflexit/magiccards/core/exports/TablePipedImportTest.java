@@ -5,6 +5,7 @@
  *                         (community rating is not a concept this app tracks
  *                         anymore)
  *     Rémi Dutil (2026) - data comments wrapped in @formatter:off/on
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -156,6 +157,7 @@ public class TablePipedImportTest extends AbstarctImportTest {
 		assertEquals("foil,c=mint", p.getSpecial());
 	}
 
+	@SuppressWarnings("unchecked")
 	public ImportData preimport() {
 		try {
 			ImportData importData = new ImportData(virtual, deck.getLocation(), line);

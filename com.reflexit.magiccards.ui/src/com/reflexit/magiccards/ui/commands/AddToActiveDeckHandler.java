@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - confirm before a copy turns virtual cards into
  *                         owned ones (OwnershipConfirmation)
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.ui.commands;
 
@@ -45,11 +46,11 @@ public class AddToActiveDeckHandler extends AbstractHandler {
 		}
 		IStructuredSelection iss = (IStructuredSelection) selection;
 		DataManager dm = DataManager.getInstance();
-		ICardStore<IMagicCard> activeDeckHandler = dm.getCardHandler().getActiveStore();
+		ICardStore<IMagicCard> activeDeckHandler = DataManager.getCardHandler().getActiveStore();
 		if (activeDeckHandler != null) {
 			try {
 				if (OwnershipConfirmation.confirmCopy(window.getShell(), iss.toList(), activeDeckHandler))
-					dm.copyCards(dm.expandGroups(iss.toList()), activeDeckHandler);
+					dm.copyCards(DataManager.expandGroups(iss.toList()), activeDeckHandler);
 			} catch (Exception e) {
 				MessageDialog.openError(window.getShell(), "Error", e.getLocalizedMessage());
 			}

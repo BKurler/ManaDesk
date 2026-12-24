@@ -15,6 +15,8 @@
  *                         of a normal AllLocalTests pass.
  *     Rémi Dutil (2026) - added ExportAppenderTest (printable sheet, append)
  *     Rémi Dutil (2026) - added PrintProxyHtmlExportDelegateTest
+ *     Rémi Dutil (2026) - removed the Mtgo, MagicWorkstation, Shandalar, MTGStudio, ManaDeck and
+ *                         ScryGlass import tests (formats no longer offered)
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -27,18 +29,11 @@ import com.reflexit.magiccards.core.sync.TextPrinterTest;
 
 @RunWith(Suite.class)
 @SuiteClasses({ CsvImporterTest.class, TablePipedImportTest.class,
-		// !!! RD MtgoImportTest.class,
-		// !!! RD MagicWorkstationImportTest.class,
 		DeckParserTest.class, ImportUtilsTest.class,
-// !!! RD Disable for now	ManaDeckImportTest.class,
-// !!! RD Disable for now	ShandalarImportTest.class,
-// !!! RD Disable for now	MTGStudioImportTest.class,
 		PipedTableExportText.class, CsvExportDelegateTest.class, CsvImportDelegateTest.class,
 		ClassicExportDelegateTest.class, ClassicImportDelegateTest.class, CustomExportDelegateTest.class,
 		SideboardHelpHtmlExportDelegateTest.class, ExportAppenderTest.class, PrintProxyHtmlExportDelegateTest.class,
-		TextPrinterTest.class, DeckTextExtractorTest.class,
-// !!! RD 		HtmlTableImportTest.class, //
-// !!! RD 		ScryGlassImportDelegateTest.class
+		TextPrinterTest.class, DeckTextExtractorTest.class
 })
 public class ExportImportSuite {
 }

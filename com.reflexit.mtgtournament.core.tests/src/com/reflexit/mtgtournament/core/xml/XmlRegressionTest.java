@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - data comments wrapped in @formatter:off/on
+ *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  */
 package com.reflexit.mtgtournament.core.xml;
 
@@ -200,7 +201,7 @@ public class XmlRegressionTest extends AbstractTournamentTest {
 		list.add(d);
 		list.add(info);
 		String saveToString = getAboveComment();
-		List list1 = (List) ModelLoader.load(saveToString);
+		List<?> list1 = (List<?>) ModelLoader.load(saveToString);
 		PlayerRoundInfo info2 = (PlayerRoundInfo) list1.get(1);
 		Player d2 = info2.getPlayer();
 		assertEquals(d, d2);
@@ -237,7 +238,7 @@ public class XmlRegressionTest extends AbstractTournamentTest {
 		list.add(d);
 		list.add(info);
 		String saveToString = getAboveComment();
-		List list1 = (List) ModelLoader.load(saveToString);
+		List<?> list1 = (List<?>) ModelLoader.load(saveToString);
 		PlayerRoundInfo info2 = (PlayerRoundInfo) list1.get(1);
 		Player d2 = info2.getPlayer();
 		assertEquals(d, d2);

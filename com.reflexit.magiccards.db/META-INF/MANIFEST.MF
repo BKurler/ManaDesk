@@ -11,3 +11,4 @@ Bundle-ActivationPolicy: lazy
 Export-Package: com.reflexit.magiccards.db
 Bundle-ClassPath: .,
  resources/
+Automatic-Module-Name: com.reflexit.magiccards.db

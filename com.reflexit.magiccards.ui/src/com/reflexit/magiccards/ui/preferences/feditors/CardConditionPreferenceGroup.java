@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - created for ManaDesk: card-condition filter checkbox group
+ *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  */
 package com.reflexit.magiccards.ui.preferences.feditors;
 
@@ -29,7 +30,7 @@ public class CardConditionPreferenceGroup extends MFieldEditorPreferencePage {
 		this.group.setFont(getFieldEditorParent().getFont());
 		Composite parent = this.group;
 		CardConditions conditions = CardConditions.getInstance();
-		for (Iterator iterator = conditions.getIds().iterator(); iterator.hasNext();) {
+		for (Iterator<?> iterator = conditions.getIds().iterator(); iterator.hasNext();) {
 			String id = (String) iterator.next();
 			addCheckBox(id, conditions.getNameById(id), parent);
 		}
