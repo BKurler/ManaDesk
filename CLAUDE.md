@@ -181,7 +181,3 @@ Every change must work on all three. In particular:
 - `com.reflexit.magiccards.help` - online help (Eclipse help system).
 - `com.reflexit.magiccards.product` - product, release archives.
 - `com.manadesk.monetization` - support dialog and Buyer view.
-- `com.reflexit.mtgtournament.*` (core, ui, core.tests) - **dormant**: the tournament feature is
-  not available in the app today, and its tests are not run. The code is kept (keep or delete not decided yet):
-  do not extend it, do not add warning fixes or features there, and do not count it in test runs. Ask first
-  before touching it or removing it.

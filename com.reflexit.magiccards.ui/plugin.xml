@@ -40,6 +40,7 @@
  *                         Shift+Delete is its own command (Delete Without Confirmation);
  *                         "Add to Default Collection" renamed "Add to Main Collection"
  *     Rémi Dutil (2026) - Collector right-click menu: "Add to Main Collection" / "Add to Active Collection", like the Scryfall Database
+ *     Rémi Dutil (2026) - removed the commented-out Tree, Table, Groups and Gallery deck pages
 -->
 <?eclipse version="3.2"?>
 <plugin>
@@ -756,26 +757,7 @@
                 id="com.reflexit.magiccards.ui.views.analyzers.SuperDeckPage"
                 name="Cards">
           </page>  
-            <!--      <page
-           class="com.reflexit.magiccards.ui.views.analyzers.TreeDeckPage"
-           id="com.reflexit.magiccards.ui.views.analyzers.TreeDeckPage"
-           name="Cards">
-     </page>   		
-     <page
-           class="com.reflexit.magiccards.ui.views.analyzers.TableDeckPage"
-           id="com.reflexit.magiccards.ui.views.analyzers.TableDeckPage"
-           name="List">
-     </page>
-          <page
-           class="com.reflexit.magiccards.ui.views.analyzers.SplitTreeDeckPage"
-           id="com.reflexit.magiccards.ui.views.analyzers.SplitTreeDeckPage"
-           name="Groups">
-     </page>
-          <page
-                class="com.reflexit.magiccards.ui.gallery.GalleryDeckPage"
-                id="com.reflexit.magiccards.ui.gallery.page2"
-                name="Gallery">
-          </page>   		-->
+
         <page name="Info" id="info"
         class="com.reflexit.magiccards.ui.views.analyzers.InfoPage"
         />

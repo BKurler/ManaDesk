@@ -5,6 +5,7 @@
  *                         when the view gets the focus back, and gives the
  *                         keyboard focus to the card list itself.
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - removed a leftover XXX mark
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -136,7 +137,7 @@ public abstract class AbstractSingleControlCardsView extends AbstractCardsView {
 			return;
 		getMagicControl().saveState(memento);
 		try {
-			getFilterPreferenceStore().save(); // XXX
+			getFilterPreferenceStore().save();
 		} catch (IOException e) {
 			MagicUIActivator.log(e);
 		}

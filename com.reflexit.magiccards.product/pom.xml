@@ -3,6 +3,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - changelog injection removed; the JustJ Java runtime repository added
+ *     Rémi Dutil (2026) - Eclipse (m2e) told to skip the clean step it reported as not covered
 -->
 <project
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
@@ -93,6 +94,24 @@
 						</product>
 					</products>
 				</configuration>
+			</plugin>
+
+			<!-- Eclipse (m2e) does not know what to do with the clean step the packaging runs before
+			     a build, and reports it: tell it to skip it. The command line build still runs it. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-clean-plugin</artifactId>
+				<version>3.2.0</version>
+				<executions>
+					<execution>
+						<id>default-clean-1</id>
+						<?m2e ignore?>
+						<phase>initialize</phase>
+						<goals>
+							<goal>clean</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 
 			<plugin>

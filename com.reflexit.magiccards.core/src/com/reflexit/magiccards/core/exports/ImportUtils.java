@@ -17,6 +17,7 @@
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - removed the disabled full-database search
  *     Rémi Dutil (2026) - removed fixSets() (only a test used it)
+ *     Rémi Dutil (2026) - corrected a misleading comment
  *******************************************************************************/
 
 /*
@@ -514,7 +515,7 @@ public class ImportUtils {
 				card.setMagicCard(ref);
 				return null;
 			} else {
-				// !!! RD Probably impossible to get here
+				// the card was only found in another set
 				if (ed == null || ed.isUnknown()) {
 					base.setEmptyFromCard(ref);
 					card.setError(ImportError.SET_NOT_FOUND_ERROR);

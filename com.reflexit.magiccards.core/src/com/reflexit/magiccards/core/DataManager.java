@@ -12,6 +12,7 @@
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - move(): a failed add puts the card back in its list
+ *     Rémi Dutil (2026) - removed a leftover XXX mark
  *******************************************************************************/
 
 /*
@@ -506,7 +507,7 @@ public class DataManager {
 	public void remove(Collection<? extends IMagicCard> list, ICardStore<IMagicCard> store) {
 		if (list == null) {
 			store.removeAll();
-			reconcile();/// XXX
+			reconcile();
 		} else {
 			store.removeAll(list);
 			reconcile(list);

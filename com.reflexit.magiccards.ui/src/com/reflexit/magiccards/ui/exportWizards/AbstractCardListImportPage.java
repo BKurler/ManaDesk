@@ -153,6 +153,7 @@
  *     Rémi Dutil (2026) - removed the disabled variant/language/set questions, the disabled DB import branch and the disabled URL input
  *     Rémi Dutil (2026) - removed the unused urlRadio field
  *     Rémi Dutil (2026) - removed the unreachable URL input source (no radio button, and a saved URL choice is turned into the clipboard)
+ *     Rémi Dutil (2026) - reworded a comment naming the deleted Scryfall page importer
  */
 package com.reflexit.magiccards.ui.exportWizards;
 
@@ -1170,8 +1171,8 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 					break;
 				case BROWSER:
 					// content-sniffing overload, same as TEXT above - NOT the URL
-					// overload (regex-matched, only wired to ScryFallImportDelegate,
-					// and does its own re-fetch): the page is already captured.
+					// overload (it matches the address, not the content):
+					// no importer declares an address pattern, and the page is already captured.
 					if (capturedWebsiteText != null && !capturedWebsiteText.isEmpty()) {
 						type = ReportType.autoDetectType(capturedWebsiteText, types);
 						if (DeckTextExtractor.TRACE_WEB_IMPORT)

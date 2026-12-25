@@ -128,7 +128,6 @@
 		<!-- Replace the build qualifier token in about.properties . -->
 		<replace file="${buildDirectory}/plugins/com.reflexit.magiccards_rcp/plugin.xml" token="xxxxxxxx" value="${ma.version}" />
 		<replace file="${buildDirectory}/plugins/com.reflexit.magiccards.ui/about.properties" token="xxxxxxxx" value="${ma.version}" />
-		<replace file="${buildDirectory}/plugins/com.reflexit.mtgtournament.ui/about.properties" token="xxxxxxxx" value="${ma.version}" />
 
 		<!-- Add change log into update description -->
 		<loadfile property="changeLog"   srcFile="${buildDirectory}/plugins/com.reflexit.magiccards_rcp/build/changelog_1_5.txt">

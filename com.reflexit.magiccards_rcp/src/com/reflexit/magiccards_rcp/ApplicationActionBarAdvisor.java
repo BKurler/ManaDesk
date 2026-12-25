@@ -6,7 +6,7 @@
  *     Rémi Dutil (2026) - Show View is now a custom, explicitly-filtered menu
  *                         (not the stock VIEWS_SHORTLIST) so DeckView (only ever
  *                         meaningful opened with a specific deck/collection, never
- *                         bare) and the unsupported MTG Tournament views can be
+ *                         bare) and the platform views below can be
  *                         hidden - DeckView is not reachable through Activities
  *                         filtering alone: it also matches the broad, always-on
  *                         "cardorganizer" activity pattern
@@ -25,6 +25,7 @@
  *     Rémi Dutil (2026) - Help > What's New... (WhatsNew), always available
  *     Rémi Dutil (2026) - Help > Report a Bug or Request a Feature...
  *                         (ReportIssueDialog - a pre-filled GitHub issue)
+ *     Rémi Dutil (2026) - removed the tournament view ids
  */
 package com.reflexit.magiccards_rcp;
 
@@ -86,14 +87,10 @@ public class ApplicationActionBarAdvisor extends ActionBarAdvisor {
 
 	/** Views that must never appear in "Show View": DeckView only makes sense
 	 *  opened with a specific deck/collection secondary id (never meaningfully
-	 *  "just open a Deck"); the MTG Tournament views/perspective are dead,
-	 *  unsupported code still present in com.reflexit.mtgtournament.ui; and the
+	 *  "just open a Deck"); and the
 	 *  stock Eclipse "Internal Web Browser" / "Welcome" views are platform
 	 *  boilerplate this app has no use for. */
 	private static final Set<String> HIDDEN_SHOW_VIEW_IDS = new HashSet<>(Arrays.asList(DeckView.ID,
-			"com.reflexit.mtgtournament.ui.tour.views.TNavigatorView",
-			"com.reflexit.mtgtournament.ui.tour.views.TournamentView",
-			"com.reflexit.mtgtournament.ui.tour.views.PlayersView", "com.reflexit.mtgtournament.ui.views.TimerView",
 			"org.eclipse.ui.browser.view", "org.eclipse.ui.internal.introview"));
 
 	public ApplicationActionBarAdvisor(IActionBarConfigurer configurer) {
@@ -143,7 +140,7 @@ public class ApplicationActionBarAdvisor extends ActionBarAdvisor {
 	 *  own dynamic behavior), listing every registered view except
 	 *  {@link #HIDDEN_SHOW_VIEW_IDS} and anything Activities already filters
 	 *  out. Flat and alphabetical rather than grouped by category - simpler,
-	 *  and with the tournament views gone there is only the one real category
+	 *  and there is only the one real category
 	 *  ("ManaDesk") left worth grouping. */
 	private void fillShowViewMenu(IMenuManager manager) {
 		IViewRegistry registry = PlatformUI.getWorkbench().getViewRegistry();
