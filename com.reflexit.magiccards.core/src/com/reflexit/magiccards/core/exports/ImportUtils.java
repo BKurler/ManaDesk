@@ -17,7 +17,7 @@
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - removed the disabled full-database search
  *     Rémi Dutil (2026) - removed fixSets() (only a test used it)
- *     Rémi Dutil (2026) - corrected a misleading comment
+ *     Rémi Dutil (2026) - corrected a misleading comment; removed a leftover note
  *******************************************************************************/
 
 /*
@@ -769,7 +769,7 @@ public class ImportUtils {
 				} else if (oldCard != card.getBase()) {
 					// card is updated - merge
 					card.getBase().setNonEmptyFromCard(columns, oldCard);
-					newdbrecords.add(card); // !!! RD Try to fix unit test
+					newdbrecords.add(card);
 				}
 			} else if (card instanceof MagicCard) {
 				newdbrecords.add(card);

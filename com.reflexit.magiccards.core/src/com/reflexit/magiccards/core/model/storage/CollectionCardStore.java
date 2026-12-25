@@ -11,6 +11,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - doUpdate(): timing trace of the reindex (see DataManager.TRACE_SETFIELD)
+ *     Rémi Dutil (2026) - removed a note: getLast() no longer walks the whole collection
  */
 
 package com.reflexit.magiccards.core.model.storage;
@@ -59,7 +60,6 @@ public class CollectionCardStore extends AbstractCardStoreWithStorage<IMagicCard
 		if (isUnsorted()) {
 			// RD Never merge, except with the last card in the list
 
-			// !!! RD Check for last card, implementation not optimal
 			MagicCardPhysical lastCard = (MagicCardPhysical) this.getLast();
 			MagicCardPhysical cloneCard = null;
 			if (lastCard != null) {
@@ -68,7 +68,8 @@ public class CollectionCardStore extends AbstractCardStoreWithStorage<IMagicCard
 			}
 
 			MagicCardPhysical phi = (MagicCardPhysical) this.hashpart.getCard(card);
-			if (phi == null || // !!! RD not sure what to do... phi.isMigrated()
+			// a new pile unless this is the same card as the last one
+			if (phi == null ||
 					(cloneCard != null && !card.equals(cloneCard))) {
 				// New card, we must add it
 				if (phi == null || loc != null && !loc.equals(phi.getLocation())) {

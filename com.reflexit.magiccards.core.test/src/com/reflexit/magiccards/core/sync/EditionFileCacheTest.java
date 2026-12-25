@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - testTheRemoteAddressHasNoQuerySuffix()
  *******************************************************************************/
 package com.reflexit.magiccards.core.sync;
 
@@ -115,6 +116,13 @@ public class EditionFileCacheTest extends TestCase {
 		URL url = EditionFileCache.createSetImageRemoteURL("IRT");
 		assertNotNull(url);
 		assertTrue(url.toString(), url.toString().startsWith("https://svgs.scryfall.io/sets/m21.svg"));
+	}
+
+	public void testTheRemoteAddressHasNoQuerySuffix() throws Exception {
+		registered = Editions.getInstance().addEdition("Icon Remote Test Set", "IRT");
+		registered.setIconAbbr("m21");
+		assertEquals("https://svgs.scryfall.io/sets/m21.svg",
+				EditionFileCache.createSetImageRemoteURL("IRT").toString());
 	}
 
 	public void testNoRemoteAddressWithoutAUsableIconCode() throws Exception {

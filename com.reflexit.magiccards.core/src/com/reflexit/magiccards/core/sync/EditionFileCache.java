@@ -37,6 +37,7 @@
  *                         over to 0.9.7. An all-white Common icon is now
  *                         deleted and re-rendered black.
  *     Rémi Dutil (2026) - useDirForTests(): the icon folder can be redirected for unit tests
+ *     Rémi Dutil (2026) - set symbol address without the fixed ?number suffix
  */
 
 package com.reflexit.magiccards.core.sync;
@@ -250,7 +251,10 @@ public class EditionFileCache {
 		return localUrl;
 	}
 
-	// !!! RD Should be rework to get this from parseScryfall class but acceptable for now
+	/**
+	 * Address of a set's symbol on Scryfall, rebuilt from the icon name that ParseScryFallSets keeps from
+	 * icon_svg_uri (without the number Scryfall appends to it).
+	 */
 	public static URL createSetImageRemoteURL(String editionAbbr) throws MalformedURLException {
 		Editions editions = Editions.getInstance();
 		Edition ed = editions.getEditionByAbbr(editionAbbr);
@@ -258,7 +262,7 @@ public class EditionFileCache {
 			return null; // unresolved abbreviation, or the edition DB isn't loaded yet
 		try {
 			if (ed.getIconAbbr() != null && !ed.getIconAbbr().equals("null") && !ed.getIconAbbr().isBlank()) {
-				return new URL("https://svgs.scryfall.io/sets/" + ed.getIconAbbr() + ".svg?1770008400");
+				return new URL("https://svgs.scryfall.io/sets/" + ed.getIconAbbr() + ".svg");
 			}
 		} catch (MalformedURLException e) {
 			// TODO Auto-generated catch block
