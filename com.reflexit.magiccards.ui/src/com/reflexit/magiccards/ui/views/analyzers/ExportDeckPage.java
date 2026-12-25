@@ -13,6 +13,7 @@
  *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 
 package com.reflexit.magiccards.ui.views.analyzers;
@@ -154,8 +155,6 @@ public class ExportDeckPage extends AbstractDeckPage {
 		stackLayout = new StackLayout();
 		exportArea.setLayout(stackLayout);
 		try {
-			// if (true)
-			// throw new SWTError();
 			this.textBrowser = new Browser(exportArea, SWT.WRAP | SWT.INHERIT_FORCE);
 			this.textBrowser.setFont(exportArea.getFont());
 			textBrowser.addLocationListener(new LocationAdapter() {
@@ -225,7 +224,6 @@ public class ExportDeckPage extends AbstractDeckPage {
 	@Override
 	public void fillLocalPullDown(IMenuManager manager) {
 		super.fillLocalPullDown(manager);
-		// manager.add(actionRefresh);
 	}
 
 	@Override
@@ -238,7 +236,6 @@ public class ExportDeckPage extends AbstractDeckPage {
 		manager.add(this.actionShowPrefs);
 		manager.add(this.sideboard);
 		manager.add(this.extra);
-		// manager.add(this.header);
 		manager.add(new Separator());
 		manager.add(actionRefresh);
 		super.fillLocalToolBar(manager);
@@ -580,7 +577,6 @@ public class ExportDeckPage extends AbstractDeckPage {
 
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	private String getText() throws InvocationTargetException, InterruptedException {
-		// setFStore();
 		if (fstore == null)
 			return "";
 		ByteArrayOutputStream byteSt = new ByteArrayOutputStream();
@@ -747,15 +743,6 @@ public class ExportDeckPage extends AbstractDeckPage {
 		return false;
 	}
 
-	// @Override
-	// public void runCopy() {
-	// CopySupport.runCopy(getArea().getDisplay().getFocusControl());
-	// }
-	//
-	// @Override
-	// public void runPaste() {
-	// CopySupport.runPaste(getArea().getDisplay().getFocusControl());
-	// }
 	public void refreshViewer() {
 		textResult = null;
 		setTopControl();

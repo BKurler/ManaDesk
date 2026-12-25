@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.views.analyzers;
 
 import java.text.DecimalFormat;
@@ -58,12 +68,10 @@ public abstract class AbstractDeckStatsPage extends AbstractDeckListPage {
 	@Override
 	public void fillLocalPullDown(IMenuManager manager) {
 		manager.add(actionRefresh);
-		// super.fillLocalPullDown(manager);
 	}
 
 	@Override
 	public void fillLocalToolBar(IToolBarManager manager) {
-		// super.fillLocalToolBar(manager);
 		manager.add(actionRefresh);
 	}
 

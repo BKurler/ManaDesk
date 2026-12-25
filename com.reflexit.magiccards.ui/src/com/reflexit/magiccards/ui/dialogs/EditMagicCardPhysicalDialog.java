@@ -15,6 +15,7 @@
  *     Rémi Dutil (2026) - a Count change is refused in an owned (non-virtual) deck
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed the disabled 'Edit card printing instead' link
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 
 package com.reflexit.magiccards.ui.dialogs;
@@ -113,7 +114,6 @@ public class EditMagicCardPhysicalDialog extends EditCardsPropertiesDialog {
 					editCard(card, store, false, set);
 				}
 				DataManager.getInstance().updateList((Collection) cards, set);
-				// DataManager.reconcile();
 				return Status.OK_STATUS;
 			}
 		}.schedule();

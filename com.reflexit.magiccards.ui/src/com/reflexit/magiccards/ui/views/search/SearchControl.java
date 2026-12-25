@@ -10,6 +10,7 @@
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - removed the unused view field
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.search;
 
@@ -31,6 +32,7 @@ import org.eclipse.swt.widgets.ToolBar;
 import org.eclipse.swt.widgets.ToolItem;
 import org.eclipse.ui.PlatformUI;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.views.AbstractMagicCardsListControl;
 
@@ -38,6 +40,8 @@ import com.reflexit.magiccards.ui.views.AbstractMagicCardsListControl;
  * Control for searching stuff
  */
 public class SearchControl {
+	/** Trace flag: each search. */
+	static boolean TRACE_SEARCH = false;
 	private ISearchRunnable runnable;
 	private GridData gridData;
 	private Text searchText;
@@ -93,7 +97,6 @@ public class SearchControl {
 		gridLayout.marginTop = 0;
 		comp.setLayout(gridLayout);
 		this.gridData = new GridData(GridData.FILL_HORIZONTAL);
-		// gridData.heightHint = 0;
 		comp.setLayoutData(this.gridData);
 		Label label = new Label(comp, SWT.SEPARATOR | SWT.HORIZONTAL);
 		label.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
@@ -117,7 +120,6 @@ public class SearchControl {
 			}
 		});
 		this.searchText = new Text(toolbar, SWT.SEARCH);
-		// this.searchText.setText("search...");
 		GridData td = new GridData(GridData.FILL_HORIZONTAL);
 		this.searchText.setLayoutData(td);
 
@@ -170,16 +172,6 @@ public class SearchControl {
 				search();
 			}
 		});
-		// // case check
-		// final ToolItem csCheck = new ToolItem(toolbar, SWT.CHECK);
-		// csCheck.setImage(MagicUIActivator.getImage("icons/clcl16/match_case.png"));
-		// csCheck.setToolTipText("Match case");
-		// csCheck.addSelectionListener(new SelectionAdapter() {
-		// @Override
-		// public void widgetSelected(SelectionEvent e) {
-		// SearchControl.this.context.setMatchCase(csCheck.getSelection());
-		// }
-		// });
 		// word check
 		final ToolItem wordCheck = new ToolItem(toolbar, SWT.CHECK);
 		wordCheck.setImage(MagicUIActivator.getImage("icons/clcl16/whole_word.png"));
@@ -192,7 +184,6 @@ public class SearchControl {
 			}
 		});
 		// status
-		// new ToolItem(toolbar, SWT.SEPARATOR);
 		this.statusImage = new Label(bar, SWT.FLAT);
 		this.statusImage.setLayoutData(new GridData(16, 16));
 		this.status = new Label(bar, SWT.NONE);
@@ -230,8 +221,8 @@ public class SearchControl {
 
 	private void preRunnable() {
 		synchronized (context) {
-			// System.err.println("search " + context.text + " forward=" +
-			// context.forward + " case=" + context.matchCase);
+			if (TRACE_SEARCH)
+				MagicLogger.log("search " + context.getText() + " forward=" + context.isForward() + " case=" + context.isMatchCase());
 			this.status.setText("");
 			this.statusImage.setImage(null);
 			resetBoxColor();

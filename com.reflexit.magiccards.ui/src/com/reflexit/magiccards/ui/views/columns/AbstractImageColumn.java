@@ -23,6 +23,7 @@
  *                         unrelated repaint happened to land after the load
  *                         completed - otherwise it was stuck blank/glitched
  *                         indefinitely
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.views.columns;
 
@@ -98,11 +99,9 @@ public abstract class AbstractImageColumn extends GenColumn implements Listener 
 			return;// no paint of invisible column
 		Item item = (Item) event.item;
 		Object row = item.getData();
-		// int x = event.x;
 		int y = event.y;
 		Rectangle bounds = getBounds(event);
 		int x = bounds.x;
-		// int y = bounds.y;
 		int w = bounds.width;
 		int h = bounds.height;
 		int leftMargin = 0;
@@ -133,9 +132,6 @@ public abstract class AbstractImageColumn extends GenColumn implements Listener 
 
 	@Override
 	public void handleEvent(Event event) {
-		// if (event.type == SWT.PaintItem) {
-		// cannotPaintImage = false;
-		// }
 		if (event.index == this.columnIndex || this.columnIndex == -1) {
 			if (event.type == SWT.EraseItem) {
 				handleEraseEvent(event);

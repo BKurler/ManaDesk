@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.views;
 
 import org.eclipse.swt.SWT;
@@ -29,25 +39,4 @@ public class LazyTableViewer extends ExtendedTableViewer implements IMagicColumn
 		super.createContents();
 		setContentProvider(new ExpandContentProvider(true));
 	}
-	// @Override
-	// public void setInput(Object input) {
-	// if (this.viewer.getControl().isDisposed())
-	// return;
-	// updatePresentation();
-	// // long time = System.currentTimeMillis();
-	// if (this.viewer.getInput() != input) {
-	// this.viewer.setInput(input);
-	// int size = getContentProvider().getSize(input);
-	// this.viewer.setItemCount(size);
-	// } else {
-	// this.viewer.setSelection(new StructuredSelection());
-	// this.viewer.getTable().clearAll();
-	// ((ExtendedTableViewer) this.viewer).unmapAllElements();
-	// int size = getContentProvider().getSize(input);
-	// this.viewer.setItemCount(size);
-	// this.viewer.refresh(true);
-	// }
-	// // System.err.println("set input time: " + (System.currentTimeMillis() -
-	// // time) + " ms");
-	// }
 }

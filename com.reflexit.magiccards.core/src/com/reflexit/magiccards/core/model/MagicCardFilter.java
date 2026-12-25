@@ -46,6 +46,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed the disabled 'only last set' code
+ *     Rémi Dutil (2026) - commented-out debug output turned into a trace behind a flag
  */
 
 package com.reflexit.magiccards.core.model;
@@ -56,6 +57,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.model.abs.ICard;
 import com.reflexit.magiccards.core.model.abs.ICardField;
 import com.reflexit.magiccards.core.model.abs.ICardGroup;
@@ -68,6 +70,9 @@ import com.reflexit.magiccards.core.model.utils.SearchStringTokenizer.SearchToke
 import com.reflexit.magiccards.core.model.utils.SearchStringTokenizer.TokenType;
 
 public class MagicCardFilter implements Cloneable {
+	/** Trace flag: time taken to filter a list of cards. */
+	static boolean TRACE_FILTER = false;
+
 	private Expr root = Expr.TRUE;
 	private SortOrder sortOrder = new SortOrder();
 	private GroupOrder groupOrder = new GroupOrder();
@@ -386,8 +391,7 @@ public class MagicCardFilter implements Cloneable {
 	}
 
 	public ICard[] filterCards(Iterable<? extends ICard> childrenList) {
-		// String key = "filter cards";
-		// MagicLogger.traceStart(key);
+		long start = System.nanoTime();
 		Collection<ICard> filteredList = new ArrayList<>();
 		for (ICard elem : childrenList) {
 			if (elem instanceof ICardGroup) {
@@ -398,7 +402,8 @@ public class MagicCardFilter implements Cloneable {
 				filteredList.add(elem);
 			}
 		}
-		// MagicLogger.traceEnd(key);
+		if (TRACE_FILTER)
+			MagicLogger.log("filter cards: " + filteredList.size() + " kept, " + (System.nanoTime() - start) / 1000000 + " ms");
 		return filteredList.toArray(new ICard[filteredList.size()]);
 	}
 

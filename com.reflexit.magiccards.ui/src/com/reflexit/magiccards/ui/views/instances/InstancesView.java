@@ -18,6 +18,7 @@
  *     Rémi Dutil (2026) - the view follows its column preferences again (the
  *                         activate() override skipped the preference listeners)
  *     Rémi Dutil (2026) - removed an unused import
+ *     Rémi Dutil (2026) - commented-out code removed; debug output behind a trace flag
  */
 package com.reflexit.magiccards.ui.views.instances;
 
@@ -45,6 +46,7 @@ import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.handlers.IHandlerService;
 import org.eclipse.ui.part.ShowInContext;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.views.AbstractCardsView;
@@ -59,6 +61,9 @@ import com.reflexit.magiccards.ui.views.printings.PrintingsView;
  *
  */
 public class InstancesView extends AbstractSingleControlCardsView implements ISelectionListener {
+	/** Trace flag: the card whose instances are shown. */
+	static boolean TRACE_CARD = false;
+
 	public static final String ID = InstancesView.class.getName();
 	private Action delete;
 	private Action refresh;
@@ -91,14 +96,10 @@ public class InstancesView extends AbstractSingleControlCardsView implements ISe
 
 	@Override
 	protected void fillLocalPullDown(IMenuManager manager) {
-		// manager.add(refresh);
-		// manager.add(((IMagicCardListControl) control).getGroupMenu());
 	}
 
 	@Override
 	protected void fillContextMenu(IMenuManager manager) {
-		// manager.add(PerspectiveFactoryMagic.createNewMenu(getViewSite().getWorkbenchWindow()));
-		// drillDownAdapter.addNavigationActions(manager);
 		fillShowInMenu(manager);
 		// Other plug-ins can contribute there actions here
 		manager.add(new Separator(IWorkbenchActionConstants.MB_ADDITIONS));
@@ -212,7 +213,8 @@ public class InstancesView extends AbstractSingleControlCardsView implements ISe
 		if (cardSel == card)
 			return;
 		this.card = cardSel;
-		// System.err.println("Printings for " + card);
+		if (TRACE_CARD)
+			MagicLogger.log("Instances for " + card);
 		((InstancesListControl) getMagicControl()).setCard(card);
 		reloadData();
 	}

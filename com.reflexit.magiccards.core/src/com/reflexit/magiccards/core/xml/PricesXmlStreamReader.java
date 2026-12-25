@@ -1,8 +1,19 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 
 
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - commented-out debug output turned into a trace behind a flag
  */
 
 package com.reflexit.magiccards.core.xml;
@@ -24,9 +35,13 @@ import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 import org.xml.sax.helpers.DefaultHandler;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.FileUtils;
 
 public class PricesXmlStreamReader {
+	/** Trace flag: the line of a price file that cannot be read. */
+	static boolean TRACE_PARSE = false;
+
 	private static SAXParserFactory factory = SAXParserFactory.newInstance();
 
 	static enum Tag {
@@ -138,7 +153,8 @@ public class PricesXmlStreamReader {
 					break;
 				}
 			} catch (Exception e) {
-				// System.err.println("error at " + locator.getLineNumber());
+				if (TRACE_PARSE)
+					MagicLogger.log("error at " + locator.getLineNumber());
 				throw new SAXParseException(e.getMessage(), locator);
 			}
 			text.delete(0, text.length());
@@ -191,8 +207,6 @@ public class PricesXmlStreamReader {
 
 	public static void main(String[] args) throws IOException {
 		String set = "C:\\Develop\\magic\\runtime-magic.product-init1\\magiccards\\MagicDB\\prices\\TCG_Player__Medium_.xml";
-		// String main =
-		// "C:\\Develop\\magic\\runtime-magic.product-init\\magiccards\\Collections\\xxx.xml";
 		PriceProviderStoreObject o = new PricesXmlStreamReader().load(new File(set));
 		o.file = new File("c:/tmp/test1.xml");
 		new PricesXmlStreamWriter().write(o);

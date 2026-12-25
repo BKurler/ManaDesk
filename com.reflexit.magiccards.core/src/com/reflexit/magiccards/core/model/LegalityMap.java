@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
@@ -50,8 +51,6 @@ public class LegalityMap {
 
 		@Override
 		public Legality put(Format key, Legality value) {
-			// if (isEmpty())
-			// initFormats();
 			return super.put(key, value);
 		}
 

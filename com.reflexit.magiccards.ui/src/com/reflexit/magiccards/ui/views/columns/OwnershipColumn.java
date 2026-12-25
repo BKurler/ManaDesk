@@ -4,6 +4,7 @@
  *                         (OwnershipRules): only a card whose stored value
  *                         does not match its list is editable, and only to
  *                         the matching value; the tooltip says why
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.views.columns;
 
@@ -68,13 +69,6 @@ public class OwnershipColumn extends GenColumn {
 		return text;
 	}
 
-	// @Override
-	// public Color getBackground(Object element) {
-	// if (isOwn(element))
-	// return oColor;
-	// else
-	// return vColor;
-	// }
 	@Override
 	public String getColumnFullName() {
 		return "Ownership";
@@ -132,7 +126,6 @@ public class OwnershipColumn extends GenColumn {
 					// update
 					Set<MagicCardField> of = Collections.singleton(MagicCardField.OWNERSHIP);
 					DataManager.getInstance().update(card, of);
-					// viewer.update(element, null);
 				}
 			}
 		};

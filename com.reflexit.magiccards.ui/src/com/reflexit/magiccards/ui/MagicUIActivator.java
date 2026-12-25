@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 /*
  * Contributors:
  *     Rémi Dutil 2026 - updated for ManaDesk creation and Eclipse 2.0 migration
@@ -120,8 +130,6 @@ public class MagicUIActivator extends AbstractUIPlugin {
 
 	@SuppressWarnings("deprecation")
 	private void activateCoreSettings() {
-		// start the Network plugin to set proxy
-		// org.eclipse.ui.internal.net.Activator.getDefault();
 		// before the card database loads: digital-only cards and sets stay hidden unless enabled
 		DigitalSupport.setEnabled(getPreferenceStore().getBoolean(PreferenceConstants.ENABLE_DIGITAL));
 		// load core activator to start db init

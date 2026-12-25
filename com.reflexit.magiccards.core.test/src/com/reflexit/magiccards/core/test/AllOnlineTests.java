@@ -7,10 +7,10 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - removed ScrtFallImportTest with the importer it covered
  *******************************************************************************/
 package com.reflexit.magiccards.core.test;
 
-import com.reflexit.magiccards.core.exports.ScrtFallImportTest;
 import com.reflexit.magiccards.core.model.storage.PerformanceFilteringTest;
 import com.reflexit.magiccards.core.sync.CurrencyConvertorTest;
 
@@ -31,8 +31,6 @@ public class AllOnlineTests {
 		suite.addTestSuite(PerformanceFilteringTest.class);
 		// the real Scryfall: a few small requests (fails once, with the reason, when Scryfall is down)
 		suite.addTest(new JUnit4TestAdapter(com.reflexit.magiccards.core.sync.ScryfallLiveTest.class));
-		// online import
-		suite.addTest(new JUnit4TestAdapter(ScrtFallImportTest.class));
 		// $JUnit-END$
 		return suite;
 	}

@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil 2026 - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - replaced a leftover note by a comment
  */
  
  package com.reflexit.magiccards.ui.view.model;
@@ -128,7 +129,8 @@ public class RootTreeViewerContentProviderTest {
 		provider.inputChanged(null, null, null);
 	}
 
-	@Test // !!! RD Doesn't throw anymore (expected = IllegalArgumentException.class)
+	/** A CardGroup is Iterable, so it is accepted as input: setting it must not throw. */
+	@Test
 	public void testCardGroup() {
 
 		CardGroup cardGroup = group("foo", group("bar"));

@@ -49,6 +49,7 @@
  *     Rémi Dutil (2026) - "Enable digital cards" checkbox (applied after a restart);
  *                         refused while a digital deck or collection exists
  *     Rémi Dutil (2026) - removed the disabled 'Load rulings' and 'Add Software Update Site' code
+ *     Rémi Dutil (2026) - removed the commented-out currency field
  */
 
 package com.reflexit.magiccards.ui.preferences;
@@ -132,26 +133,6 @@ public class MagicPreferencePage extends FieldEditorPreferencePage implements IW
 		this.showWorkspaceDialog.setLayoutData(wgd);
 		this.showWorkspaceDialog.setSelection(getWorkspaceSelectionDialogPreference().getBoolean(
 				SHOW_WORKSPACE_SELECTION_DIALOG, true));
-		/* !!! RD
-		StringFieldEditor cur = new StringFieldEditor(PreferenceConstants.CURRENCY, //
-				"Default currency (code)", getFieldEditorParent()) {
-			@Override
-			protected void fireValueChanged(String property, Object oldValue, Object newValue) {
-				super.fireValueChanged(property, oldValue, newValue);
-				String val = (String) newValue;
-				if (val.length() == 3) {
-					try {
-						CurrencyConvertor.setCurrency(val);
-						CurrencyConvertor.loadRate("USD", val);
-					} catch (IllegalArgumentException e) {
-						MagicLogger.log("Invalid currency " + val);
-						MagicLogger.log(e);
-					}
-				}
-			}
-		};
-		addField(cur);
-		*/
 	}
 
 	protected void createInternetOptionsGroup() {

@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 
 package com.reflexit.magiccards.ui.dialogs;
@@ -76,7 +77,6 @@ public class EditExporterDialog extends MagicDialog {
 		area.setLayout(new GridLayout(4, false));
 		GridData gda = new GridData(GridData.FILL_HORIZONTAL);
 		area.setLayoutData(gda);
-		// createFromCombo(area);
 		Text name = createTextFieldEditor(area, "Name", PROP_NAME);
 		createTextFieldEditor(area, "File Extension", PROP_EXT, "Default file extension for exported file");
 		createFormatterControl(area);
@@ -92,9 +92,6 @@ public class EditExporterDialog extends MagicDialog {
 				"Line separating sideboard from the deck, leave empty to ommit");
 		createTextFieldEditor(area, "Sideboard Field", CustomExportDelegate.SB_FIELD,
 				"When using separated field how to output sideboard field, i.e. Yes/No, true/false, SB");
-		// createTextFieldEditor(area, "Field Separator",
-		// CustomExportDelegate.FIELD_SEP,
-		// "Instead of formatter can use field separator");
 		createFieldsControl(area);
 		GridData ld1 = new GridData(GridData.FILL_BOTH);
 		ld1.horizontalSpan = 4;

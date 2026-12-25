@@ -28,6 +28,7 @@
  *     Rémi Dutil (2026) - removed the disabled sync / as-scanned / open / edit actions (and the empty makeActions)
  *     Rémi Dutil (2026) - removed the unreachable editCard() and getUrl()
  *     Rémi Dutil (2026) - removed the unused open field and the unused context-menu methods (the view uses an empty menu)
+ *     Rémi Dutil (2026) - commented-out code removed; debug output behind a trace flag
  */
 
 package com.reflexit.magiccards.ui.views.card;
@@ -94,6 +95,9 @@ import com.reflexit.magiccards.ui.views.lib.LibraryEventListener;
 import com.reflexit.magiccards.ui.views.proxier.ProxierView;
 
 public class CardDescView extends ViewPart implements ISelectionListener, IShowInTarget, IShowInSource {
+	/** Trace flag: where the UI thread is when a message is set from another thread. */
+	static boolean TRACE_UI_THREAD = false;
+
 	public static final String ID = CardDescView.class.getName();
 	private CardDescComposite panel;
 	private Label message;
@@ -157,7 +161,8 @@ public class CardDescView extends ViewPart implements ISelectionListener, IShowI
 
 	public void setMessage(String text) {
 		if (Display.getCurrent() == null) {
-			// dumpUiThread();
+			if (TRACE_UI_THREAD)
+				dumpUiThread();
 			Display.getDefault().syncExec(() -> setMessage(text));
 			return;
 		}
@@ -225,8 +230,6 @@ public class CardDescView extends ViewPart implements ISelectionListener, IShowI
 		this.panel.setLayoutData(new GridData(GridData.FILL_BOTH));
 		this.loadCardJob = new LoadCardJob(IMagicCard.DEFAULT);
 		PlatformUI.getWorkbench().getHelpSystem().setHelp(parent, MagicUIActivator.helpId("viewcard"));
-		// PlatformUI.getWorkbench().getHelpSystem().setHelp(panel,
-		// MagicUIActivator.helpId("viewcard"));
 		hookContextMenu();
 		contributeToActionBars();
 		revealCurrentSelection();
@@ -267,9 +270,7 @@ public class CardDescView extends ViewPart implements ISelectionListener, IShowI
 
 	private void contributeToActionBars() {
 		IActionBars bars = getViewSite().getActionBars();
-		// fillLocalPullDown(bars.getMenuManager());
 		fillLocalToolBar(bars.getToolBarManager());
-		// setGlobalHandlers();
 	}
 
 	private void fillLocalToolBar(IToolBarManager manager) {

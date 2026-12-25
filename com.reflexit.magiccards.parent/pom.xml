@@ -2,6 +2,7 @@
 <!--
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - removed the disabled old repositories and FindBugs plug-in
 -->
 <project
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
@@ -32,20 +33,6 @@
 		<url>https://github.com/BKurler/MAFork/raw/software-update/updates/noused</url> <!-- not used-->
 		</repository>
 	</distributionManagement>
-	<!--	<repositories>
-		<repository>
-			<id>neon</id>
-			<url>http://download.eclipse.org/releases/neon</url>
-			<layout>p2</layout>
-		</repository>
-		
-		<repository>
-			<id>46milestones</id>
-			<url>http://download.eclipse.org/eclipse/updates/4.6milestones</url>
-			<layout>p2</layout>
-		</repository>
-
-	</repositories>-->
 
 	<modules>
 		<module>../com.reflexit.magiccards.libs.salamander</module>	
@@ -59,11 +46,8 @@
 		<module>../com.reflexit.magiccards.ui</module>
 		<module>../com.reflexit.magiccards.ui.chart</module>
 		<module>../com.manadesk.monetization</module>
-		<module>../com.reflexit.mtgtournament.core</module>
-		<module>../com.reflexit.mtgtournament.ui</module>
 
 		<module>../com.reflexit.magiccards_rcp</module>
-		<module>../com.reflexit.mtgtournament.feature</module>
 		<module>../com.manadesk.p2.feature</module>
 		<module>../com.reflexit.magiccards.feature</module>
 		<module>../com.reflexit.magiccards.feature.rcp</module>
@@ -72,7 +56,6 @@
 		<module>../com.reflexit.unittesting</module>
 		<module>../com.reflexit.magiccards.core.test</module>
 		<module>../com.reflexit.magiccards.ui.tests</module>
-		<module>../com.reflexit.mtgtournament.core.tests</module>
 		<module>../com.reflexit.magiccards.product</module>
 
 	</modules>
@@ -151,28 +134,6 @@
 					</dependencies>
 				</configuration>
 			</plugin>
-			<!--
-			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>findbugs-maven-plugin</artifactId>
-				<version>3.0.4</version>
-				<configuration>
-					<excludeFilterFile>
-						../com.reflexit.magiccards.parent/findbugs-exclude.xml</excludeFilterFile>
-					<findbugsXmlOutput>true</findbugsXmlOutput>
-					<findbugsXmlWithMessages>true</findbugsXmlWithMessages>
-					<xmlOutput>true</xmlOutput>
-					<failOnError>false</failOnError>
-				</configuration>
-				<executions>
-					<execution>
-						<goals>
-							<goal>check</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
-			-->
 		</plugins>
 	</build>
 </project>

@@ -40,6 +40,9 @@
  *                         Shift+Delete is its own command (Delete Without Confirmation);
  *                         "Add to Default Collection" renamed "Add to Main Collection"
  *     Rémi Dutil (2026) - Collector right-click menu: "Add to Main Collection" / "Add to Active Collection", like the Scryfall Database
+ *     Rémi Dutil (2026) - removed the commented-out Tree, Table, Groups and Gallery deck pages
+ *     Rémi Dutil (2026) - removed the disabled booster pack generator wizards
+ *     Rémi Dutil (2026) - removed the disabled Window menu entry for Show Filter
 -->
 <?eclipse version="3.2"?>
 <plugin>
@@ -625,18 +628,6 @@
               style="push">
         </command>
      </menuContribution>
-     <!--
-     <menuContribution
-           locationURI="menu:window?after=additions">
-
-           <command
-                 commandId="com.reflexit.magiccards.ui.commands.filterCommand"
-                 id="com.reflexit.magiccards.ui.menus.filterCommand"
-                 mnemonic="S">
-           </command>
-       
-     </menuContribution>
-     -->
        <menuContribution
             locationURI="menu:file?after=additions">
             <command
@@ -714,28 +705,6 @@
            id="com.reflexit.magiccards.ui.wizards.NewCollectionContainerWizard"
            name="Folder">
      </wizard>
-           <!--
-               <wizard
-                     canFinishEarly="true"
-                     category="com.reflexit.magiccards.ui"
-                     class="com.reflexit.magiccards.ui.wizards.BoosterGeneratorWizard"
-                     finalPerspective="com.reflexit.magiccards.ui.perspective.magic"
-                     hasPages="true"
-                     icon="icons/obj16/m16.png"
-                     id="com.reflexit.magiccards.ui.wizards.BoosterGeneratorWizard"
-                     name="Booster Pack from Set">
-               </wizard>
-               <wizard
-                     canFinishEarly="true"
-                     category="com.reflexit.magiccards.ui"
-                     class="com.reflexit.magiccards.ui.wizards.BoosterGeneratorCollectionWizard"
-                     finalPerspective="com.reflexit.magiccards.ui.perspective.magic"
-                     hasPages="true"
-                     icon="icons/obj16/m16.png"
-                     id="com.reflexit.magiccards.ui.wizards.BoosterGeneratorCollectionWizard"
-                     name="Booster Pack from Collection">
-               </wizard>
-               !-->
   </extension>
   <extension
         point="org.eclipse.ui.exportWizards">
@@ -756,26 +725,7 @@
                 id="com.reflexit.magiccards.ui.views.analyzers.SuperDeckPage"
                 name="Cards">
           </page>  
-            <!--      <page
-           class="com.reflexit.magiccards.ui.views.analyzers.TreeDeckPage"
-           id="com.reflexit.magiccards.ui.views.analyzers.TreeDeckPage"
-           name="Cards">
-     </page>   		
-     <page
-           class="com.reflexit.magiccards.ui.views.analyzers.TableDeckPage"
-           id="com.reflexit.magiccards.ui.views.analyzers.TableDeckPage"
-           name="List">
-     </page>
-          <page
-           class="com.reflexit.magiccards.ui.views.analyzers.SplitTreeDeckPage"
-           id="com.reflexit.magiccards.ui.views.analyzers.SplitTreeDeckPage"
-           name="Groups">
-     </page>
-          <page
-                class="com.reflexit.magiccards.ui.gallery.GalleryDeckPage"
-                id="com.reflexit.magiccards.ui.gallery.page2"
-                name="Gallery">
-          </page>   		-->
+
         <page name="Info" id="info"
         class="com.reflexit.magiccards.ui.views.analyzers.InfoPage"
         />

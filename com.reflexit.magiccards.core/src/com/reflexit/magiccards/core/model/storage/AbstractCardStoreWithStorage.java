@@ -12,6 +12,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - getLast() reads the last card directly from a list-backed storage
  */
 
 package com.reflexit.magiccards.core.model.storage;
@@ -55,6 +56,14 @@ public abstract class AbstractCardStoreWithStorage<T extends ICard> extends Abst
 	@Override
 	public Iterator<T> iterator() {
 		return storage.iterator();
+	}
+
+	@Override
+	public Object getLast() {
+		// asked for every card added to an unsorted collection: a list-backed storage reads it directly
+		if (getStorage() instanceof MemoryCardStorage)
+			return ((MemoryCardStorage<T>) getStorage()).getLast();
+		return super.getLast();
 	}
 
 	@Override

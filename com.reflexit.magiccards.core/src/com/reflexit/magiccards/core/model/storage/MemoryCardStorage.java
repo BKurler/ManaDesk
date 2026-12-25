@@ -13,6 +13,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - getLast()
  */
 
 package com.reflexit.magiccards.core.model.storage;
@@ -49,6 +50,14 @@ public class MemoryCardStorage<T> extends AbstractStorage<T> {
 	@Override
 	public int size() {
 		return this.getList().size();
+	}
+
+	/** The last element in storage order, or null when empty; read directly, without copying the list. */
+	public T getLast() {
+		List<T> l = getList();
+		synchronized (l) {
+			return l.isEmpty() ? null : l.get(l.size() - 1);
+		}
 	}
 
 	@Override

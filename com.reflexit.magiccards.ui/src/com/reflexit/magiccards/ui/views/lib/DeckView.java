@@ -24,6 +24,7 @@
  *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - setStore(): the call is kept as a statement (its result was an unused local)
+ *     Rémi Dutil (2026) - commented-out code removed; debug output behind a trace flag
  */
 package com.reflexit.magiccards.ui.views.lib;
 
@@ -47,6 +48,7 @@ import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.DeckAccessoriesPopulator;
@@ -73,6 +75,11 @@ import com.reflexit.magiccards.ui.views.ViewPageGroup;
 import com.reflexit.magiccards.ui.views.nav.CardsNavigatorView;
 
 public class DeckView extends AbstractMyCardsView {
+	/** Trace flag: card events received by the deck view. */
+	static boolean TRACE_EVENTS = false;
+	/** Trace flag: a deck view closing itself. */
+	static boolean TRACE_DECK_CLOSE = false;
+
 	public static final String ID = "com.reflexit.magiccards.ui.views.lib.DeckView";
 	/** Root folders of the two sides (ModelRoot): a list's id starts with one. */
 	private static final String COLLECTIONS_ROOT = "Collections";
@@ -108,8 +115,6 @@ public class DeckView extends AbstractMyCardsView {
 		String secondaryId = getDeckId();
 		this.deck = DataManager.getInstance().getModelRoot().findCardCollectionById(secondaryId);
 		if (deck != null) {
-			// if (export!=null) export.selectionChanged(new
-			// StructuredSelection(getCardCollection()));
 			sideboard.setDeck(getCardCollection());
 			extra.setDeck(getCardCollection());
 		}
@@ -163,13 +168,6 @@ public class DeckView extends AbstractMyCardsView {
 		this.materialize = new MaterializeAction(getFilteredStore().getCardStore());
 	}
 
-	// @Override
-	// protected ExportAction createExportAction() {
-	// CardCollection col = getCardCollection();
-	// return new ExportAction(col == null ? new StructuredSelection() : new
-	// StructuredSelection(col),
-	// getPreferencePageId());
-	// }
 	protected IStorageInfo getStorageInfo() {
 		@SuppressWarnings("unchecked")
 		IStorage<IMagicCard> storage = (IStorage<IMagicCard>) getFilteredStore().getCardStore().getStorage();
@@ -322,8 +320,6 @@ public class DeckView extends AbstractMyCardsView {
 				deck != null && deck.isBoxed(), deck != null && deck.isDigital());
 
 		if (deck == null) {
-			// IMagicControl c = getMagicControl();
-			// c.setStatus("Loading " + deckId + "...");
 			return;
 		}
 		updateFamilyActions();
@@ -424,15 +420,15 @@ public class DeckView extends AbstractMyCardsView {
 				if (event.getData() instanceof CardElement) {
 					dataLocation = ((CardElement) event.getData()).getLocation();
 				}
-				// System.err.println("DeckView " + getPartName() + " got " +
-				// event);
+				if (TRACE_EVENTS)
+					MagicLogger.log("DeckView " + getPartName() + " got " + event);
 				if (event.getType() == CardEvent.REMOVE_CONTAINER) {
 					if (deck.getLocation().equals(dataLocation)) {
 						close();
 						deck.close();
 						deck = null;
-						// dispose();
-						// System.err.println("---Removing itself");
+						if (TRACE_DECK_CLOSE)
+							MagicLogger.log("deck view removing itself");
 						return;
 					}
 					// not this tab's own deck - if it's this deck's sideboard or extra
@@ -468,7 +464,8 @@ public class DeckView extends AbstractMyCardsView {
 						reloadData();
 					}
 				} else {
-					// System.err.println(event);
+					if (TRACE_EVENTS)
+						MagicLogger.log("DeckView leaves the refresh to the list control: " + event);
 					// list control will do refresh
 				}
 			}
@@ -541,7 +538,6 @@ public class DeckView extends AbstractMyCardsView {
 		if (getControl().isDisposed())
 			return;
 		updatePartName();
-		// updateActivePage();
 	}
 
 	@Override

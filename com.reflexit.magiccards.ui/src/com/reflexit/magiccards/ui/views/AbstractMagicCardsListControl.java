@@ -107,6 +107,7 @@ $L
  *     Rémi Dutil (2026) - removed the disabled 'only last set' line
  *     Rémi Dutil (2026) - removed the unused selectionListeners comment
  *     Rémi Dutil (2026) - removed a commented-out line
+ *     Rémi Dutil (2026) - commented-out code removed; debug output behind a trace flag
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -224,6 +225,9 @@ import com.reflexit.magiccards.ui.widgets.QuickFilterControl;
  */
 public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 		implements IMagicCardListControl, ICardEventListener {
+	/** Trace flag: the filter values read from the preferences. */
+	static boolean TRACE_FILTER_VALUES = false;
+
 	protected static final DataManager DM = DataManager.getInstance();
 	private QuickFilterControl quickFilter;
 	private SearchControl searchControl;
@@ -603,7 +607,6 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 		}
 		if (presentation == Presentation.TREE) {
 			ExtendedTreeViewer v = new ExtendedTreeViewer(parent, columns);
-			// v.setContentProvider(new RootTreeViewerContentProvider());
 			return v;
 		}
 		if (presentation == Presentation.SPLITTREE)
@@ -734,9 +737,6 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 		if (storeCount != storeSize) // collection not db
 			shownCount = filteredStore.getCount();
 		String mainMessage = "Total " + cardsUnique(shownCount, storeCount, shownSize, storeSize) + " cards";
-		// if (shownSize != storeSize) { // filter is active
-		// mainMessage += ". Filtered " + (storeCount - shownCount);
-		// }
 		IStructuredSelection sel = (IStructuredSelection) getSelection();
 		if (sel != null && !sel.isEmpty()) { // selection
 			int selCount = CardStoreUtils.countCards(sel.toList());
@@ -1191,7 +1191,8 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 			String value = store.getString(id);
 			if (value != null && value.length() > 0) {
 				map.put(id, value);
-				// System.err.println(id + "=" + value);
+				if (TRACE_FILTER_VALUES)
+					MagicLogger.log(id + "=" + value);
 			}
 		}
 		return map;
@@ -1239,7 +1240,6 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 		this.searchControl.createFindBar(composite);
 		this.searchControl.setVisible(false);
 		this.searchControl.setSearchAsYouType(true);
-		// searchControl.getControl().setBackground(Display.getDefault().getSystemColor(SWT.COLOR_CYAN));
 	}
 
 	protected Control createTableControl(Composite parent) {
@@ -1366,9 +1366,6 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 
 	@Override
 	public void fillContextMenu(IMenuManager manager) {
-		// manager.add(this.actionShowFind);
-		// manager.add(this.actionShowFilter);
-		// manager.add(this.actionResetFilter);
 		manager.add(this.actionShowPrefs);
 	}
 
@@ -3230,8 +3227,6 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 				+ "' from " + viewer.getClass().getSimpleName() + " " + storesForTrace());
 		synchronized (this) {
 			store.removePropertyChangeListener(this.preferenceListener);
-			// System.err.println("saving layout " + this.getClass() + " " +
-			// getName() + " " + value);
 			try {
 				store.setValue(PreferenceConstants.LOCAL_COLUMNS, value);
 			} finally {
@@ -3491,9 +3486,6 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 			else
 				coalesceRefreshViewer();
 		} catch (final Exception e) {
-			// display.asyncExec(() ->
-			// MessageDialog.openError(display.getActiveShell(), "Error",
-			// e.getMessage()));
 			MagicUIActivator.log(e);
 			return Status.CANCEL_STATUS;
 		} finally {

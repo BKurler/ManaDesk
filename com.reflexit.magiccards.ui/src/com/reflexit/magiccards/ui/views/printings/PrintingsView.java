@@ -14,6 +14,7 @@
  *     Rémi Dutil (2026) - also react to selections from ProxierView (not an
  *                         AbstractCardsView - it's a multi-deck pivot grid,
  *                         not a single filtered card list)
+ *     Rémi Dutil (2026) - commented-out code removed; debug output behind a trace flag
  */
 package com.reflexit.magiccards.ui.views.printings;
 
@@ -57,6 +58,9 @@ import com.reflexit.magiccards.ui.views.instances.InstancesView;
  *
  */
 public class PrintingsView extends AbstractSingleControlCardsView implements ISelectionListener {
+	/** Trace flag: the card whose printings are shown. */
+	static boolean TRACE_CARD = false;
+
 	public static final String ID = PrintingsView.class.getName();
 	private Action refresh;
 	private Action showInstances;
@@ -87,9 +91,6 @@ public class PrintingsView extends AbstractSingleControlCardsView implements ISe
 
 	@Override
 	protected void fillLocalPullDown(IMenuManager manager) {
-		// manager.add(refresh);
-		// manager.add(sync);
-		// manager.add(((IMagicCardListControl) control).getGroupMenu());
 	}
 
 	@Override
@@ -181,7 +182,8 @@ public class PrintingsView extends AbstractSingleControlCardsView implements ISe
 		if (cardSel == card)
 			return;
 		this.card = cardSel;
-		// System.err.println("Printings for " + card);
+		if (TRACE_CARD)
+			MagicLogger.log("Printings for " + card);
 		((PrintingListControl) getMagicControl()).setCard(card);
 		new Job("Printings reload") {
 			@Override

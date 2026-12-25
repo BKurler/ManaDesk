@@ -17,7 +17,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import junit.framework.TestCase;
 
@@ -187,24 +186,10 @@ public class EditionsAliasesTest extends TestCase {
 	// ---- the import accepts a former set name
 
 	public void testImportAcceptsAFormerSetName() throws IOException {
-		load("Alias Test Kappa|AZK||October 1993|Core|Alias Block|azk|Former Kappa|");
-		java.util.List<IMagicCard> cards = new ArrayList<IMagicCard>();
-		cards.add(cardOf("Former Kappa"));
-		cards.add(cardOf("Alias Test Kappa"));
-		cards.add(cardOf("alias test kappa"));
-		cards.add(cardOf("No Such Set Anywhere"));
-		Map<String, String> bad = ImportUtils.getSetCandidates(cards);
-		assertFalse("a former name is accepted as it is", bad.containsKey("Former Kappa"));
-		assertFalse("the current name is fine", bad.containsKey("Alias Test Kappa"));
-		assertEquals("a different spelling is proposed the real name", "Alias Test Kappa", bad.get("alias test kappa"));
-		assertTrue("an unknown set is reported, with no proposal", bad.containsKey("No Such Set Anywhere"));
-		assertNull(bad.get("No Such Set Anywhere"));
-	}
-
-	private static IMagicCard cardOf(String set) {
-		MagicCard c = new MagicCard();
-		c.setName("Some Card");
-		c.setSet(set);
-		return c;
+		Edition ed = load("Alias Test Kappa|AZK||October 1993|Core|Alias Block|azk|Former Kappa|");
+		assertSame("a former name is accepted", ed, ImportUtils.resolveSet("Former Kappa"));
+		assertSame("the current name is fine", ed, ImportUtils.resolveSet("Alias Test Kappa"));
+		assertSame("a different spelling finds the set", ed, ImportUtils.resolveSet("alias test kappa"));
+		assertNull("an unknown set is not accepted", ImportUtils.resolveSet("No Such Set Anywhere"));
 	}
 }

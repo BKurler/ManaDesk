@@ -2,6 +2,8 @@
 <!--
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - removed a disabled include
+ *     Rémi Dutil (2026) - added the Russian pack to the test runtime
 -->
 <project
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
@@ -26,7 +28,6 @@
 					<useUIHarness>false</useUIHarness>
 
 					<includes>
-						<!--   <include>**/AllCoreTests.*</include> -->
 						<include>**/AllLocalTests.*</include>
 					</includes>
 
@@ -34,6 +35,11 @@
 						<dependency>
 							<artifactId>org.eclipse.platform.feature.group</artifactId>
 							<type>p2-installable-unit</type>
+						</dependency>
+						<!-- the Russian pack, for CardTextNL1Test -->
+						<dependency>
+							<artifactId>com.reflexit.magiccards.core.nl1</artifactId>
+							<type>eclipse-plugin</type>
 						</dependency>
 					</dependencies>
 				</configuration>
@@ -44,6 +50,11 @@
 		<dependency>
 			<groupId>com.reflexit.magiccards</groupId>
 			<artifactId>com.manadesk.p2</artifactId>
+			<version>0.9.9-SNAPSHOT</version>
+		</dependency>
+		<dependency>
+			<groupId>com.reflexit.magiccards</groupId>
+			<artifactId>com.reflexit.magiccards.core.nl1</artifactId>
 			<version>0.9.9-SNAPSHOT</version>
 		</dependency>
 	</dependencies>

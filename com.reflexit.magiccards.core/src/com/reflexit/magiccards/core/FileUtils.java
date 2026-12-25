@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - replaced the deprecated Activator use (log, state location, version) by the core bundle
+ *     Rémi Dutil (2026) - commented-out debug output turned into a trace behind a flag
  */
 package com.reflexit.magiccards.core;
 
@@ -33,6 +34,9 @@ import org.osgi.framework.FrameworkUtil;
 import com.reflexit.magiccards.db.DbActivator;
 
 public class FileUtils {
+	/** Trace flag: where the state location is taken from. */
+	static boolean TRACE_STATE_LOCATION = false;
+
 	public static final int DEFAULT_BUFFER_SIZE = 32 * 1024;
 	public static final String MAGICCARDS = "magiccards";
 	public static final String BACKUP = ".backup";
@@ -363,7 +367,8 @@ public class FileUtils {
 
 	public static File getStateLocationFile() {
 		if (runningInWorkbench()) {
-			// System.err.println("Eclipse home: " + inEclipse);
+			if (TRACE_STATE_LOCATION)
+				MagicLogger.log("state location: from the workbench, eclipse.home.location=" + System.getProperty("eclipse.home.location"));
 			return Platform.getStateLocation(FrameworkUtil.getBundle(FileUtils.class)).toFile();
 		} else {
 			return getWorkspaceFile(".metadata/.plugins/" + DataManager.ID);

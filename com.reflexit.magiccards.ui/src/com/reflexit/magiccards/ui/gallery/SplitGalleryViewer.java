@@ -4,6 +4,7 @@
  *     Rémi Dutil (2026) - hookContext(): the key bindings context is also active while the cards (browser) have the focus
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 
 package com.reflexit.magiccards.ui.gallery;
@@ -61,7 +62,6 @@ public class SplitGalleryViewer implements IMagicColumnViewer {
 	}
 
 	public Control createContents(Composite parent) {
-		// Composite comp = new Composite(parent, SWT.NONE);
 		form = new SashForm(parent, SWT.HORIZONTAL);
 		control = form;
 		control.setLayout(new FillLayout());

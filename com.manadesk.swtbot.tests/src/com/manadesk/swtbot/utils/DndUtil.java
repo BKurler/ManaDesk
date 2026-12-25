@@ -9,6 +9,8 @@
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - BUTTON1_DOWN_MASK instead of the deprecated BUTTON1_MASK
  *     Rémi Dutil (2026) - removed an unused local variable (pure computation)
+ *     Rémi Dutil (2026) - a dragged table row no longer counts the header height twice
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 package com.manadesk.swtbot.utils;
 
@@ -24,7 +26,6 @@ import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
-import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.swt.widgets.Widget;
@@ -133,9 +134,7 @@ public class DndUtil {
 	 * @see #after(AbstractSWTBot)
 	 */
 	public void dragAndDrop(final AbstractSWTBot<? extends Widget> source, final Point target) {
-		// Rectangle sourceBounds = getBounds(source);
 		final Rectangle sourceLocation = absoluteLocation(source);
-		// System.err.println(sourceBounds);
 		System.err.println(sourceLocation);
 		Point sourceCenter = Geometry.centerPoint(sourceLocation);
 		System.err.println(sourceCenter);
@@ -161,8 +160,6 @@ public class DndUtil {
         *
         */
 	private void doDragAndDrop(final Point source, final Point dest) {
-		// log.debug(MessageFormat.format("Drag-and-dropping from ({0},{1}) to ({2},{3})",
-		// source.x, source.y, dest.x, dest.y));
 		try {
 			final Robot awtRobot = new Robot();
 			awtRobot.setAutoDelay(DRAG_DELAY);
@@ -196,7 +193,6 @@ public class DndUtil {
 				}
 			});
 		} catch (final AWTException e) {
-			// log.error(e.getMessage(), e);
 			throw new RuntimeException(e);
 		}
 	}
@@ -270,7 +266,6 @@ public class DndUtil {
 	}
 
 	private static <T extends Widget> Rectangle absoluteLocation(final AbstractSWTBot<T> item) {
-		// return absoluteLocation(item.getW)
 		AbstractSWTBot<?> bot = null;
 		if (item instanceof SWTBotTreeItem) {
 			bot = new SWTBotTreeItemForDnd(((SWTBotTreeItem) item).widget);
@@ -327,14 +322,8 @@ public class DndUtil {
 			return UIThreadRunnable.syncExec(new Result<Rectangle>() {
 				@Override
 				public Rectangle run() {
-					Table table = widget.getParent();
-					Rectangle rectangle = widget.getBounds();
-					int h = 0;
-					if (table.getHeaderVisible()) {
-						h = table.getHeaderHeight();
-					}
-					return display.map(widget.getParent(), null, rectangle.x, rectangle.y + h, rectangle.width,
-							rectangle.height);
+					// the item bounds are relative to the table and already lie below its header
+					return display.map(widget.getParent(), null, widget.getBounds());
 				}
 			});
 		}

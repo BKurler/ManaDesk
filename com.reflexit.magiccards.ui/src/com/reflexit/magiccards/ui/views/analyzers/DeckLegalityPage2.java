@@ -42,6 +42,7 @@
  *     Rémi Dutil (2026) - the status line is colored: red when the deck is not
  *                         legal, yellow when legal with proxies, green when legal
  *     Rémi Dutil (2026) - a sideboard / extra list uses the main deck's default format (effectiveDefaultFormat)
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.views.analyzers;
 
@@ -238,7 +239,6 @@ public class DeckLegalityPage2 extends AbstractDeckListPage {
 	@Override
 	public void fillLocalToolBar(IToolBarManager manager) {
 		manager.add(this.refresh);
-		// super.fillLocalToolBar(manager);
 	}
 
 	@Override
@@ -447,7 +447,6 @@ public class DeckLegalityPage2 extends AbstractDeckListPage {
 			}
 		});
 		columns.add(new CostColumn());
-		// columns.add(new SetColumn());
 		columns.add(new LegalityColumn() {
 			@Override
 			public int getColumnWidth() {

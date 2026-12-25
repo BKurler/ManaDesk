@@ -13,11 +13,14 @@ package com.reflexit.magiccards.core.model;
 
 import java.util.Comparator;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.legality.Format;
 import com.reflexit.magiccards.core.model.abs.ICard;
 import com.reflexit.magiccards.core.model.abs.ICardField;
 
 public class MagicCardComparator implements Comparator<Object> {
+	/** Trace flag: mana value sort comparisons. */
+	static boolean TRACE_SORT = false;
 	private ICardField field;
 	private boolean accending;
 
@@ -155,8 +158,8 @@ public class MagicCardComparator implements Comparator<Object> {
 					if (d == 0) {
 						d = compare(c1, c2, MagicCardField.COST);
 					}
-					// System.err.println("cms sort " + c1 + ":" + a1 + " vs " +
-					// c2 + ":" + a2 + " = " + d);
+					if (TRACE_SORT)
+						MagicLogger.log("cms sort " + c1 + ":" + a1 + " vs " + c2 + ":" + a2 + " = " + d);
 					break;
 				}
 				case CTYPE: {

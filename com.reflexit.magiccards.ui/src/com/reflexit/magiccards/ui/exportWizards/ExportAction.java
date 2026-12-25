@@ -11,6 +11,7 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 
 package com.reflexit.magiccards.ui.exportWizards;
@@ -51,7 +52,6 @@ public class ExportAction extends Action implements ISelectionChangedListener {
 		setToolTipText("Export data to a file");
 		setImageDescriptor(WorkbenchImages
 				.getImageDescriptor(IWorkbenchGraphicConstants.IMG_ETOOL_EXPORT_WIZ));
-		// prefId = DeckViewPreferencePage.class.getName();
 	}
 
 	public ExportAction(StructuredSelection structuredSelection, String prefId) {

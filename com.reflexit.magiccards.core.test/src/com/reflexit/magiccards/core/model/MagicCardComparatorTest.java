@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - removed the obsolete testCMC_Land2 (costless cards are not ordered by type)
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 
 package com.reflexit.magiccards.core.model;
@@ -169,7 +170,6 @@ public class MagicCardComparatorTest extends TestCase {
 		checkInvariantSame();
 	}
 
-	// char c[] = { 'W', 'U', 'B', 'R', 'G' };
 	public void testColor1() {
 		compareMcLess(MagicCardField.COST, "{W}", "{B}");
 		compareMcLess(MagicCardField.COST, "{W}", "{U}");

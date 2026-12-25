@@ -1,6 +1,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - created for the in-place "split" feature
+ *     Rémi Dutil (2026) - getLast() and unsorted merge tests
  */
 package com.reflexit.magiccards.core.model.storage;
 
@@ -95,5 +96,45 @@ public class CollectionCardStoreTest extends TestCase {
 		// both piles are now retrievable under the same card id
 		assertEquals(2, store.getCards(b.getCardId()).size());
 		assertTrue(store.getCards(b.getCardId()).contains(newPile));
+	}
+
+	private MagicCardPhysical pile(MagicCard card) {
+		return new MagicCardPhysical(card, store.getLocation());
+	}
+
+	private MagicCard card(String name) {
+		MagicCard mc = CardGenerator.generateRandomCard();
+		mc.setName(name);
+		return mc;
+	}
+
+	public void testGetLastOfAnEmptyStoreIsNull() {
+		assertNull(store.getLast());
+	}
+
+	public void testGetLastIsTheLastCardInStorageOrder() {
+		add("A", 1);
+		MagicCardPhysical b = add("B", 1);
+		assertSame(b, store.getLast());
+		store.remove(b);
+		assertEquals("A", ((IMagicCard) store.getLast()).getName());
+	}
+
+	public void testUnsortedMergesTheSameCardOnlyWithTheLastPile() {
+		store.getStorage().load(); // loading later would reset the flag set below
+		((IStorageInfo) store.getStorage()).setUnsorted(true);
+		assertTrue(store.isUnsorted());
+		MagicCard a = card("A");
+		MagicCard b = card("B");
+
+		store.add(pile(a));
+		store.add(pile(a));
+		assertEquals(java.util.Arrays.asList("A"), names());
+		assertEquals(2, ((MagicCardPhysical) store.getLast()).getCount());
+
+		store.add(pile(b));
+		store.add(pile(a));
+		assertEquals(java.util.Arrays.asList("A", "B", "A"), names());
+		assertEquals(1, ((MagicCardPhysical) store.getLast()).getCount());
 	}
 }

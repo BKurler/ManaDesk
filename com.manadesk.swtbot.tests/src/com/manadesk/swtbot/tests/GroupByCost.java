@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
 import org.eclipse.swtbot.eclipse.finder.widgets.SWTBotView;
@@ -40,7 +50,6 @@ public class GroupByCost extends AbstractSwtBotTest {
 		dbView.show();
 		bot.sleep(1000);
 		SWTBotTree tree = bot.tree(0);
-		// System.err.println(tree.getAllItems()[0].getText());
 		tree.expandNode("All (" + SEED_COUNT + ")");
 		bot.sleep(1000);
 	}

@@ -31,6 +31,7 @@
  *                         (FINISH_AWARE_PERCENT_FIELDS, now explicitly
  *                         excluded with its own comment explaining why)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - restored the power check in testLeyers
  */
 package com.reflexit.magiccards.core.model;
 
@@ -518,19 +519,6 @@ public class CardGroupTest extends TestCase {
 		assertEquals("Failed compare(2) for " + field, value, group.get(field));
 	}
 
-	public void printTree(CardGroup g, int level) {
-		for (Iterator<?> iterator = g.iterator(); iterator.hasNext();) {
-			IMagicCardPhysical o = (IMagicCardPhysical) iterator.next();
-			for (int i = 0; i < level; i++) {
-				System.err.print("--");
-			}
-			System.err.println(o.getCardId() + ": " + o.getName() + " x " + o.getCount() + " $" + o.getDbPrice());
-			if (o instanceof ICardGroup) {
-				printTree((CardGroup) o, level + 1);
-			}
-		}
-	}
-
 	@Test
 	public void testLeyers() {
 		for (int j = 0; j < cards.length; j++) {
@@ -543,9 +531,8 @@ public class CardGroupTest extends TestCase {
 		ArrayList<IMagicCard> acards = new ArrayList<IMagicCard>(Arrays.asList(cards));
 		group = CardStoreUtils.buildTypeGroups(acards);
 		group.setFilter(new MagicCardFilter());
-		// group.removeEmptyChildren();
-		// printTree(group, 0);
-		// checkConsistency(MagicCardField.POWER, group.getPower(), "6.0");
+		// only the first card is a creature, but every card keeps its power of 1.0
+		checkConsistency(MagicCardField.POWER, group.getPower(), "3.0");
 		checkAllConsistency();
 	}
 

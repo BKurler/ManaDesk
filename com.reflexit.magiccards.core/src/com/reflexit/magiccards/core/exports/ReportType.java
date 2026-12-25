@@ -4,6 +4,7 @@
  *     Rémi Dutil (2026) - isApplication(): the format of another application
  *                         (DeckBox, ManaBox, Wagic...), for the format lists' order
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - removed the unused detection of a format by web address
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -13,7 +14,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Properties;
@@ -280,24 +280,6 @@ public class ReportType {
 			contents = String.join("\n", ar);
 		}
 		return contents;
-	}
-
-	public static ReportType autoDetectType(URL url, Collection<ReportType> types) {
-		if (url == null || url.getPath().isEmpty())
-			return null;
-		Collection<ReportType> candidates = new ArrayList<ReportType>();
-		for (ReportType reportType : types) {
-			reportType.getImportDelegate(); // instanciate delegate // deelgate
-			String regex = reportType.getProperty("url_regex");
-			if (regex == null)
-				continue;
-			if (url.toExternalForm().matches(regex)) {
-				candidates.add(reportType);
-			}
-		}
-		if (candidates.size() > 0)
-			return candidates.iterator().next();
-		return null;
 	}
 
 	public static ReportType autoDetectType(String contents, Collection<ReportType> candidates) {

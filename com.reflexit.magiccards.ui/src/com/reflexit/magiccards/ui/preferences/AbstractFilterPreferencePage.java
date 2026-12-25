@@ -13,6 +13,7 @@
  *                         instead of the inherited per-page-only default -
  *                         see that method's own comment
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 package com.reflexit.magiccards.ui.preferences;
 
@@ -131,7 +132,6 @@ public abstract class AbstractFilterPreferencePage extends PreferencePage implem
 		gd.verticalAlignment = SWT.BEGINNING;
 		Control control = subPage.getControl();
 		control.setLayoutData(gd);
-		// setFontRec(control, parent.getFont());
 		this.subPages.add(subPage);
 	}
 

@@ -37,6 +37,7 @@
  *     Rémi Dutil (2026) - "D" toggle (digital cards, while enabled): paper or digital, never both - the
  *                         Card Kind filter and the lists whose copies count as owned (DataManager.OwnedKind)
  *     Rémi Dutil (2026) - right-click "Add to" submenu and Ctrl+Shift+C, like the Scryfall Database view
+ *     Rémi Dutil (2026) - commented-out code removed; debug output behind a trace flag
  */
 package com.reflexit.magiccards.ui.views.collector;
 
@@ -61,6 +62,7 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IViewSite;
 import org.eclipse.ui.PartInitException;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.model.DigitalSupport;
 import com.reflexit.magiccards.core.model.FilterField;
@@ -77,6 +79,9 @@ import com.reflexit.magiccards.ui.views.lib.AbstractMyCardsView;
  *
  */
 public class CollectorView extends AbstractMyCardsView {
+	/** Trace flag: a remove attempted in the Collector. */
+	static boolean TRACE_REMOVE = false;
+
 	public static final String ID = CollectorView.class.getName();
 	private Action refresh;
 	private Action onlyOwn;
@@ -147,8 +152,6 @@ public class CollectorView extends AbstractMyCardsView {
 
 	@Override
 	protected void fillLocalToolBar(IToolBarManager manager) {
-		// manager.add(onlyOwn);
-		// onlyOwn.setChecked(isOnlyOwn());
 		countProxies.setChecked(isCountProxies());
 		if (digitalMode != null)
 			digitalMode.setChecked(isDigitalMode());
@@ -329,7 +332,8 @@ public class CollectorView extends AbstractMyCardsView {
 
 	@Override
 	protected void removeSelected() {
-		// System.err.println("Remove attempt");
+		if (TRACE_REMOVE)
+			MagicLogger.log("Remove attempt");
 	}
 
 	/** P / F changed elsewhere (the View: Collector page) - sync the buttons and recount. */

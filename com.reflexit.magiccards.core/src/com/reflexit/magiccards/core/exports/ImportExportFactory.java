@@ -17,6 +17,7 @@
  *     Rémi Dutil (2026) - getExportTypes() order: ManaDesk's own and Print
  *                         formats first, then other applications' formats,
  *                         then the formats added by the user
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -96,7 +97,6 @@ public class ImportExportFactory {
 	}
 
 	private synchronized static void parseExtension(IConfigurationElement elp) {
-		// String id = elp.getAttribute("id");
 		String label = elp.getAttribute("label");
 		String ext = elp.getAttribute("extension");
 		String imp = elp.getAttribute("importDelegate");

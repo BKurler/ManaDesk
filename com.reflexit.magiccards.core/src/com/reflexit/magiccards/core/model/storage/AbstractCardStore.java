@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - removed the disabled MergeOnAdd update
+ *     Rémi Dutil (2026) - replaced a leftover note on getLast() by a comment
  */
 package com.reflexit.magiccards.core.model.storage;
 
@@ -267,7 +268,7 @@ public abstract class AbstractCardStore<T extends ICard> extends EventManager im
 		return list;
 	}
 
-	// !!! RD
+	/** The last card in storage order, found by walking the storage (see the override for list-backed ones). */
 	@Override
 	public Object getLast() {
 

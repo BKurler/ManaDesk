@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.widgets;
 
 import org.eclipse.jface.layout.GridDataFactory;
@@ -31,7 +41,6 @@ public class DynamicCombo extends Composite {
 			@Override
 			public void handleEvent(Event e) {
 				activateCombo();
-				// e.doit = false;
 			}
 		});
 		combo = new Combo(this, SWT.READ_ONLY);
@@ -54,15 +63,6 @@ public class DynamicCombo extends Composite {
 				// nothing
 			}
 		});
-		// combo.addListener(SWT.MouseExit, new Listener() {
-		// @Override
-		// public void handleEvent(Event e) {
-		// String value = combo.getText();
-		// text.setText(value);
-		// animation.popControl(combo, 0, 1);
-		// // e.doit = false;
-		// }
-		// });
 		combo.addSelectionListener(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent e) {

@@ -12,6 +12,8 @@
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - move(): a failed add puts the card back in its list
+ *     Rémi Dutil (2026) - removed a leftover XXX mark
+ *     Rémi Dutil (2026) - syncInitDb(): prices are announced once, by initialize()
  *******************************************************************************/
 
 /*
@@ -44,6 +46,7 @@
  *                         refused, the fortrade tag cannot be removed (ForTradeRules)
  *     Rémi Dutil (2026) - TRACE_SETFIELD: timing of the steps of setField (slow count change diagnosis)
  *     Rémi Dutil (2026) - copyCards()/moveCards(): dropped an unused isUnsorted() read
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 
 package com.reflexit.magiccards.core;
@@ -85,6 +88,8 @@ import com.reflexit.magiccards.core.model.xml.XmlCardHolder;
 import com.reflexit.magiccards.core.sync.ScryfallMigrations;
 
 public class DataManager {
+	/** Trace flag: each card reconciled with the database. */
+	static boolean TRACE_RECONCILE = false;
 	public static final String ID = "com.reflexit.magiccards.core";
 	public static final Set<? extends ICardField> COUNT_FIELDSET = Collections.singleton(MagicCardField.COUNT);
 	private static DataManager instance = new DataManager();
@@ -243,7 +248,6 @@ public class DataManager {
 	}
 
 	public void reset(File dir) {
-		// File locDir = new File(FileUtils.getWorkspaceFile(), "magiccards");
 		synchronized (this) {
 			System.setProperty("ma.magiccards.area", dir.getAbsolutePath());
 			FileUtils.deleteTree(dir);
@@ -506,7 +510,7 @@ public class DataManager {
 	public void remove(Collection<? extends IMagicCard> list, ICardStore<IMagicCard> store) {
 		if (list == null) {
 			store.removeAll();
-			reconcile();/// XXX
+			reconcile();
 		} else {
 			store.removeAll(list);
 			reconcile(list);
@@ -794,8 +798,8 @@ public class DataManager {
 	}
 
 	private void reconcile(MagicCardPhysical mcp, ICardStore<?> db, ICardStore<?> library, boolean update) {
-		// System.err.println("reconcile " + mcp + " " +
-		// System.identityHashCode(mcp));
+		if (TRACE_RECONCILE)
+			MagicLogger.log("reconcile " + mcp + " " + System.identityHashCode(mcp));
 		String id = mcp.getCardId();
 		if (id == null)
 			return;
@@ -896,7 +900,6 @@ public class DataManager {
 			getMagicDBStore().initialize();
 			reportInit(BAND_PRICE_START, INIT_SCALE, "Loading prices…");
 			getDBPriceStore().initialize();
-			getDBPriceStore().reloadPrices(); // XXX
 			reportInit(BAND_PRICE_END, INIT_SCALE, "Loading your collections…");
 			getCardHandler().getLibraryCardStore().initialize();
 			reportInit(BAND_RECONCILE_START, INIT_SCALE, "Linking collections to cards…");

@@ -8,6 +8,7 @@
  *                         Deck Analyzer's Legality/Draw/Stats tabs - had the
  *                         different label)
  *     Rémi Dutil (2026) - removed the disabled Hide / Show / Sort column menu items
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -129,14 +130,6 @@ public class ExtendedTreeViewer extends TreeViewer implements IMagicColumnViewer
 		Menu menu = new Menu(getControl());
 		String name = column.getText();
 		if (!name.isEmpty()) {
-			/*
-			 * !! RD final MenuItem itemSortUnsort = new MenuItem(menu, SWT.PUSH);
-			 * itemSortUnsort.setText("Unsort"); itemSortUnsort.addSelectionListener(new
-			 * SelectionAdapter() {
-			 * 
-			 * @Override public void widgetSelected(SelectionEvent e) {
-			 * manager.callSortAction(-1, 0); } });
-			 */
 			final MenuItem itemShow = new MenuItem(menu, SWT.PUSH);
 			itemShow.setText("Preferences... ");
 			itemShow.addSelectionListener(new SelectionAdapter() {
@@ -457,14 +450,6 @@ public class ExtendedTreeViewer extends TreeViewer implements IMagicColumnViewer
 				sortDirection = SWT.UP;
 		}
 		setControlSortColumn(index, sortDirection);
-		// if (index >= 0) {
-		// AbstractColumn man = (AbstractColumn)
-		// getColumnViewer().getLabelProvider(index);
-		// vcomp.setOrder(man.getSortField(), sortDirection == SWT.UP);
-		// getColumnViewer().setComparator(vcomp);
-		// } else {
-		// getColumnViewer().setComparator(null);
-		// }
 	}
 
 	public void showColumn(int i, boolean show) {

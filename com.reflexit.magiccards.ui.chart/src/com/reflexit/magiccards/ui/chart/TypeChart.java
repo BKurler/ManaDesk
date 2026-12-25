@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.chart;
 
 import org.eclipse.birt.chart.model.Chart;
@@ -45,8 +55,6 @@ public class TypeChart implements IChartGenerator {
 		cwoaPie.setSubType("Standard Pie Chart"); //$NON-NLS-1$
 		// Plot
 		cwoaPie.setSeriesThickness(5);
-		// cwoaPie.setMinSlice(0.1);
-		// cwoaPie.setMinSliceLabel("Other");
 		// Legend
 		Legend lg = cwoaPie.getLegend();
 		lg.setVisible(false);
@@ -77,7 +85,6 @@ public class TypeChart implements IChartGenerator {
 		// Orthogonal Series
 		PieSeries sePie = (PieSeries) PieSeriesImpl.create();
 		sePie.setDataSet(seriesOneValues);
-		//sePie.setSeriesIdentifier("Types");//$NON-NLS-1$ 
 		sePie.setExplosion(5);
 		SeriesDefinition sdCity = SeriesDefinitionImpl.create();
 		sd.getSeriesDefinitions().add(sdCity);

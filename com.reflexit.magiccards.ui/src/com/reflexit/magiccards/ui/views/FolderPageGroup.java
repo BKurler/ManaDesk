@@ -6,6 +6,7 @@
  *                         built on first selection - a startup trace measured
  *                         ~600ms/tab spent building analyzer pages nobody was
  *                         viewing
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -44,7 +45,6 @@ public class FolderPageGroup extends ViewPageGroup {
 		folder.setSelection(0);
 		folder.setSimple(false);
 		Display display = folder.getDisplay();
-		// folder.setBackground(display.getSystemColor(SWT.COLOR_TITLE_BACKGROUND));
 		folder.setBackground(new Color[] { display.getSystemColor(SWT.COLOR_TITLE_BACKGROUND),
 				display.getSystemColor(SWT.COLOR_WHITE) }, new int[] { 50 });
 	}

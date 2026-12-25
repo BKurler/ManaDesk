@@ -17,6 +17,7 @@
  *     Rémi Dutil (2026) - dropped the duplicate Instances placeholder in
  *                         "right" (it already has its view there); zones are
  *                         kept by ViewZones (rcp)
+ *     Rémi Dutil (2026) - removed the shortcuts to the deleted booster pack wizards
  */
 package com.reflexit.magiccards.ui;
 
@@ -48,8 +49,6 @@ import com.reflexit.magiccards.ui.views.lib.MyCardsView;
 import com.reflexit.magiccards.ui.views.nav.CardsNavigatorView;
 import com.reflexit.magiccards.ui.views.printings.PrintingsView;
 import com.reflexit.magiccards.ui.views.proxier.ProxierView;
-import com.reflexit.magiccards.ui.wizards.BoosterGeneratorCollectionWizard;
-import com.reflexit.magiccards.ui.wizards.BoosterGeneratorWizard;
 import com.reflexit.magiccards.ui.wizards.NewCardCollectionWizard;
 import com.reflexit.magiccards.ui.wizards.NewCollectionContainerWizard;
 import com.reflexit.magiccards.ui.wizards.NewDeckWizard;
@@ -81,8 +80,6 @@ public class PerspectiveFactoryMagic implements IPerspectiveFactory {
 		main.addPlaceholder("org.eclipse.ui.browser.view:*");
 		pf.addPlaceholder(DeckView.ID + ":*");
 		pf.addPlaceholder(DeckView.ID);
-		// layout.addStandaloneView(MagicDbView.ID, false, IPageLayout.LEFT,
-		// 1.0f, editorArea);
 		layout.addShowViewShortcut(CardDescView.ID);
 		layout.addShowViewShortcut(RulingsView.ID);
 		layout.addShowViewShortcut(MagicDbView.ID);
@@ -92,8 +89,6 @@ public class PerspectiveFactoryMagic implements IPerspectiveFactory {
 		layout.addShowViewShortcut(ProxierView.ID);
 		layout.addNewWizardShortcut(NewDeckWizard.ID);
 		layout.addNewWizardShortcut(NewCardCollectionWizard.ID);
-		layout.addNewWizardShortcut(BoosterGeneratorWizard.ID);
-		layout.addNewWizardShortcut(BoosterGeneratorCollectionWizard.ID);
 		layout.addNewWizardShortcut(NewCollectionContainerWizard.ID);
 		layout.getViewLayout(MagicDbView.ID).setCloseable(false);
 		layout.getViewLayout(CardDescView.ID).setCloseable(false);

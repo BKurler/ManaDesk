@@ -19,6 +19,7 @@
  *                         works right away, no extra click needed.
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - removed the unused Buy cards action and runBuyCards()
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -110,7 +111,6 @@ public abstract class AbstractCardsView extends ViewPart implements IShowInTarge
 	protected abstract void createMainControl(Composite parent);
 
 	protected void hookContextMenu() {
-		// registerContextMenu(hookContextMenu(createContextMenuManager()));
 	}
 
 	protected void close() {
@@ -148,7 +148,6 @@ public abstract class AbstractCardsView extends ViewPart implements IShowInTarge
 		IToolBarManager toolBarManager = bars.getToolBarManager();
 		toolBarManager.removeAll();
 		toolBarManager.update(true);
-		// bars.updateActionBars();
 	}
 
 	protected void contributeToActionBars() {
@@ -189,13 +188,13 @@ public abstract class AbstractCardsView extends ViewPart implements IShowInTarge
 		IHandlerService service = (getSite()).getService(IHandlerService.class);
 		activation = service.activateHandler(actionId, handler);
 		ktrace("activated handler for " + actionId + " (" + action.getText() + ", enabled=" + action.isEnabled() + ")");
-		// System.err.println("activating " + activation.getCommandId());
+		ktrace("activating " + activation.getCommandId());
 		activations.put(actionId, activation);
 		return activation;
 	}
 
 	public void deactivateActionHandler(String actionId, IHandlerActivation activation) {
-		// stem.err.println("deactivating " + activation.getCommandId());
+		ktrace("deactivating " + activation.getCommandId());
 		IHandlerService service = (getSite()).getService(IHandlerService.class);
 		if (service != null)
 			service.deactivateHandler(activation);
@@ -232,7 +231,6 @@ public abstract class AbstractCardsView extends ViewPart implements IShowInTarge
 	}
 
 	protected void makeActions() {
-		// this.groupMenu.setImageDescriptor(MagicUIActivator.getImageDescriptor("icons/clcl16/group_by.png"));
 		this.actionCopy = new MagicCopyAction(getSelectionProvider());
 		this.actionRefresh = new RefreshAction(() -> {
 			// this should force refresh update

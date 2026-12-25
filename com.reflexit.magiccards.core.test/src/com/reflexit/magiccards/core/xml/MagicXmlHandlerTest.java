@@ -3,6 +3,8 @@
  * of the Eclipse Public License v1.0 which accompanies this distribution, and is available at http://www.eclipse.org/legal/epl-v10.html
  *
  * Contributors: Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - removed dead commented-out code
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 
 /*
@@ -76,7 +78,6 @@ public class MagicXmlHandlerTest extends TestCase {
 
 	public void testXStreamWriteNoDefaultFields() {
 		MagicCardPhysical phi = CardGenerator.generatePhysicalCardWithValues();
-		// phi.setForTrade(0);
 		String xml = handler.toXML(phi);
 		assertTrue(!xml.contains("forTrade"));
 	}
@@ -90,7 +91,6 @@ public class MagicXmlHandlerTest extends TestCase {
 
 	public void testXStreamWriteField() {
 		MagicCardPhysical phi = CardGenerator.generatePhysicalCardWithValues();
-		// phi.setForTrade(1);
 		String xml = handler.toXML(phi);
 		assertFalse(xml.contains("<forTrade>1</forTrade>"));
 	}
@@ -328,7 +328,6 @@ public class MagicXmlHandlerTest extends TestCase {
 		phi.setPrice(2.1f);
 		phi.setDate("Sun Jan 11 22:37:54 EST 2015");
 		String xml = handler.toXML(phi);
-		//System.err.println(xml);
 		assertEquals(xml1, xml);
 	}
 

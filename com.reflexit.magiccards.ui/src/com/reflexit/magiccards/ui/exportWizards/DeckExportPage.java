@@ -24,6 +24,7 @@
  *                         instead of as raw html code
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 
 package com.reflexit.magiccards.ui.exportWizards;
@@ -284,7 +285,6 @@ public class DeckExportPage extends WizardDataTransferPage {
 				updatePageCompletion();
 			}
 		});
-		// fileSelectionArea.moveAbove(null);
 	}
 
 	protected void setFileName(final String string) {
@@ -296,16 +296,6 @@ public class DeckExportPage extends WizardDataTransferPage {
 		return true;
 	}
 
-	// public void handleEvent(final Event event) {
-	// if (event.type == SWT.Selection && event.widget instanceof Combo) {
-	// Object data = event.widget.getData(((Combo) event.widget).getText());
-	// if (data instanceof ReportType) {
-	// reportType = (ReportType) data;
-	// }
-	// }
-	// updateWidgetEnablements();
-	// updatePageCompletion();
-	// }
 	protected String getFileExtension() {
 		String ext = "." + reportType.getExtension();
 		return ext;
@@ -657,7 +647,6 @@ public class DeckExportPage extends WizardDataTransferPage {
 			@Override
 			protected String changePressed() {
 				new MagicFieldSelectorDialog(getShell(), store).open();
-				// validate();
 				String fields = store.getString(CustomExportDelegate.ROW_FIELDS);
 				columns = MagicCardField.toFields(fields, ",");
 				generatePreview();

@@ -3,6 +3,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - removed the unused, commented removeDeck()
+ *     Rémi Dutil (2026) - commented-out debug output turned into a trace behind a flag
  */
 
 package com.reflexit.magiccards.core.model.nav;
@@ -11,10 +12,14 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.model.Location;
 import com.reflexit.magiccards.core.model.storage.IStorageInfo;
 
 public class CollectionsContainer extends CardOrganizer {
+	/** Trace flag: each file met while a folder is read. */
+	static boolean TRACE_LOAD = false;
+
 	public CollectionsContainer(String name, CardOrganizer parent) {
 		super(name, parent);
 	}
@@ -69,7 +74,8 @@ public class CollectionsContainer extends CardOrganizer {
 			if (!mem.exists())
 				continue;
 			String name = mem.getName();
-			// System.err.println(this + "/" + name);
+			if (TRACE_LOAD)
+				MagicLogger.log(this + "/" + name);
 			if (name.equals("MagicDBScry"))
 				continue; // skip this one, this is the main Db
 			if (name.equals("MagicDB"))

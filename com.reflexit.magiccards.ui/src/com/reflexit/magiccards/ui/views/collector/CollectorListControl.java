@@ -7,6 +7,7 @@
  *     Rémi Dutil (2026) - holdsPhysicalCards() is false: no scan of 116k cards on every add
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.views.collector;
 
@@ -136,34 +137,6 @@ public class CollectorListControl extends AbstractMagicCardsListControl {
 	public IFilteredCardStore<?> doGetFilteredStore() {
 		return DataManager.getCardHandler().getMagicDBFilteredStoreWorkingCopy();
 	}
-	/*
-	 * @Override public IFilteredCardStore doGetFilteredStore() {
-	 * MemoryFilteredCardStore<IMagicCard> fstore = new
-	 * MemoryFilteredCardStore<IMagicCard>(); return fstore; }
-	 *
-	 * @Override protected void populateStore(IProgressMonitor monitor) {
-	 * super.populateStore(monitor); ((MemoryFilteredCardStore<ICard>)
-	 * fstore).clear(); ICardStore lib =
-	 * DataManager.getCardHandler().getLibraryFilteredStore().getCardStore(); //
-	 * ICardStore magicDB = DataManager.getCardHandler().getMagicDBStore();
-	 * ArrayList<IMagicCard> list = new ArrayList<IMagicCard>(lib.size()); //
-	 * for (Iterator iterator = magicDB.iterator(); iterator.hasNext();) { //
-	 * IMagicCard card = (IMagicCard) iterator.next(); // list.add(card); // }
-	 * HashSet<String> editions = new HashSet<String>(); for (Iterator iterator
-	 * = lib.iterator(); iterator.hasNext();) { IMagicCard card = (IMagicCard)
-	 * iterator.next(); list.add(card); editions.add(card.getSet()); }
-	 * ICardStore cardStore = getFilteredStore().getCardStore();
-	 * cardStore.addAll(list); for (Iterator iterator =
-	 * Editions.getInstance().getNames().iterator(); iterator.hasNext();) {
-	 * String set = (String) iterator.next(); Location loc =
-	 * Location.createLocationFromSet(set); ICardStore<IMagicCard> store =
-	 * ((AbstractMultiStore<IMagicCard>)
-	 * DataManager.getCardHandler().getMagicDBStore()).getStore(loc); if (store
-	 * == null) continue; for (Iterator iterator2 = store.iterator();
-	 * iterator2.hasNext();) { IMagicCard card = (IMagicCard) iterator2.next();
-	 * if (!cardStore.contains(card)) { cardStore.add(card); } } }
-	 * getFilteredStore().update(); }
-	 */
 
 	/** The Collector starts sorted by set, then collector number (see PreferenceInitializer): that is its "Default order". */
 	@Override

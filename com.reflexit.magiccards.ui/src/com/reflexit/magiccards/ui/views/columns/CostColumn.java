@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 /*
  * Contributors:
  *     Rémi Dutil 2026 - updated for ManaDesk creation and Eclipse 2.0 migration
@@ -75,7 +85,6 @@ public class CostColumn extends AbstractImageColumn {
 			if (!(row instanceof IMagicCard))
 				return;
 			Rectangle bounds = getBounds(event);
-			// int x = event.x;
 			int x = bounds.x; // bug in gtk?
 			int y = event.y;
 			GC gc = event.gc;

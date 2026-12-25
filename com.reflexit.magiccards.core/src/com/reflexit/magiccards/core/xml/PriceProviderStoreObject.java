@@ -12,6 +12,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - commented-out debug output turned into a trace behind a flag
  */
 
 package com.reflexit.magiccards.core.xml;
@@ -21,6 +22,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Properties;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.seller.IPriceProviderStore;
 
 /**
@@ -28,6 +30,9 @@ import com.reflexit.magiccards.core.seller.IPriceProviderStore;
  *
  */
 public class PriceProviderStoreObject implements IPriceProviderStore {
+	/** Trace flag: time taken to load and save the file. */
+	static boolean TRACE_IO = false;
+
 	public String name; // provider name
 	public Properties properties = new Properties();
 	public HashMap<String, String> map;
@@ -47,7 +52,7 @@ public class PriceProviderStoreObject implements IPriceProviderStore {
 	}
 
 	public static PriceProviderStoreObject initFromFile(File file) throws IOException {
-		// long time = System.currentTimeMillis();
+		long time = System.currentTimeMillis();
 		try {
 			if (file.exists() && file.length() > 0) {
 				return reader.load(file);
@@ -59,8 +64,8 @@ public class PriceProviderStoreObject implements IPriceProviderStore {
 				return store;
 			}
 		} finally {
-			// System.err.println("load " + file.getName() + "  took " + (System.currentTimeMillis()
-			// - time) + " ms");
+			if (TRACE_IO)
+				MagicLogger.log("load " + file.getName() + " took " + (System.currentTimeMillis() - time) + " ms");
 		}
 	}
 

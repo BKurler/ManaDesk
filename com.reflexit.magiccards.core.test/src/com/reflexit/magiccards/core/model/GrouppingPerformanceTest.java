@@ -5,6 +5,7 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed an unused local variable, keeping the call as a statement
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 
 package com.reflexit.magiccards.core.model;
@@ -32,7 +33,6 @@ public class GrouppingPerformanceTest extends TestCase {
 			store.update();
 			ICard[] children = store.getCardGroupRoot().getChildren();
 			children[0].getInt(MagicCardField.COUNT);
-			// System.err.println(count);
 		}
 		long end = System.currentTimeMillis();
 		long millis = end - start;

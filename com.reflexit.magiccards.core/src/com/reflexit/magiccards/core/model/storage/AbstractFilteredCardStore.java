@@ -3,6 +3,7 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - replaced the deprecated finalize() with an explicit dispose()
+ *     Rémi Dutil (2026) - commented-out debug output turned into a trace behind a flag
  */
 
 package com.reflexit.magiccards.core.model.storage;
@@ -39,6 +40,9 @@ import com.reflexit.magiccards.core.model.utils.CardStoreUtils;
  * @param <T>
  */
 public class AbstractFilteredCardStore<T> implements IFilteredCardStore<T> {
+	/** Trace flag: who asks a filtered list to update. */
+	static boolean TRACE_UPDATE = false;
+
 	protected final CardGroup rootGroup = new CardGroup(null, "All");
 	protected boolean initialized = false;
 	protected MagicCardFilter filter = new MagicCardFilter();
@@ -178,7 +182,8 @@ public class AbstractFilteredCardStore<T> implements IFilteredCardStore<T> {
 		boolean filterChanged = !filter.equals(lastUsedfilter);
 		MagicLogger.trace("storeupdate storeChanged=" + storeChanged + " filterChanged=" + filterChanged + " loc="
 				+ getLocation());
-		// new Exception().printStackTrace();
+		if (TRACE_UPDATE)
+			MagicLogger.log(new Exception("filtered store update"));
 		boolean nonEmpty = rootGroup.size() > 0;
 		if (storeChanged == false && filterChanged == false && nonEmpty) {
 			MagicLogger.trace("skipped " + storeChanged + " " + filterChanged);
