@@ -19,6 +19,7 @@
  *     Rémi Dutil (2026) - new views are placed by ViewZones (in their zone)
  *     Rémi Dutil (2026) - entries for collection types, ownership following
  *                         the list, and the "Main" collection
+ *     Rémi Dutil (2026) - entry for the currency choice
  *     Rémi Dutil (2026) - "Set lists" entry (alphabetical / release date)
  *     Rémi Dutil (2026) - "Report a bug or request a feature" entry (+ by email,
  *                         webmail, log file)
@@ -402,7 +403,10 @@ final class WhatsNew {
 					+ " buttons next to the library replace the Next Turn button. With two tables side by side, the status text and the toolbar line up with the"
 					+ " battlefield, and the Rulings view is shown under the Card Info while a table is maximized. With two tables top and bottom, the"
 					+ " battlefield is a single row of cards (lands included), sharing the height with the hand, so the cards are bigger (the stack is then a column at the right of the tables). The active player's table has a frame in the player's colour and the other one is darkened. Selecting the top card of the library does not reveal it in Card Info or Rulings, and Open Sideboard / Open Extra are greyed while a game is played. The cards of the hand get a little smaller to overlap less, and overlap by their left part, so the cost of every card shows.", null),
-			new Feature(3, MINOR, DECKS, "Last destination first", "Move to, Copy to and Split & move to list the deck or collection you used last at the top of the destinations.", null), };
+			new Feature(3, MINOR, DECKS, "Last destination first", "Move to, Copy to and Split & move to list the deck or collection you used last at the top of the destinations.", null),
+			new Feature(3, MINOR, DATABASE, "Choose your currency", "Preferences has a new \"Show prices in\" list: keep"
+					+ " the price source's currency, or convert the prices into another one with the European Central"
+					+ " Bank's daily rates. Card Info shows each store's own price, TCGplayer's marked US$ once you update the card database.", null), };
 
 	private WhatsNew() {
 	}

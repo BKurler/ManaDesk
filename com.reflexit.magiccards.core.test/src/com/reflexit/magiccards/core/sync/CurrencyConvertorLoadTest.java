@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - display currency choice and rate precedence tests
  *******************************************************************************/
 package com.reflexit.magiccards.core.sync;
 
@@ -52,6 +53,24 @@ public class CurrencyConvertorLoadTest extends TestCase {
 		load("not a record\n" + "|1.5|\n" + "NZD_AUD|0|08/08/2020 8:42pm\n" + "NZD_AUD|abc|08/08/2020 8:42pm\n"
 				+ "PLN_HUF|70.0|08/08/2020 8:42pm\n");
 		assertEquals(70.0, rate("PLN", "HUF"), 1e-9);
+	}
+
+	public void testEuroRatesWinOverASavedDirectRate() throws IOException {
+		load("HKD_ZAR|99\nHKD_EUR|0.5\nEUR_ZAR|20\n");
+		assertEquals(10.0, rate("HKD", "ZAR"), 1e-9);
+	}
+
+	public void testChosenCurrencyIsShownWhenItsRateIsKnown() throws IOException {
+		load("MYR_EUR|0.2\nEUR_THB|36\n");
+		assertEquals("THB", CurrencyConvertor.displayCurrency("THB", "MYR"));
+		assertEquals("EUR", CurrencyConvertor.displayCurrency("EUR", "MYR"));
+	}
+
+	public void testSourceCurrencyWhenNothingIsChosenOrKnown() {
+		assertEquals("EUR", CurrencyConvertor.displayCurrency("", "EUR"));
+		assertEquals("USD", CurrencyConvertor.displayCurrency(null, "USD"));
+		assertEquals("USD", CurrencyConvertor.displayCurrency("XXX", "USD")); // not offered
+		assertEquals("IDR", CurrencyConvertor.displayCurrency("INR", "IDR")); // no rate
 	}
 
 	public void testSameCurrencyIsOne() {

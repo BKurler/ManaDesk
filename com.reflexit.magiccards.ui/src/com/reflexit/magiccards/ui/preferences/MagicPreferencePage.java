@@ -50,10 +50,15 @@
  *                         refused while a digital deck or collection exists
  *     Rémi Dutil (2026) - removed the disabled 'Load rulings' and 'Add Software Update Site' code
  *     Rémi Dutil (2026) - removed the commented-out currency field
+ *     Rémi Dutil (2026) - "Show prices in:" currency combo (supported
+ *                         currencies, or the price source's own)
  */
 
 package com.reflexit.magiccards.ui.preferences;
 
+
+import java.util.Currency;
+import java.util.Locale;
 
 import org.eclipse.core.runtime.preferences.ConfigurationScope;
 import org.eclipse.jface.dialogs.MessageDialog;
@@ -73,6 +78,7 @@ import org.osgi.service.prefs.Preferences;
 
 import com.reflexit.magiccards.core.model.DigitalRules;
 import com.reflexit.magiccards.core.model.DigitalSupport;
+import com.reflexit.magiccards.core.sync.CurrencyConvertor;
 import com.reflexit.magiccards.core.sync.WebUtils;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 
@@ -157,8 +163,10 @@ public class MagicPreferencePage extends FieldEditorPreferencePage implements IW
 		addField(new BooleanFieldEditor(PreferenceConstants.CHECK_FOR_UPDATES,
 				"Check for software updates on startup", inetOptions));
 		// card prices: TCGplayer (USD) or Cardmarket (EUR), both from the card
-		// database update, shown in the currency setting's currency
+		// database update, shown in the currency picked below
 		addField(new ComboFieldEditor(PreferenceConstants.PRICE_PROVIDER, "Card prices from:", getPriceProviders(),
+				inetOptions));
+		addField(new ComboFieldEditor(PreferenceConstants.CURRENCY, "Show prices in:", getCurrencyChoices(),
 				inetOptions));
 		createButtons(inetOptions);
 		// selection - a single sentence checkbox, no separate group box: it
@@ -237,6 +245,18 @@ public class MagicPreferencePage extends FieldEditorPreferencePage implements IW
 			// (MAWorkbenchPreferences' own javadoc)
 			this.showWorkspaceDialog.setSelection(true);
 		}
+	}
+
+	/** {label, currency code}: "same as the price source" (empty code) first, then the currencies by name. */
+	static String[][] getCurrencyChoices() {
+		java.util.List<String[]> res = new java.util.ArrayList<>();
+		for (String code : CurrencyConvertor.getSupportedCurrencies()) {
+			String name = Currency.getInstance(code).getDisplayName(Locale.ENGLISH);
+			res.add(new String[] { name + " (" + code + ")", code });
+		}
+		res.sort((a, b) -> a[0].compareTo(b[0]));
+		res.add(0, new String[] { "Same as the price source", "" });
+		return res.toArray(new String[0][]);
 	}
 
 	/** {label, provider name} for the two price sources. */

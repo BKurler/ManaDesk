@@ -15,6 +15,7 @@
  *                         product ids, never Scryfall's affiliate URIs.
  *     Rémi Dutil (2026) - testPricesGoToTheirOwnSource: the price line is back
  *                         at the top of the card text (TCGplayer $ line, then Cardmarket € line).
+ *     Rémi Dutil (2026) - expected TCGplayer price line now reads "US$"
  *******************************************************************************/
 package com.reflexit.magiccards.core.sync;
 
@@ -134,7 +135,7 @@ public class ScryfallBulkSplitTest extends AbstractMagicTest {
 		// the price line opens the card text: each store in its own currency, no conversion
 		for (MagicCard c : g.get("prc"))
 			if (c.getName().equals("Priced Both"))
-				Assert.assertTrue(c.getText(), c.getText().startsWith("N$ 1.50 F$ 4.00<br>N€ 1.20<br>"));
+				Assert.assertTrue(c.getText(), c.getText().startsWith("NUS$ 1.50 FUS$ 4.00<br>N€ 1.20<br>"));
 			else
 				Assert.assertTrue(c.getText(), c.getText().startsWith("N€ 0.80<br>"));
 	}

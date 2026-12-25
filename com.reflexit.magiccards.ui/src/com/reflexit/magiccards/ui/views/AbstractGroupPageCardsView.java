@@ -13,6 +13,8 @@
  *                         PreferenceStore(): the Cards tab's filter and sort,
  *                         shared with the Export tab
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - refreshPrices(): also recomputes a tab that is not a
+ *                         card list (a deck's Info tab, ...)
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -173,6 +175,24 @@ public abstract class AbstractGroupPageCardsView extends AbstractCardsView {
 	public void reloadData() {
 		if (getActivePage() != null)
 			getActivePage().refresh();
+	}
+
+	@Override
+	public void refreshPrices() {
+		IViewPage page = getActivePage();
+		if (page != null)
+			redrawPrices(page, pageGroup::activate);
+	}
+
+	/**
+	 * A card list reloads itself. Any other tab (Info, ...) computes its figures only when activated, so it is
+	 * activated again. Hidden tabs need nothing: they are activated when the user switches to them.
+	 */
+	static void redrawPrices(IViewPage page, Runnable reactivate) {
+		if (page instanceof IMagicCardListControl)
+			page.refresh();
+		else
+			reactivate.run();
 	}
 
 	public IPersistentPreferenceStore getLocalPreferenceStore() {

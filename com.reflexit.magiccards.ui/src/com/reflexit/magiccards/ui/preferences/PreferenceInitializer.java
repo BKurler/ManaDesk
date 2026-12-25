@@ -95,6 +95,7 @@
  *     Rémi Dutil (2026) - Finish now visible by default in Scryfall Database and Deck
  *     Rémi Dutil (2026) - removed the disabled group-by and presentation defaults (the Table presentation is the default)
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - the display currency defaults to the price source's own
  */
 package com.reflexit.magiccards.ui.preferences;
 
@@ -163,7 +164,7 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 		store.setDefault(PreferenceConstants.ENABLE_DIGITAL, false);
 		store.setDefault(PreferenceConstants.CHECK_FOR_UPDATES, true);
 		store.setDefault(PreferenceConstants.CHECK_FOR_CARDS, false);
-		store.setDefault(PreferenceConstants.CURRENCY, "USD");
+		store.setDefault(PreferenceConstants.CURRENCY, ""); // the price source's own
 		store.setDefault(PreferenceConstants.SIMULATE_WEB_DOWN, false);
 		// TCGplayer, or Cardmarket for European users
 		store.setDefault(PreferenceConstants.PRICE_PROVIDER,

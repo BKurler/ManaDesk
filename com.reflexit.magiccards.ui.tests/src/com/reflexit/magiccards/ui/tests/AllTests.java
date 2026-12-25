@@ -36,6 +36,7 @@
  *     Rémi Dutil (2026) - registered PreferenceInitializerSaveNowTest and ExportDeckSortTest
  *     Rémi Dutil (2026) - registered UpdateDbHandlerUpToDateTest
  *     Rémi Dutil (2026) - registered KeyBindingsTest, ScreenShotRegionTest, CardDescViewReloadTest
+ *     Rémi Dutil (2026) - registered CurrencyChoicesTest, RedrawPricesTest
  *     Rémi Dutil (2026) - registered InPlaceUpdateTest
  *     Rémi Dutil (2026) - registered AddToLibraryHandlerTest
  *     Rémi Dutil (2026) - registered TableTopLayoutTest, TableTopViewerTest, DrawPageRulesTest, DrawTableLayoutTest and NewGameDialogTest
@@ -71,7 +72,9 @@ import com.reflexit.magiccards.ui.dialogs.EditCardsPropertiesDialogFinishTest;
 import com.reflexit.magiccards.ui.dialogs.EditCardsPropertiesDialogImageTest;
 import com.reflexit.magiccards.ui.dialogs.EditDeckPropertiesDialogBoxedTest;
 import com.reflexit.magiccards.ui.views.nav.CardsNavigatorLabelProviderTest;
+import com.reflexit.magiccards.ui.preferences.CurrencyChoicesTest;
 import com.reflexit.magiccards.ui.preferences.DigitalBlockMessageTest;
+import com.reflexit.magiccards.ui.views.RedrawPricesTest;
 import com.reflexit.magiccards.ui.views.columns.DigitalColumnTest;
 import com.reflexit.magiccards.ui.views.columns.ForTradeCountColumnTest;
 import com.reflexit.magiccards.ui.exportWizards.DeckExportPageSelectionTest;
@@ -122,7 +125,7 @@ import com.reflexit.magiccards.ui.views.LastUsedDestinationTest;
 		ImageCacheTest.class, StatusDotsTest.class, SymbolRendererTest.class, MagicCardTransferTest.class,
 		MagicDeckTransferTest.class,
 		UpdateSiteOverrideTest.class, UnsortActionDefaultOrderTest.class,
-		PreferenceInitializerSaveNowTest.class, ExportDeckSortTest.class, UpdateDbHandlerUpToDateTest.class, KeyBindingsTest.class, ScreenShotRegionTest.class, AddToLibraryHandlerTest.class, CardDescViewReloadTest.class, InPlaceUpdateTest.class,
+		PreferenceInitializerSaveNowTest.class, ExportDeckSortTest.class, UpdateDbHandlerUpToDateTest.class, KeyBindingsTest.class, ScreenShotRegionTest.class, AddToLibraryHandlerTest.class, CardDescViewReloadTest.class, InPlaceUpdateTest.class, CurrencyChoicesTest.class, RedrawPricesTest.class,
 		TableTopLayoutTest.class, TableTopViewerTest.class, DrawPageRulesTest.class, DrawTableLayoutTest.class, NewGameDialogTest.class, NewGameDeckLabelTest.class, TableTopStackTest.class, TableTopLibrarySearchTest.class, TableTopLayoutStackInvariantsTest.class, TableTopCanvasStackTest.class, TableTopSingleRowTest.class, TableTopHandFitTest.class, TableTopButtonsAlignTest.class, TableTopTurnMarkTest.class, DeckViewFamilyActionsTest.class, DrawPageStackRulesTest.class, LastUsedDestinationTest.class,
 		BrowseWebsiteLiveTest.class })
 public class AllTests {
