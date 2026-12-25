@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - the display currency is set by PriceProviderManager only
  *******************************************************************************/
 /*
  * Contributors:
@@ -62,7 +63,6 @@ import com.reflexit.magiccards.core.Activator;
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.model.DigitalSupport;
 import com.reflexit.magiccards.core.sync.CardCache;
-import com.reflexit.magiccards.core.sync.CurrencyConvertor;
 import com.reflexit.magiccards.core.sync.WebUtils;
 import com.reflexit.magiccards.ui.preferences.PreferenceConstants;
 import com.reflexit.magiccards.ui.preferences.PriceProviderManager;
@@ -138,7 +138,6 @@ public class MagicUIActivator extends AbstractUIPlugin {
 		// testing switch only - never honoured outside a debug launch, so a stale
 		// value can never leave a user's app cut off from the web
 		WebUtils.setSimulateWebDown(isDebugLaunch() && globalStore.getBoolean(PreferenceConstants.SIMULATE_WEB_DOWN));
-		CurrencyConvertor.setCurrency(globalStore.getString(PreferenceConstants.CURRENCY));
 		PriceProviderManager.getInstance().sync(globalStore);
 	}
 

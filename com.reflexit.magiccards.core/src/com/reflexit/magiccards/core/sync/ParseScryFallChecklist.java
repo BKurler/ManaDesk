@@ -88,6 +88,7 @@
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed an unused local variable
+ *     Rémi Dutil (2026) - TCGplayer price line marked "US$"; PARSER_VERSION 10
  */
 
 package com.reflexit.magiccards.core.sync;
@@ -153,7 +154,7 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 	 * file is enough, since parseBulkGrouped() always re-derives every card's
 	 * fields from scratch regardless of whether the raw JSON changed.
 	 */
-	public static final int PARSER_VERSION = 9;
+	public static final int PARSER_VERSION = 10;
 
 	/** A card's TCGplayer page, from its TCGplayer product id. */
 	public static final String TCGPLAYER_PRODUCT_URL = "https://www.tcgplayer.com/product/";
@@ -175,15 +176,15 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 	}
 
 	/**
-	 * The price lines at the top of the card text: a TCGplayer line in US$ ("N$"
-	 * non-foil, "F$" foil, "E$" etched) then a Cardmarket line in euros ("N€",
+	 * The price lines at the top of the card text: a TCGplayer line in US$ ("NUS$"
+	 * non-foil, "FUS$" foil, "EUS$" etched) then a Cardmarket line in euros ("N€",
 	 * "F€", "E€"), each in its own currency - no conversion, no cross-store
 	 * fallback. A store without any price has no line.
 	 */
 	static String buildPrices(JSONObject prices) {
 		if (prices == null)
 			return "";
-		String tcg = priceParts(prices, "usd", "$");
+		String tcg = priceParts(prices, "usd", "US$");
 		String cm = priceParts(prices, "eur", "€");
 		// one line per store
 		return (tcg.isEmpty() ? "" : tcg + "<br>") + (cm.isEmpty() ? "" : cm + "<br>");

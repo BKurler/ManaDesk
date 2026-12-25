@@ -20,6 +20,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - removed the unused Buy cards action and runBuyCards()
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - refreshPrices()
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -468,6 +469,11 @@ public abstract class AbstractCardsView extends ViewPart implements IShowInTarge
 	}
 
 	public abstract void reloadData();
+
+	/** The currency, the exchange rates or the price source changed: recomputes every price this view shows. */
+	public void refreshPrices() {
+		reloadData();
+	}
 
 	public abstract String getId();
 

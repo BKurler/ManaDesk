@@ -6,6 +6,9 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - removed the unused private rate loader of the old currency service
  *     Rémi Dutil (2026) - load(InputStream) package-private for unit tests
+ *     Rémi Dutil (2026) - user-selectable display currency: supported list,
+ *                         canConvert() / displayCurrency(); fetched rates are
+ *                         saved, and EUR-based rates win over saved direct ones
  */
 package com.reflexit.magiccards.core.sync;
 
@@ -20,6 +23,7 @@ import java.io.PrintStream;
 import java.net.URL;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Currency;
 import java.util.Date;
@@ -41,6 +45,34 @@ public class CurrencyConvertor {
 	private static Currency currency = USD;
 	private static SimpleDateFormat DATE_PARSER = new SimpleDateFormat("MM/dd/yyyy hh:mmaa", Locale.ENGLISH);
 	private static String EURO_BANK = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml";
+	/** The currencies offered to the user: the euro and those the European Central Bank publishes rates for. */
+	private static final String[] SUPPORTED = { "AUD", "BRL", "CAD", "CHF", "CNY", "CZK", "DKK", "EUR", "GBP",
+			"HKD", "HUF", "IDR", "ILS", "INR", "ISK", "JPY", "KRW", "MXN", "MYR", "NOK", "NZD", "PHP", "PLN", "RON",
+			"SEK", "SGD", "THB", "TRY", "USD", "ZAR" };
+
+	/** The codes of the currencies the user can pick. */
+	public static String[] getSupportedCurrencies() {
+		return SUPPORTED.clone();
+	}
+
+	/** Whether a rate from {@code from} into {@code to} is known. Never fetches. */
+	public static synchronized boolean canConvert(String from, String to) {
+		return findRate(from, to) != null;
+	}
+
+	/**
+	 * The currency to show prices in: {@code chosen} when it is supported and the price source's currency
+	 * {@code source} can be converted into it, else {@code source} - a price is never shown under a currency
+	 * it could not be converted into.
+	 *
+	 * @param chosen
+	 *            the user's currency code, empty for "same as the price source"
+	 */
+	public static String displayCurrency(String chosen, String source) {
+		if (chosen == null || !Arrays.asList(SUPPORTED).contains(chosen) || !canConvert(source, chosen))
+			return source;
+		return chosen;
+	}
 
 	public static double loadRate(String from, String to) {
 		if (rates.get(convertCu(EUR, "USD")) == null) {
@@ -50,20 +82,25 @@ public class CurrencyConvertor {
 	}
 
 	private static synchronized Double calculateRate(String from, String to) {
-		if (from.equals(to))
-			return 1.0;
-		Double rate = rates.get(convertCu(from, to));
+		Double rate = findRate(from, to);
 		if (rate != null)
 			return rate;
-		Double one = rates.get(convertCu(from, EUR));
-		Double two = rates.get(convertCu(EUR, to));
-		if (one != null && two != null) {
-			rate = one * two;
-			saveRate(from, to, rate, null);
-			return rate;
-		}
 		MagicLogger.log("Cannot convert currency "+from+" "+to);
 		return 1.0;
+	}
+
+	/**
+	 * The rate, or null when unknown. Goes through the euro first: those are the rates that get refreshed, so a
+	 * direct rate saved in currency.txt (the old fallbacks) must not win over them.
+	 */
+	private static Double findRate(String from, String to) {
+		if (from.equals(to))
+			return 1.0;
+		Double one = from.equals(EUR) ? Double.valueOf(1.0) : rates.get(convertCu(from, EUR));
+		Double two = to.equals(EUR) ? Double.valueOf(1.0) : rates.get(convertCu(EUR, to));
+		if (one != null && two != null)
+			return one * two;
+		return rates.get(convertCu(from, to));
 	}
 
 	/** When {@link #loadEuroBankRates()} last succeeded, to avoid re-fetching the
@@ -103,6 +140,7 @@ public class CurrencyConvertor {
 				}
 			}
 			lastRatesFetch = System.currentTimeMillis();
+			save(); // so that the next start, even offline, has them
 		} catch (Exception e) {
 			if (WebUtils.isWebUnavailable(e))
 				MagicLogger.log("Currency rates not refreshed: " + e.getMessage()); // keep the cached ones

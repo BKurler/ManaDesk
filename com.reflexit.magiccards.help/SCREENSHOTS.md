@@ -91,6 +91,12 @@ Check, and retake only if they show a sideboard / extra row or a read-only / uns
 `proxier_view.png`, `location_picker.png`, `my_cards_view.png`, `edit_collection_properties.png` (type choices are now
 greyed when the collection is read only or has cards and would change between owned and virtual).
 
+## To retake for the currency choice
+
+| # | File | Why |
+|---|---|---|
+| 53 | `prices_prefs.png` | New *Show prices in* list under *Card prices from* |
+
 ## To retake for the Draw table change
 
 | # | File | Why |
