@@ -7,6 +7,7 @@
  *                         test fixture (TestFileUtils, ~20 sets) is far smaller
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - testSRGroupping(): the set count is only checked with a large card database
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 
 package com.reflexit.magiccards.core.model.storage;
@@ -72,7 +73,6 @@ public class PerformanceFilteringTest extends TestCase {
 		runnable.run();
 		long end = System.currentTimeMillis();
 		long diff = end - start;
-		// System.out.println(getName() + " " + diff);
 		return diff;
 	}
 

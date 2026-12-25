@@ -11,6 +11,7 @@
  *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 package com.reflexit.magiccards.ui.widgets;
 
@@ -264,7 +265,6 @@ public class CheckedTreeSelectionComposite extends Composite {
 				shell.setDefaultButton(button);
 			}
 		}
-		// buttons.put(new Integer(id), button);
 		setButtonLayoutData(button);
 		return button;
 	}

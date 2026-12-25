@@ -13,6 +13,7 @@
  *                        (shown as "Main"); an existing Collections/main.xml
  *                        is renamed once, before it is opened
  *                        with the main deck (was sideboard-only)
+ *     Rémi Dutil (2026) - removed commented-out code; debug output behind a trace flag
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.nav;
 
@@ -21,6 +22,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.MagicException;
 import com.reflexit.magiccards.core.model.Location;
 
@@ -32,6 +34,9 @@ import com.reflexit.magiccards.core.model.Location;
  *
  */
 public class ModelRoot extends CardOrganizer {
+	/** Trace flag: drag and drop of collections and folders. */
+	static boolean TRACE_MOVE = false;
+
 	private CollectionsContainer fDecks;
 	private MagicDbContainter db;
 	private CollectionsContainer fLib;
@@ -67,7 +72,6 @@ public class ModelRoot extends CardOrganizer {
 
 	public void refresh() {
 		this.fMyCards.loadChildren();
-		// this.fLib.loadChildren();
 	}
 
 	/*
@@ -247,7 +251,8 @@ public class ModelRoot extends CardOrganizer {
 			for (CardElement r : related)
 				r.newParent(newParent);
 		}
-		// System.err.println("drop to " + newParent);
+		if (TRACE_MOVE)
+			MagicLogger.log("drop to " + newParent);
 	}
 
 	/** True when {@code el} is the sideboard/extra (or main deck) of something

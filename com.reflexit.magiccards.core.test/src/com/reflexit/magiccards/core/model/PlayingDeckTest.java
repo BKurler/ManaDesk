@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed an unused local variable, keeping the call as a statement
+ *     Rémi Dutil (2026) - testFilter checks the sort order again, whatever the cards drawn
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
@@ -282,7 +283,11 @@ public class PlayingDeckTest {
 		deck.update();
 		assertEquals(8, deck.countInZone(Zone.HAND));
 		MagicCardGame mg2 = (MagicCardGame) deck.getElement(0);
-		//assertEquals("Aname 1", mg2.getName());
+		for (int i = 1; i < 8; i++) {
+			String previous = ((MagicCardGame) deck.getElement(i - 1)).getName();
+			String name = ((MagicCardGame) deck.getElement(i)).getName();
+			assertTrue(previous + " before " + name, previous.compareTo(name) <= 0);
+		}
 		deck.getFilter().setNoSort();
 		deck.update();
 		mg2 = (MagicCardGame) deck.getElement(0);

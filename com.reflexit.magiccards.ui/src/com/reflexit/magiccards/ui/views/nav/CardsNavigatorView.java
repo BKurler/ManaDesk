@@ -9,6 +9,7 @@
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 
 /*
@@ -636,10 +637,6 @@ public class CardsNavigatorView extends ViewPart implements ICardEventListener, 
 				MagicUIActivator.log(e);
 			}
 		} else if (obj instanceof CardCollection) {
-			// MyCardsView view = (MyCardsView)
-			// getViewSite().getWorkbenchWindow().getActivePage().showView(
-			// MyCardsView.ID);
-			// view.setLocationFilter(((CardCollection) obj).getLocation());
 			CardCollection d = (CardCollection) obj;
 			openDeckView(d);
 		} else if (obj instanceof CardOrganizer) {

@@ -19,6 +19,7 @@
  *     Rémi Dutil (2026) - getOracle(): a card with no rules text no longer shows "Oracle: null"
  *     Rémi Dutil (2026) - removed the unused image scaling fields (imageUpdatePending, MIN_DISPLAY_WIDTH, SCALE_THRESHOLD_PX, IMAGE_BORDER)
  *     Rémi Dutil (2026) - removed the unused DEBUG flag
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 
 package com.reflexit.magiccards.ui.views.card;
@@ -65,6 +66,8 @@ import com.reflexit.magiccards.ui.utils.SymbolRenderer;
 import com.reflexit.magiccards.ui.views.columns.PowerColumn;
 
 class CardDescComposite extends Composite {
+	/** Trace flag: context menus blocked on the card view. */
+	static boolean TRACE_MENU = false;
 
 	private final CardDescView cardDescView;
 	private Browser textBrowser;
@@ -73,7 +76,6 @@ class CardDescComposite extends Composite {
 	private IMagicCard card;
 	private PowerColumn powerProvider;
 	private PowerColumn toughProvider;
-	// int width = 223, hight = 310;
 	int width = 265, hight = 370;
 	private StoredSelectionProvider selectionProvider = new StoredSelectionProvider();
 
@@ -93,10 +95,7 @@ class CardDescComposite extends Composite {
 				.applyTo(details);
 		details.setLayout(new StackLayout());
 		this.textBackup = new Text(details, SWT.WRAP | SWT.INHERIT_DEFAULT);
-		// textBackup.setBackground(getDisplay().getSystemColor(SWT.COLOR_BLUE));
 		try {
-			// if (true)
-			// throw new SWTError();
 			this.textBrowser = new Browser(details, SWT.WRAP | SWT.INHERIT_FORCE);
 			textBrowser.addLocationListener(new LocationAdapter() {
 				@Override
@@ -190,7 +189,8 @@ class CardDescComposite extends Composite {
 			}
 		} else {
 			// Eclipse is trying to override our menu → block it
-			// System.out.println("[CardInfo] BLOCKED external menu: " + menu);
+			if (TRACE_MENU)
+				MagicLogger.log("[CardInfo] blocked external menu: " + menu);
 		}
 	}
 

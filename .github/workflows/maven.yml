@@ -1,6 +1,7 @@
 # Contributors:
 #     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
 #     Rémi Dutil (2026) - the release also carries the macOS Apple Silicon (aarch64) archive
+#     Rémi Dutil (2026) - removed a disabled, commented-out step
 # This workflow will build a Java project with Maven, and cache/restore any dependencies to improve the workflow execution time
 # For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-java-with-maven
 
@@ -59,7 +60,3 @@ jobs:
       run: gh pr create -B main -H feature/v${{ github.event.inputs.version }} --title 'Merge feature/v${{ github.event.inputs.version }} into main for release ${{ github.event.inputs.version }}' --body 'Created by Github action'
       env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-    # Optional: Uploads the full dependency graph to GitHub to improve the quality of Dependabot alerts this repository can receive
-    #- name: Update dependency graph
-    #  uses: advanced-security/maven-dependency-submission-action@571e99aab1055c2e71a1e2309b9691de18d6b7d6

@@ -5,6 +5,7 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 
 package com.reflexit.magiccards.ui.preferences;
@@ -63,7 +64,6 @@ public class ExportersPreferencePage extends FieldEditorPreferencePage implement
 			@Override
 			protected String getNewInputObject() {
 				String newType = createNewExportType();
-				// listEditor.getListControl(parent).setSelection(new String[] { newType });
 				return newType;
 			}
 

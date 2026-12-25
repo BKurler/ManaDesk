@@ -33,6 +33,7 @@
  *                         once (My Cards) - everywhere else every row already
  *                         has one fixed answer to both, so they're skipped
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - commented-out code removed; debug output behind a trace flag
  */
 package com.reflexit.magiccards.ui.widgets;
 
@@ -71,6 +72,7 @@ import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.ToolBar;
 import org.eclipse.swt.widgets.ToolItem;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.model.CardTypes;
 import com.reflexit.magiccards.core.model.Colors;
@@ -87,6 +89,11 @@ import com.reflexit.magiccards.ui.utils.SymbolRenderer;
 import com.reflexit.magiccards.ui.utils.WaitUtils;
 
 public class QuickFilterControl extends Composite {
+	/** Trace flag: the delayed quick filter update. */
+	static boolean TRACE_UPDATE = false;
+	/** Trace flag: the state of each quick filter button. */
+	static boolean TRACE_BUTTONS = false;
+
 	private static final String ALL_TYPES = "";
 	private static final String ADVANCED = "<advanced filter>";
 	private static final String ALL_NAMES = "";
@@ -121,16 +128,15 @@ public class QuickFilterControl extends Composite {
 					synchronized (updateLock) {
 						if (pendingUpdate == false) {
 							updateLock.wait();
-							// MagicLogger.trace("QUPDATE", "got update on
-							// wait");
+							if (TRACE_UPDATE)
+								MagicLogger.log("quick filter: woken by an update");
 							// we got notification
 							if (pendingUpdate == false)
 								continue; // hmm misfire?
 							while (pendingUpdate && System.currentTimeMillis() - lastMod < updateDelay) {
 								updateLock.wait(updateDelay);
-								// MagicLogger.trace("QUPDATE", "got update on
-								// wait " +
-								// (System.currentTimeMillis() - lastMod));
+								if (TRACE_UPDATE)
+									MagicLogger.log("quick filter: still waiting " + (System.currentTimeMillis() - lastMod));
 							}
 							if (pendingUpdate == false)
 								continue;
@@ -138,8 +144,8 @@ public class QuickFilterControl extends Composite {
 						}
 						// pendingUpdate is true now
 					}
-					// System.err.println(System.currentTimeMillis() + " running
-					// now");
+					if (TRACE_UPDATE)
+						MagicLogger.log("quick filter: running update");
 					doUpdate();
 				}
 			} catch (InterruptedException e) {
@@ -240,8 +246,6 @@ public class QuickFilterControl extends Composite {
 		createTypeField(comp);
 		// set
 		createEditionField(comp);
-		// hide
-		// createHideButton(comp);
 	}
 
 	private void createSearchField(Composite toolbar) {
@@ -533,13 +537,6 @@ public class QuickFilterControl extends Composite {
 		}
 	}
 
-	// private void createToolBarLabel(ToolBar toolbar, String string) {
-	// Label label = new Label(toolbar, SWT.NONE);
-	// label.setText(string);
-	// ToolItem text = new ToolItem(toolbar, SWT.SEPARATOR);
-	// text.setControl(label);
-	// text.setWidth(50);
-	// }
 	private void createColorButton(ToolBar toolbar, String name) {
 		Colors colors = Colors.getInstance();
 		final String id = colors.getPrefConstant(name);
@@ -570,20 +567,6 @@ public class QuickFilterControl extends Composite {
 		}
 	}
 
-	// private void createHideButton(Composite comp) {
-	// ToolBar toolbar = new ToolBar(comp, SWT.FLAT);
-	// GridData gd = new GridData();
-	// gd.horizontalAlignment = GridData.END;
-	// //
-	// ToolItem hideButton = new ToolItem(toolbar, SWT.PUSH);
-	// hideButton.setImage(MagicUIActivator.getImage("icons/clcl16/delete_obj.gif"));
-	// hideButton.addSelectionListener(new SelectionAdapter() {
-	// @Override
-	// public void widgetSelected(SelectionEvent e) {
-	// setVisible(false);
-	// }
-	// });
-	// }
 	public void setPreferenceStore(IPreferenceStore store) {
 		this.store = store;
 	}
@@ -610,7 +593,8 @@ public class QuickFilterControl extends Composite {
 			for (Iterator<String> iterator = coreTypes.getIds().iterator(); iterator.hasNext();) {
 				String id = iterator.next();
 				boolean isSet = store.getBoolean(id);
-				// System.err.println(id + " " + isSet);
+				if (TRACE_BUTTONS)
+					MagicLogger.log(id + " " + isSet);
 				if (isSet) {
 					type = coreTypes.getLocalizedNameById(id);
 					typehit++;
@@ -636,7 +620,8 @@ public class QuickFilterControl extends Composite {
 			for (Iterator<String> iterator = editions.getIds().iterator(); iterator.hasNext();) {
 				String id = iterator.next();
 				boolean isSet = store.getBoolean(id);
-				// System.err.println(id + " " + isSet);
+				if (TRACE_BUTTONS)
+					MagicLogger.log(id + " " + isSet);
 				if (isSet) {
 					set = editions.getNameById(id);
 					sethit++;
@@ -698,8 +683,8 @@ public class QuickFilterControl extends Composite {
 		synchronized (updateLock) {
 			lastMod = System.currentTimeMillis();
 			pendingUpdate = true;
-			// MagicLogger.trace("QUPDATE", "Sending notification for '" + text
-			// + "'");
+			if (TRACE_UPDATE)
+				MagicLogger.log("quick filter: update requested");
 			updateLock.notifyAll();
 		}
 	}

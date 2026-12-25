@@ -22,8 +22,6 @@ public class EditionsFilterPreferencePage extends AbstractFilterPreferencePage {
 	public EditionsFilterPreferencePage(CardFilterDialog cardFilterDialog) {
 		super(cardFilterDialog);
 		setTitle("Set Filter");
-		// setDescription("A demonstration of a preference page
-		// implementation");
 	}
 
 	@Override

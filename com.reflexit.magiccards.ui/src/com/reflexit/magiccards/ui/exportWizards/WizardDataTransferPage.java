@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.exportWizards;
 
 import java.util.Arrays;
@@ -219,18 +229,6 @@ public abstract class WizardDataTransferPage extends WizardPage implements IOver
 	 *         the dialog
 	 */
 	protected IPath queryForContainer(IContainer initialSelection, String msg, String title) {
-		// ContainerSelectionDialog dialog = new ContainerSelectionDialog(getControl().getShell(),
-		// initialSelection,
-		// allowNewContainerName(), msg);
-		// if (title != null) {
-		// dialog.setTitle(title);
-		// }
-		// dialog.showClosedProjects(false);
-		// dialog.open();
-		// Object[] result = dialog.getResult();
-		// if (result != null && result.length == 1) {
-		// return (IPath) result[0];
-		// }
 		return null;
 	}
 

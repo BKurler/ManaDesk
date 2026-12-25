@@ -8,6 +8,8 @@
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed an unused local variable, keeping the call as a statement
+ *     Rémi Dutil (2026) - re-enabled testDandD
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -25,7 +27,6 @@ import org.eclipse.swtbot.swt.finder.widgets.SWTBotTableItem;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTreeItem;
 import org.junit.After;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -72,7 +73,7 @@ public class CreateDeck extends AbstractSwtBotTest {
 		// XXX delete deck
 	}
 
-	@Ignore
+	@Test
 	public void testDandD() throws Exception {
 		createDeck("deckDnd");
 		// drag a drop card in the new deck
@@ -84,16 +85,17 @@ public class CreateDeck extends AbstractSwtBotTest {
 			dbView.bot().table().widget.redraw();
 		});
 
-		// dbRow.dragAndDrop(deckView.bot().table());
 		new DndUtil(bot.getDisplay()).dragAndDrop(dbRow, deckView);
 		bot.sleep(1000);
 		SWTBotTreeItem row2 = selectFirstRowInView(deckView);
-		assertEquals(name, row2.cell(0));
+		assertEquals(name, treeCell(row2, "Name"));
 		// delete the card using Delete shortcut
 		assertEquals("Total 1 cards. Selected 1", bot.label().getText());
 		KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.DELETE);
+		// the app asks before it removes cards
+		bot.shell("Removal Confirmation").bot().button("Yes").click();
 		bot.sleep(500);
-		assertEquals("", bot.label().getText());
+		assertEquals(0, deckView.bot().tree().rowCount());
 	}
 
 	public SWTBotTableItem selectFirstRowInDb() {

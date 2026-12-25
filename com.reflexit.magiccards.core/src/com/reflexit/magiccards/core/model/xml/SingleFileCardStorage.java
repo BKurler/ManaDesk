@@ -19,6 +19,8 @@
  *     Rémi Dutil (2026) - getName() is always the file name when the location
  *                         is known (the <name> saved in the file was often
  *                         empty)
+ *     Rémi Dutil (2026) - removed commented-out code; debug output behind a trace flag
+ *     Rémi Dutil (2026) - a setting changed before the list is loaded is no longer lost
  */
 
 package com.reflexit.magiccards.core.model.xml;
@@ -28,6 +30,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Properties;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.MagicException;
 import com.reflexit.magiccards.core.model.CollectionType;
 import com.reflexit.magiccards.core.model.ForTradeRules;
@@ -40,6 +43,9 @@ import com.reflexit.magiccards.core.xml.CardCollectionStoreObject;
 import com.reflexit.magiccards.core.xml.StringCache;
 
 public class SingleFileCardStorage extends MemoryCardStorage<IMagicCard> implements IStorageInfo {
+	/** Trace flag: saving and loading of a deck or collection file. */
+	static boolean TRACE_STORAGE = false;
+
 	private static final transient String VIRTUAL = "virtual";
 	private static final transient String UNSORTED = "unsorted";
 	private static final transient String READ_ONLY = "readonly";
@@ -78,13 +84,15 @@ public class SingleFileCardStorage extends MemoryCardStorage<IMagicCard> impleme
 
 		suppressCount++;
 
-		// System.out.println("begin suppress Save: " + suppressCount + " " + file);
+		if (TRACE_STORAGE)
+			MagicLogger.log("begin suppress save: " + suppressCount + " " + file);
 	}
 
 	public void endSuppressSave() {
 		if (suppressCount > 0)
 			suppressCount--;
-		//System.out.println("end Suppress Save: " + suppressCount + " " + file);
+		if (TRACE_STORAGE)
+			MagicLogger.log("end suppress save: " + suppressCount + " " + file);
 	}
 
 	public boolean isSuppressSave() {
@@ -93,7 +101,8 @@ public class SingleFileCardStorage extends MemoryCardStorage<IMagicCard> impleme
 
 	@Override
 	public void autoSave() {
-		//System.out.println("Auto Save: " + isSuppressSave() + " " + file);
+		if (TRACE_STORAGE)
+			MagicLogger.log("auto save, suppressed=" + isSuppressSave() + " " + file);
 		if (isSuppressSave())
 			return;
 
@@ -114,8 +123,8 @@ public class SingleFileCardStorage extends MemoryCardStorage<IMagicCard> impleme
 		if (location != null) {
 			this.name = location.getName();
 		}
-		// System.err.println("Create sin store " + location + " 0x" +
-		// Integer.toHexString(System.identityHashCode(this)));
+		if (TRACE_STORAGE)
+			MagicLogger.log("Create sin store " + location + " 0x" + Integer.toHexString(System.identityHashCode(this)));
 		if (initialize) {
 			load();
 		}
@@ -241,8 +250,6 @@ public class SingleFileCardStorage extends MemoryCardStorage<IMagicCard> impleme
 
 	public void setName(String name) {
 		throw new UnsupportedOperationException();
-		// doSetName(name);
-		// autoSave();
 	}
 
 	protected final void doSetName(String name) {
@@ -256,6 +263,7 @@ public class SingleFileCardStorage extends MemoryCardStorage<IMagicCard> impleme
 
 	@Override
 	public void setComment(String comment) {
+		loadBeforeChange();
 		accessCheck();
 		doSetComment(comment);
 		autoSave();
@@ -272,6 +280,7 @@ public class SingleFileCardStorage extends MemoryCardStorage<IMagicCard> impleme
 
 	@Override
 	public void setType(String type) {
+		loadBeforeChange();
 		accessCheck();
 		if (doSetType(type))
 			autoSave();
@@ -285,6 +294,15 @@ public class SingleFileCardStorage extends MemoryCardStorage<IMagicCard> impleme
 		return true;
 	}
 
+	/**
+	 * A change made to a list that is not loaded yet was neither saved nor kept: loading it afterwards replaced it
+	 * with what the file holds. So load first, as adding a card does. No file yet: nothing to load.
+	 */
+	private void loadBeforeChange() {
+		if (file != null && file.exists())
+			load();
+	}
+
 	@Override
 	public String getProperty(String key) {
 		return properties.getProperty(key);
@@ -292,6 +310,7 @@ public class SingleFileCardStorage extends MemoryCardStorage<IMagicCard> impleme
 
 	@Override
 	public void setProperty(String key, String value) {
+		loadBeforeChange();
 		if (isReadOnly() && !key.equals(READ_ONLY))
 			throw new MagicException("Read Only");
 
@@ -329,6 +348,7 @@ public class SingleFileCardStorage extends MemoryCardStorage<IMagicCard> impleme
 		// null value - route "clear it" through a removal instead, same
 		// accessCheck()/autoSave() contract as setProperty() itself.
 		if (format == null) {
+			loadBeforeChange();
 			accessCheck();
 			if (properties.remove(FORMAT) != null)
 				autoSave();
@@ -340,11 +360,13 @@ public class SingleFileCardStorage extends MemoryCardStorage<IMagicCard> impleme
 	@Override
 	protected synchronized void doSave() throws IOException {
 		if (file == null || !file.exists()) {
-			//System.out.println("Skip save, file does not exist: " + file);
+			if (TRACE_STORAGE)
+				MagicLogger.log("skip save, file does not exist: " + file);
 			return;
 		}
 
-		// System.out.println("Saving deck to: " + file);
+		if (TRACE_STORAGE)
+			MagicLogger.log("saving to " + file);
 		CardCollectionStoreObject obj = new CardCollectionStoreObject();
 		obj.file = this.file;
 		storeFields(obj);
@@ -355,11 +377,11 @@ public class SingleFileCardStorage extends MemoryCardStorage<IMagicCard> impleme
 	protected synchronized void doLoad() {
 		CardCollectionStoreObject obj = null;
 		try {
-			// System.err.println("Loading " + file);
+			if (TRACE_STORAGE)
+				MagicLogger.log("loading " + file);
 			obj = CardCollectionStoreObject.initFromFile(this.file);
 			loadFields(obj);
 			updateLocations();
-			// DataManager.reconcileAdd(this);
 		} catch (MagicException e) {
 			throw e;
 		} catch (Exception e) {

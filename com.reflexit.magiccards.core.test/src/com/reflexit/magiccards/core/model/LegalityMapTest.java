@@ -2,6 +2,8 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - re-enabled the BLA_BLA lines of testCalculateDeckLegality
+ *     Rémi Dutil (2026) - removed dead commented-out code
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.core.model;
 
@@ -168,23 +170,10 @@ public class LegalityMapTest extends TestCase {
 		assertEquals(Legality.NOT_LEGAL, map.get(BLA_BLA));
 	}
 
-	/*
-	 * 
-	 * @Test public void testLegalFormats() { fail("Not yet implemented"); }
-	 * 
-	 * @Test public void testCompareTo() { fail("Not yet implemented"); }
-	 * 
-	 * @Test public void testOrdinal() { fail("Not yet implemented"); }
-	 * 
-	 * @Test public void testGetFirstLegal() { fail("Not yet implemented"); }
-	 * 
-	 * @Test public void testGetLegality() { fail("Not yet implemented"); }
-	 */
 	@Test
 	public void testComplete() {
 		map = map.put(Format.MODERN, Legality.LEGAL).complete();
 		assertEquals(Legality.NOT_LEGAL, map.get(STANDARD));
 		assertEquals(Legality.LEGAL, map.get(Format.LEGACY));
-		// System.err.println(map.toExternal());
 	}
 }

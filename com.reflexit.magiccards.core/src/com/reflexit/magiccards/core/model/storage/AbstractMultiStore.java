@@ -4,6 +4,7 @@
  *     Rémi Dutil (2026) - renameLocation(): synchronized, and a no-op when the
  *                         store was removed meanwhile (rename then delete race)
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed commented-out code; debug output behind a trace flag
  */
 
 package com.reflexit.magiccards.core.model.storage;
@@ -22,6 +23,9 @@ import com.reflexit.magiccards.core.model.events.ICardEventListener;
 
 public abstract class AbstractMultiStore<T extends ICard> extends AbstractCardStore<T> implements
 		ICardEventListener {
+	/** Trace flag: every size request of a multi-file store. */
+	static boolean TRACE_SIZE = false;
+
 	protected HashMap<Location, AbstractCardStoreWithStorage<T>> map;
 	protected Location defaultLocation;
 
@@ -129,7 +133,6 @@ public abstract class AbstractMultiStore<T extends ICard> extends AbstractCardSt
 				if (this.cur == null)
 					return;
 				while (cur != null && !this.cur.hasNext()) {
-					// if (!this.cur.hasNext()) {
 					if (iter.hasNext()) {
 						this.cur = (iter.next()).iterator();
 					} else {
@@ -155,7 +158,8 @@ public abstract class AbstractMultiStore<T extends ICard> extends AbstractCardSt
 
 	@Override
 	public int size() {
-		// System.err.println(getDeepSize() + " " + size);
+		if (TRACE_SIZE)
+			MagicLogger.log("size " + getDeepSize());
 		return getDeepSize();
 	}
 

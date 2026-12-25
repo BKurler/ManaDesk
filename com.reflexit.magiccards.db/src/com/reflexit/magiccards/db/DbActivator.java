@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - bundle now holds only editions.txt (no per-set card
  *                         files); removed the unused DB_LOADED constant
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.db;
 
@@ -55,7 +56,6 @@ public class DbActivator extends Plugin {
 
 	@SuppressWarnings("deprecation")
 	public IEclipsePreferences getEclipsePreferences() {
-		// Platform.getPreferencesService().getInt();
 		return new InstanceScope().getNode(PLUGIN_ID);
 	}
 

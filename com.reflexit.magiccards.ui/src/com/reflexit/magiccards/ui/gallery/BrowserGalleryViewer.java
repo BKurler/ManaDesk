@@ -12,6 +12,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed a disabled line
+ *     Rémi Dutil (2026) - commented-out code removed; debug output behind a trace flag
  *******************************************************************************/
 package com.reflexit.magiccards.ui.gallery;
 
@@ -30,6 +31,7 @@ import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.SelectionChangedEvent;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.Viewer;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.browser.Browser;
 import org.eclipse.swt.browser.BrowserFunction;
 import org.eclipse.swt.layout.GridData;
@@ -38,6 +40,7 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.ui.IWorkbenchPartSite;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.abs.ICardGroup;
 import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
@@ -46,6 +49,9 @@ import com.reflexit.magiccards.ui.views.IColumnSortAction;
 import com.reflexit.magiccards.ui.views.IMagicViewer;
 
 public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelectionProvider {
+	/** Trace flag: how a click in the browser is resolved to a card. */
+	static boolean TRACE_SELECTION = false;
+
 
 	/** Flip to {@code true} for a JS/Java console trace of gallery selection. */
 	private static final boolean DEBUG = false;
@@ -97,10 +103,8 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 			}
 		});
 
-		// Removed debug mouse logging
-		// browser.addListener(SWT.MouseDown, e -> {
-		// System.out.println("BROWSER MOUSEDOWN at " + e.x + "," + e.y);
-		// });
+		if (TRACE_SELECTION)
+			browser.addListener(SWT.MouseDown, e -> MagicLogger.log("browser mouse down at " + e.x + "," + e.y));
 
 		hookSelectionBridge();
 		hookDoubleClickBridge();
@@ -154,10 +158,9 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 			}
 		};
 
-		// Removed debug selection logging
-		// this.getSelectionProvider().addSelectionChangedListener(event -> {
-		// System.out.println("SELECTION FIRED: " + event.getSelection());
-		// });
+		if (TRACE_SELECTION)
+			getSelectionProvider()
+					.addSelectionChangedListener(event -> MagicLogger.log("selection fired: " + event.getSelection()));
 	}
 
 	// ============================================================
@@ -378,7 +381,8 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 			return null;
 		}
 
-		// System.out.println("resolveElementFromId: input class = " + list.getClass());
+		if (TRACE_SELECTION)
+			MagicLogger.log("resolveElementFromId: input class = " + (input == null ? null : input.getClass()));
 
 		// Case 1: input is a plain List<IMagicCard>
 		if (input instanceof java.util.List<?>) {
@@ -386,7 +390,8 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 				if (o instanceof IMagicCard) {
 					IMagicCard card = (IMagicCard) o;
 					if (sid.equals(String.valueOf(card.getCardId()))) {
-						// System.out.println("resolveElementFromId: matched card in List = " + card);
+						if (TRACE_SELECTION)
+							MagicLogger.log("resolveElementFromId: matched card in List = " + card);
 						return card;
 					}
 				}
@@ -399,14 +404,16 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 				if (o instanceof IMagicCard) {
 					IMagicCard card = (IMagicCard) o;
 					if (sid.equals(String.valueOf(card.getCardId()))) {
-						// System.out.println("resolveElementFromId: matched card in store = " + card);
+						if (TRACE_SELECTION)
+							MagicLogger.log("resolveElementFromId: matched card in store = " + card);
 						return card;
 					}
 				}
 			}
 		}
 
-		// System.out.println("resolveElementFromId: no match for id = " + sid);
+		if (TRACE_SELECTION)
+			MagicLogger.log("resolveElementFromId: no match for id = " + sid);
 		return null;
 	}
 
@@ -414,12 +421,13 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 	// JS → Java selection bridge
 	// ============================================================
 	private void hookSelectionBridge() {
-		// System.out.println("REGISTERING javaSelectCard");
+		if (TRACE_SELECTION)
+			MagicLogger.log("registering javaSelectCard");
 		new BrowserFunction(browser, "javaSelectCard") {
 			@Override
 			public Object function(Object[] args) {
-				// System.out.println(">>> javaSelectCard CALLED, raw args = " +
-				// java.util.Arrays.toString(args));
+				if (TRACE_SELECTION)
+					MagicLogger.log("javaSelectCard called, args = " + java.util.Arrays.toString(args));
 
 				if (args == null || args.length == 0) {
 					System.out.println(">>> javaSelectCard: NO ARGS");
@@ -427,7 +435,8 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 				}
 
 				String id = (args[0] != null) ? args[0].toString() : null;
-				// System.out.println(">>> javaSelectCard: converted id = " + id);
+				if (TRACE_SELECTION)
+					MagicLogger.log("javaSelectCard: converted id = " + id);
 
 				if (id == null || id.isEmpty()) {
 					System.out.println(">>> javaSelectCard: NULL ID, ignoring");
@@ -435,14 +444,12 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 				}
 
 				Object element = resolveElementFromId(id);
-				// System.out.println(">>> javaSelectCard RESOLVED ELEMENT = " + element);
+				if (TRACE_SELECTION)
+					MagicLogger.log("javaSelectCard: resolved element = " + element);
 
 				if (element != null) {
-					/*
-					 * System.out.
-					 * println(">>> javaSelectCard BEFORE setSelection, currentSelectionElement = "
-					 * + currentSelectionElement);
-					 */
+					if (TRACE_SELECTION)
+						MagicLogger.log("javaSelectCard before setSelection: " + currentSelectionElement);
 					// Return to the page first: setSelection() calls back into it
 					// (applyPendingSelect -> browser.execute) and notifies other views.
 					// Edge allows a nested call like that, but WebKit (Linux) blocks it
@@ -451,11 +458,8 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 						if (!browser.isDisposed())
 							setSelection(new StructuredSelection(element), true);
 					});
-					/*
-					 * System.out.
-					 * println(">>> javaSelectCard AFTER setSelection, currentSelectionElement = " +
-					 * currentSelectionElement);
-					 */
+					if (TRACE_SELECTION)
+						MagicLogger.log("javaSelectCard after setSelection: " + currentSelectionElement);
 				}
 				return null;
 			}
@@ -491,8 +495,8 @@ public class BrowserGalleryViewer extends Viewer implements IMagicViewer, ISelec
 		new BrowserFunction(browser, "javaDoubleClickCard") {
 			@Override
 			public Object function(Object[] args) {
-				// System.out.println("javaDoubleClickCard CALLED, args=" +
-				// java.util.Arrays.toString(args));
+				if (TRACE_SELECTION)
+					MagicLogger.log("javaDoubleClickCard called, args = " + java.util.Arrays.toString(args));
 				if (args != null && args.length > 0) {
 					Object id = args[0];
 					Object element = resolveElementFromId(id);

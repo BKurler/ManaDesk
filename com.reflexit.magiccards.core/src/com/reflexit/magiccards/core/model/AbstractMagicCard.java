@@ -14,6 +14,7 @@
  *                         doesn't count as having it
  *     Rémi Dutil (2026) - collectorNumberId(): fast parse, no exception / regex (it runs millions of times in a sort)
  *     Rémi Dutil (2026) - removed a misleading comment
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 
 package com.reflexit.magiccards.core.model;
@@ -81,7 +82,6 @@ public abstract class AbstractMagicCard implements ICard, ICardModifiable, IMagi
 			try {
 				t = Float.parseFloat(str);
 			} catch (NumberFormatException e) {
-				// if (str.contains("*"))
 				t = STAR_POWER;
 			}
 		}

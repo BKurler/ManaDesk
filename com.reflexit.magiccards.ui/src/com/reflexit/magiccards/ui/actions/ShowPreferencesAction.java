@@ -13,6 +13,7 @@
  *                         getPreferencePageId() was implemented
  *     Rémi Dutil (2026) - has an ID, so a view can place its own toolbar
  *                         buttons just before it
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.actions;
 
@@ -31,8 +32,6 @@ public class ShowPreferencesAction extends ImageAction {
 		super("Preferences...", "icons/clcl16/gear.png", "Opens UI preferences");
 		this.idSupplier = idSupplier;
 		setId(ID);
-		// setId(ActionFactory.DELETE.getId());
-		// setActionDefinitionId("org.eclipse.ui.edit.findReplace");
 	}
 
 	@Override

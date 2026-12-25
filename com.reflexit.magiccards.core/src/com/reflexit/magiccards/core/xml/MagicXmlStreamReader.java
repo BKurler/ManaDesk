@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 
 /*
  * Contributors:
@@ -268,8 +278,6 @@ public class MagicXmlStreamReader {
 
 	public static void main(String[] args) throws IOException {
 		String set = "C:\\Develop\\magic\\runtime-magic.product-init\\magiccards\\MagicDB\\Saviors_of_Kamigawa.xml";
-		// String main =
-		// "C:\\Develop\\magic\\runtime-magic.product-init\\magiccards\\Collections\\xxx.xml";
 		CardCollectionStoreObject o = new MagicXmlStreamReader().load(new File(set));
 		o.file = new File("c:/tmp/test1.xml");
 		new MagicXmlStreamWriter().write(o);

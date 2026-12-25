@@ -9,6 +9,7 @@
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - replaced the deprecated FilteredTree constructors by the 5-argument one and CheckboxTreeViewer.setAllChecked
+ *     Rémi Dutil (2026) - removed an unused constructor and fixed the usage example
  *******************************************************************************/
 
 /*
@@ -56,6 +57,7 @@
  *                         written a few lines above, not edition data. Every
  *                         Apply/OK in the Set Filter tab was rewriting that
  *                         file for nothing.
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 
 package com.reflexit.magiccards.ui.views.editions;
@@ -105,7 +107,7 @@ import com.reflexit.magiccards.core.model.FilterField;
  * preferenceStore can be also used as field editor
  *
  * <code>
- * c = new EditionsComposite(parent,SWT.CHECK | SWT.BORDER);
+ * c = new EditionsComposite(parent, SWT.CHECK | SWT.BORDER, true);
  * c.setPreferenceStore(store);
  * c.initialize();
  * ...
@@ -117,10 +119,6 @@ public class EditionsComposite extends Composite {
 	private static final String SORT_DIRECTION = "set_sort_direction";
 	private static final String SORT_COLUMN = "set_sort_column";
 	private boolean buttons;
-
-	public EditionsComposite(Composite parent) {
-		this(parent, SWT.CHECK | SWT.BORDER, true);
-	}
 
 	/**
 	 * @param parent
@@ -177,7 +175,6 @@ public class EditionsComposite extends Composite {
 			}
 		};
 		filteredTree.setFont(panel.getFont());
-		// this.treeViewer.setLabelProvider(null);
 		this.treeViewer.setContentProvider(new EditionsContentProvider());
 		vcomp = new EditionsViewerComparator();
 		this.treeViewer.setComparator(vcomp);

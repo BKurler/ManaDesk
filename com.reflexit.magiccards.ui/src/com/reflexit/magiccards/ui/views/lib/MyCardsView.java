@@ -11,6 +11,7 @@
  *     Rémi Dutil (2026) - getDefaultSortFields(): "Default order" (location first) replaces Unsort
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.views.lib;
 
@@ -125,7 +126,6 @@ public class MyCardsView extends AbstractMyCardsView {
 	}
 
 	public void setLocationFilter(Location loc) {
-		// getMagicControl().setStatus("Loading " + loc + "...");
 		WaitUtils.scheduleJob("Updating location", () -> {
 			// the Location advanced-filter checkboxes live in the FILTER store
 			// (read by AbstractMagicCardsListControl.syncFilter()), not the columns

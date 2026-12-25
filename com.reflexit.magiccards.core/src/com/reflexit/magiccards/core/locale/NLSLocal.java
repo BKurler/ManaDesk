@@ -9,6 +9,7 @@
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed the deprecated SecurityManager/AccessController branch
  *     Rémi Dutil (2026) - removed an unused local variable
+ *     Rémi Dutil (2026) - commented-out debug output turned into a trace behind a flag
  *******************************************************************************/
 package com.reflexit.magiccards.core.locale;
 
@@ -51,6 +52,9 @@ import com.reflexit.magiccards.core.MagicLogger;
  * @since 3.1
  */
 public abstract class NLSLocal {
+	/** Trace flag: time taken to load a message bundle. */
+	static boolean TRACE_BUNDLE_LOAD = false;
+
 	private static final String EXTENSION = ".properties"; //$NON-NLS-1$
 	private static final boolean ignoreWarnings = true;
 	static final int SEVERITY_ERROR = 0x04;
@@ -120,6 +124,7 @@ public abstract class NLSLocal {
 	 */
 	static void load(final String bundleName, Object obj, Locale locale) {
 		final Class<?> clazz = (obj instanceof Class) ? ((Class<?>) obj) : obj.getClass();
+		final long start = System.currentTimeMillis();
 		final Field[] fieldArray = clazz.getDeclaredFields();
 		ClassLoader loader = clazz.getClassLoader();
 		boolean isAccessible = (clazz.getModifiers() & Modifier.PUBLIC) != 0;
@@ -153,8 +158,8 @@ public abstract class NLSLocal {
 				}
 			}
 		}
-		// if (Debug.DEBUG_MESSAGE_BUNDLES)
-		//System.out.println("Time to load message bundle: " + bundleName + " was " + (System.currentTimeMillis() - start) + "ms."); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+		if (TRACE_BUNDLE_LOAD)
+			MagicLogger.log("Time to load message bundle: " + bundleName + " was " + (System.currentTimeMillis() - start) + "ms"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 	}
 
 	/*

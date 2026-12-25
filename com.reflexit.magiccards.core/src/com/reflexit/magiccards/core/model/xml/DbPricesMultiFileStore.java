@@ -10,6 +10,7 @@
  *                         dead web-scraping providers are gone; getSource()
  *                         reads a given source whatever is selected; an
  *                         unknown provider name falls back to TCGplayer.
+ *     Rémi Dutil (2026) - commented-out debug output turned into a trace behind a flag
  */
 
 package com.reflexit.magiccards.core.model.xml;
@@ -36,6 +37,9 @@ import com.reflexit.magiccards.core.sync.CurrencyConvertor;
 import com.reflexit.magiccards.core.xml.PriceProviderStoreObject;
 
 public class DbPricesMultiFileStore implements IDbPriceStore {
+	/** Trace flag: the price provider being selected. */
+	static boolean TRACE_PROVIDER = false;
+
 	static private DbPricesMultiFileStore instance;
 	private IPriceProvider current = null;
 	private Set<IPriceProvider> providers = new LinkedHashSet<>();
@@ -146,7 +150,8 @@ public class DbPricesMultiFileStore implements IDbPriceStore {
 			if (isInitialized())
 				reloadPrices();
 		}
-		// System.err.println("Provider is set to " + name);
+		if (TRACE_PROVIDER)
+			MagicLogger.log("Provider is set to " + name);
 		return current;
 	}
 

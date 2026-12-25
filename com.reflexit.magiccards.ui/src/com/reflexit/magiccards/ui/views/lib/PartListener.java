@@ -8,6 +8,7 @@
  *                         from the Split & move dialog). Now a no-op when the
  *                         active deck did not change; otherwise only the
  *                         navigator's "(Active)" labels are repainted.
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.views.lib;
 
@@ -112,12 +113,6 @@ public class PartListener implements IPartListener2 {
 
 	@Override
 	public void partOpened(IWorkbenchPartReference partRef) {
-		//IWorkbenchPart part = partRef.getPart(false);
-		//		if (part instanceof DeckView) {
-		//			DeckView deckView = (DeckView) part;
-		//			IFilteredCardStore store = deckView.getFilteredStore();
-		//			activateDeck(store);
-		//		}
 	}
 
 	@Override

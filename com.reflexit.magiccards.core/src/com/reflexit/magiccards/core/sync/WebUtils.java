@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
@@ -14,6 +24,7 @@
  *     Rémi Dutil (2026) - Scryfall API policy: requests to scryfall.com /
  *                         scryfall.io send "ManaDesk/<version>" as User-Agent
  *                         and an Accept header (no more fake browser agent).
+ *     Rémi Dutil (2026) - commented-out debug output turned into a trace behind a flag
  */
 package com.reflexit.magiccards.core.sync;
 
@@ -53,6 +64,9 @@ import com.reflexit.magiccards.core.WebUnavailableException;
  * its own timeout.
  */
 public class WebUtils {
+	/** Trace flag: the answer of each web connection. */
+	static boolean TRACE_CONNECTION = false;
+
 	/** Testing only (debug launches): every web access fails as if the network
 	 *  were down - see the "Simulate web not working" preference. */
 	private static volatile boolean simulateWebDown = false;
@@ -212,7 +226,8 @@ public class WebUtils {
 						con.setInstanceFollowRedirects(true);
 						con.setRequestMethod("GET");
 						con.connect();						// MAYBE: HTTPS response code handling
-						// System.err.println(con.getResponseCode()+": "+url.toExternalForm());
+						if (TRACE_CONNECTION)
+							MagicLogger.log(con.getResponseCode() + ": " + url.toExternalForm());
 					} catch (IOException e) {
 						throw e;
 					} catch (Exception e) {
@@ -230,7 +245,8 @@ public class WebUtils {
 					if (code<200 || code>=300)
 						throw new IOException("Connection error "+code+": "+message);
 				
-					//System.err.println(code+": "+message+": "+url.toExternalForm());
+					if (TRACE_CONNECTION)
+						MagicLogger.log(code + ": " + message + ": " + url.toExternalForm());
 				} else {
 					// Not HTTP nor HTTPS connection, it can be local file i.e. file://
 					i = maxAttempts; // we will try to open it only once

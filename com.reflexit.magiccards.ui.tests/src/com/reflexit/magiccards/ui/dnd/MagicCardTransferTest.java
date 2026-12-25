@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - removed unused local variables (no side effects)
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 package com.reflexit.magiccards.ui.dnd;
 
@@ -51,7 +52,6 @@ public class MagicCardTransferTest extends TestCase {
 	public void testFromByteArrayRoundtripMcp() {
 		MagicCardPhysical[] cards = new MagicCardPhysical[] { mcp };
 		byte[] byteArray = trans.toByteArray(cards);
-		// System.err.println(new String(byteArray));
 		IMagicCard[] res = trans.fromByteArray(byteArray);
 		assertEquals(cards.length, res.length);
 		assertEquals(cards[0], res[0]);

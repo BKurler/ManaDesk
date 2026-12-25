@@ -4,6 +4,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - removed the disabled Hide / Show / Sort column menu items
  *     Rémi Dutil (2026) - removed the disabled Sort Ascending / Descending items
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -130,7 +131,6 @@ public class ExtendedTableViewer extends TableViewer implements IMagicColumnView
 
 	protected void createContents() {
 		setContentProvider(new TableViewerContentProvider<>());
-		// this.viewer.setLabelProvider(new MagicCardLabelProvider());
 		setUseHashlookup(true);
 		IColumnSortAction sortAction = new IColumnSortAction() {
 			@Override
@@ -439,14 +439,6 @@ public class ExtendedTableViewer extends TableViewer implements IMagicColumnView
 				sortDirection = SWT.UP;
 		}
 		setControlSortColumn(index, sortDirection);
-		// if (index >= 0) {
-		// AbstractColumn man = (AbstractColumn)
-		// getColumnViewer().getLabelProvider(index);
-		// vcomp.setOrder(man.getSortField(), sortDirection == SWT.UP);
-		// getColumnViewer().setComparator(vcomp);
-		// } else {
-		// getColumnViewer().setComparator(null);
-		// }
 	}
 
 	protected void show(final TableColumn acol, int width) {

@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 /**
  *
@@ -44,13 +45,10 @@ public class GroupExpandContentProvider implements ITreeContentProvider, ISizeCo
 
 	@Override
 	public void inputChanged(Viewer viewer, Object oldInput, Object newInput) {
-		// if (this.input == newInput)
-		// return;
 		Object[] res = calculateChildren(newInput);
 		this.input = newInput;
 		this.top = "Cards";
 		this.topChildren = res;
-		// viewer.refresh();
 	}
 
 	@Override

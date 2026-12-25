@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.columns;
 
@@ -158,10 +159,6 @@ public abstract class AbstractColumn extends ColumnLabelProvider {
 
 	@Override
 	public Color getBackground(Object element) {
-		// if (element instanceof ICardGroup) {
-		// return
-		// Display.getDefault().getSystemColor(SWT.COLOR_TITLE_BACKGROUND_GRADIENT);
-		// }
 		boolean own = false;
 		if (element instanceof IMagicCardPhysical) {
 			own = ((IMagicCardPhysical) element).isOwn();

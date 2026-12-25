@@ -11,6 +11,7 @@
  *    Rémi Dutil (2026) - buildGameChangers() / buildManaSources() for the deck info; printingsByOracleId()
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - removed an unused local variable
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.utils;
 
@@ -58,7 +59,6 @@ public final class CardStoreUtils {
 	private static CardTypes MTYPES = CardTypes.getInstance();
 
 	private CardStoreUtils() {
-		// CardTextEN.EN = "EN"; // fake initializion
 	}
 
 	public static ICardGroup buildManaCurveGroup(Iterable<?> iterable) {
@@ -221,7 +221,6 @@ public final class CardStoreUtils {
 				if (MTYPES.hasType(elem, CardTypes.TYPES.Type_Creature)) {
 					String subAnsSuperTypes[] = type.split("[:-]+", 2); // : in
 																		// french
-					// String creatureSuperType = subAnsSuperTypes[0].trim();
 					String creatureSubType = subAnsSuperTypes.length > 1 ? subAnsSuperTypes[1].trim() : "";
 					if (!creatureSubType.isEmpty()) {
 						String subTypes[] = creatureSubType.split("[ ,]+");

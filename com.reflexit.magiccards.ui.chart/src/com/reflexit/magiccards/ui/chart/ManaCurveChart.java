@@ -8,6 +8,7 @@
  * Contributors:
  *  Actuate Corporation  - initial API and implementation
  *     Rémi Dutil (2026) - removed an unused local variable
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 package com.reflexit.magiccards.ui.chart;
 
@@ -75,11 +76,7 @@ public class ManaCurveChart implements IChartGenerator {
 	public final Chart create() {
 		this.cwaBar = ChartWithAxesImpl.create();
 		this.cwaBar.setType("Bar Chart"); //$NON-NLS-1$
-		//cwaBar.setSubType("Side-by-side"); //$NON-NLS-1$
 		// Plot
-		// cwaBar.getBlock().setBackground(ColorDefinitionImpl.WHITE());
-		// p.getClientArea().setBackground(ColorDefinitionImpl.create(255, 255, 225));
-		// System.err.println(p.getColumn() + " - " + p.getRow());
 		// Legend
 		Legend lg = this.cwaBar.getLegend();
 		lg.setPosition(Position.ABOVE_LITERAL);
@@ -100,29 +97,11 @@ public class ManaCurveChart implements IChartGenerator {
 		// X-Axis
 		Axis xAxisPrimary = this.cwaBar.getPrimaryBaseAxes()[0];
 		xAxisPrimary.setType(AxisType.TEXT_LITERAL);
-		// xAxisPrimary.getOrigin().setType(IntersectionType.VALUE_LITERAL);
-		// xAxisPrimary.getOrigin().setType(IntersectionType.MIN_LITERAL);
 		xAxisPrimary.getTitle().getCaption().setValue("X-Axis");//$NON-NLS-1$
-		// xAxisPrimary.setTitlePosition(Position.BELOW_LITERAL);
-		// xAxisPrimary.getLabel().getCaption().getFont().setRotation(75);
-		// xAxisPrimary.setLabelPosition(Position.BELOW_LITERAL);
-		// xAxisPrimary.getMajorGrid().setTickStyle(TickStyle.BELOW_LITERAL);
-		// xAxisPrimary.getMajorGrid().getLineAttributes().setStyle(LineStyle.DOTTED_LITERAL);
-		// xAxisPrimary.getMajorGrid().getLineAttributes().setColor(ColorDefinitionImpl.create(64,
-		// 64, 64));
-		// xAxisPrimary.getMajorGrid().getLineAttributes().setVisible(true);
 		// Y-Axis
 		Axis yAxisPrimary = this.cwaBar.getPrimaryOrthogonalAxis(xAxisPrimary);
 		yAxisPrimary.getLabel().getCaption().setValue("Count");//$NON-NLS-1$
-		// yAxisPrimary.getLabel().getCaption().getFont().setRotation(37);
-		// yAxisPrimary.setLabelPosition(Position.LEFT_LITERAL);
-		// yAxisPrimary.setTitlePosition(Position.LEFT_LITERAL);
 		yAxisPrimary.getTitle().getCaption().setValue("Y-Axis");//$NON-NLS-1$
-		// yAxisPrimary.setType(AxisType.LINEAR_LITERAL);
-		// yAxisPrimary.getMajorGrid().setTickStyle(TickStyle.LEFT_LITERAL);
-		// yAxisPrimary.getMajorGrid().getLineAttributes().setStyle(LineStyle.DOTTED_LITERAL);
-		// yAxisPrimary.getMajorGrid().getLineAttributes().setColor(ColorDefinitionImpl.RED());
-		// yAxisPrimary.getMajorGrid().getLineAttributes().setVisible(true);
 		// Associate with Data Set
 		TextDataSet categoryValues = TextDataSetImpl.create(this.sa);
 		NumberDataSet seriesOneValues = NumberDataSetImpl.create(this.da1);
@@ -137,15 +116,7 @@ public class ManaCurveChart implements IChartGenerator {
 		BarSeries bs1 = createBarSeries(seriesOneValues, "This Deck");
 		// Y-Series (2)
 		BarSeries bs2 = createBarSeries(seriesTwoValues, "Average");
-		// LineSeries ls1 = createLineSeries(seriesTwoValues);
-		// sd 2
-		// Axis yAxis2 = AxisImpl.create(Axis.ORTHOGONAL);
-		// yAxis2.setType(AxisType.LINEAR_LITERAL);
-		// xAxisPrimary.getAssociatedAxes().add(yAxis2);
 		SeriesDefinition sdY2 = SeriesDefinitionImpl.create();
-		// sdY2.getSeriesPalette().getEntries().clear();
-		// sdY2.getSeriesPalette().getEntries().add(ColorDefinitionImpl.BLUE());
-		// sdY2.getSeriesPalette().getEntries().add(ColorDefinitionImpl.RED());
 		sdY2.getSeriesPalette().shift(0);
 		bs1.getCurveFitting().getLineAttributes().setColor(ColorDefinitionImpl.BLUE());
 		bs2.getCurveFitting().getLineAttributes().setColor(ColorDefinitionImpl.RED());
@@ -155,22 +126,6 @@ public class ManaCurveChart implements IChartGenerator {
 		return this.cwaBar;
 	}
 
-	// private LineSeries createLineSeries(NumberDataSet seriesTwoValues) {
-	// LineSeries ls1 = (LineSeries) LineSeriesImpl.create();
-	// ls1.setSeriesIdentifier("Average");//$NON-NLS-1$
-	// ls1.setDataSet(seriesTwoValues);
-	// // ls1.getLineAttributes().setColor(ColorDefinitionImpl.RED());
-	// for (int i = 0; i < ls1.getMarkers().size(); i++) {
-	// (ls1.getMarkers().get(i)).setType(MarkerType.BOX_LITERAL);
-	// }
-	// ls1.setCurve(true);
-	// ls1.getTriggers().add(
-	// TriggerImpl.create(
-	// TriggerCondition.ONMOUSEOVER_LITERAL,
-	// ActionImpl.create(ActionType.SHOW_TOOLTIP_LITERAL,
-	// TooltipValueImpl.create(500, "dph.getDisplayValue()"))));
-	// return ls1;
-	// }
 
 	private BarSeries createBarSeries(NumberDataSet seriesOneValues, String name) {
 		BarSeries bs1 = (BarSeries) BarSeriesImpl.create();
@@ -181,10 +136,6 @@ public class ManaCurveChart implements IChartGenerator {
 		bs1.setTranslucent(true);
 		CurveFitting fitting = CurveFittingImpl.create();
 		bs1.setCurveFitting(fitting);
-		// bs1.getTriggers().add(
-		// TriggerImpl.create(TriggerCondition.ONCLICK_LITERAL,
-		// ActionImpl.create(ActionType.HIGHLIGHT_LITERAL,
-		// SeriesValueImpl.create(String.valueOf(bs1.getSeriesIdentifier())))));
 		bs1.getTriggers().add(
 				TriggerImpl.create(
 						TriggerCondition.ONMOUSEOVER_LITERAL,

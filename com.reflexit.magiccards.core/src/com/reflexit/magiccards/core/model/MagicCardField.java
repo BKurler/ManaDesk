@@ -89,6 +89,7 @@
  *                         did it (see each class' own header)
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.core.model;
 
@@ -256,11 +257,6 @@ public enum MagicCardField implements ICardField {
 		};
 	},
 	CMC(null) {
-		// @Override
-		// public Object aggregateValueOf(ICard card) {
-		// Colors cl = Colors.getInstance();
-		// return cl.getConvertedManaCost(((IMagicCard) card).getCost());
-		// }
 		@Override
 		public ICardVisitor getAggregator() {
 			return new CollisionAggregator(this, "*");
@@ -2049,9 +2045,6 @@ public enum MagicCardField implements ICardField {
 			return SET;
 		if (field.equals("QTY"))
 			return COUNT;
-		// // legacy
-		// if (field.equals("CUSTOM"))
-		// return LegacyField.INSTANCE;
 		return null;
 	}
 

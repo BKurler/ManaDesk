@@ -14,6 +14,7 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - setGroupsVisible(): a card's size when the placeholder image is missing
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - commented-out code removed; debug output behind a trace flag
  */
 
 package com.reflexit.magiccards.ui.gallery;
@@ -45,12 +46,16 @@ import org.eclipse.swt.widgets.Item;
 import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.Widget;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.ui.utils.ImageCreator;
 import com.reflexit.magiccards.ui.views.model.GroupExpandContentProvider;
 import com.reflexit.magiccards.ui.views.model.ISelectionTranslator;
 
 
 public class LazyGalleryTreeViewer extends GalleryTreeViewer implements ISelectionTranslator {
+	/** Trace flag: each gallery item filled. */
+	static boolean TRACE_ITEMS = false;
+
 	private static final String CHILDREN = "c";
 	private int expandToLevel;
 
@@ -151,7 +156,8 @@ public class LazyGalleryTreeViewer extends GalleryTreeViewer implements ISelecti
 			return;
 		}
 		Object element = children[index];
-		// System.out.println("setData index " + index + " of " + element);
+		if (TRACE_ITEMS)
+			MagicLogger.log("setData index " + index + " of " + element);
 		associateAndUpdate(item, element);
 	}
 
@@ -219,7 +225,6 @@ public class LazyGalleryTreeViewer extends GalleryTreeViewer implements ISelecti
 	protected void internalInitializeTree(Control tree) {
 		// this is overriden so we can call getAutoExpandLevel which we override
 		createChildren(tree);
-		// internalExpandToLevel(tree, getAutoExpandLevel());
 	}
 
 	@Override
@@ -237,9 +242,7 @@ public class LazyGalleryTreeViewer extends GalleryTreeViewer implements ISelecti
 	protected void inputChanged(Object input, Object oldInput) {
 		gallery.setRedraw(false);
 		try {
-			// Object[] expanded = getExpandedElements();
 			super.inputChanged(input, oldInput);
-			// setExpandedElements(expanded);
 			GalleryItem[] selection = gallery.getSelection();
 			if (selection.length > 0) {
 				GalleryItem item = selection[selection.length - 1];

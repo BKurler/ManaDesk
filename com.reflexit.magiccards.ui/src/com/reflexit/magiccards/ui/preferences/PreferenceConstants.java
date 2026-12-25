@@ -7,6 +7,7 @@
  *     Rémi Dutil (2026) - SETS_BY_RELEASE_DATE: set drop lists sorted by
  *                         release date (oldest first) instead of alphabetically
  *     Rémi Dutil (2026) - removed the unused GATHERER_* preference keys
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.preferences;
 
@@ -19,9 +20,6 @@ import com.reflexit.magiccards.ui.MagicUIActivator;
  */
 public class PreferenceConstants extends CorePreferenceConstants {
 	private static final String PREFIX = MagicUIActivator.PLUGIN_ID;
-	// public static final String MDBVIEW_COLS = PREFIX + ".columns.mdb";
-	// public static final String LIBVIEW_COLS = PREFIX + ".columns.lib";
-	// public static final String DECKVIEW_COLS = PREFIX + ".columns.deck";
 	public static final String CACHE_IMAGES = PREFIX + ".cacheImages";
 	public static final String LOAD_IMAGES = PREFIX + ".loadImages";
 	public static final String LOAD_RULINGS = PREFIX + ".loadRulings";

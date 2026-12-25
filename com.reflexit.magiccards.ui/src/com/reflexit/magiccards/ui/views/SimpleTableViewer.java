@@ -3,6 +3,7 @@
  *     Rémi Dutil (2026) - sortsInViewer(): a viewer fed sorted rows keeps the model's whole sort
  *     Rémi Dutil (2026) - createSortComparator(): a viewer can sort a column with its own comparator, without
  *                         the shared sort order being installed (and refreshing the table) first
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -49,10 +50,4 @@ public class SimpleTableViewer extends ExtendedTableViewer {
 		vcomp.setOrder(man.getSortField(), ascending);
 		return vcomp;
 	}
-	// @Override
-	// protected void doUpdateItem(Widget widget, Object element, boolean
-	// fullMap) {
-	// System.err.println("request to update item: " + element);
-	// super.doUpdateItem(widget, element, fullMap);
-	// }
 }

@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.widgets;
 
 import org.eclipse.jface.layout.GridDataFactory;
@@ -49,11 +59,8 @@ public class SlidingPaneAnimation {
 				popControl(composite2, 1, 0);
 			}
 		});
-		// Button show = new Button(composite1, SWT.PUSH);
-		// final Control composite1 = show;
 		final Composite composite1 = new Composite(shell, SWT.NONE);
 		Label show = new Label(composite1, SWT.PUSH);
-		// Control composite1 = show;
 		Button fw = new Button(composite2, SWT.PUSH);
 		fw.setText("Forward");
 		fw.addSelectionListener(new SelectionAdapter() {
@@ -64,7 +71,6 @@ public class SlidingPaneAnimation {
 		});
 		composite1.setLayout(new GridLayout());
 		composite1.setBackground(display.getSystemColor(SWT.COLOR_RED));
-		// Button show = new Button(composite1, SWT.PUSH);
 		show.setText("Show");
 		show.setLayoutData(GridDataFactory.fillDefaults().align(SWT.CENTER, SWT.CENTER).grab(true, true).create());
 		show.addMouseListener(new MouseAdapter() {
@@ -73,12 +79,6 @@ public class SlidingPaneAnimation {
 				pushControl(composite2, 0, 1);
 			}
 		});
-		// show.addSelectionListener(new SelectionAdapter() {
-		// @Override
-		// public void widgetSelected(SelectionEvent e) {
-		// pushControl(composite2, 0, 1);
-		// }
-		// });
 		setAnimationLayoutOn(shell); // after childrent creates, set their
 										// layout
 		// properties
@@ -137,7 +137,6 @@ public class SlidingPaneAnimation {
 				effect.doEffect(effect.getLength());
 				comp.moveAbove(null); // show control
 				comp.setFocus();
-				// comp.getParent().layout(true, true);
 			}
 		};
 		IEffect effect1 = new MoveControlEffect(comp, startX, endX, startY, endY, effectTime, movement, onStop, onStop);
@@ -161,10 +160,8 @@ public class SlidingPaneAnimation {
 				IEffect effect = runner.getEffect();
 				effect.doEffect(effect.getLength());
 				comp.moveBelow(null); // hide control
-				// comp.getParent().layout(true, true);
 			}
 		};
-		// comp.setLocation(width / 2, 0);
 		IEffect effect1 = new MoveControlEffect(comp, 0, endX, 0, endY, effectTime, movement, onStop, onStop);
 		runner.runEffect(effect1);
 	}

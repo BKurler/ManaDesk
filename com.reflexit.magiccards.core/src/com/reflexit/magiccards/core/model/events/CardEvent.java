@@ -7,12 +7,17 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - commented-out debug output turned into a trace behind a flag
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.events;
 
 import java.util.Iterator;
+import com.reflexit.magiccards.core.MagicLogger;
 
 public class CardEvent {
+	/** Trace flag: every card event created. */
+	static boolean TRACE_EVENTS = false;
+
 	public static final int ADD = 1;
 	public static final int REMOVE = 2;
 	public static final int ADD_CONTAINER = 3;
@@ -34,7 +39,8 @@ public class CardEvent {
 		this.type = type;
 		this.data = data;
 		this.extra = extra;
-		//System.err.println(toString());
+		if (TRACE_EVENTS)
+			MagicLogger.log(toString());
 	}
 
 	public final Object getSource() {

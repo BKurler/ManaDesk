@@ -6,6 +6,9 @@
  *     Rémi Dutil (2026) - owned (non-virtual) deck rules: no created cards, no count increase
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - added testMoveToAnotherList and testMoveThatFailsKeepsTheCardInItsList
+ *     Rémi Dutil (2026) - removed dead commented-out code
+ *     Rémi Dutil (2026) - added testSyncInitDbDoesNotReloadPricesAgain
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 
 package com.reflexit.magiccards.core;
@@ -25,6 +28,8 @@ import com.reflexit.magiccards.core.model.Location;
 import com.reflexit.magiccards.core.model.MagicCard;
 import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
+import com.reflexit.magiccards.core.model.events.CardEventUpdate;
+import com.reflexit.magiccards.core.model.events.ICardEventListener;
 import com.reflexit.magiccards.core.model.nav.CardCollection;
 import com.reflexit.magiccards.core.model.storage.ICardStore;
 import com.reflexit.magiccards.core.model.storage.IStorageInfo;
@@ -165,7 +170,6 @@ public class DataManagerTest extends TestCase {
 	}
 
 	protected void setVirtual(boolean vir) {
-		//deck2.setVirtual(vir);
 		deck2.remove();
 		deck2 = createDeck(vir);
 		store2 = deck2.getStore();
@@ -325,17 +329,6 @@ public class DataManagerTest extends TestCase {
 		assertEquals(5, getFirst().getCount());
 	}
 
-	//
-	// @Test
-	// public void testInstantiateCollectionOfIMagicCard() {
-	// fail("Not yet implemented");
-	// }
-	//
-	// @Test
-	// public void testInstantiateIMagicCardICardStore() {
-	// fail("Not yet implemented");
-	// }
-	//
 	@Test
 	public void testMoveCardsVirVir() {
 		card.setOwn(false);
@@ -545,40 +538,6 @@ public class DataManagerTest extends TestCase {
 		assertEquals(x - 1, base.getOwnCount());
 	}
 
-	// @Test
-	// public void testUpdateMagicCardPhysical() {
-	// fail("Not yet implemented");
-	// }
-	//
-	// @Test
-	// public void testUpdateMagicCard() {
-	// fail("Not yet implemented");
-	// }
-	//
-	// @Test
-	// public void testUpdateICardStoreMagicCardPhysical() {
-	// fail("Not yet implemented");
-	// }
-	//
-	// @Test
-	// public void testUpdateIMagicCard() {
-	// fail("Not yet implemented");
-	// }
-	//
-	// @Test
-	// public void testUpdateList() {
-	// fail("Not yet implemented");
-	// }
-	//
-	// @Test
-	// public void testReconcile() {
-	// fail("Not yet implemented");
-	// }
-	//
-	// @Test
-	// public void testReconcileIterable() {
-	// fail("Not yet implemented");
-	// }
 	@Test
 	public void testInitProgressChannel() {
 		DataManager.reportInit(30, 120, "phase x");
@@ -593,6 +552,24 @@ public class DataManagerTest extends TestCase {
 		assertTrue(DataManager.isDbFullyLoaded());
 		assertEquals(DataManager.INIT_SCALE, DataManager.getInitTotal());
 		assertEquals(DataManager.getInitTotal(), DataManager.getInitWorked());
+	}
+
+	@Test
+	public void testSyncInitDbDoesNotReloadPricesAgain() {
+		DataManager.getDBPriceStore().initialize(); // reads the prices and announces them
+		int[] announced = { 0 };
+		ICardEventListener listener = event -> {
+			if (event instanceof CardEventUpdate
+					&& ((CardEventUpdate) event).getMask().contains(MagicCardField.DBPRICE))
+				announced[0]++;
+		};
+		dm.getMagicDBStore().addListener(listener);
+		try {
+			dm.syncInitDb();
+		} finally {
+			dm.getMagicDBStore().removeListener(listener);
+		}
+		assertEquals(0, announced[0]);
 	}
 
 	@Test
@@ -715,7 +692,6 @@ public class DataManagerTest extends TestCase {
 
 	public static void main(String[] args) {
 		Profiler.testTimeAndMem(DataManagerTest::init, 1300, 18 * 1024 * 1024);
-		// Profiler.sleep(10 * 1000);
 		System.err.println("done");
 	}
 }

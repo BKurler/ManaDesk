@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - removed the tests of the deleted detection by web address
  *******************************************************************************/
 package com.reflexit.magiccards.core.exports;
 
@@ -15,8 +16,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.lang.reflect.InvocationTargetException;
-import java.net.URI;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -348,25 +347,5 @@ public class ReportTypeTest extends TestCase {
 		ReportType exportOnly = type("ExportOnly", "txt");
 		ReportType ok = importer("Ok", "txt", 1, 0, false);
 		assertSame(ok, ReportType.autoDetectType("text", Arrays.asList(exportOnly, ok)));
-	}
-
-	// ---- autoDetectType(URL)
-
-	public void testDetectByUrl() throws Exception {
-		ReportType site = type("Site", "txt");
-		site.setProperty("url_regex", "https://example\\.com/deck/.*");
-		ReportType other = type("Other", "txt");
-		other.setProperty("url_regex", "https://other\\.org/.*");
-		ReportType noRegex = type("NoRegex", "txt");
-		Collection<ReportType> types = Arrays.asList(noRegex, other, site);
-		assertSame(site, ReportType.autoDetectType(URI.create("https://example.com/deck/123").toURL(), types));
-		assertSame(other, ReportType.autoDetectType(URI.create("https://other.org/x").toURL(), types));
-		assertNull(ReportType.autoDetectType(URI.create("https://nothing.net/x").toURL(), types));
-	}
-
-	public void testDetectByUrlNullOrEmptyPath() throws Exception {
-		Collection<ReportType> types = Arrays.asList(type("T", "txt"));
-		assertNull(ReportType.autoDetectType((URL) null, types));
-		assertNull(ReportType.autoDetectType(URI.create("https://example.com").toURL(), types));
 	}
 }

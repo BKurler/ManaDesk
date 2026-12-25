@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
 import junit.framework.*;
@@ -13,7 +23,6 @@ public class MagicCardTest_failure_1 extends TestCase {
 
     com.reflexit.magiccards.core.model.MagicCard var0 = new com.reflexit.magiccards.core.model.MagicCard();
     var0.setText("hi!");
-		// int var3 = var0.getUniqueCount();
     com.reflexit.magiccards.core.model.MagicCard var4 = var0.cloneCard();
     
     // Checks the contract:  equals-hashcode on var0 and var4

@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - "misprint" and "altered" tags (ManaBox import)
  *     Rémi Dutil (2026) - "proof" tag (Deckbox Artist Proof), "lang" tag (the language of the file, see ImportUtils)
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.core.model;
 
@@ -117,14 +118,6 @@ public class SpecialTags {
 			map.put(key, value);
 		}
 	}
-
-	// private void removeTag(Map<String, String> map, String key) {
-	// if (conditions.contains(key)) {
-	// map.remove("c");
-	// } else {
-	// map.remove(key);
-	// }
-	// }
 
 	public String getSpecialValue(String string, String key) {
 		Map<String, String> map = toMap(string);

@@ -12,6 +12,7 @@
  *    Rémi Dutil (2026) - play against: two games linked (newMatch restarts both)
  *    Rémi Dutil (2026) - active player / end of turn, the stack shared by two linked games
  *    Rémi Dutil (2026) - no game until one is started (attach), the stack zone, upkeep (untap, no draw)
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.storage;
 
@@ -388,7 +389,6 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 			if (card.getZone() == Zone.LIBRARY) {
 				mg.add(card);
 				store.remove(card);
-				// iterator.remove();
 			}
 		}
 		Collection<MagicCardGame> randomize = randomize(mg);

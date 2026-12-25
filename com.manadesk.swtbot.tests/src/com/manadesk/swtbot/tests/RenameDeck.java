@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -42,7 +43,6 @@ public class RenameDeck extends AbstractSwtBotTest {
 		String name = itemText(row, "Name");
 		String type = itemText(row, "Type");
 		runCommand(CMD_INCREASE_COUNT);
-		// new DndUtil(bot.getDisplay()).dragAndDrop(row, deckView);
 		bot.sleep(200);
 		SWTBotMagicView deckView = bot.deck();
 		deckView.switchPresentation(Presentation.TREE);

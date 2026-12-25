@@ -94,6 +94,7 @@
  *     Rémi Dutil (2026) - Collector / Instances defaults: card face columns no longer exist there
  *     Rémi Dutil (2026) - Finish now visible by default in Scryfall Database and Deck
  *     Rémi Dutil (2026) - removed the disabled group-by and presentation defaults (the Table presentation is the default)
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.preferences;
 
@@ -419,7 +420,6 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 				if (preferenceNodes.length > 0)
 					res = preferenceNodes[0].keys();
 			} catch (BackingStoreException e) {
-				// res = null;
 			}
 		}
 		if (res == null)

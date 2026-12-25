@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.views.nav;
 
 import org.eclipse.jface.viewers.ColumnViewer;
@@ -18,8 +28,6 @@ public class CardsNavigatiorManager implements IDisposable {
 
 	public Control createContents(Composite parent, int flags) {
 		this.viewer = new TreeViewer(parent, flags | SWT.FULL_SELECTION | SWT.VIRTUAL);
-		// drillDownAdapter = new DrillDownAdapter(viewer);
-		// this.viewer.setContentProvider(new RegularViewContentProvider());
 		this.viewer.setContentProvider(new CardsNavigatorContentProvider());
 		this.viewer.setLabelProvider(new CardsNavigatorLabelProvider());
 		this.viewer.setUseHashlookup(true);

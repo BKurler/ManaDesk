@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - commented-out debug output turned into a trace behind a flag
  *******************************************************************************/
 package com.reflexit.magiccards.core.xml;
 
@@ -15,6 +16,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Properties;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.model.IMagicCard;
 
 /**
@@ -22,6 +24,9 @@ import com.reflexit.magiccards.core.model.IMagicCard;
  * 
  */
 public class CardCollectionStoreObject {
+	/** Trace flag: time taken to load and save the file. */
+	static boolean TRACE_IO = false;
+
 	public String name;
 	public String key;
 	public String comment;
@@ -40,7 +45,7 @@ public class CardCollectionStoreObject {
 	}
 
 	public static CardCollectionStoreObject initFromFile(File file) throws IOException {
-		// long time = System.currentTimeMillis();
+		long time = System.currentTimeMillis();
 		try {
 			if (file.exists() && file.length() > 0) {
 				return formatHandler.load(file);
@@ -52,18 +57,18 @@ public class CardCollectionStoreObject {
 				return store;
 			}
 		} finally {
-			// System.err.println("load " + file.getName() + "  took " + (System.currentTimeMillis()
-			// - time) + " ms");
+			if (TRACE_IO)
+				MagicLogger.log("load " + file.getName() + " took " + (System.currentTimeMillis() - time) + " ms");
 		}
 	}
 
 	public void save() throws IOException {
-		// long time = System.currentTimeMillis();
+		long time = System.currentTimeMillis();
 		try {
 			formatHandler.save(this);
 		} finally {
-			// System.err.println("save " + file.getName() + "  took " + (System.currentTimeMillis()
-			// - time) + "  ms");
+			if (TRACE_IO)
+				MagicLogger.log("save " + file.getName() + " took " + (System.currentTimeMillis() - time) + " ms");
 		}
 	}
 }

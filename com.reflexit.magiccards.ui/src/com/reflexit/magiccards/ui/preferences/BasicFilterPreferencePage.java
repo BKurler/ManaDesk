@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 /*
  * Contributors:
  *     Rémi Dutil (2026) - added the Condition filter group
@@ -166,8 +176,6 @@ public class BasicFilterPreferencePage extends AbstractFilterPreferencePage {
 	public BasicFilterPreferencePage(CardFilterDialog cardFilterDialog) {
 		super(cardFilterDialog);
 		setTitle("Main Filter");
-		// setDescription("A demonstration of a preference page
-		// implementation");
 	}
 
 	@Override

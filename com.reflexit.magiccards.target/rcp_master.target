@@ -14,7 +14,6 @@
       <unit id="org.eclipse.ui.net" version="0.0.0"/>
       <unit id="org.eclipse.ui.themes" version="0.0.0"/>
       <unit id="org.eclipse.platform.feature.group" version="0.0.0"/>
- <!--     <unit id="org.eclipse.equinox.p2.reconciler.dropins" version="0.0.0"/> -->
 
 <unit id="org.eclipse.e4.core.services" version="0.0.0"/>
 <unit id="org.eclipse.e4.core.contexts" version="0.0.0"/>

@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.preferences;
 
 import java.io.File;
@@ -109,10 +119,7 @@ public class FileLocationsPreferencePage extends FieldEditorPreferencePage imple
 
 	@Override
 	protected void createFieldEditors() {
-		// addField(new LocationFieldEditor("workspace.dir", "Settings (workspace):", getFieldEditorParent()));
 		addField(new LocationFieldEditor(PreferenceConstants.DIR_BACKUP, "Backup:", getFieldEditorParent()));
-		//		addField(new LocationFieldEditor(PreferenceConstants.DIR_MAGICCARDS, "Database (sync):",
-		//				getFieldEditorParent()));
 	}
 
 	protected File getAbsoluteFile(String path) {

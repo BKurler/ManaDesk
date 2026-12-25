@@ -9,6 +9,8 @@
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - added MagicCardImageUrlTest
  *     Rémi Dutil (2026) - added the coverage-gap tests (ReportType delegate loading, currency load, GatherHelper, expandGroups, DbFileCardStore.getCards)
+ *     Rémi Dutil (2026) - re-enabled a commented-out test
+ *     Rémi Dutil (2026) - added SingleFileCardStoragePropertiesTest
  *******************************************************************************/
 
 /*
@@ -117,7 +119,8 @@ public class AllLocalTests {
 		suite.addTestSuite(com.reflexit.magiccards.core.monitor.SubProgressAccountingTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.MagicLoggerTest.class);
 		suite.addTest(new JUnit4TestAdapter(com.reflexit.magiccards.core.MagicLoggerLogServiceTest.class));
-		// suite.addTestSuite(CardTextNL1Test.class); TODO needs the Russian pack of com.reflexit.magiccards.core.nl1
+		suite.addTestSuite(CardTextNL1Test.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.model.xml.SingleFileCardStoragePropertiesTest.class);
 		suite.addTestSuite(CardElementTest.class);
 		suite.addTestSuite(CardGroupTest.class);
 		suite.addTest(new JUnit4TestAdapter(ColorsTest.class));

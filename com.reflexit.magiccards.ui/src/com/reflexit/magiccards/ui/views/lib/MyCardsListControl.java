@@ -4,6 +4,7 @@
  *     Rémi Dutil (2026) - Sort By offers this view's own columns only (getSortColumnCollection() override removed, see the base class)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.views.lib;
 
@@ -55,7 +56,6 @@ public abstract class MyCardsListControl extends AbstractMagicCardsListControl {
 
 	@Override
 	public void fillLocalPullDown(IMenuManager mm) {
-		// mm.add(actionRefresh);
 		super.fillLocalPullDown(mm);
 	}
 

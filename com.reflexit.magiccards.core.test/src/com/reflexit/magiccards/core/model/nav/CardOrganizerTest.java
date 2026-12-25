@@ -3,6 +3,7 @@
  * of the Eclipse Public License v1.0 which accompanies this distribution, and is available at http://www.eclipse.org/legal/epl-v10.html
  *
  * Contributors: Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 
 /*
@@ -21,8 +22,6 @@ import org.junit.Test;
 import org.junit.runners.MethodSorters;
 
 import com.reflexit.magiccards.core.DataManager;
-// import static org.junit.Assert.assertEquals;
-// import static org.junit.Assert.assertTrue;
 import com.reflexit.magiccards.core.model.events.CardEvent;
 import com.reflexit.magiccards.core.model.events.ICardEventListener;
 import com.reflexit.unittesting.TestFileUtils;

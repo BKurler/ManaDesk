@@ -4,6 +4,9 @@
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - re-enabled testPerformPreImportWithDbOvNoUrl and testRank, reworked for the current import rules
  *     Rémi Dutil (2026) - testGetSetCandidates: removed the fixSets() part (the method was removed)
+ *     Rémi Dutil (2026) - re-enabled a commented-out test
+ *     Rémi Dutil (2026) - checked the fields of the preview
+ *     Rémi Dutil (2026) - removed testGetSetCandidates (the method was removed)
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -17,12 +20,12 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 
 import org.junit.Test;
 
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.exports.ImportUtils.LookupHash;
+import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.Editions;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.Location;
@@ -117,20 +120,6 @@ public class ImportUtilsTest extends AbstarctImportTest {
 	}
 
 	@Test
-	public void testGetSetCandidates() {
-		addLine("NAME|SET|COUNT");
-		addLine("Counterspell2|Bla1|2");
-		addLine("Light1|Foot1|1");
-		addLine("Light1|Duel decks : Ajani vs. Nicol Bolas|1");
-		preimport();
-		Map<String, String> setCandidates = ImportUtils.getSetCandidates(preimport);
-		assertTrue(setCandidates.containsKey("Bla1"));
-		assertTrue(setCandidates.toString(), setCandidates.containsKey("Foot1"));
-		assertNull(setCandidates.get("Foot"));
-		assertEquals(2, setCandidates.size());
-	}
-
-	@Test
 	public void testUpdateCardReference() {
 		MagicCard card = new MagicCard();
 		card.setName("Lightning Bolt");
@@ -156,7 +145,9 @@ public class ImportUtilsTest extends AbstarctImportTest {
 		assertEquals(1, values.size());
 		Object[] fielsValues = performPreview.getFields();
 		assertEquals(3, fielsValues.length);
-		// assertEquals("Counterspell", fielsValues[0]);
+		assertEquals(MagicCardField.NAME, fielsValues[0]);
+		assertEquals(MagicCardField.SET, fielsValues[1]);
+		assertEquals(MagicCardField.COUNT, fielsValues[2]);
 	}
 
 	@Test
@@ -183,7 +174,7 @@ public class ImportUtilsTest extends AbstarctImportTest {
 		ArrayList<IMagicCard> mdb = new ArrayList<>();
 		Editions.getInstance().addEdition("Theros Promos", "PTHS");
 		ImportUtils.performPreImportWithDb(preimport, mdb, result.getFields());
-		//		ImportUtils.importIntoDb(mdb);
+		ImportUtils.importIntoDb(mdb);
 		assertEquals(1, mdb.size());
 		IMagicCard card = mdb.get(0);
 		assertNotNull(card.getType());

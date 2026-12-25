@@ -1,24 +1,10 @@
 #!/usr/bin/env python3
+# Modifications copyright (c) 2026 Rémi Dutil.
+# Contributors:
+#     Rémi Dutil (2026) - removed commented-out code
+
 import argparse
-# import xml.etree.ElementTree
 from lxml import etree as eTree
-
-# def build(args):
-#     version_text = f'{args.version}v{args.date}-{args.time}'
-#     parser = xml.etree.ElementTree.XMLParser(target=xml.etree.ElementTree.TreeBuilder(insert_comments=True)) # Python 3.8
-#     elementTree = xml.etree.ElementTree.parse('./updates/updates/0.x/compositeArtifacts.xml',parser)
-#     root = elementTree.getroot()
-#     childrenNode = root.find("children")
-#     new_version = xml.etree.ElementTree.SubElement(childrenNode , 'child')
-#     new_version.attrib['location'] = f'../../release/{version_text}' # must be str; cannot be an int
-#     currentChildrenSize = int(childrenNode.get('size'))
-#     # print(currentChildrenSize)
-#     childrenNode.set('size',str(currentChildrenSize + 1) )
-#     # Write back to file
-#     #et.write('file.xml')
-#     elementTree.write('./updates/updates/0.x/compositeArtifacts_test.xml', encoding='UTF-8',xml_declaration=True,short_empty_elements=True)
-
-#     # elementTree = xml.etree.ElementTree.parse('./updates/updates/0.x/compositeContent.xml')
 
 def build_lxml(args,filename):
     version_text = f'{args.version}v{args.date}-{args.time}'
@@ -30,9 +16,8 @@ def build_lxml(args,filename):
     new_version = eTree.SubElement(childrenNode , 'child')
     new_version.attrib['location'] = f'../../releases/{version_text}' # must be str; cannot be an int
     currentChildrenSize = len(childrenNode.getchildren())
-    # print(currentChildrenSize)
     childrenNode.set('size',str(currentChildrenSize) )
-    # # Write back to file
+    # Write back to file
     write_tree = eTree.ElementTree(root)
     write_tree.write(filename, pretty_print=True, xml_declaration=True, encoding="utf-8")
 

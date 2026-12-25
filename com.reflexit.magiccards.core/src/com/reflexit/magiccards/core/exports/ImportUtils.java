@@ -18,6 +18,7 @@
  *     Rémi Dutil (2026) - removed the disabled full-database search
  *     Rémi Dutil (2026) - removed fixSets() (only a test used it)
  *     Rémi Dutil (2026) - corrected a misleading comment; removed a leftover note
+ *     Rémi Dutil (2026) - removed getSetCandidates() (only tests used it)
  *******************************************************************************/
 
 /*
@@ -30,6 +31,7 @@
  *     Rémi Dutil (2026) - resolve(list, data): a card with no id is first looked up in the language the file gave
  *     Rémi Dutil (2026) - a card imported in English although the file gave another language gets the Special
  *                         tag "lang=French", so the language is not lost
+ *     Rémi Dutil (2026) - commented-out debug output turned into a trace behind a flag
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -76,6 +78,9 @@ import com.reflexit.magiccards.core.sync.TextPrinter;
  * Utils to perform import
  */
 public class ImportUtils {
+	/** Trace flag: card look-up during an import. */
+	static boolean TRACE_IMPORT = false;
+
 	public static ImportData performPreImport(IImportDelegate worker, ImportData result, ICoreProgressMonitor monitor)
 			throws InvocationTargetException, InterruptedException {
 		worker.init(result);
@@ -432,28 +437,6 @@ public class ImportUtils {
 		return name;
 	}
 
-	public static Map<String, String> getSetCandidates(Iterable<IMagicCard> cards) {
-		HashMap<String, String> badSets = new HashMap<>();
-		cards: for (Object card2 : cards) {
-			IMagicCard card = (IMagicCard) card2;
-			String set = card.getSet();
-			if (set == null)
-				continue;
-			Edition eset = resolveSet(set);
-			if (eset == null) {
-				badSets.put(set, null);
-			} else if (!eset.getName().equals(set)) {
-				for (String alias : eset.getAliases()) {
-					if (alias.equals(set)) {
-						continue cards;
-					}
-				}
-				badSets.put(set, eset.getName());
-			}
-		}
-		return badSets;
-	}
-
 	public static void updateCardReference(Collection<ICard> result) {
 		for (Object element : result) {
 			IMagicCard card = (IMagicCard) element;
@@ -507,8 +490,6 @@ public class ImportUtils {
 				if (!langMatches) {
 					base.setEmptyFromCard(ref);
 					card.setError(ImportError.NO_LANG);
-					// if (!hadId) base.setCardId(0);// cannot use same id we should attempt to
-					// resolve it
 					return card.getBase();
 				}
 
@@ -609,7 +590,8 @@ public class ImportUtils {
 	}
 
 	public static MagicCard findRef(MagicCard base, ICardStore<?> lookupStore) {
-		// System.err.println("*** LOOKING FOR " + base);
+		if (TRACE_IMPORT)
+			MagicLogger.log("findRef: looking for " + base);
 		MagicCard ref = null;
 
 		// First reference, ID matching Scryfall Id
@@ -690,7 +672,8 @@ public class ImportUtils {
 					} else if (lname.length() != lname.getBytes().length) {
 						String x = decompose(lname);
 						x = x.replaceAll("æ", "ae");
-						// System.err.println(lname + "->" + x);
+						if (TRACE_IMPORT)
+							MagicLogger.log("lookup name " + lname + " -> " + x);
 						addToLookup(a, x);
 					}
 				}

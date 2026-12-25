@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -44,40 +45,6 @@ public class EnterDeck extends AbstractSwtBotTest {
 	@Before
 	public void deck() {
 		deck.clear();
-		// add("Unbender Tine", 1);
-		// add("Mistvein Borderpost", 1);
-		// add("Reborn Hope", 1);
-		// add("Terminate", 1);
-		// add("Vithian Renegades", 2);
-		// add("Talon Trooper", 1);
-		// add("Ethercaste Knight", 1);
-		// add("Deadshot Minotaur", 1);
-		// add("Qasali Pridemage", 2);
-		// add("Etherium Abomination", 1);
-		// add("Singe-Mind Ogre", 1);
-		// add("Mask of Riddles", 1);
-		// add("Drastic Revelation", 1);
-		// add("Wildfield Borderpost", 1);
-		// add("Magefire Wings", 1);
-		// add("Sewn-Eye Drake", 1);
-		// add("Architects of Will", 1);
-		// add("Mind Funeral", 1);
-		// add("Kathari Bomber", 1);
-		// add("Sigil of the Nayan Gods", 1);
-		// add("Sovereigns of Lost Alara", 1);
-		// add("Cerodon Yearling", 1);
-		// add("Leonin Armorguard", 1);
-		// add("Dauntless Escort", 1);
-		// add("Soul Manipulation", 2);
-		// add("Vedalken Ghoul", 1);
-		// add("Deny Reality", 1);
-		// add("Bloodbraid Elf", 1);
-		// add("Captured Sunlight", 1);
-		// add("Nemesis of Reason", 1);
-		// add("Bant Sojourners", 1);
-		// add("Esper Sojourners", 2);
-		// add("Esper Stormblade", 1);
-		// add("Naya Hushblade", 1);
 		add("Grixis Sojourners", 2);
 		add("Jund Hackblade", 2);
 		add("Firewild Borderpost", 1);
@@ -108,7 +75,6 @@ public class EnterDeck extends AbstractSwtBotTest {
 		dbView.clickToolbarDropDownButtonMenu("Group By", "None");
 		dbView.show();
 		dbView.bot().comboBox().setText("");
-		// dbView.bot().text(1).setText("Alara Reborn");
 		SWTBotMagicView deckView = bot.deck();
 		deckView.switchPresentation(Presentation.TABLE);
 		for (String name : deck.keySet()) {
@@ -119,9 +85,6 @@ public class EnterDeck extends AbstractSwtBotTest {
 			selectFirstRowInViewT(dbView);
 			bot.sleep(100);
 			runCommand(CMD_INCREASE_COUNT);
-			// KeyboardFactory.getSWTKeyboard().pressShortcut(KeyStroke.getInstance(SWT.CTRL,
-			// 0),
-			// Keystrokes.create('t')[1], Keystrokes.create('a')[1]);
 			bot.sleep(100);
 			dbView.bot().text().setText("");
 			assertNotNull(selectFirstRowInViewT(deckView));

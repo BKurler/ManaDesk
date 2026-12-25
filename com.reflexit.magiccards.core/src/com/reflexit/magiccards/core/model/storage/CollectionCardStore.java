@@ -12,6 +12,7 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - doUpdate(): timing trace of the reindex (see DataManager.TRACE_SETFIELD)
  *     Rémi Dutil (2026) - removed a note: getLast() no longer walks the whole collection
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 
 package com.reflexit.magiccards.core.model.storage;
@@ -227,7 +228,6 @@ public class CollectionCardStore extends AbstractCardStoreWithStorage<IMagicCard
 
 	@Override
 	public int getCount() {
-		// return this.cardCount;
 		return getRealCount();
 	}
 

@@ -10,6 +10,7 @@
  *    Rémi Dutil (2026) - digital-only cards kept out of the list (but in the file) while the digital support is off
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - commented-out debug output turned into a trace behind a flag
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.xml;
 
@@ -19,6 +20,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.MagicException;
 import com.reflexit.magiccards.core.model.DigitalSupport;
 import com.reflexit.magiccards.core.model.IMagicCard;
@@ -36,6 +38,9 @@ import com.reflexit.magiccards.core.model.xml.DbMultiFileCardStore.GlobalDbHandl
  *
  */
 public class DbFileCardStore extends AbstractCardStoreWithStorage<IMagicCard> {
+	/** Trace flag: look-ups by card id. */
+	static boolean TRACE_GET_CARDS = false;
+
 	private GlobalDbHandler handler;
 
 	/**
@@ -93,7 +98,8 @@ public class DbFileCardStore extends AbstractCardStoreWithStorage<IMagicCard> {
 
 	@Override
 	public Collection<IMagicCard> getCards(String id) {
-		// System.err.println("getCards called");
+		if (TRACE_GET_CARDS)
+			MagicLogger.log("getCards " + id);
 		IMagicCard card = getCard(id);
 		if (card == null)
 			return Collections.emptyList();

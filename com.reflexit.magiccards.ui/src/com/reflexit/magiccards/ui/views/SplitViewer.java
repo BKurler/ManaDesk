@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 /*
  * Contributors:
  *     Rémi Dutil (2026) - the table part keeps the model's whole sort (no one-column viewer comparator)
@@ -25,6 +35,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - replaced the deprecated setSorter(null) with setComparator(null)
+ *     Rémi Dutil (2026) - commented-out code removed; debug output behind a trace flag
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -46,6 +57,7 @@ import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.abs.ICardGroup;
 import com.reflexit.magiccards.core.model.storage.ArrayCardStorage;
@@ -57,6 +69,9 @@ import com.reflexit.magiccards.ui.views.model.ExpandContentProvider;
 import com.reflexit.magiccards.ui.views.model.ISizeContentProvider;
 
 public class SplitViewer implements IMagicColumnViewer {
+	/** Trace flag: selection changes of the split view. */
+	static boolean TRACE_SELECTION = false;
+
 	private ExtendedTreeViewer treeviewer;
 	private ExtendedTableViewer viewer;
 	private SelectionProviderIntermediate selProvider;
@@ -94,7 +109,6 @@ public class SplitViewer implements IMagicColumnViewer {
 	}
 
 	public Control createContents(Composite parent, String id) {
-		// Composite comp = new Composite(parent, SWT.NONE);
 		form = new SashForm(parent, SWT.HORIZONTAL);
 		Composite comp = form;
 		treeviewer = new SingleColumnTreeViewer(comp) {
@@ -113,22 +127,16 @@ public class SplitViewer implements IMagicColumnViewer {
 		viewer.getTable().setLayoutData(null);
 		viewer.setComparator(null);
 		viewer.setContentProvider(new ExpandContentProvider(true));
-		// viewer.hookDragAndDrop();
 		viewer.getControl().setLayoutData(null);
 		treeviewer.addSelectionChangedListener(new ISelectionChangedListener() {
 			@Override
 			public void selectionChanged(SelectionChangedEvent event) {
 				IStructuredSelection ssel = (IStructuredSelection) event.getSelection();
-				// System.err.println("selection changed " + ssel);
+				if (TRACE_SELECTION)
+					MagicLogger.log("selection changed " + ssel);
 				List<?> root = ssel.toList();
 				if (!ssel.isEmpty()) {
 					viewer.setSelection(new StructuredSelection());
-					// ExpandContentProvider expandProvider = new
-					// ExpandContentProvider();
-					// expandProvider.inputChanged(viewer, null, root);
-					// ArrayCardStorage storage = new
-					// ArrayCardStorage<>(expandProvider.getElements(root),
-					// fstore.getLocation());
 					viewer.setInput(root);
 				} else {
 					int size = ((ISizeContentProvider) treeviewer.getContentProvider()).getSize(fstore);

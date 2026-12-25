@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - removed commented-out code
+ *******************************************************************************/
 package com.manadesk.p2;
 
 import org.eclipse.equinox.p2.ui.Policy;
@@ -24,7 +34,6 @@ public class Activator extends AbstractUIPlugin {
 		super.start(context);
 		plugin = this;
 		registerP2Policy(context);
-		// getPreferenceStore().addPropertyChangeListener(getPreferenceListener());
 	}
 
 	private void registerP2Policy(BundleContext context) {

@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 /**
  *
@@ -20,9 +21,12 @@ import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.jface.viewers.Viewer;
 
+import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
 
 public class LazyTableViewContentProvider implements ILazyContentProvider, ISizeContentProvider {
+	/** Trace flag: rows filled in the lazy table. */
+	static boolean TRACE_ROWS = false;
 	private boolean inChange = false;
 	private TableViewer tableViewer;
 	private IFilteredCardStore<?> root;
@@ -88,8 +92,8 @@ public class LazyTableViewContentProvider implements ILazyContentProvider, ISize
 					tableViewer.setItemCount(root.getSize());
 				} else {
 					Object element = this.root.getElement(index);
-					// MagicLogger.trace("table update element " + index + " " +
-					// element);
+					if (TRACE_ROWS)
+						MagicLogger.log("table update element " + index + " " + element);
 					if (element == null) {
 						tableViewer.setItemCount(root.getSize());
 						return;

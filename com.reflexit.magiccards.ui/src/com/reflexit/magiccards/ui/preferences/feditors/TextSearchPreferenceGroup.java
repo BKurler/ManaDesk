@@ -125,6 +125,7 @@
  *     Rémi Dutil (2026) - Text suggestions: abilities and traits, offered only after a "[" (ContextAssist#addBracketAssist);
  *                         the Special field no longer suggests anything
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.preferences.feditors;
 
@@ -175,7 +176,6 @@ public class TextSearchPreferenceGroup extends MFieldEditorPreferencePage {
 		return ids;
 	}
 
-	// private Group group;
 	@Override
 	protected void createFieldEditors() {
 		Composite outer = new Composite(getFieldEditorParent(), SWT.NONE);

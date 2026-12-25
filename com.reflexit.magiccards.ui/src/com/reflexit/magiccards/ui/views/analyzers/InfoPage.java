@@ -16,6 +16,7 @@
  *     Rémi Dutil (2026) - "Digital:" line (Yes / No), while the digital cards are enabled or the list is digital
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed the disabled Edit button (the properties dialog opens from the text area)
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.views.analyzers;
 
@@ -159,7 +160,6 @@ public class InfoPage extends AbstractDeckPage implements IDeckPage {
 				"Cards Scryfall flags as Commander Game Changers (they count toward the Commander bracket rules) - main deck");
 		manaSources = createTextLabel("Mana sources: ",
 				"How many cards of the main deck can produce each mana (lands, rocks, mana creatures...), from Scryfall");
-		// tree.setBackground(Display.getCurrent().getSystemColor(SWT.COLOR_BLUE));
 		dbprice = createTextLabel("Price: ",
 				"Cost of a deck using Online Price column," + " in brackets cost of a deck using User Price column");
 		proxies = createTextLabel("Proxies: ",

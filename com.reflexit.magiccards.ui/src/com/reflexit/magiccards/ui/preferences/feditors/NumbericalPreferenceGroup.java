@@ -16,6 +16,7 @@
  *                         design) each compute their own column widths from
  *                         their own labels, so "User Price"/"Count" - shorter
  *                         than "Collector's Number" - never lined up
+ *     Rémi Dutil (2026) - removed commented-out code
  */
 package com.reflexit.magiccards.ui.preferences.feditors;
 
@@ -47,14 +48,8 @@ public class NumbericalPreferenceGroup extends MFieldEditorPreferencePage {
 		return ids;
 	}
 
-	// private Group group;
 	@Override
 	protected void createFieldEditors() {
-		// this.group = new Group(getFieldEditorParent(), SWT.NONE);
-		// this.group.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
-		// this.group.setText("Subtype");
-		// Composite parent = this.group;
-		// addCheckBox("Any", parent);
 		String id = FilterField.POWER.getPrefConstant();
 		getPreferenceStore().setDefault(id, "");
 		addField(new RangeComparisonFieldEditor(id, "Power", getFieldEditorParent()));
