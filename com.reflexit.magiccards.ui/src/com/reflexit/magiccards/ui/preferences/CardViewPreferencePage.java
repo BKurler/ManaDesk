@@ -13,6 +13,7 @@
  *                         field editor on the page
  *     Rémi Dutil (2026) - ... and every deck's / collection's own grouping and sort
  *                         (PreferenceInitializer.resetListViewSettings)
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  *******************************************************************************/
 package com.reflexit.magiccards.ui.preferences;
 
@@ -24,6 +25,7 @@ import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.ui.IWorkbenchPreferencePage;
 
 import com.reflexit.magiccards.ui.MagicUIActivator;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 /**
  * A card list view's preference page. Besides its field editors (columns, quick
@@ -62,5 +64,10 @@ public abstract class CardViewPreferencePage extends FieldEditorPreferencePage i
 			}
 		}
 		return ok;
+	}
+
+	@Override
+	public void performHelp() {
+		HelpContexts.show(this);
 	}
 }

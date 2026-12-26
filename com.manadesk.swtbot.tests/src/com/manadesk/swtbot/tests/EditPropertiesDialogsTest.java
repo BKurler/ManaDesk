@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - "Boxed Deck" is answered when Boxed is ticked, no longer after OK
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -65,20 +66,20 @@ public class EditPropertiesDialogsTest extends AbstractSwtBotTest {
 		return openFromNavigatorMenu(navigatorNode("Decks", deck), "Edit Properties...", "Edit Deck");
 	}
 
-	/** OK; turning Boxed on first asks "Boxed Deck": confirmed with its OK. */
 	private void ok(SWTBotShell dialog) {
 		clickAsync(dialog.bot().button("OK"));
-		long end = System.currentTimeMillis() + 15000;
-		while (dialog.isOpen() && System.currentTimeMillis() < end) {
-			for (SWTBotShell sh : bot.shells()) {
-				if (sh.isOpen() && "Boxed Deck".equals(sh.getText())) {
-					sh.activate();
-					sh.bot().button("OK").click();
-				}
-			}
-			bot.sleep(200);
-		}
-		assertFalse("the dialog closed after OK", dialog.isOpen());
+		bot.waitUntil(Conditions.shellCloses(dialog), 15000);
+	}
+
+	/** Ticking Boxed asks "Boxed Deck" right away: confirmed with its OK, the properties dialog stays open. */
+	private void tickBoxed(SWTBotShell dialog, SWTBotCheckBox boxed) {
+		boxed.click();
+		bot.waitUntil(Conditions.shellIsActive("Boxed Deck"), 10000);
+		SWTBotShell question = bot.shell("Boxed Deck");
+		question.bot().button("OK").click();
+		bot.waitUntil(Conditions.shellCloses(question), 10000);
+		assertTrue("the properties dialog stays open", dialog.isOpen());
+		assertTrue("Boxed stays ticked once confirmed", boxed.isChecked());
 	}
 
 	/** Boxed, the description and the default format of a deck are kept. */
@@ -89,7 +90,7 @@ public class EditPropertiesDialogsTest extends AbstractSwtBotTest {
 		SWTBotCheckBox boxed = dialog.bot().checkBox(BOXED);
 		assertTrue("Boxed is available for a virtual deck", boxed.isEnabled());
 		if (!boxed.isChecked())
-			boxed.click();
+			tickBoxed(dialog, boxed);
 		dialog.bot().textInGroup("Description").setText(DESCRIPTION);
 		SWTBotCombo format = dialog.bot().comboBoxWithLabel("Default Format:");
 		assertTrue("formats are offered", format.itemCount() > 1);
@@ -115,7 +116,8 @@ public class EditPropertiesDialogsTest extends AbstractSwtBotTest {
 		SWTBotShell dialog = openDeckProperties("propCancel");
 		SWTBotCheckBox boxed = dialog.bot().checkBox(BOXED);
 		boolean before = boxed.isChecked();
-		boxed.click();
+		assertFalse("a new deck is not boxed", before);
+		tickBoxed(dialog, boxed);
 		dialog.bot().textInGroup("Description").setText(DESCRIPTION);
 		dialog.bot().button("Cancel").click();
 		bot.waitUntil(Conditions.shellCloses(dialog), 10000);

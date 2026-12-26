@@ -155,6 +155,7 @@
  *     Rémi Dutil (2026) - removed the unreachable URL input source (no radio button, and a saved URL choice is turned into the clipboard)
  *     Rémi Dutil (2026) - reworded a comment naming the deleted Scryfall page importer
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - F1 opens a help entry that exists
  */
 package com.reflexit.magiccards.ui.exportWizards;
 
@@ -243,6 +244,7 @@ import com.reflexit.magiccards.ui.dnd.CopySupport;
 import com.reflexit.magiccards.ui.utils.CoreMonitorAdapter;
 import com.reflexit.magiccards.ui.utils.WaitUtils;
 import com.reflexit.magiccards.ui.widgets.MagicToolkit;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 /**
  * Abstract card-list <b>import engine</b> shared by every New / Import page: the
@@ -842,7 +844,7 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 		updateWidgetEnablements();
 		defaultPrompt();
 		setPageComplete(determinePageCompletion());
-		PlatformUI.getWorkbench().getHelpSystem().setHelp(composite, MagicUIActivator.PLUGIN_ID + ".export");
+		HelpContexts.attach(composite, this);
 	}
 
 	/** True when the cards go to a For Trade collection: a new one of that type, or the existing one picked. */

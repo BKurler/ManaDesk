@@ -6,6 +6,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  */
 
 package com.reflexit.magiccards.ui.preferences;
@@ -48,6 +49,7 @@ import com.reflexit.magiccards.ui.dialogs.EditExporterDialog;
 import com.reflexit.magiccards.ui.jobs.ExportDeckJob;
 import com.reflexit.magiccards.ui.preferences.feditors.ListEditor2;
 import com.reflexit.magiccards.ui.preferences.feditors.StringListFieldEditor;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 public class ExportersPreferencePage extends FieldEditorPreferencePage implements IWorkbenchPreferencePage {
 	private ListEditor2 listEditor;
@@ -219,5 +221,10 @@ public class ExportersPreferencePage extends FieldEditorPreferencePage implement
 		store.getCardStore().add(new MagicCardPhysical(card3, Location.createLocation("xxx-sideboard")));
 		store.update();
 		return store;
+	}
+
+	@Override
+	public void performHelp() {
+		HelpContexts.show(this);
 	}
 }

@@ -4,6 +4,7 @@
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - removed a disabled include
  *     Rémi Dutil (2026) - added the Russian pack to the test runtime
+ *     Rémi Dutil (2026) - a failing test fails the build
 -->
 <project
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
@@ -26,6 +27,7 @@
 				<artifactId>tycho-surefire-plugin</artifactId>
 				<configuration>
 					<useUIHarness>false</useUIHarness>
+					<testFailureIgnore>false</testFailureIgnore>
 
 					<includes>
 						<include>**/AllLocalTests.*</include>

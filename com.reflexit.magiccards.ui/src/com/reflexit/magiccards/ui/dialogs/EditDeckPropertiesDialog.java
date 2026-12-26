@@ -53,6 +53,10 @@
  *     Rémi Dutil (2026) - "Digital" checkbox, read-only (chosen when the deck / collection is created); a new sideboard / extra list follows the deck
  *     Rémi Dutil (2026) - the collection type is locked while read only; owned <-> virtual (deck Virtual, collection type) only while empty
  *     Rémi Dutil (2026) - a sideboard / extra list uses the main deck's default format (effectiveDefaultFormat)
+ *     Rémi Dutil (2026) - "Materialize..." button on a deck, enabled once it is virtual and Boxed; Boxed is
+ *                         confirmed when ticked instead of on OK
+ *     Rémi Dutil (2026) - the Virtual checkbox keeps one label; unticked for an owned deck
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  */
 
 package com.reflexit.magiccards.ui.dialogs;
@@ -91,9 +95,11 @@ import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.OwnershipRules;
 import com.reflexit.magiccards.core.model.nav.CardCollection;
 import com.reflexit.magiccards.core.model.nav.CollectionsContainer;
+import com.reflexit.magiccards.core.model.nav.DeckMaterializer;
 import com.reflexit.magiccards.core.model.storage.ICardStore;
 import com.reflexit.magiccards.core.model.storage.IStorageInfo;
 import com.reflexit.magiccards.ui.utils.StatusDots;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 /**
  * Dialog to edit properties of a deck/collection
@@ -117,6 +123,7 @@ public class EditDeckPropertiesDialog extends TitleAreaDialog {
 	private Text text;
 	private Button protection;
 	private Button boxed;
+	private Button materialize;
 	/** "Digital" (MTGO / Arena cards only) - shown while the digital cards are enabled, or when the list already is digital. */
 	private Button digital;
 	private Button createSideboard;
@@ -184,6 +191,12 @@ public class EditDeckPropertiesDialog extends TitleAreaDialog {
 		protection = StatusDots.check(comp, StatusDots.READ_ONLY, "Read Only");
 		protection.setSelection(info.isReadOnly() && !mainCollection);
 		protection.setEnabled(!mainCollection);
+		protection.addSelectionListener(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent e) {
+				syncMaterialize();
+			}
+		});
 		if (deckType) {
 			// Boxed, Sideboard / Extra and Default Format are deck-only notions
 			boxed = StatusDots.check(comp, StatusDots.BOXED, "Boxed (physically pulled together)");
@@ -193,6 +206,7 @@ public class EditDeckPropertiesDialog extends TitleAreaDialog {
 				boxed.setEnabled(false);
 				boxed.setToolTipText("Not needed for an owned deck: its cards are already in use.");
 			}
+			createMaterializeButton(comp, cols);
 			createFamilyGroup(comp);
 			createFormatField(comp, cols);
 		} else {
@@ -204,6 +218,97 @@ public class EditDeckPropertiesDialog extends TitleAreaDialog {
 		}
 		createTextArea(comp);
 		return comp;
+	}
+
+	/**
+	 * "Materialize...": always there on a deck, enabled as soon as it is a virtual deck with Boxed ticked (saved or
+	 * not), with the reason as its tooltip otherwise.
+	 */
+	private void createMaterializeButton(Composite comp, int cols) {
+		materialize = new Button(comp, SWT.PUSH);
+		materialize.setText("Materialize...");
+		GridData gd = new GridData(SWT.BEGINNING, SWT.CENTER, false, false);
+		gd.horizontalSpan = cols;
+		materialize.setLayoutData(gd);
+		materialize.addSelectionListener(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent e) {
+				runMaterialize();
+			}
+		});
+		boxed.addSelectionListener(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent e) {
+				// confirmed as soon as it is ticked (the dialog stays open), unticked again if not confirmed
+				if (needsBoxedConfirmation(info.isBoxed(), boxed.getSelection(), boxed.isEnabled()) && !confirmBoxed())
+					boxed.setSelection(false);
+				syncMaterialize();
+			}
+		});
+		syncMaterialize();
+	}
+
+	private void syncMaterialize() {
+		if (materialize == null || materialize.isDisposed())
+			return;
+		Location loc = deck == null ? null : deck.getLocation();
+		String veto = loc == null ? "open the deck from the Card Navigator to use it"
+				: materializeVeto(!loc.isSideboard() && !loc.isExtra(), virtual.getSelection(), boxed.getSelection(),
+						protection.getSelection() || DeckMaterializer.hasReadOnlyList(deck));
+		materialize.setEnabled(veto == null);
+		materialize.setToolTipText(veto == null
+				? "Turn this boxed deck into an owned deck, filled with cards from your collections. Cannot be undone."
+				: "Not available: " + veto + ".");
+	}
+
+	/** Why "Materialize..." is greyed, or {@code null}. */
+	static String materializeVeto(boolean mainDeck, boolean isVirtual, boolean isBoxed, boolean readOnly) {
+		if (!mainDeck)
+			return "it is done from the main deck, not from its sideboard or extra list";
+		if (!isVirtual)
+			return "this deck is already an owned deck";
+		if (!isBoxed)
+			return "tick Boxed first: the cards of the deck must be in its box";
+		if (readOnly)
+			return "the deck, its sideboard or its extra list is read only (unlock it and press OK first)";
+		return null;
+	}
+
+	private void runMaterialize() {
+		// Boxed ticked (and confirmed) but not saved yet: set for the materialization, taken back if nothing is done
+		boolean wasBoxed = info.isBoxed();
+		if (!wasBoxed)
+			info.setBoxed(true);
+		boolean done = false;
+		try {
+			done = MaterializeDeckDialog.materialize(getShell(), deck);
+		} finally {
+			if (!done && !wasBoxed)
+				info.setBoxed(false);
+		}
+		if (done)
+			showMaterialized();
+	}
+
+	private boolean confirmBoxed() {
+		return MessageDialog.openConfirm(getShell(), "Boxed Deck",
+				"Boxed means every card of this deck is really in its box.\n\n"
+						+ "The Proxier and the Buyer will treat all its cards as in use, and leave the deck out.\n\n"
+						+ "Is the deck completely put together in its box?");
+	}
+
+	/**
+	 * The deck became owned while this dialog is open: show it, so that OK does not write the old Virtual and Boxed
+	 * values back, and repaint the open tabs (Cancel does not undo it).
+	 */
+	private void showMaterialized() {
+		virtual.setSelection(false);
+		virtual.setEnabled(false);
+		syncBoxed();
+		syncMaterialize();
+		for (CardCollection member : deckFamily())
+			member.update();
+		setMessage("The deck is now an owned deck: its cards were moved in from your collections.");
 	}
 
 	/**
@@ -292,7 +397,7 @@ public class EditDeckPropertiesDialog extends TitleAreaDialog {
 	 */
 	private void createDeckVirtualField(Composite comp, int cols) {
 		boolean isVirtual = info.isVirtual();
-		virtual = StatusDots.check(comp, StatusDots.VIRTUAL, virtualText(isVirtual));
+		virtual = StatusDots.check(comp, StatusDots.VIRTUAL, "Virtual (a deck that lists the cards to play)");
 		virtual.setSelection(isVirtual);
 		// owned <-> virtual only while the deck (with its sideboard and extra list) is empty, never while read only
 		String veto = deck == null ? "is not opened" : OwnershipRules.deckVirtualChangeVeto(info, deckHasCards(), !isVirtual);
@@ -305,15 +410,9 @@ public class EditDeckPropertiesDialog extends TitleAreaDialog {
 		virtual.addSelectionListener(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent e) {
-				virtual.setText(virtualText(virtual.getSelection()));
 				syncBoxed();
 			}
 		});
-	}
-
-	private static String virtualText(boolean isVirtual) {
-		return isVirtual ? "Virtual (a deck that lists the cards to play)"
-				: "Not virtual (an owned deck: it holds cards you own)";
 	}
 
 	/** Boxed does not apply to an owned deck: its cards are already in use. */
@@ -325,6 +424,7 @@ public class EditDeckPropertiesDialog extends TitleAreaDialog {
 			boxed.setSelection(false);
 		boxed.setEnabled(isVirtual);
 		boxed.setToolTipText(isVirtual ? null : "Not needed for an owned deck: its cards are already in use.");
+		syncMaterialize();
 	}
 
 	/** {@code deck} and, for a deck, its existing Sideboard / Extra list. */
@@ -480,19 +580,13 @@ public class EditDeckPropertiesDialog extends TitleAreaDialog {
 				+ " A digital one only holds cards that exist on MTGO or Arena.");
 	}
 
-	/** True when saving turns Boxed on for a deck that was not boxed: that is confirmed first. */
+	/** True when ticking turns Boxed on for a deck that was not boxed: that is confirmed first. */
 	static boolean needsBoxedConfirmation(boolean wasBoxed, boolean nowBoxed, boolean boxedEnabled) {
 		return boxedEnabled && nowBoxed && !wasBoxed;
 	}
 
 	@Override
 	protected void okPressed() {
-		if (boxed != null && needsBoxedConfirmation(info.isBoxed(), boxed.getSelection(), boxed.isEnabled())
-				&& !MessageDialog.openConfirm(getShell(), "Boxed Deck",
-						"Boxed means every card of this deck is really in its box.\n\n"
-								+ "The Proxier and the Buyer will treat all its cards as in use, and leave the deck out.\n\n"
-								+ "Is the deck completely put together in its box?"))
-			return;
 		if (!applyRename())
 			return;
 		try {
@@ -610,4 +704,9 @@ public class EditDeckPropertiesDialog extends TitleAreaDialog {
 		return created;
 	}
 
+	@Override
+	protected void configureShell(Shell shell) {
+		super.configureShell(shell);
+		HelpContexts.attach(shell, this);
+	}
 }

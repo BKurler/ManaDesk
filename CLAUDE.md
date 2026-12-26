@@ -100,6 +100,16 @@ Every change must work on all three. In particular:
   check `git diff --stat` for whole-file changes and `git ls-files --eol`, and restore
   CRLF (not on `*.sh`). A file whose line endings changed shows as modified in Git Gui
   and a rescan never clears it.
+- **Never convert line endings of a binary file** (`*.png`, `*.gif`, `*.jpg`, `*.ico`,
+  `*.icns`, `*.bmp`, `*.jar`, `*.zip`...): it corrupts it (8 help screenshots were once
+  committed with every line feed turned into CRLF). Run `sed`, `unix2dos` or a script
+  only on text files named one by one or filtered by extension - never on a whole folder,
+  `*`, or an unfiltered `git status` / `git diff --name-only` list.
+- After a task that ran a bulk edit or touched pictures, check them before finishing:
+  a PNG must start with the bytes `89 50 4E 47 0D 0A 1A 0A` (damaged ones read
+  `... 0D 0A 1A 0D`), and open each new or changed picture to see it displays.
+  `git diff` shows nothing useful for binaries, so look at `git status` for any that
+  changed unexpectedly.
 - Linux and macOS launchers in the release archives must stay executable
   (`com.reflexit.magiccards.product/FixTarModes.java`, run by `releases.xml`).
 

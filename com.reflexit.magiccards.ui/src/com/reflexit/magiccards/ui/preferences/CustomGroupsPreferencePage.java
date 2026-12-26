@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - F1 opens the help of this window
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.preferences;
 
 import java.util.ArrayList;
@@ -15,6 +25,7 @@ import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.dialogs.MagicGroupsSelectoryDialog;
 import com.reflexit.magiccards.ui.preferences.feditors.ListEditor2;
 import com.reflexit.magiccards.ui.preferences.feditors.StringListFieldEditor;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 public class CustomGroupsPreferencePage extends FieldEditorPreferencePage implements IWorkbenchPreferencePage {
 	public static final String PREF_NAME = "custom.groups";
@@ -91,5 +102,10 @@ public class CustomGroupsPreferencePage extends FieldEditorPreferencePage implem
 		MessageDialog.openInformation(getShell(), "Warning",
 				"You have to restart the application for this preference to take effect");
 		return super.performOk();
+	}
+
+	@Override
+	public void performHelp() {
+		HelpContexts.show(this);
 	}
 }

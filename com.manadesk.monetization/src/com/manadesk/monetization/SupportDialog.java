@@ -11,6 +11,7 @@
  *     Rémi Dutil - created for ManaDesk: the "Support ManaDesk" dialog
  *                  (donation / sponsorship links).
  *     Rémi Dutil (2026) - links opened through BrowserLauncher.
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  *******************************************************************************/
 package com.manadesk.monetization;
 
@@ -26,6 +27,7 @@ import org.eclipse.swt.widgets.Link;
 import org.eclipse.swt.widgets.Shell;
 
 import com.manadesk.monetization.MonetizationConfig.SupportLink;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 /**
  * Lists the support destinations of the current {@link MonetizationConfig}.
@@ -42,6 +44,7 @@ public class SupportDialog extends Dialog {
 	@Override
 	protected void configureShell(Shell shell) {
 		super.configureShell(shell);
+		HelpContexts.attach(shell, this);
 		shell.setText(config.getSupportTitle());
 	}
 

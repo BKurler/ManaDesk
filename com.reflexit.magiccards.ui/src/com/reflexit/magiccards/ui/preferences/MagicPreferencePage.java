@@ -52,6 +52,7 @@
  *     Rémi Dutil (2026) - removed the commented-out currency field
  *     Rémi Dutil (2026) - "Show prices in:" currency combo (supported
  *                         currencies, or the price source's own)
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  */
 
 package com.reflexit.magiccards.ui.preferences;
@@ -81,6 +82,7 @@ import com.reflexit.magiccards.core.model.DigitalSupport;
 import com.reflexit.magiccards.core.sync.CurrencyConvertor;
 import com.reflexit.magiccards.core.sync.WebUtils;
 import com.reflexit.magiccards.ui.MagicUIActivator;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 /**
  * This class represents a preference page that is contributed to the
@@ -277,5 +279,10 @@ public class MagicPreferencePage extends FieldEditorPreferencePage implements IW
 	 */
 	@Override
 	public void init(IWorkbench workbench) {
+	}
+
+	@Override
+	public void performHelp() {
+		HelpContexts.show(this);
 	}
 }

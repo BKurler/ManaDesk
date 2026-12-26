@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  *******************************************************************************/
 package com.reflexit.magiccards.ui.dialogs;
 
@@ -20,6 +21,7 @@ import org.eclipse.swt.widgets.Shell;
 
 import com.reflexit.magiccards.core.exports.CustomExportDelegate;
 import com.reflexit.magiccards.ui.preferences.feditors.MagicFieldFieldEditor;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 public class MagicFieldSelectorDialog extends Dialog {
 	private MagicFieldFieldEditor columnFieldEditor;
@@ -64,5 +66,11 @@ public class MagicFieldSelectorDialog extends Dialog {
 	protected void okPressed() {
 		columnFieldEditor.store();
 		super.okPressed();
+	}
+
+	@Override
+	protected void configureShell(Shell shell) {
+		super.configureShell(shell);
+		HelpContexts.attach(shell, this);
 	}
 }

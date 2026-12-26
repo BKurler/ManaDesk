@@ -42,6 +42,7 @@ images of that window here, retake them with the same setup and overwrite the fi
 | 30 | `unsorted_positions.png` | collection/unsorted | An unsorted collection in its manual order (a card found with Find, showing its position) | An unsorted collection |
 | 31 | `new_deck_wizard.png` | decks/create_deck | New Deck wizard (the new **Virtual** checkbox above Name, checked; Empty / Clipboard / File / Website, Default Format, sideboard / extra) | — |
 | 32 | `edit_deck_properties.png` | decks/create_deck, decks/boxed | Edit Properties of a deck (Boxed, sideboard / extra, Default Format) | — |
+| 32b | `materialize_dialog.png` | decks/boxed | The **Materialize Deck** window: the cards of the deck above, your copies of the selected card below with its picture | A boxed virtual deck; a card owned in two places or printings, one of them a proxy. Press Cancel after capturing |
 | 33 | `deck_view_cards.png` | decks/deck_view | Deck view, Cards tab | A full deck |
 | 34 | `deck_tab_info.png` | decks/deck_view | Info tab, with the new **Game Changers** and **Mana sources** lines | A Commander deck with a Game Changer or two |
 | 35 | `deck_tab_draw.png` | decks/deck_view | Draw tab | Same deck |
@@ -90,12 +91,6 @@ Retake these with **Enable digital cards off** (the default), same setup as abov
 Check, and retake only if they show a sideboard / extra row or a read-only / unsorted list: `deck_view_cards.png`,
 `proxier_view.png`, `location_picker.png`, `my_cards_view.png`, `edit_collection_properties.png` (type choices are now
 greyed when the collection is read only or has cards and would change between owned and virtual).
-
-## To retake for the currency choice
-
-| # | File | Why |
-|---|---|---|
-| 53 | `prices_prefs.png` | New *Show prices in* list under *Card prices from* |
 
 ## To retake for the Draw table change
 

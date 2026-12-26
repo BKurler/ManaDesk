@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  *******************************************************************************/
 package com.reflexit.magiccards.ui.dialogs;
 
@@ -23,6 +24,7 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableItem;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 /**
  * Keyboard counterpart of the "Move to / Copy to / Split && move to" context submenus: lists the
@@ -56,6 +58,7 @@ public class DestinationPickerDialog extends TitleAreaDialog {
 	@Override
 	protected void configureShell(Shell newShell) {
 		super.configureShell(newShell);
+		HelpContexts.attach(newShell, this);
 		newShell.setText(title);
 	}
 

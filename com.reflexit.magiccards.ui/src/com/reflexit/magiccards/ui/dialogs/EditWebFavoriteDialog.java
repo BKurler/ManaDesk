@@ -10,6 +10,7 @@
  *                         single "Browse Website..." favorite, used by
  *                         WebFavoritesListEditor's New.../Edit... buttons.
  *                         Modeled on EditTextDialog's shape.
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  *******************************************************************************/
 package com.reflexit.magiccards.ui.dialogs;
 
@@ -24,6 +25,7 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 
 import com.reflexit.magiccards.ui.web.WebFavorite;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 public class EditWebFavoriteDialog extends TitleAreaDialog {
 	private Text nameText;
@@ -68,5 +70,11 @@ public class EditWebFavoriteDialog extends TitleAreaDialog {
 
 	public WebFavorite getFavorite() {
 		return favorite;
+	}
+
+	@Override
+	protected void configureShell(Shell shell) {
+		super.configureShell(shell);
+		HelpContexts.attach(shell, this);
 	}
 }

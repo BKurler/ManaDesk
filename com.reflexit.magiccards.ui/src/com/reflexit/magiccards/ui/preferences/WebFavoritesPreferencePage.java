@@ -13,6 +13,7 @@
  *                         "Add current page to Favorites" shortcut already
  *                         available inside BrowseWebsiteDialog itself. Both
  *                         read/write the same WebFavoritesStore file.
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  *******************************************************************************/
 package com.reflexit.magiccards.ui.preferences;
 
@@ -22,6 +23,7 @@ import org.eclipse.ui.IWorkbenchPreferencePage;
 
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.preferences.feditors.WebFavoritesListEditor;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 public class WebFavoritesPreferencePage extends FieldEditorPreferencePage implements IWorkbenchPreferencePage {
 	public static final String ID = "com.reflexit.magiccards.ui.preferences.WebFavoritesPreferencePage";
@@ -40,5 +42,10 @@ public class WebFavoritesPreferencePage extends FieldEditorPreferencePage implem
 
 	@Override
 	public void init(IWorkbench workbench) {
+	}
+
+	@Override
+	public void performHelp() {
+		HelpContexts.show(this);
 	}
 }

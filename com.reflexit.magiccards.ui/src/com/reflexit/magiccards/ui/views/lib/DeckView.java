@@ -14,9 +14,8 @@
  *                         filter dialog's OK/Apply actually refresh this
  *                         view - see CardFilterDialog#performApply()'s own
  *                         comment
- *     Rémi Dutil (2026) - "Materialize..." removed from the view menu (the
- *                         MaterializeAction and DataManager.materialize()
- *                         backend are kept, to be re-enabled later).
+ *     Rémi Dutil (2026) - removed the old "Materialize..." action (now a button in
+ *                         Edit Deck Properties)
  *     Rémi Dutil (2026) - in an extra list's tab, Refresh (button / F5) also brings
  *                         the list up to date with the deck; replaces the
  *                         menu-only "Fill from Deck", which never showed
@@ -60,7 +59,6 @@ import com.reflexit.magiccards.core.model.storage.IStorage;
 import com.reflexit.magiccards.core.model.storage.IStorageInfo;
 import com.reflexit.magiccards.core.model.xml.DeckFilteredCardFileStore;
 import com.reflexit.magiccards.ui.MagicUIActivator;
-import com.reflexit.magiccards.ui.actions.MaterializeAction;
 import com.reflexit.magiccards.ui.actions.OpenExtraAction;
 import com.reflexit.magiccards.ui.actions.OpenSideboardAction;
 import com.reflexit.magiccards.ui.actions.RefreshAction;
@@ -87,7 +85,6 @@ public class DeckView extends AbstractMyCardsView {
 	private CardCollection deck;
 	private OpenSideboardAction sideboard;
 	private OpenExtraAction extra;
-	private MaterializeAction materialize;
 
 	/**
 	 * The constructor.
@@ -165,7 +162,6 @@ public class DeckView extends AbstractMyCardsView {
 					+ " the deck now needs (count 0), removes the count-0 entries it no longer needs;"
 					+ " counts above 0 are not changed");
 		}
-		this.materialize = new MaterializeAction(getFilteredStore().getCardStore());
 	}
 
 	protected IStorageInfo getStorageInfo() {
@@ -402,9 +398,6 @@ public class DeckView extends AbstractMyCardsView {
 		super.fillLocalPullDown(manager);
 		manager.add(this.sideboard);
 		manager.add(this.extra);
-		// "Materialize..." removed from the menu - the action and
-		// DataManager.materialize() are kept; re-add it here to bring it back:
-		// manager.add(this.materialize);
 	}
 
 	@Override

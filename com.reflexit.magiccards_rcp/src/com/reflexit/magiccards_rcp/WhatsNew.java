@@ -20,6 +20,8 @@
  *     Rémi Dutil (2026) - entries for collection types, ownership following
  *                         the list, and the "Main" collection
  *     Rémi Dutil (2026) - entry for the currency choice
+ *     Rémi Dutil (2026) - "Materialize a boxed deck" entry
+ *     Rémi Dutil (2026) - "F1 help in more places" entry
  *     Rémi Dutil (2026) - "Set lists" entry (alphabetical / release date)
  *     Rémi Dutil (2026) - "Report a bug or request a feature" entry (+ by email,
  *                         webmail, log file)
@@ -60,6 +62,7 @@
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Save the table position" entry
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Draw: choose the game, stack, new buttons" entry
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Draw on a table" entry, counters on cards in play, tokens, emblems and markers
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -97,6 +100,7 @@ import org.eclipse.ui.views.IViewDescriptor;
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.utils.WaitUtils;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 /**
  * The "What's New" list. Each {@link Feature} carries the
@@ -406,7 +410,12 @@ final class WhatsNew {
 			new Feature(3, MINOR, DECKS, "Last destination first", "Move to, Copy to and Split & move to list the deck or collection you used last at the top of the destinations.", null),
 			new Feature(3, MINOR, DATABASE, "Choose your currency", "Preferences has a new \"Show prices in\" list: keep"
 					+ " the price source's currency, or convert the prices into another one with the European Central"
-					+ " Bank's daily rates. Card Info shows each store's own price, TCGplayer's marked US$ once you update the card database.", null), };
+					+ " Bank's daily rates. Card Info shows each store's own price, TCGplayer's marked US$ once you update the card database.", null),
+			new Feature(3, MAJOR, DECKS, "Materialize a boxed deck", "Edit Properties of a deck has a new Materialize"
+					+ " button, for a boxed virtual deck: pick which of your copies are in the box (any printing,"
+					+ " proxies marked), and they move from your collections into the deck, which becomes owned.", null),
+			new Feature(3, MINOR, CARDS, "F1 help in more places", "F1 now also opens help from dialogs, wizards and"
+					+ " preference pages, about the window you are in.", null), };
 
 	private WhatsNew() {
 	}
@@ -531,6 +540,7 @@ final class WhatsNew {
 		@Override
 		protected void configureShell(Shell shell) {
 			super.configureShell(shell);
+		HelpContexts.attach(shell, this);
 			shell.setText(all ? "What's New in ManaDesk" : "New in ManaDesk");
 			shell.addDisposeListener(e -> {
 				for (Image i : images)
