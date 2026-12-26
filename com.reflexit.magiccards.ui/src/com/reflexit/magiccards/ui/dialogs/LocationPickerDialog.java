@@ -7,6 +7,7 @@
  *                         New Deck/Collection wizard to choose a destination
  *                         folder
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  */
 
 package com.reflexit.magiccards.ui.dialogs;
@@ -48,6 +49,7 @@ import com.reflexit.magiccards.ui.preferences.LocationFilterPreferencePage;
 import com.reflexit.magiccards.ui.wizards.NewCardCollectionWizard;
 import com.reflexit.magiccards.ui.exportWizards.AbstractCardListImportWizard;
 import com.reflexit.magiccards.ui.wizards.NewDeckWizard;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 public class LocationPickerDialog extends TitleAreaDialog {
 	private static final String IMPORTED_RESOURCES_SETTING = "importedResources"; //$NON-NLS-1$
@@ -250,5 +252,11 @@ public class LocationPickerDialog extends TitleAreaDialog {
 
 	public void setSelection(IStructuredSelection sel) {
 		initialResourceSelection = sel;
+	}
+
+	@Override
+	protected void configureShell(Shell shell) {
+		super.configureShell(shell);
+		HelpContexts.attach(shell, this);
 	}
 }

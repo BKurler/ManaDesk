@@ -47,6 +47,7 @@
  *     Rémi Dutil (2026) - TRACE_SETFIELD: timing of the steps of setField (slow count change diagnosis)
  *     Rémi Dutil (2026) - copyCards()/moveCards(): dropped an unused isUnsorted() read
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - removed materialize(), replaced by DeckMaterializer
  */
 
 package com.reflexit.magiccards.core;
@@ -696,65 +697,6 @@ public class DataManager {
 			}
 			reconcile(list);
 		}
-	}
-
-	public Collection<MagicCardPhysical> materialize(Collection<? extends IMagicCard> cards,
-			ICardStore<IMagicCard> from) {
-		return materialize(cards, Collections.singleton(from));
-	}
-
-	public Collection<MagicCardPhysical> materialize(Collection<? extends IMagicCard> cards,
-			Collection<ICardStore<IMagicCard>> stores) {
-		ArrayList<MagicCardPhysical> in = new ArrayList<>();
-		DataManager.expandGroups(in, cards, (Predicate<Object>) card -> {
-			if (card instanceof MagicCardPhysical)
-				return true;
-			return false;
-		});
-		ArrayList<MagicCardPhysical> res = new ArrayList<>();
-		for (MagicCardPhysical card : in) {
-			materialize(card, stores, res);
-		}
-		return res;
-	}
-
-	public ArrayList<MagicCardPhysical> materialize(MagicCardPhysical card, Collection<ICardStore<IMagicCard>> stores,
-			ArrayList<MagicCardPhysical> res) {
-		if (card.isOwn()) {
-			res.add(new MagicCardPhysical(card, null));
-			return res;
-		}
-		int rem = card.getCount();
-		for (ICardStore<IMagicCard> from : stores) {
-			Collection<IMagicCard> piles = from.getCards(card.getCardId());
-			if (piles == null || piles.size() == 0) {
-				continue;
-			}
-			for (IMagicCard cand : piles) {
-				if (rem <= 0)
-					break;
-				if (cand instanceof MagicCardPhysical) {
-					MagicCardPhysical mcp = (MagicCardPhysical) cand;
-					int mc = mcp.getCount();
-					if (mc == 0 || mcp.isOwn() == false)
-						continue;
-					if (mc > rem)
-						mc = rem;
-					MagicCardPhysical grab = new MagicCardPhysical(mcp, mcp.getLocation());
-					grab.setCount(mc);
-					grab.setOwn(true);
-					res.add(grab);
-					rem = rem - mc;
-				}
-			}
-		}
-		if (rem > 0) {
-			MagicCardPhysical x = new MagicCardPhysical(card, null);
-			x.setOwn(false);
-			x.setCount(rem);
-			res.add(x);
-		}
-		return res;
 	}
 
 	/**

@@ -13,6 +13,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - "Split & move" mode: make the moved / kept counts explicit
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  */
 package com.reflexit.magiccards.ui.dialogs;
 
@@ -29,6 +30,7 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Scale;
 import org.eclipse.swt.widgets.Shell;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 /**
  * @author Alena
@@ -180,5 +182,11 @@ public class SplitDialog extends TrayDialog {
 	 */
 	private int getSplit() {
 		return this.split;
+	}
+
+	@Override
+	protected void configureShell(Shell shell) {
+		super.configureShell(shell);
+		HelpContexts.attach(shell, this);
 	}
 }

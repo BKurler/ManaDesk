@@ -25,6 +25,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - F1 opens a help entry that exists
  */
 
 package com.reflexit.magiccards.ui.exportWizards;
@@ -77,7 +78,6 @@ import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
-import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.dialogs.IOverwriteQuery;
 
 import com.reflexit.magiccards.core.DataManager;
@@ -107,6 +107,7 @@ import com.reflexit.magiccards.ui.dialogs.LocationPickerDialog;
 import com.reflexit.magiccards.ui.dialogs.MagicFieldSelectorDialog;
 import com.reflexit.magiccards.ui.jobs.ExportDeckJob;
 import com.reflexit.magiccards.ui.preferences.feditors.FileSaveFieldEditor;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 /**
  * First and only page of Deck Export Wizard
@@ -328,7 +329,7 @@ public class DeckExportPage extends WizardDataTransferPage {
 		setErrorMessage(null); // should not initially have error message
 		setControl(composite);
 		MagicUIActivator.getDefault();
-		PlatformUI.getWorkbench().getHelpSystem().setHelp(composite, MagicUIActivator.PLUGIN_ID + ".export"); //$NON-NLS-1$
+		HelpContexts.attach(composite, this);
 		generatePreview();
 	}
 

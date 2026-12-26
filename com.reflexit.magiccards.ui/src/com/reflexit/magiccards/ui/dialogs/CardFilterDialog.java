@@ -64,6 +64,7 @@
  *                         UserFilterPreferencePage are gone - their content
  *                         moved into BasicFilterPreferencePage directly.
  *     Rémi Dutil (2026) - allowsCardKind() / setAllowsCardKind(): the Card Kind group is not offered in Collector
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  */
 package com.reflexit.magiccards.ui.dialogs;
 
@@ -87,6 +88,7 @@ import com.reflexit.magiccards.ui.preferences.AbstractFilterPreferencePage;
 import com.reflexit.magiccards.ui.preferences.BasicFilterPreferencePage;
 import com.reflexit.magiccards.ui.preferences.EditionsFilterPreferencePage;
 import com.reflexit.magiccards.ui.preferences.SaveFilterPreferencePage;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 public class CardFilterDialog extends TrayDialog implements IPreferencePageContainer {
 	private static final class Node {
@@ -249,5 +251,11 @@ public class CardFilterDialog extends TrayDialog implements IPreferencePageConta
 	@Override
 	public void updateTitle() {
 		// no dialog-wide title area bound to the active page's title
+	}
+
+	@Override
+	protected void configureShell(Shell shell) {
+		super.configureShell(shell);
+		HelpContexts.attach(shell, this);
 	}
 }

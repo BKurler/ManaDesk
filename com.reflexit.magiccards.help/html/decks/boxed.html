@@ -26,6 +26,31 @@ ManaDesk asks you to confirm: <b>boxed means every card of the deck is really in
 own, so its cards already count as in use: the option is greyed out for it.</p>
 <p class="shot"><img src="../images/edit_deck_properties.png" alt="Screenshot: Edit Properties of a deck, with Boxed"></p>
 
+<h2 id="materialize">Materialize: make it an owned deck</h2>
+<p>Once a deck is really in its box, you can turn it into an <a href="../collection/concepts.html#owned-deck">owned
+deck</a>, so that the copies in the box leave your collections and are listed in the deck. Open
+<b>Edit Properties...</b> of the deck, tick <b>Boxed</b> and press <b>Materialize...</b> (the button is greyed for
+an owned deck, a sideboard or extra list, a read-only deck, or until Boxed is ticked; its tooltip says why). ManaDesk
+asks you to confirm, then opens a window where you choose the cards:</p>
+<p class="shot"><img src="../images/materialize_dialog.png" alt="Screenshot: choosing the cards in the Materialize Deck window"></p>
+<ul>
+<li>The upper table lists the cards of the deck, its sideboard and its extra list. Select one to see, below, <b>every
+copy you own of that card</b> in your collections and owned decks: the printing the deck lists (<i>As listed</i>),
+other finishes and other printings, with the card image. A <b>PROXY</b> is marked as such, and its line is
+coloured. Read-only lists are not used, and a digital deck only takes copies from digital lists.</li>
+<li>Choose how many to take with <b>Add 1</b> / <b>Remove 1</b> / <b>Add All Possible</b>, a double-click, or by
+typing in the <b>Use</b> column. One card can be filled from several printings and several places.</li>
+<li>Where there is nothing to decide, the copies are already chosen. <b>Fill the Rest Automatically</b> takes the
+listed printing first, then genuine copies before proxies, and collections before owned decks.</li>
+<li><b>Materialize</b> is available once every card is covered. If a card is <b>Missing</b>, close the window, add
+that card to a collection and start again. Nothing changes until you press Materialize.</li>
+<li>A report then tells, for each collection or owned deck, how many cards moved out of it, and how many it had
+before and has now.</li>
+</ul>
+<p>The chosen copies are removed from where they were and put in the deck, with their own printing, condition,
+comment and price; notes written on the deck's lines are lost. The deck is then neither virtual nor boxed.</p>
+<div class="note">This cannot be undone.</div>
+
 <h2>What it changes</h2>
 <p>The cards of a boxed deck count as <b>in use</b>: the main deck, and also its
 <a href="sideboard_extra.html">sideboard and extra list</a> &mdash; the tokens, emblems and markers you
@@ -34,7 +59,8 @@ it is not counted.) When the <a href="../plan/proxier.html">Proxier</a>
 and the <a href="../plan/buyer.html">Buyer</a> work out what your other decks need, they don't count on
 the copies a boxed deck already uses &mdash; so you know exactly what to print or buy to build another
 deck without taking this one apart.</p>
-<p>Nothing else changes: the deck can still be edited, and the cards stay in your collections.</p>
+<p>Nothing else changes: the deck can still be edited, and the cards stay in your collections (until you
+<a href="#materialize">materialize</a> the deck).</p>
 
 <p class="seealso">See also: <a href="../plan/proxier.html">Proxier</a> &middot; <a href="../plan/buyer.html">Buyer</a></p>
 </body>

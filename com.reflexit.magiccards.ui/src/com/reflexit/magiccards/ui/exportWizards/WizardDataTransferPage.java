@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  *******************************************************************************/
 package com.reflexit.magiccards.ui.exportWizards;
 
@@ -32,6 +33,7 @@ import org.eclipse.swt.widgets.Text;
 import org.eclipse.ui.dialogs.IOverwriteQuery;
 
 import com.reflexit.magiccards.ui.MagicUIActivator;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 /**
  * The common superclass for wizard import and export pages.
@@ -425,5 +427,10 @@ public abstract class WizardDataTransferPage extends WizardPage implements IOver
 	 */
 	protected String getErrorDialogTitle() {
 		return "Error";
+	}
+
+	@Override
+	public void performHelp() {
+		HelpContexts.show(this);
 	}
 }

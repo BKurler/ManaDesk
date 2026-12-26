@@ -21,6 +21,7 @@
  *                         in the clipboard, its folder opened BEFORE the email
  *                         (so Windows' "choose an app" keeps the focus), and
  *                         shown in the dialog to drag, show in folder or copy
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -62,6 +63,7 @@ import org.eclipse.swt.widgets.Text;
 import org.osgi.framework.Bundle;
 
 import com.reflexit.magiccards.core.IssueReport;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 /**
  * Help &gt; Report a Bug or Request a Feature...: the user describes the
@@ -713,5 +715,11 @@ public class ReportIssueDialog extends TitleAreaDialog {
 		} finally {
 			cb.dispose();
 		}
+	}
+
+	@Override
+	protected void configureShell(Shell shell) {
+		super.configureShell(shell);
+		HelpContexts.attach(shell, this);
 	}
 }

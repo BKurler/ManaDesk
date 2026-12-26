@@ -57,6 +57,7 @@
  *     Rémi Dutil (2026) - the "will be imported" summary is green when there is no error or warning
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - removed the disabled 'Attempt to Auto Fix Errors' button
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  */
 
 package com.reflexit.magiccards.ui.exportWizards;
@@ -121,6 +122,7 @@ import com.reflexit.magiccards.ui.views.columns.ProxyColumn;
 import com.reflexit.magiccards.ui.views.columns.SetColumn;
 import com.reflexit.magiccards.ui.views.columns.StringEditorColumn;
 import com.reflexit.magiccards.ui.widgets.ComboStringEditingSupport;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 public class DeckImportPreviewPage extends WizardPage {
 	private IMagicColumnViewer viewer;
@@ -2105,5 +2107,10 @@ public class DeckImportPreviewPage extends WizardPage {
 		if (blankId(id))
 			return deflt;
 		return byGatherer(id) == null ? red() : deflt;
+	}
+
+	@Override
+	public void performHelp() {
+		HelpContexts.show(this);
 	}
 }

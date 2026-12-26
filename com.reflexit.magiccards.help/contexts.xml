@@ -10,6 +10,7 @@
  *     Rémi Dutil (2026) - one context per view (F1 / Dynamic Help), pointing to
  *                         the rewritten help pages; added Collector, Gallery,
  *                         Instances, Rulings, Proxier and Buyer
+ *     Rémi Dutil (2026) - F1 in dialogs, wizards and preference pages; the gallery's Selection view
 -->
 <contexts>
    <context id="viewmagicdb">
@@ -67,5 +68,111 @@
       <description>The Buyer shows the cards your decks still need, with prices and store lists.</description>
       <topic href="html/plan/buyer.html" label="Buyer"/>
       <topic href="html/plan/wishlist.html" label="Wishlists and to-print lists"/>
+   </context>
+   <context id="dlgfilter">
+      <description>Choose which cards the view shows.</description>
+      <topic href="html/find/filter.html#dialog" label="The filter dialog"/>
+   </context>
+   <context id="dlgdeckprops">
+      <description>The properties of a deck or a collection.</description>
+      <topic href="html/decks/boxed.html" label="Boxed decks"/>
+      <topic href="html/decks/create_deck.html" label="Creating a deck"/>
+      <topic href="html/collection/create_collection.html" label="Creating collections and folders"/>
+      <topic href="html/collection/concepts.html" label="Decks and collections"/>
+   </context>
+   <context id="dlgmaterialize">
+      <description>Choose the cards that turn a boxed deck into an owned deck.</description>
+      <topic href="html/decks/boxed.html#materialize" label="Materialize: make it an owned deck"/>
+   </context>
+   <context id="dlgeditcards">
+      <description>Edit your copies of a card.</description>
+      <topic href="html/collection/edit_cards.html" label="Adding and editing cards"/>
+   </context>
+   <context id="dlgexporter">
+      <description>Define your own export format.</description>
+      <topic href="html/transfer/custom_export.html" label="Custom export formats"/>
+   </context>
+   <context id="dlgfields">
+      <description>Choose fields: columns or groups.</description>
+      <topic href="html/reference/columns.html" label="Columns"/>
+   </context>
+   <context id="dlgmove">
+      <description>Move, copy or split cards.</description>
+      <topic href="html/collection/move_copy.html" label="Moving, copying and splitting"/>
+   </context>
+   <context id="dlglocation">
+      <description>Choose a collection or a deck.</description>
+      <topic href="html/collection/move_copy.html#location" label="Changing the location"/>
+      <topic href="html/collection/concepts.html" label="Decks and collections"/>
+   </context>
+   <context id="dlgweb">
+      <description>Import a deck from a website.</description>
+      <topic href="html/transfer/import_website.html" label="Importing from a website"/>
+   </context>
+   <context id="dlgnewgame">
+      <description>Start a test game with the deck.</description>
+      <topic href="html/decks/deck_view.html" label="The Deck view"/>
+   </context>
+   <context id="dlgworkspace">
+      <description>The folder that holds your cards.</description>
+      <topic href="html/data/workspace.html" label="The workspace"/>
+   </context>
+   <context id="dlgreport">
+      <description>Report a problem or an idea.</description>
+      <topic href="html/support/report.html" label="Reporting a problem"/>
+   </context>
+   <context id="dlgwhatsnew">
+      <description>What changed in ManaDesk.</description>
+      <topic href="html/support/releases.html" label="Releases"/>
+   </context>
+   <context id="dlgsupport">
+      <description>Support ManaDesk.</description>
+      <topic href="html/support/support.html" label="Support ManaDesk"/>
+   </context>
+   <context id="wiznewdeck">
+      <description>Create a deck, empty or imported.</description>
+      <topic href="html/decks/create_deck.html" label="Creating a deck"/>
+      <topic href="html/transfer/import.html" label="Importing"/>
+   </context>
+   <context id="wiznewcollection">
+      <description>Create a collection or a folder.</description>
+      <topic href="html/collection/create_collection.html" label="Creating collections and folders"/>
+      <topic href="html/transfer/import.html" label="Importing"/>
+   </context>
+   <context id="wizimport">
+      <description>Import cards into a deck or a collection.</description>
+      <topic href="html/transfer/import.html" label="Importing"/>
+   </context>
+   <context id="wizexport">
+      <description>Export decks and collections.</description>
+      <topic href="html/transfer/export.html" label="Exporting and printing"/>
+   </context>
+   <context id="prefs">
+      <description>ManaDesk preferences.</description>
+      <topic href="html/reference/preferences.html" label="Preferences"/>
+   </context>
+   <context id="prefsgroups">
+      <description>Your own card groups.</description>
+      <topic href="html/reference/preferences.html" label="Preferences"/>
+      <topic href="html/reference/columns.html" label="Columns"/>
+   </context>
+   <context id="prefsexporters">
+      <description>Your own export formats.</description>
+      <topic href="html/transfer/custom_export.html" label="Custom export formats"/>
+      <topic href="html/reference/preferences.html" label="Preferences"/>
+   </context>
+   <context id="prefsfiles">
+      <description>Where ManaDesk keeps its files.</description>
+      <topic href="html/data/workspace.html" label="The workspace"/>
+      <topic href="html/reference/preferences.html" label="Preferences"/>
+   </context>
+   <context id="prefsweb">
+      <description>Your favourite deck websites.</description>
+      <topic href="html/transfer/import_website.html" label="Importing from a website"/>
+      <topic href="html/reference/preferences.html" label="Preferences"/>
+   </context>
+   <context id="viewselection">
+      <description>The cards selected in the Gallery.</description>
+      <topic href="html/find/gallery.html" label="The Gallery"/>
    </context>
 </contexts>

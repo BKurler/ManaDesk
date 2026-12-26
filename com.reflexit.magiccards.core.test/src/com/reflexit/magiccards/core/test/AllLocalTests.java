@@ -34,6 +34,7 @@
  *     Rémi Dutil (2026) - registered AbstractFilteredCardStoreListenerTest
  *     Rémi Dutil (2026) - registered AbstractPriceProviderGetSizeTest
  *     Rémi Dutil (2026) - removed WorkspaceUrlConversionTest (its subject, the legacy workspace file code, is gone)
+ *     Rémi Dutil (2026) - registered DeckMaterializerTest
  */
 
 package com.reflexit.magiccards.core.test;
@@ -84,6 +85,7 @@ import com.reflexit.magiccards.core.sync.AccessoryExtractorTest;
 import com.reflexit.magiccards.core.sync.ScryfallBulkSplitTest;
 import com.reflexit.magiccards.core.sync.WebUtilsTest;
 import com.reflexit.magiccards.core.exports.BuyListFormatTest;
+import com.reflexit.magiccards.core.model.nav.DeckMaterializerTest;
 import com.reflexit.magiccards.core.model.nav.DeckNeedsTest;
 import com.reflexit.magiccards.core.seller.PriceSourcesTest;
 import com.reflexit.magiccards.core.model.utils.SearchStringTokenizerTest;
@@ -150,6 +152,7 @@ public class AllLocalTests {
 		suite.addTest(new JUnit4TestAdapter(WebUtilsTest.class));
 		suite.addTest(new JUnit4TestAdapter(BuyListFormatTest.class));
 		suite.addTestSuite(DeckNeedsTest.class);
+		suite.addTestSuite(DeckMaterializerTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.model.nav.CollectionTypeTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.IssueReportTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.exports.ManaBoxCsvTest.class);
@@ -226,6 +229,10 @@ public class AllLocalTests {
 		suite.addTestSuite(com.reflexit.magiccards.core.sync.ScryfallBulkCacheTest.class);
 		// import format detection
 		suite.addTestSuite(com.reflexit.magiccards.core.exports.ReportTypeTest.class);
+		// the pictures of the help pages
+		suite.addTestSuite(HelpImagesTest.class);
+		// what F1 opens
+		suite.addTestSuite(HelpContextsTest.class);
 		// Perf
 		suite.addTestSuite(GrouppingPerformanceTest.class);
 		// $JUnit-END$

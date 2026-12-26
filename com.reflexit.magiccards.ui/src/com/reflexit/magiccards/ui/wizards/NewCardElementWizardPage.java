@@ -13,6 +13,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  */
 
 package com.reflexit.magiccards.ui.wizards;
@@ -45,6 +46,7 @@ import com.reflexit.magiccards.core.model.nav.CardOrganizer;
 import com.reflexit.magiccards.core.model.nav.ModelRoot;
 import com.reflexit.magiccards.ui.dialogs.CardNavigatorSelectionDialog;
 import com.reflexit.magiccards.ui.views.nav.CardsNavigatorContentProvider;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 
 public abstract class NewCardElementWizardPage extends WizardPage {
@@ -240,5 +242,10 @@ public abstract class NewCardElementWizardPage extends WizardPage {
 
 	public ModelRoot getModelRoot() {
 		return DataManager.getInstance().getModelRoot();
+	}
+
+	@Override
+	public void performHelp() {
+		HelpContexts.show(this);
 	}
 }

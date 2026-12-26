@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  *******************************************************************************/
 package com.reflexit.magiccards.ui.preferences;
 
@@ -26,6 +27,7 @@ import org.eclipse.ui.PlatformUI;
 import com.reflexit.magiccards.core.CorePreferenceConstants;
 import com.reflexit.magiccards.core.FileUtils;
 import com.reflexit.magiccards.ui.MagicUIActivator;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 public class FileLocationsPreferencePage extends FieldEditorPreferencePage implements
 		IWorkbenchPreferencePage {
@@ -190,5 +192,10 @@ public class FileLocationsPreferencePage extends FieldEditorPreferencePage imple
 			}
 		}
 		return res;
+	}
+
+	@Override
+	public void performHelp() {
+		HelpContexts.show(this);
 	}
 }

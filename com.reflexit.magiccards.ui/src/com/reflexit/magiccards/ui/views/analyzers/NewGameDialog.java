@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - the format of a deck in parentheses after its name
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.analyzers;
 
@@ -28,6 +29,7 @@ import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableItem;
 
 import com.reflexit.magiccards.core.model.nav.CardCollection;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 /**
  * The New Game dialog of the Draw tab: a game alone, or against another deck (any deck, open or not), and how the two
@@ -59,6 +61,7 @@ final class NewGameDialog extends Dialog {
 	@Override
 	protected void configureShell(Shell shell) {
 		super.configureShell(shell);
+		HelpContexts.attach(shell, this);
 		shell.setText("New Game");
 	}
 

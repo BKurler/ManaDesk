@@ -188,6 +188,7 @@
  *     Rémi Dutil (2026) - the [DIAGNOSTIC] / "no decklist block" traces are
  *                         disabled (kept, behind DeckTextExtractor.
  *                         TRACE_WEB_IMPORT).
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  *******************************************************************************/
 package com.reflexit.magiccards.ui.dialogs;
 
@@ -232,6 +233,7 @@ import com.reflexit.magiccards.core.sync.WebUtils;
 import com.reflexit.magiccards.ui.preferences.WebFavoritesPreferencePage;
 import com.reflexit.magiccards.ui.web.WebFavorite;
 import com.reflexit.magiccards.ui.web.WebFavoritesStore;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 public class BrowseWebsiteDialog extends TitleAreaDialog {
 	/** document.body.innerText, but with every &lt;img&gt; substituted (in
@@ -837,5 +839,11 @@ public class BrowseWebsiteDialog extends TitleAreaDialog {
 	 *  overwritten with a guess. */
 	public String getCapturedFormat() {
 		return capturedFormat;
+	}
+
+	@Override
+	protected void configureShell(Shell shell) {
+		super.configureShell(shell);
+		HelpContexts.attach(shell, this);
 	}
 }

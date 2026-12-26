@@ -15,6 +15,7 @@
  *                         setFamilyToggle(): an "Include sideboards and extra
  *                         lists" checkbox that shows / hides them (remembered
  *                         for the session)
+ *     Rémi Dutil (2026) - F1 opens the help of this window
  */
 package com.reflexit.magiccards.ui.dialogs;
 
@@ -46,6 +47,7 @@ import org.eclipse.ui.dialogs.SelectionDialog;
 import com.reflexit.magiccards.core.model.Location;
 import com.reflexit.magiccards.core.model.nav.CardCollection;
 import com.reflexit.magiccards.ui.views.nav.CardsNavigatiorManager;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 /**
  * @author Alena
@@ -221,5 +223,11 @@ public class CardNavigatorSelectionDialog extends SelectionDialog {
 	 */
 	public void setFilters(ViewerFilter[] viewerFilters) {
 		this.filters = viewerFilters;
+	}
+
+	@Override
+	protected void configureShell(Shell shell) {
+		super.configureShell(shell);
+		HelpContexts.attach(shell, this);
 	}
 }

@@ -10,6 +10,7 @@
  *     Rémi Dutil (2026) - removed an unused local variable, keeping the call as a statement
  *     Rémi Dutil (2026) - re-enabled testDandD
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - testDandD retries its mouse drag and Delete key while the window is not in front
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -79,20 +80,37 @@ public class CreateDeck extends AbstractSwtBotTest {
 		// drag a drop card in the new deck
 		SWTBotTableItem dbRow = selectFirstRowInDb();
 		String name = itemText(dbRow, "Name");
-		// add card using DND
-		bot.sleep(1000);
-		UIThreadRunnable.syncExec(() -> {
-			dbView.bot().table().widget.redraw();
-		});
-
-		new DndUtil(bot.getDisplay()).dragAndDrop(dbRow, deckView);
-		bot.sleep(1000);
+		// add card using DND: these are real mouse events, so they go to whatever window is in front. Drag only
+		// when this application is the active one, and try again while the deck is empty
+		for (int attempt = 1; attempt <= 3 && deckView.bot().tree().rowCount() == 0; attempt++) {
+			if (!bringToFront()) {
+				trace("attempt " + attempt + ": another application is in front, no drag");
+				bot.sleep(2000);
+				continue;
+			}
+			dbRow = selectFirstRowInDb();
+			bot.sleep(1000);
+			UIThreadRunnable.syncExec(() -> {
+				dbView.bot().table().widget.redraw();
+			});
+			new DndUtil(bot.getDisplay()).dragAndDrop(dbRow, deckView);
+			for (int i = 0; i < 10 && deckView.bot().tree().rowCount() == 0; i++)
+				bot.sleep(300);
+		}
+		if (deckView.bot().tree().rowCount() == 0)
+			throw new AssertionError("drag and drop did not put the card in the deck: it uses the real mouse, so the"
+					+ " test window must stay in front (don't use the mouse or another application while it runs)");
 		SWTBotTreeItem row2 = selectFirstRowInView(deckView);
 		assertEquals(name, treeCell(row2, "Name"));
 		// delete the card using Delete shortcut
 		assertEquals("Total 1 cards. Selected 1", bot.label().getText());
-		KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.DELETE);
-		// the app asks before it removes cards
+		// the app asks before it removes cards; a real key event is lost when the window lost the focus
+		for (int attempt = 1; attempt <= 3 && !shellTitles().contains("\"Removal Confirmation\""); attempt++) {
+			bringToFront();
+			selectFirstRowInView(deckView);
+			KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.DELETE);
+			waitForShell("Removal Confirmation", 3000);
+		}
 		bot.shell("Removal Confirmation").bot().button("Yes").click();
 		bot.sleep(500);
 		assertEquals(0, deckView.bot().tree().rowCount());

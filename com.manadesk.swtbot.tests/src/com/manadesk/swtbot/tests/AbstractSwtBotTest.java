@@ -5,6 +5,7 @@
  *                         setSimulateWebDown(true).
  *     Rémi Dutil (2026) - renamed Magic Assistant references to ManaDesk
  *     Rémi Dutil (2026) - clickAsync / openPreferencePage helpers
+ *     Rémi Dutil (2026) - selectFirstRowInView waits for a row; bringToFront for tests using real input
  */
 package com.manadesk.swtbot.tests;
 
@@ -702,6 +703,11 @@ public abstract class AbstractSwtBotTest {
 		SWTBot dbbot = view.bot();
 		SWTBotTree table = dbbot.tree();
 		table.setFocus();
+		// the view may still be filling in: wait for the first row
+		for (int i = 0; i < 20 && table.rowCount() == 0; i++)
+			bot.sleep(250);
+		if (table.rowCount() == 0)
+			throw new WidgetNotFoundException("No row in the view '" + view.getTitle() + "' after 5 s");
 		SWTBotTreeItem row = getTreeItem(table, 0);
 		row.select();
 		row.setFocus();
@@ -834,6 +840,31 @@ public abstract class AbstractSwtBotTest {
 			throw new WidgetNotFoundException("no menu item " + top + " > " + java.util.Arrays.toString(path)
 					+ ". The menus (by level): " + dump);
 		return new SWTBotMenu(found[0]);
+	}
+
+	/**
+	 * Asks the system to put the application window in front, for the tests that use the real mouse or keyboard.
+	 * The system can refuse while the user works in another application.
+	 *
+	 * @return true when a window of this application is the active one
+	 */
+	protected boolean bringToFront() {
+		UIThreadRunnable.syncExec(new VoidResult() {
+			@Override
+			public void run() {
+				org.eclipse.swt.widgets.Shell shell = org.eclipse.ui.PlatformUI.getWorkbench()
+						.getWorkbenchWindows()[0].getShell();
+				shell.setMinimized(false);
+				shell.forceActive();
+			}
+		});
+		bot.sleep(500);
+		return UIThreadRunnable.syncExec(new Result<Boolean>() {
+			@Override
+			public Boolean run() {
+				return Display.getDefault().getActiveShell() != null;
+			}
+		});
 	}
 
 	/**
