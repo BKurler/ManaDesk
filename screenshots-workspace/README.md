@@ -27,7 +27,7 @@ A ManaDesk workspace used only to capture the pictures of the help pages.
 | Archived Flyers | read-only deck |
 | Main | main collection, one proxy |
 | Rares | foil, proxy, conditions, user price, comment, signed; second copies of deck cards |
-| Binder | unsorted collection |
+| Binder | unsorted collection; ends with proxies for the Collector |
 | Trades | For Trade collection |
 | ToBuy | Wishlist / To Print |
 | Arena Collection | digital collection |
@@ -45,7 +45,9 @@ A ManaDesk workspace used only to capture the pictures of the help pages.
 | 32 deck properties, 32b materialize | Dimir Control (Opt, Think Twice are also in Rares and Main) |
 | 33-38b, 40, 41 deck view tabs; 50b sideboard list | Muldrotha Graveyard (50b: Selesnya Tokens) |
 | 39 legality | Krenko Commander |
-| 42, 42c, 42e proxies | Boros Proxies, Dimir Control |
+| 42 Proxier view | Izzet Ideas, Krenko Commander (not boxed) |
+| 42c deck info proxies | Dimir Control |
+| 42e Count Proxies | Binder (its proxies) |
 | 42d wishlist, 43 buyer | ToBuy |
 | 44 import source | copy `import/short_list.txt` |
 | 45 import preview | `import/list_with_error.txt` |

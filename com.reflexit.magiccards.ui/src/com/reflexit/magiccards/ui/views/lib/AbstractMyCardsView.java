@@ -51,6 +51,7 @@
  *     Rémi Dutil (2026) - an owned (non-virtual) deck is greyed as a Copy to
  *                         destination, and as a Move to one for virtual cards
  *     Rémi Dutil (2026) - isCopyOnly() / copyMenuLabel() / fillCopyContextAction(): a view that copies but cannot edit (the Collector)
+ *     Rémi Dutil (2026) - the export no longer takes the columns of the list
  */
 
 package com.reflexit.magiccards.ui.views.lib;
@@ -237,7 +238,7 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 	}
 
 	protected ExportAction createExportAction() {
-		return new ExportAction(new StructuredSelection(), getPreferencePageId());
+		return new ExportAction(new StructuredSelection());
 	}
 
 	/** Command ids (plug-in.xml): the keys are Ctrl+T M / C / S / P and Alt+Enter (stock Properties). */

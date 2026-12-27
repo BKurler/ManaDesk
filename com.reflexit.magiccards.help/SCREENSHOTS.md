@@ -44,6 +44,7 @@ images of that window here, retake them with the same setup and overwrite the fi
 | 30 | `unsorted_positions.png` | collection/unsorted | An unsorted collection in its manual order (a card found with Find, showing its position) | An unsorted collection |
 | 31 | `new_deck_wizard.png` | decks/create_deck | New Deck wizard (the new **Virtual** checkbox above Name, checked; Empty / Clipboard / File / Website, Default Format, sideboard / extra) | — |
 | 32 | `edit_deck_properties.png` | decks/create_deck, decks/boxed | Edit Properties of a deck (Boxed, sideboard / extra, Default Format) | — |
+| 32a | `materialize_confirm.png` | decks/boxed | The confirmation shown when pressing **Materialize...** | A boxed virtual deck. Press Cancel after capturing |
 | 32b | `materialize_dialog.png` | decks/boxed | The **Materialize Deck** window: the cards of the deck above, your copies of the selected card below with its picture | A boxed virtual deck; a card owned in two places or printings, one of them a proxy. Press Cancel after capturing |
 | 33 | `deck_view_cards.png` | decks/deck_view | Deck view, Cards tab | A full deck |
 | 34 | `deck_tab_info.png` | decks/deck_view | Info tab, with the new **Game Changers** and **Mana sources** lines | A Commander deck with a Game Changer or two |
@@ -56,9 +57,9 @@ images of that window here, retake them with the same setup and overwrite the fi
 | 39 | `deck_tab_legality.png` | decks/legality | Legality tab, a format with an illegal card | e.g. a Commander deck with a color-identity issue |
 | 40 | `deck_tab_accessories.png` | decks/sideboard_extra | Accessories tab | A deck with tokens |
 | 41 | `deck_tab_export.png` | transfer/export | Deck Export tab | — |
-| 42 | `proxier_view.png` | plan/proxier | Proxier view with several decks | Some boxed decks |
+| 42 | `proxier_view.png` | plan/proxier | Proxier view with several decks | Virtual decks that are **not** boxed (boxed and owned decks are not planned) |
 | 42b | `proxy_badge.png` | plan/proxies | Card Info (or Gallery) showing the red Proxy badge | A copy marked as proxy |
-| 42c | `deck_info_proxies.png` | plan/proxies | Deck Info tab: proxy count and cost to replace them | A deck with proxies |
+| 42c | `deck_info_proxies.png` | plan/proxies | Deck Info tab: proxy count and cost to replace them | A deck with proxies of cards you do not own |
 | 42d | `wishlist_collection.png` | plan/wishlist | A Wishlist/To Print collection in the Card Navigator and its list | e.g. "ToBuy" |
 | 42e | `collector_count_proxies.png` | plan/proxies | Collector view with the "Count Proxies" toggle | — |
 | 43 | `buyer_view.png` | plan/buyer | Buyer view with the store copy panel | — |
@@ -73,6 +74,7 @@ images of that window here, retake them with the same setup and overwrite the fi
 | 51 | `card_export_prefs.png` | transfer/custom_export | Preferences ▸ Card Export | — |
 | 52 | `edit_exporter.png` | transfer/custom_export | Edit Exporter dialog with live preview | — |
 | 53 | `prices_prefs.png` | database/prices, reference/preferences | ManaDesk preferences page (price source, set order, …) | — |
+| 53b | `card_navigator_prefs.png` | reference/preferences | Preferences ▸ View: Card Navigator | Both options checked |
 | 54 | `file_locations_prefs.png` | data/workspace | Preferences ▸ File Locations | — |
 | 55 | `report_issue.png` | support/report | Report a Bug or Request a Feature dialog | — |
 | 56 | `support_dialog.png` | support/support | Help ▸ Support ManaDesk | — |
@@ -80,7 +82,10 @@ images of that window here, retake them with the same setup and overwrite the fi
 ## Capture checklist
 
 Full pass with the screenshots workspace (launch **Screenshots**), in the order that needs the fewest
-changes of screen. Tick a box when the file is saved. **[!]** = the current picture is wrong today.
+changes of screen. Tick a box when the file is saved.
+
+**Only the pictures marked [!] are required**: what they show has changed. The others are still right;
+retake them when you want the whole help to show the same demo data.
 
 ### Before you start
 
@@ -141,8 +146,9 @@ The page tabs are Cards, Info, Draw, Mana, Types, Creatures, Colors, Abilities, 
   **Show:** the whole dialog (Collection Type, Read Only, Unsorted).
 - [ ] `move_to_menu.png` - Select the owned cards, right-click > **Move to...**. **Show:** the menu and
   its submenu, with some destinations greyed.
-- [ ] `split_dialog.png` - Select **Doubling Season** (a pile of 6), right-click > **Split Pile...** or
-  **Split and Move to...**. **Show:** the dialog titled **Split & Move**, with **Move half**.
+- [ ] `split_dialog.png` - Select **Doubling Season** (a pile of 6), right-click > **Split & move to** >
+  a collection (not **Split Pile...**, which is another dialog). **Show:** the dialog titled
+  **Split & Move**, with **Move half**. Press **Cancel**.
 - [ ] `become_own_confirm.png` - **Open:** ToBuy, select one card, **Move to...** > Rares. **Show:** the
   **Virtual Cards Become Own** message. Press **Cancel**.
 - [ ] `proxy_badge.png` - In Rares click the proxy **Demonic Tutor**. **Show:** the Card Info view, from
@@ -152,15 +158,21 @@ The page tabs are Cards, Info, Draw, Mana, Types, Creatures, Colors, Abilities, 
 
 - [ ] `edit_deck_properties.png` - Right-click Dimir Control > **Edit Properties...**. **Show:** the whole
   dialog, **Boxed** checked, **Materialize...** and Default Format visible.
-- [ ] `materialize_dialog.png` - In that dialog press **Materialize...**; select **Opt** in the upper list.
+- [x] `materialize_confirm.png` - In that dialog press **Materialize...**. **Show:** the confirmation
+  message only. (Already saved.)
+- [ ] `materialize_dialog.png` - Press **OK** on the confirmation; select **Opt** in the upper list.
   **Show:** the whole window: the cards of the deck, your copies of Opt below (a proxy among them) and
   the card picture. **Cancel**.
-- [ ] `proxier_view.png` - **Proxier** tab (bottom zone). Check Boros Proxies and Dimir Control. **Show:**
-  the deck tree, the list with To Print, and the lower table (select a card).
-- [ ] **[!]** `deck_info_proxies.png` - **Open:** Boros Proxies, **Info** page. **Show:** all the lines,
-  with the proxy count, the cost to acquire the rest, **Game Changers** and **Mana sources**.
-- [ ] `collector_count_proxies.png` - **Collector** tab, **Count Proxies** button (the **P**) pressed.
-  **Show:** the toolbar with the button, and the first sets of the table.
+- [ ] `proxier_view.png` - **Proxier** tab (bottom zone). Check Izzet Ideas and Krenko Commander (virtual,
+  not boxed: the Proxier does not plan boxed or owned decks). **Show:** the deck tree, the list with To
+  Print, and the lower table (select a card).
+- [ ] **[!]** `deck_info_proxies.png` - **Open:** Dimir Control, **Info** page (nothing to change in the
+  deck). **Show:** all the lines: **Proxies** 4 / 68 (in red), **...you own for real** 0 of 4, **Cost to
+  acquire the rest** with an amount (4 cards), **Game Changers** and **Mana sources**.
+- [ ] `collector_count_proxies.png` - **Collector** tab, grouped by set in name order, **Count Proxies**
+  (the **P**) pressed. No scrolling needed: the end of **Binder** holds proxies from the Heroes of the
+  Realm sets at the top, so those rows show a completion with **P** pressed and 0 without it. **Show:**
+  the toolbar with the pressed button, the column headers, the **All** line and about ten sets.
 
 ### 6. Views
 
@@ -178,8 +190,10 @@ Bottom zone views: capture from the row of view tabs down.
   its manual order and the line "Position x of y".
 - [ ] `location_picker.png` - **My Cards** tab, show the **Location** column, click the cell of an owned
   card, then its **...** button. **Show:** the whole picker with **Include sideboards and extra lists**.
-- [ ] `wishlist_collection.png` - **Open:** ToBuy. **Show:** the Card Navigator with ToBuy selected under
-  Collections, and its card list.
+- [ ] `wishlist_collection.png` - **Open:** ToBuy, and click it in the Card Navigator. **Show:** one
+  picture with both: the ToBuy tab with its card list, and the Card Navigator at its right with ToBuy
+  selected. Cut from the left edge of the list to the right edge of the Navigator, and from the tab titles
+  down to the bottom of the list: no Card Info view, no bottom views.
 - [ ] `card_info.png` - In My Cards click **Sol Ring**. **Show:** the Card Info view from top to the
   legality lines: picture, prices, finishes, traits, **Produces**, store links. Make the view tall.
 - [ ] `printings_view.png` - Sol Ring selected, **Printings** view only, columns Name, Set, Num, price.
@@ -190,6 +204,8 @@ Bottom zone views: capture from the row of view tabs down.
 
 ### 7. Import and export
 
+These windows have not changed: this session is for the demo data, and to get personal folder paths out
+of `new_deck_wizard`, `import_source`, `export_wizard` and the two print pictures.
 The files to import are in `screenshots-workspace/import/`.
 
 - [ ] `new_deck_wizard.png` - **New Deck**, nothing filled in: **Virtual** checked, **Empty deck**.
@@ -208,10 +224,15 @@ The files to import are in `screenshots-workspace/import/`.
 
 ### 8. Preferences
 
+Required: the new **View: Card Navigator** page is missing from the tree in the first two pictures.
 Window > Preferences > **ManaDesk Preferences** expanded, so **View: Card Navigator** shows in the tree.
 
 - [ ] **[!]** `card_export_prefs.png` - **Card Export** page, one exporter selected, its example visible.
 - [ ] **[!]** `file_locations_prefs.png` - **File Locations** page. Black out the workspace path.
+
+- [ ] **[!]** `card_navigator_prefs.png` (new) - **View: Card Navigator** page. **Show:** the whole
+  Preferences window, the tree with that page selected, **Show deck colors** and **Show legality and
+  sanctioned play readiness** both checked.
 
 ### Keep as they are
 

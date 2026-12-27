@@ -107,5 +107,145 @@
       <count>1</count>
       <ownership>true</ownership>
     </mcp>
+    <mcp>
+      <card>
+        <id>d7ee8f1a-76ca-48a5-b71c-bc787cf66a09</id>
+        <name>Chandra, Gremlin Wrangler</name>
+        <edition>2016 Heroes of the Realm</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <proxy>true</proxy>
+    </mcp>
+    <mcp>
+      <card>
+        <id>58ce16da-30d3-49ca-9c85-2dcb599f8913</id>
+        <name>Nira, Hellkite Duelist</name>
+        <edition>2016 Heroes of the Realm</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <proxy>true</proxy>
+    </mcp>
+    <mcp>
+      <card>
+        <id>8007e300-d16c-4257-9a93-4c82750414fe</id>
+        <name>Diabolical Salvation</name>
+        <edition>2017 Heroes of the Realm</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <proxy>true</proxy>
+    </mcp>
+    <mcp>
+      <card>
+        <id>711ccbf2-1cd6-4881-b020-a71bedb8f664</id>
+        <name>Sol, Advocate Eternal</name>
+        <edition>2018 Heroes of the Realm</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <proxy>true</proxy>
+    </mcp>
+    <mcp>
+      <card>
+        <id>8dd4d771-366c-4d81-875d-7ba9f1f00320</id>
+        <name>Kharis &amp; The Beholder</name>
+        <edition>2018 Heroes of the Realm</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <proxy>true</proxy>
+    </mcp>
+    <mcp>
+      <card>
+        <id>52e39cb4-2f92-42cc-bd15-75b01bb66252</id>
+        <name>The Legend of Arena</name>
+        <edition>2018 Heroes of the Realm</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <proxy>true</proxy>
+    </mcp>
+    <mcp>
+      <card>
+        <id>9acbbb54-f08d-4926-acdb-db376d4b46cd</id>
+        <name>The Legend of Arena</name>
+        <edition>2018 Heroes of the Realm</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <proxy>true</proxy>
+    </mcp>
+    <mcp>
+      <card>
+        <id>eac33481-3c68-4b29-92bf-c448368a5793</id>
+        <name>Optimus Prime, Inspiring Leader</name>
+        <edition>2018 Heroes of the Realm</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <proxy>true</proxy>
+    </mcp>
+    <mcp>
+      <card>
+        <id>5e5a037c-86b7-40f6-aa6e-74bc0b80e65e</id>
+        <name>Collectigull // Only the Best</name>
+        <edition>2019 Heroes of the Realm</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <proxy>true</proxy>
+    </mcp>
+    <mcp>
+      <card>
+        <id>-5e5a037c-86b7-40f6-aa6e-74bc0b80e65e</id>
+        <name>Collectigull // Only the Best (adventure)</name>
+        <edition>2019 Heroes of the Realm</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <proxy>true</proxy>
+    </mcp>
+    <mcp>
+      <card>
+        <id>6799b986-0c07-4082-8b5c-f28bddc42ee9</id>
+        <name>The Cinematic Phoenix</name>
+        <edition>2019 Heroes of the Realm</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <proxy>true</proxy>
+    </mcp>
+    <mcp>
+      <card>
+        <id>3d71f719-ff43-44cf-88ac-08429c4c33a6</id>
+        <name>Arteeoh, Dread Scavenger</name>
+        <edition>2021 Heroes of the Realm</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <proxy>true</proxy>
+    </mcp>
+    <mcp>
+      <card>
+        <id>cea94853-1a2c-4b17-b863-d2c130757538</id>
+        <name>Byode, Inverse Sun</name>
+        <edition>2021 Heroes of the Realm</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <proxy>true</proxy>
+    </mcp>
+    <mcp>
+      <card>
+        <id>24527eb8-ae2f-4154-80b7-7bf588862981</id>
+        <name>Wizard from Beyond</name>
+        <edition>2022 Heroes of the Realm</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <proxy>true</proxy>
+    </mcp>
   </list>
 </cards>

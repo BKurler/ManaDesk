@@ -12,6 +12,7 @@
  *    Rémi Dutil (2026) - play against: two games linked (newMatch restarts both)
  *    Rémi Dutil (2026) - active player / end of turn, the stack shared by two linked games
  *    Rémi Dutil (2026) - no game until one is started (attach), the stack zone, upkeep (untap, no draw)
+ *    Rémi Dutil (2026) - played alone, ending the turn starts the next one (untap, draw)
  *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.storage;
@@ -246,16 +247,21 @@ public class PlayingDeck extends AbstractFilteredCardStore<MagicCardGame> {
 	}
 
 	/**
-	 * The end of the turn: the other deck becomes the active one. Only the active player can end the turn. Nothing
-	 * happens when played alone, when this deck is not the active one, or while the stack is not empty (what is on it
-	 * resolves first).
+	 * The end of the turn: the other deck becomes the active one. Played alone, the next turn of this deck starts: the
+	 * turn counts, the permanents untap and a card is drawn (none when the library is empty). Only the active player
+	 * can end the turn, and not while the stack is not empty (what is on it resolves first).
 	 *
 	 * @return whether the turn passed
 	 */
 	public boolean endTurn() {
-		if (opponent == null || !active || !isStackEmpty())
+		if (!isActive() || !isStackEmpty())
 			return false;
-		setActive(!active);
+		if (opponent != null)
+			setActive(!active);
+		else if (countInZone(Zone.LIBRARY) > 0)
+			newTurn();
+		else
+			upkeep();
 		return true;
 	}
 

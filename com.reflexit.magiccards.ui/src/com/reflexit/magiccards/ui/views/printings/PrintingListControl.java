@@ -8,6 +8,7 @@
  *     Rémi Dutil (2026) - oldest print first, then set name, then collector number (was number before set)
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - fixed the spelling of "different" in the status line
  */
 package com.reflexit.magiccards.ui.views.printings;
 
@@ -179,7 +180,7 @@ public class PrintingListControl extends AbstractMagicCardsListControl {
 		int totalSize = cardStore.size();
 		if (totalSize == 1)
 			return "Only one version found";
-		return "Total " + totalSize + " diffrent versions";
+		return "Total " + totalSize + " different versions";
 	}
 
 	public void setCard(IMagicCard card) {

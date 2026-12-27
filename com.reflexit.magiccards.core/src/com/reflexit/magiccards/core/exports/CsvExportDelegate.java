@@ -20,9 +20,12 @@
  *                         Full CSV Semicolon"; MinimumCsvExportDelegate
  *                         already had this same fix on its own override,
  *                         these two "Full" formats had not
+ *     Rémi Dutil (2026) - writes its Sideboard column itself (screens no longer pass it)
  */
 
 package com.reflexit.magiccards.core.exports;
+
+import java.util.Arrays;
 
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.MagicCardField;
@@ -36,6 +39,17 @@ public class CsvExportDelegate extends AbstractExportDelegatePerLine<IMagicCard>
 	@Override
 	protected boolean isForExport(ICardField field) {
 		return super.isForExport(field) || field == MagicCardField.SIDEBOARD;
+	}
+
+	/** SIDEBOARD is transient, so not among the card fields: {@link #isForExport} alone cannot bring it. */
+	@Override
+	public ICardField[] deterimeColumns() {
+		ICardField[] fields = super.deterimeColumns();
+		if (fields.length == 0)
+			return fields;
+		ICardField[] res = Arrays.copyOf(fields, fields.length + 1);
+		res[fields.length] = MagicCardField.SIDEBOARD;
+		return res;
 	}
 
 	@Override

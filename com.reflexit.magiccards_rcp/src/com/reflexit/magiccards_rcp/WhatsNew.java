@@ -64,6 +64,7 @@
  *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Draw on a table" entry, counters on cards in play, tokens, emblems and markers
  *     Rémi Dutil (2026) - F1 opens the help of this window
  *     Rémi Dutil (2026) - "Sanctioned play readiness", "Copy limit" and "Deck colors" entries
+ *     Rémi Dutil (2026) - What's New entries: Printings spelling, Buyer tree, solo End Turn, export columns
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -417,6 +418,14 @@ final class WhatsNew {
 					+ " proxies marked), and they move from your collections into the deck, which becomes owned.", null),
 			new Feature(3, MINOR, CARDS, "F1 help in more places", "F1 now also opens help from dialogs, wizards and"
 					+ " preference pages, about the window you are in.", null),
+			new Feature(3, MINOR, CARDS, "Printings count spelled right", "The line above the Printings view now says"
+					+ " \"different versions\".", null),
+			new Feature(3, MINOR, CARDS, "Exports follow the chosen format", "The columns of an export are those of its"
+					+ " format, wherever you export from. The columns shown in your lists no longer change them.", null),
+			new Feature(3, MINOR, TABS, "Buyer tree", "Decks and Collections are at the top of the Buyer's tree,"
+					+ " without My Cards above them.", null),
+			new Feature(3, MINOR, DECKS, "Draw: End Turn when playing alone", "Alone, End Turn now starts your next turn:"
+					+ " it untaps your cards and draws one.", null),
 			new Feature(3, MINOR, DECKS, "Better copy limit check", "A card's copies in the main deck and sideboard now count"
 					+ " together, and cards like Relentless Rats are no longer reported as too many.", null),
 			new Feature(3, MINOR, DECKS, "Deck colors in the Card Navigator", "Each deck shows its mana colors,"

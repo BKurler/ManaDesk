@@ -45,8 +45,8 @@
             <children xsi:type="basic:PartSashContainer" xmi:id="__U9kZAGKEfKeuY_ysV8zlg" containerData="8200" selectedElement="__U9kZgGKEfKeuY_ysV8zlg" horizontal="true">
               <children xsi:type="advanced:Placeholder" xmi:id="__U9kZQGKEfKeuY_ysV8zlg" elementId="org.eclipse.ui.editorss" toBeRendered="false" containerData="8200" ref="__UMvYAGKEfKeuY_ysV8zlg"/>
               <children xsi:type="basic:PartSashContainer" xmi:id="__U9kZgGKEfKeuY_ysV8zlg" containerData="1800" selectedElement="__U9kdAGKEfKeuY_ysV8zlg" horizontal="true">
-                <children xsi:type="basic:PartSashContainer" xmi:id="__U9kZwGKEfKeuY_ysV8zlg" containerData="8000" selectedElement="__U9kaAGKEfKeuY_ysV8zlg">
-                  <children xsi:type="basic:PartStack" xmi:id="__U9kaAGKEfKeuY_ysV8zlg" elementId="up" containerData="5000" selectedElement="_axCNEQGNEfKmn_MnchPV0Q">
+                <children xsi:type="basic:PartSashContainer" xmi:id="__U9kZwGKEfKeuY_ysV8zlg" containerData="7104" selectedElement="__U9kaAGKEfKeuY_ysV8zlg">
+                  <children xsi:type="basic:PartStack" xmi:id="__U9kaAGKEfKeuY_ysV8zlg" elementId="up" containerData="5000" selectedElement="_aY4LwQGNEfKmn_MnchPV0Q">
                     <children xsi:type="advanced:Placeholder" xmi:id="__U9kaQGKEfKeuY_ysV8zlg" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:*" toBeRendered="false" ref="__U6hEAGKEfKeuY_ysV8zlg" closeable="true">
                       <tags>View</tags>
                       <tags>categoryTag:ManaDesk</tags>
@@ -59,15 +59,15 @@
                       <tags>View</tags>
                       <tags>categoryTag:ManaDesk</tags>
                     </children>
-                    <children xsi:type="advanced:Placeholder" xmi:id="_XzdosAGNEfKmn_MnchPV0Q" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Decks/Unfinished Brew" ref="_XzdBoAGNEfKmn_MnchPV0Q" closeable="true">
+                    <children xsi:type="advanced:Placeholder" xmi:id="_XzdosAGNEfKmn_MnchPV0Q" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Decks/Unfinished Brew" toBeRendered="false" ref="_XzdBoAGNEfKmn_MnchPV0Q" closeable="true">
                       <tags>View</tags>
                       <tags>categoryTag:ManaDesk</tags>
                     </children>
-                    <children xsi:type="advanced:Placeholder" xmi:id="_aY4LwQGNEfKmn_MnchPV0Q" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Decks/Boros Proxies" toBeRendered="false" ref="_aY4LwAGNEfKmn_MnchPV0Q" closeable="true">
+                    <children xsi:type="advanced:Placeholder" xmi:id="_aY4LwQGNEfKmn_MnchPV0Q" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Decks/Boros Proxies" ref="_aY4LwAGNEfKmn_MnchPV0Q" closeable="true">
                       <tags>View</tags>
                       <tags>categoryTag:ManaDesk</tags>
                     </children>
-                    <children xsi:type="advanced:Placeholder" xmi:id="_axCNEQGNEfKmn_MnchPV0Q" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Decks/Dimir Control" ref="_axCNEAGNEfKmn_MnchPV0Q" closeable="true">
+                    <children xsi:type="advanced:Placeholder" xmi:id="_axCNEQGNEfKmn_MnchPV0Q" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Decks/Dimir Control" toBeRendered="false" ref="_axCNEAGNEfKmn_MnchPV0Q" closeable="true">
                       <tags>View</tags>
                       <tags>categoryTag:ManaDesk</tags>
                     </children>
@@ -83,15 +83,15 @@
                       <tags>View</tags>
                       <tags>categoryTag:ManaDesk</tags>
                     </children>
-                    <children xsi:type="advanced:Placeholder" xmi:id="_FhVP8AGfEfKmn_MnchPV0Q" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Collections/Binder" toBeRendered="false" ref="_FhUo4AGfEfKmn_MnchPV0Q" closeable="true">
+                    <children xsi:type="advanced:Placeholder" xmi:id="_FhVP8AGfEfKmn_MnchPV0Q" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Collections/Binder" ref="_FhUo4AGfEfKmn_MnchPV0Q" closeable="true">
                       <tags>View</tags>
                       <tags>categoryTag:ManaDesk</tags>
                     </children>
-                    <children xsi:type="advanced:Placeholder" xmi:id="_F4rY8AGfEfKmn_MnchPV0Q" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Collections/Rares" toBeRendered="false" ref="_F4qx4AGfEfKmn_MnchPV0Q" closeable="true">
+                    <children xsi:type="advanced:Placeholder" xmi:id="_F4rY8AGfEfKmn_MnchPV0Q" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Collections/Rares" ref="_F4qx4AGfEfKmn_MnchPV0Q" closeable="true">
                       <tags>View</tags>
                       <tags>categoryTag:ManaDesk</tags>
                     </children>
-                    <children xsi:type="advanced:Placeholder" xmi:id="_GEQ94QGfEfKmn_MnchPV0Q" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Collections/ToBuy" toBeRendered="false" ref="_GEQ94AGfEfKmn_MnchPV0Q" closeable="true">
+                    <children xsi:type="advanced:Placeholder" xmi:id="_GEQ94QGfEfKmn_MnchPV0Q" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Collections/ToBuy" ref="_GEQ94AGfEfKmn_MnchPV0Q" closeable="true">
                       <tags>View</tags>
                       <tags>categoryTag:ManaDesk</tags>
                     </children>
@@ -99,8 +99,24 @@
                       <tags>View</tags>
                       <tags>categoryTag:ManaDesk</tags>
                     </children>
+                    <children xsi:type="advanced:Placeholder" xmi:id="_rq2IMQGgEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Decks/Muldrotha Graveyard" toBeRendered="false" ref="_rq2IMAGgEfK12tgJ96bJXA" closeable="true">
+                      <tags>View</tags>
+                      <tags>categoryTag:ManaDesk</tags>
+                    </children>
+                    <children xsi:type="advanced:Placeholder" xmi:id="_a-KdkQGiEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Decks/Krenko Commander" toBeRendered="false" ref="_a-KdkAGiEfK12tgJ96bJXA" closeable="true">
+                      <tags>View</tags>
+                      <tags>categoryTag:ManaDesk</tags>
+                    </children>
+                    <children xsi:type="advanced:Placeholder" xmi:id="_moYzkQGjEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Decks/Izzet Ideas" ref="_moYzkAGjEfK12tgJ96bJXA" closeable="true">
+                      <tags>View</tags>
+                      <tags>categoryTag:ManaDesk</tags>
+                    </children>
+                    <children xsi:type="advanced:Placeholder" xmi:id="_m-lGAQGjEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Collections/Arena Collection" ref="_m-lGAAGjEfK12tgJ96bJXA" closeable="true">
+                      <tags>View</tags>
+                      <tags>categoryTag:ManaDesk</tags>
+                    </children>
                   </children>
-                  <children xsi:type="basic:PartStack" xmi:id="__U9kawGKEfKeuY_ysV8zlg" elementId="main" containerData="5000" selectedElement="__U9kbAGKEfKeuY_ysV8zlg">
+                  <children xsi:type="basic:PartStack" xmi:id="__U9kawGKEfKeuY_ysV8zlg" elementId="main" containerData="5000" selectedElement="__U9kcAGKEfKeuY_ysV8zlg">
                     <children xsi:type="advanced:Placeholder" xmi:id="__U9kbAGKEfKeuY_ysV8zlg" elementId="com.reflexit.magiccards.ui.views.MagicDbView" ref="__Ub_8AGKEfKeuY_ysV8zlg" closeable="true">
                       <tags>View</tags>
                       <tags>categoryTag:ManaDesk</tags>
@@ -136,16 +152,16 @@
                     </children>
                   </children>
                 </children>
-                <children xsi:type="basic:PartSashContainer" xmi:id="__U9kdAGKEfKeuY_ysV8zlg" containerData="2000" selectedElement="__U9kdwGKEfKeuY_ysV8zlg">
+                <children xsi:type="basic:PartSashContainer" xmi:id="__U9kdAGKEfKeuY_ysV8zlg" containerData="2896" selectedElement="__U9kdQGKEfKeuY_ysV8zlg">
                   <children xsi:type="basic:PartStack" xmi:id="__U9kdQGKEfKeuY_ysV8zlg" elementId="rightTop" containerData="5000" selectedElement="__U9kdgGKEfKeuY_ysV8zlg">
+                    <tags>active</tags>
                     <children xsi:type="advanced:Placeholder" xmi:id="__U9kdgGKEfKeuY_ysV8zlg" elementId="com.reflexit.magiccards.ui.views.nav.CardsNavigatorView" ref="__Uax0AGKEfKeuY_ysV8zlg" closeable="true">
                       <tags>View</tags>
                       <tags>categoryTag:ManaDesk</tags>
                       <tags>NoClose</tags>
                     </children>
                   </children>
-                  <children xsi:type="basic:PartStack" xmi:id="__U9kdwGKEfKeuY_ysV8zlg" elementId="right" containerData="5000" selectedElement="__U9keQGKEfKeuY_ysV8zlg">
-                    <tags>active</tags>
+                  <children xsi:type="basic:PartStack" xmi:id="__U9kdwGKEfKeuY_ysV8zlg" elementId="right" containerData="5000" selectedElement="__U9keAGKEfKeuY_ysV8zlg">
                     <children xsi:type="advanced:Placeholder" xmi:id="__U9keAGKEfKeuY_ysV8zlg" elementId="com.reflexit.magiccards.ui.views.printings.PrintingsView" ref="__Uax0QGKEfKeuY_ysV8zlg" closeable="true">
                       <tags>View</tags>
                       <tags>categoryTag:ManaDesk</tags>
@@ -213,6 +229,8 @@
       <persistedState key="memento" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?>&#xD;&#xA;&lt;view/>"/>
       <tags>View</tags>
       <tags>categoryTag:ManaDesk</tags>
+      <tags>active</tags>
+      <tags>activeOnClose</tags>
       <menus xmi:id="__c7NkAGKEfKeuY_ysV8zlg" elementId="com.reflexit.magiccards.ui.views.nav.CardsNavigatorView">
         <tags>ViewMenu</tags>
         <tags>menuContribution:menu</tags>
@@ -237,8 +255,6 @@
       <persistedState key="memento" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?>&#xD;&#xA;&lt;view/>"/>
       <tags>View</tags>
       <tags>categoryTag:ManaDesk</tags>
-      <tags>active</tags>
-      <tags>activeOnClose</tags>
       <menus xmi:id="_Z4WzcAGfEfKmn_MnchPV0Q" elementId="com.reflexit.magiccards.ui.views.instances.InstancesView">
         <tags>ViewMenu</tags>
         <tags>menuContribution:menu</tags>
@@ -297,8 +313,14 @@
     <sharedElements xsi:type="basic:Part" xmi:id="__UqCYAGKEfKeuY_ysV8zlg" elementId="com.reflexit.magiccards.ui.gallery.GalleryView" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView" label="Gallery" iconURI="platform:/plugin/com.reflexit.magiccards.ui/icons/gallery.png" tooltip="" closeable="true">
       <persistedState key="originalCompatibilityViewClass" value="com.reflexit.magiccards.ui.gallery.GalleryView"/>
       <persistedState key="originalCompatibilityViewBundle" value="com.reflexit.magiccards.ui"/>
+      <persistedState key="memento" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?>&#xD;&#xA;&lt;view/>"/>
       <tags>View</tags>
       <tags>categoryTag:ManaDesk</tags>
+      <menus xmi:id="_AtFEgAGkEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.gallery.GalleryView">
+        <tags>ViewMenu</tags>
+        <tags>menuContribution:menu</tags>
+      </menus>
+      <toolbar xmi:id="_AtFEgQGkEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.gallery.GalleryView" visible="false"/>
     </sharedElements>
     <sharedElements xsi:type="basic:Part" xmi:id="__U56AAGKEfKeuY_ysV8zlg" elementId="com.reflexit.magiccards.ui.views.proxier.ProxierView" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView" label="Proxier" iconURI="platform:/plugin/com.reflexit.magiccards.ui/icons/proxier24.png" tooltip="" closeable="true">
       <persistedState key="originalCompatibilityViewClass" value="com.reflexit.magiccards.ui.views.proxier.ProxierView"/>
@@ -339,8 +361,14 @@
     <sharedElements xsi:type="basic:Part" xmi:id="__U89UAGKEfKeuY_ysV8zlg" elementId="com.manadesk.monetization.BuyerView" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView" label="Buyer" iconURI="platform:/plugin/com.manadesk.monetization/icons/buyer24.png" tooltip="" closeable="true">
       <persistedState key="originalCompatibilityViewClass" value="com.manadesk.monetization.BuyerView"/>
       <persistedState key="originalCompatibilityViewBundle" value="com.manadesk.monetization"/>
+      <persistedState key="memento" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?>&#xD;&#xA;&lt;view/>"/>
       <tags>View</tags>
       <tags>categoryTag:ManaDesk</tags>
+      <menus xmi:id="_2Q8K4AGlEfK12tgJ96bJXA" elementId="com.manadesk.monetization.BuyerView">
+        <tags>ViewMenu</tags>
+        <tags>menuContribution:menu</tags>
+      </menus>
+      <toolbar xmi:id="_2Q8K4QGlEfK12tgJ96bJXA" elementId="com.manadesk.monetization.BuyerView" visible="false"/>
     </sharedElements>
     <sharedElements xsi:type="basic:Part" xmi:id="_mwFq8AGLEfKeuY_ysV8zlg" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Collections/Main" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView" label="Main" iconURI="platform:/plugin/com.reflexit.magiccards.ui/icons/hand32.png" tooltip="" closeable="true">
       <persistedState key="originalCompatibilityViewClass" value="com.reflexit.magiccards.ui.views.lib.DeckView"/>
@@ -473,6 +501,54 @@
         <tags>menuContribution:menu</tags>
       </menus>
       <toolbar xmi:id="_Gh8_cAGfEfKmn_MnchPV0Q" elementId="com.reflexit.magiccards.ui.views.lib.DeckView" visible="false"/>
+    </sharedElements>
+    <sharedElements xsi:type="basic:Part" xmi:id="_rq2IMAGgEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Decks/Muldrotha Graveyard" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView" label="Muldrotha Graveyard" iconURI="platform:/plugin/com.reflexit.magiccards.ui/icons/hand32.png" tooltip="" closeable="true">
+      <persistedState key="originalCompatibilityViewBundle" value="com.reflexit.magiccards.ui"/>
+      <persistedState key="originalCompatibilityViewClass" value="com.reflexit.magiccards.ui.views.lib.DeckView"/>
+      <persistedState key="memento" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?>&#xD;&#xA;&lt;view/>"/>
+      <tags>View</tags>
+      <tags>categoryTag:ManaDesk</tags>
+      <menus xmi:id="_rq5ykAGgEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.views.lib.DeckView">
+        <tags>ViewMenu</tags>
+        <tags>menuContribution:menu</tags>
+      </menus>
+      <toolbar xmi:id="_rq5ykQGgEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.views.lib.DeckView" visible="false"/>
+    </sharedElements>
+    <sharedElements xsi:type="basic:Part" xmi:id="_a-KdkAGiEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Decks/Krenko Commander" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView" label="Krenko Commander" iconURI="platform:/plugin/com.reflexit.magiccards.ui/icons/hand32.png" tooltip="" closeable="true">
+      <persistedState key="originalCompatibilityViewBundle" value="com.reflexit.magiccards.ui"/>
+      <persistedState key="originalCompatibilityViewClass" value="com.reflexit.magiccards.ui.views.lib.DeckView"/>
+      <persistedState key="memento" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?>&#xD;&#xA;&lt;view/>"/>
+      <tags>View</tags>
+      <tags>categoryTag:ManaDesk</tags>
+      <menus xmi:id="_a-KdkgGiEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.views.lib.DeckView">
+        <tags>ViewMenu</tags>
+        <tags>menuContribution:menu</tags>
+      </menus>
+      <toolbar xmi:id="_a-KdkwGiEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.views.lib.DeckView" visible="false"/>
+    </sharedElements>
+    <sharedElements xsi:type="basic:Part" xmi:id="_moYzkAGjEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Decks/Izzet Ideas" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView" label="Izzet Ideas" iconURI="platform:/plugin/com.reflexit.magiccards.ui/icons/hand32.png" tooltip="" closeable="true">
+      <persistedState key="originalCompatibilityViewBundle" value="com.reflexit.magiccards.ui"/>
+      <persistedState key="originalCompatibilityViewClass" value="com.reflexit.magiccards.ui.views.lib.DeckView"/>
+      <persistedState key="memento" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?>&#xD;&#xA;&lt;view/>"/>
+      <tags>View</tags>
+      <tags>categoryTag:ManaDesk</tags>
+      <menus xmi:id="_mob24AGjEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.views.lib.DeckView">
+        <tags>ViewMenu</tags>
+        <tags>menuContribution:menu</tags>
+      </menus>
+      <toolbar xmi:id="_mob24QGjEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.views.lib.DeckView" visible="false"/>
+    </sharedElements>
+    <sharedElements xsi:type="basic:Part" xmi:id="_m-lGAAGjEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.views.lib.DeckView:Collections/Arena Collection" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView" label="Arena Collection" iconURI="platform:/plugin/com.reflexit.magiccards.ui/icons/hand32.png" tooltip="" closeable="true">
+      <persistedState key="originalCompatibilityViewBundle" value="com.reflexit.magiccards.ui"/>
+      <persistedState key="originalCompatibilityViewClass" value="com.reflexit.magiccards.ui.views.lib.DeckView"/>
+      <persistedState key="memento" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?>&#xD;&#xA;&lt;view/>"/>
+      <tags>View</tags>
+      <tags>categoryTag:ManaDesk</tags>
+      <menus xmi:id="_m-owYAGjEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.views.lib.DeckView">
+        <tags>ViewMenu</tags>
+        <tags>menuContribution:menu</tags>
+      </menus>
+      <toolbar xmi:id="_m-owYQGjEfK12tgJ96bJXA" elementId="com.reflexit.magiccards.ui.views.lib.DeckView" visible="false"/>
     </sharedElements>
     <trimBars xmi:id="__LVuUgGKEfKeuY_ysV8zlg" elementId="org.eclipse.ui.main.toolbar" contributorURI="platform:/plugin/org.eclipse.ui.workbench" visible="false">
       <children xsi:type="menu:ToolBar" xmi:id="__Tgy4AGKEfKeuY_ysV8zlg" elementId="additions" toBeRendered="false">

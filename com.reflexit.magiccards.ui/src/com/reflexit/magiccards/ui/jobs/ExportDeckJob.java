@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - the columns are those of the exporter, a screen cannot pass others
  */
 
 package com.reflexit.magiccards.ui.jobs;
@@ -18,8 +19,6 @@ import org.eclipse.core.runtime.jobs.Job;
 import com.reflexit.magiccards.core.exports.IExportDelegate;
 import com.reflexit.magiccards.core.exports.ReportType;
 import com.reflexit.magiccards.core.model.IMagicCard;
-import com.reflexit.magiccards.core.model.MagicCardField;
-import com.reflexit.magiccards.core.model.abs.ICardField;
 import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.utils.CoreMonitorAdapter;
@@ -29,7 +28,6 @@ public class ExportDeckJob extends Job {
 	private boolean header;
 	private IFilteredCardStore<IMagicCard> filteredLibrary;
 	private OutputStream outStream;
-	private ICardField[] columns;
 	private boolean multiDeck;
 
 	public ExportDeckJob(OutputStream outStream, ReportType reportType, boolean header,
@@ -39,13 +37,6 @@ public class ExportDeckJob extends Job {
 		this.header = header;
 		this.filteredLibrary = filteredLibrary;
 		this.outStream = outStream;
-	}
-
-	public ExportDeckJob(OutputStream outStream2, ReportType reportType2, boolean header2,
-			IFilteredCardStore<IMagicCard> filteredLibrary2,
-			ICardField[] columns) {
-		this(outStream2, reportType2, header2, filteredLibrary2);
-		this.columns = columns;
 	}
 
 	/** When true, several decks are being combined into one file - the export
@@ -66,7 +57,8 @@ public class ExportDeckJob extends Job {
 			if (worker == null)
 				return new Status(IStatus.ERROR, MagicUIActivator.PLUGIN_ID, "No exporter defined for "
 						+ reportType.getLabel());
-			worker.setColumns(columns == null ? MagicCardField.allNonTransientFields(true) : columns);
+			// the exporter decides the columns; it is shared, so forget those of the last run
+			worker.setColumns(null);
 		} catch (Exception e) {
 			return new Status(IStatus.ERROR, MagicUIActivator.PLUGIN_ID, e.getMessage(), e);
 		}

@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - End Turn also works when playing alone
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.views.analyzers;
 
 import java.util.ArrayList;
@@ -1046,7 +1056,7 @@ public class DrawPage extends AbstractDeckListPage {
 		if (newturn != null)
 			newturn.setEnabled(playdeck.isStarted()); // both players untap
 		if (endturn != null)
-			endturn.setEnabled(playdeck.isStarted() && playdeck.isActive() && opponentPage != null && playdeck.isStackEmpty());
+			endturn.setEnabled(playdeck.isStarted() && playdeck.isActive() && playdeck.isStackEmpty());
 		if (draw != null)
 			draw.setEnabled(lib > 0); // both players draw, also out of their turn
 		if (scry != null)
@@ -1091,7 +1101,7 @@ public class DrawPage extends AbstractDeckListPage {
 					fullReload();
 				});
 		this.endturn = new ImageAction("End Turn", "icons/clcl16/forward_2.png",
-				"End Turn: the other player becomes the active player (the stack must be empty)", () -> {
+				"End Turn: the other player becomes the active player. Alone: next turn, untap and draw (the stack must be empty)", () -> {
 					playdeck.endTurn();
 					fullReload();
 				});

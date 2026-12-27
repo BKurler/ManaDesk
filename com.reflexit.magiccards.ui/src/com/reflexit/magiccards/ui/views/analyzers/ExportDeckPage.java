@@ -14,6 +14,7 @@
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - the export uses the columns of the exporter; removed the column preferences button
  */
 
 package com.reflexit.magiccards.ui.views.analyzers;
@@ -33,7 +34,6 @@ import java.util.List;
 import java.util.Set;
 
 import org.eclipse.core.runtime.Path;
-import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.IToolBarManager;
@@ -45,7 +45,6 @@ import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.jface.preference.IPersistentPreferenceStore;
 import org.eclipse.jface.preference.IPreferenceStore;
-import org.eclipse.jface.preference.PreferenceDialog;
 import org.eclipse.jface.viewers.ISelectionProvider;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.window.Window;
@@ -64,12 +63,10 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.ui.IActionBars;
-import org.eclipse.ui.dialogs.PreferencesUtil;
 
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.FileUtils;
 import com.reflexit.magiccards.core.MagicLogger;
-import com.reflexit.magiccards.core.exports.AbstractExportDelegate;
 import com.reflexit.magiccards.core.exports.ExportAppender;
 import com.reflexit.magiccards.core.exports.IExportDelegate;
 import com.reflexit.magiccards.core.exports.ImportExportFactory;
@@ -80,7 +77,6 @@ import com.reflexit.magiccards.core.model.Location;
 import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.MagicCardFilter;
 import com.reflexit.magiccards.core.model.SortOrder;
-import com.reflexit.magiccards.core.model.abs.ICardField;
 import com.reflexit.magiccards.core.model.storage.ICardStore;
 import com.reflexit.magiccards.core.model.storage.IDbCardStore;
 import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
@@ -91,7 +87,6 @@ import com.reflexit.magiccards.ui.actions.RefreshAction;
 import com.reflexit.magiccards.ui.actions.SortByAction;
 import com.reflexit.magiccards.ui.dialogs.CardFilterDialog;
 import com.reflexit.magiccards.ui.dialogs.DeckFilterDialog;
-import com.reflexit.magiccards.ui.preferences.DeckViewPreferencePage;
 import com.reflexit.magiccards.ui.preferences.PreferenceConstants;
 import com.reflexit.magiccards.ui.preferences.PreferenceInitializer;
 import com.reflexit.magiccards.ui.utils.StoredSelectionProvider;
@@ -118,7 +113,6 @@ public class ExportDeckPage extends AbstractDeckPage {
 	private boolean includeExtra = false;
 	private boolean secondaryDefaultsApplied = false;
 	private boolean includeHeader = true;
-	private Action actionShowPrefs;
 	private MagicCardFilter filter;
 	private SortByAction actionSort;
 	/** Holds the Cards tab's sort only - the Sort By menu edits it in place.
@@ -233,7 +227,6 @@ public class ExportDeckPage extends AbstractDeckPage {
 		manager.add(actionUnsort);
 		manager.add(actionFilter);
 		manager.add(actionResetFilter);
-		manager.add(this.actionShowPrefs);
 		manager.add(this.sideboard);
 		manager.add(this.extra);
 		manager.add(new Separator());
@@ -271,18 +264,6 @@ public class ExportDeckPage extends AbstractDeckPage {
 			}
 		};
 		this.header.setChecked(isInludeHeader());
-		this.actionShowPrefs = new ImageAction("Preferences...", "icons/clcl16/gear.png", IAction.AS_PUSH_BUTTON) {
-			@Override
-			public void run() {
-				String id = DeckViewPreferencePage.class.getName();
-				if (id != null) {
-					PreferenceDialog dialog = PreferencesUtil.createPreferenceDialogOn(getArea().getShell(), id,
-							new String[] { id }, null);
-					dialog.open();
-					refresh();
-				}
-			}
-		};
 		// no store given: the menu edits sortHolder in place, saveSort() persists it
 		this.actionSort = new SortByAction(new MagicColumnCollection(null), sortHolder, null, this::saveSort);
 		this.actionUnsort = new ImageAction("Unsort", "icons/clcl16/unsort.png",
@@ -581,18 +562,7 @@ public class ExportDeckPage extends AbstractDeckPage {
 			return "";
 		ByteArrayOutputStream byteSt = new ByteArrayOutputStream();
 		IExportDelegate ex = reportType.getExportDelegate();
-		String selcolumns = getDeckView().getLocalPreferenceStore().getString(PreferenceConstants.LOCAL_COLUMNS);
-		MagicColumnCollection magicColumnCollection = new MagicColumnCollection(null);
-		magicColumnCollection.updateColumnsFromPropery(selcolumns);
-		Location loc = store != null ? store.getLocation() : null;
-		boolean sbShown = includeSideboard || (loc != null && loc.isSideboard()) || isSideboardOnlyExport();
-		boolean exShown = includeExtra || (loc != null && loc.isExtra());
-		if (sbShown && magicColumnCollection.getColumn(MagicCardField.SIDEBOARD) != null)
-			magicColumnCollection.getColumn(MagicCardField.SIDEBOARD).setVisible(true);
-		if (exShown && magicColumnCollection.getColumn(MagicCardField.EXTRA) != null)
-			magicColumnCollection.getColumn(MagicCardField.EXTRA).setVisible(true);
-		ICardField[] columns = magicColumnCollection.getColumnFields();
-		ex.setColumns(columns);
+		ex.setColumns(null); // the exporter decides the columns, not the list on screen
 		ex.init(byteSt, includeHeader, fstore);
 		ex.run(null);
 		return byteSt.toString();
@@ -725,15 +695,8 @@ public class ExportDeckPage extends AbstractDeckPage {
 				d != null && d.isPrintSheet(), reportType.isXmlFormat(), includeHeader && !reportType.isXmlFormat());
 	}
 
-	@SuppressWarnings("unchecked")
 	public void setReportType(final ReportType rt) {
 		reportType = rt;
-		actionShowPrefs.setEnabled(true);
-		if (reportType.getExportDelegate() instanceof AbstractExportDelegate) {
-			AbstractExportDelegate<IMagicCard> delegate = (AbstractExportDelegate<IMagicCard>) reportType
-					.getExportDelegate();
-			actionShowPrefs.setEnabled(delegate.isColumnChoiceSupported());
-		}
 		updateSecondaryActionLabels();
 		refresh();
 	}
