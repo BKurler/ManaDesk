@@ -11,6 +11,8 @@
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - deck readiness labels follow card and preference changes
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - deck readiness is redrawn once the cards are linked to the database, also after a
+ *                         card database update
  *******************************************************************************/
 
 /*
@@ -34,6 +36,7 @@ package com.reflexit.magiccards.ui.views.nav;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.jface.action.Action;
@@ -129,6 +132,11 @@ public class CardsNavigatorView extends ViewPart implements ICardEventListener, 
 	/** Card changes in any list (main, sideboard, extra...) change the decks' colors and readiness. */
 	private final LibraryEventListener cardListener = new LibraryEventListener();
 	private IPropertyChangeListener readinessPreferenceListener;
+	/** Relinking the cards, as after a database update, is announced on the card database only. */
+	private final ICardEventListener databaseListener = event -> {
+		if (isReadinessShown())
+			scheduleReadinessRefresh();
+	};
 	/** One instance: {@code timerExec} then postpones it, so a burst of card events refreshes once. */
 	private final Runnable readinessRefresh = () -> {
 		if (manager.getViewer() != null && !manager.getViewer().getControl().isDisposed())
@@ -173,8 +181,20 @@ public class CardsNavigatorView extends ViewPart implements ICardEventListener, 
 			if (isReadinessShown())
 				scheduleReadinessRefresh();
 		});
-		// also refreshes once the card database is loaded: legality is unknown before that
-		cardListener.init(getViewSite(), this::scheduleReadinessRefresh);
+		DataManager.getInstance().getMagicDBStore().addListener(databaseListener);
+		// also refreshes once loading is over: legality is unknown before that. The library reports
+		// initialized before its cards are linked to the database, so wait for the whole load.
+		cardListener.init(getViewSite(), () -> runWhenLoaded(DataManager::isDbFullyLoaded,
+				this::scheduleReadinessRefresh, LOAD_TIMEOUT_MS, LOAD_POLL_MS));
+	}
+
+	private static final long LOAD_TIMEOUT_MS = 120_000;
+	private static final long LOAD_POLL_MS = 200;
+
+	/** Waits for {@code loaded}, then runs {@code action} - also after the timeout, to show what there is. */
+	static void runWhenLoaded(BooleanSupplier loaded, Runnable action, long timeoutMillis, long pollMillis) {
+		WaitUtils.waitForCondition(loaded, timeoutMillis, pollMillis);
+		action.run();
 	}
 
 	private boolean isReadinessShown() {
@@ -658,6 +678,7 @@ public class CardsNavigatorView extends ViewPart implements ICardEventListener, 
 	public void dispose() {
 		modelRoot.removeListener(modelListener);
 		cardListener.dispose();
+		DataManager.getInstance().getMagicDBStore().removeListener(databaseListener);
 		MagicUIActivator.getDefault().getPreferenceStore().removePropertyChangeListener(readinessPreferenceListener);
 		this.manager.dispose();
 		PlatformUI.getWorkbench().getThemeManager().removePropertyChangeListener(this);

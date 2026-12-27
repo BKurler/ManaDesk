@@ -10,6 +10,7 @@
  *     Rémi Dutil (2026) - added testSyncInitDbDoesNotReloadPricesAgain
  *     Rémi Dutil (2026) - removed commented-out code
  *     Rémi Dutil (2026) - removed the tests of DataManager.materialize(), which is gone
+ *     Rémi Dutil (2026) - added testReconcileNotifiesTheCardDatabaseListeners
  */
 
 package com.reflexit.magiccards.core;
@@ -75,6 +76,20 @@ public class DataManagerTest extends TestCase {
 		deck1.remove();
 		deck2.remove();
 		super.tearDown();
+	}
+
+	/** The Card Navigator relies on this to redraw deck readiness after a card database update. */
+	public void testReconcileNotifiesTheCardDatabaseListeners() {
+		ICardStore<IMagicCard> db = dm.getMagicDBStore();
+		int[] events = { 0 };
+		ICardEventListener listener = event -> events[0]++;
+		db.addListener(listener);
+		try {
+			dm.reconcile();
+		} finally {
+			db.removeListener(listener);
+		}
+		assertTrue("no event after reconcile()", events[0] > 0);
 	}
 
 	public CardCollection createDeck(boolean vir) {
