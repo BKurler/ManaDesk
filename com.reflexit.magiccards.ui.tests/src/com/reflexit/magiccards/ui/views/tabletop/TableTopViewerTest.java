@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - default menu item: findItem() test, the bold one is skipped on Linux
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.tabletop;
 
@@ -356,7 +357,25 @@ public class TableTopViewerTest extends TestCase {
 		assertEquals("a card of the pile is selected", 1, ((IStructuredSelection) viewer.getSelection()).size());
 	}
 
+	public void testFindItemOfTheDefaultAction() {
+		org.eclipse.swt.widgets.Menu menu = new org.eclipse.swt.widgets.Menu(viewer.getControl());
+		try {
+			for (String text : new String[] { "Hand", "&Battlefield\tB", "Battlefield (tapped)" })
+				new org.eclipse.swt.widgets.MenuItem(menu, org.eclipse.swt.SWT.PUSH).setText(text);
+			assertSame(menu.getItem(0), TableTopViewer.findItem(menu, "Hand"));
+			assertSame("mnemonic and shortcut ignored", menu.getItem(1), TableTopViewer.findItem(menu, "Battlefield"));
+			assertSame(menu.getItem(2), TableTopViewer.findItem(menu, "Battlefield (&tapped)"));
+			assertNull(TableTopViewer.findItem(menu, "Exile"));
+			assertNull(TableTopViewer.findItem(menu, null));
+		} finally {
+			menu.dispose();
+		}
+	}
+
 	public void testDefaultActionIsBoldInTheMenu() {
+		// SWT on GTK: Menu.setDefaultItem() does nothing and getDefaultItem() is always null
+		if ("gtk".equals(org.eclipse.swt.SWT.getPlatform()))
+			return;
 		org.eclipse.jface.action.MenuManager mm = new org.eclipse.jface.action.MenuManager();
 		mm.add(new org.eclipse.jface.action.Action("Hand") {
 		});

@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - refreshViewer(): the page is updated when a card changes, instead of emptied
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.analyzers;
 
@@ -133,6 +134,21 @@ public abstract class AbstractDeckStatsPage extends AbstractDeckListPage {
 		canvas.redraw();
 		ICardGroup root = buildTree();
 		stats.setInput(root);
+	}
+
+	/**
+	 * Called when a card or a display preference changed. The base class shows its filtered store, which this
+	 * page does not fill: that emptied the tree. Builds the statistics again; the groups keep their state.
+	 */
+	@Override
+	public void refreshViewer() {
+		if (canvas == null || canvas.isDisposed() || stats.getControl().isDisposed() || getCardStore() == null)
+			return;
+		boolean hadRows = stats.getTree().getItemCount() > 0;
+		Object[] expanded = stats.getExpandedElements();
+		refresh();
+		if (hadRows)
+			stats.setExpandedElements(expanded); // groups are equal by name
 	}
 
 	@Override

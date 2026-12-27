@@ -9,6 +9,8 @@
  *     Rémi Dutil (2026) - user-selectable display currency: supported list,
  *                         canConvert() / displayCurrency(); fetched rates are
  *                         saved, and EUR-based rates win over saved direct ones
+ *     Rémi Dutil (2026) - the rates are downloaded without blocking the conversions: a slow
+ *                         server froze the application after a currency change
  */
 package com.reflexit.magiccards.core.sync;
 
@@ -29,6 +31,7 @@ import java.util.Currency;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Locale;
+import java.util.concurrent.Callable;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -109,44 +112,62 @@ public class CurrencyConvertor {
 	private static volatile long lastRatesFetch = 0L;
 	private static final long RATES_TTL_MS = 6L * 60L * 60L * 1000L; // 6 hours
 
-	public static synchronized void update() {
+	/**
+	 * Held while downloading, so that only one download runs at a time. Never the class lock: every price shown
+	 * needs that one, so holding it would freeze the user interface until the server answers.
+	 */
+	private static final Object FETCH_LOCK = new Object();
+
+	public static void update() {
 		update(false);
 	}
 
-	public static synchronized void update(boolean force) {
-		if (!force && System.currentTimeMillis() - lastRatesFetch < RATES_TTL_MS
-				&& rates.get(convertCu(EUR, "USD")) != null)
-			return; // already have fresh rates this session
-		loadEuroBankRates();
+	public static void update(boolean force) {
+		update(force, () -> WebUtils.openUrlText(new URL(EURO_BANK)));
+	}
+
+	/** Package-private so that a slow or failing download can be unit tested. */
+	static void update(boolean force, Callable<String> download) {
+		synchronized (FETCH_LOCK) {
+			if (!force && hasFreshRates())
+				return; // already have fresh rates this session
+			loadEuroBankRates(download);
+		}
+	}
+
+	private static synchronized boolean hasFreshRates() {
+		return System.currentTimeMillis() - lastRatesFetch < RATES_TTL_MS && rates.get(convertCu(EUR, "USD")) != null;
 	}
 
 	private static Pattern ratePattern = Pattern.compile("currency='([^']*)' rate='([^']*)'");
 
-	private static void loadEuroBankRates() {
+	private static void loadEuroBankRates(Callable<String> download) {
 		try {
-			URL url = new URL(EURO_BANK);
-			String res = WebUtils.openUrlText(url);
-			Date date = Calendar.getInstance().getTime();
-			try (BufferedReader st = FileUtils.openBufferedReader(res)) {
-				String line;
-				while ((line = st.readLine()) != null) {
-					Matcher matcher = ratePattern.matcher(line);
-					if (matcher.find()) {
-						String cur = matcher.group(1);
-						String srate = matcher.group(2);
-						double rate = Double.parseDouble(srate);
-						saveRate(EUR, cur, rate, date);
-					}
-				}
-			}
-			lastRatesFetch = System.currentTimeMillis();
-			save(); // so that the next start, even offline, has them
+			applyEuroBankRates(download.call()); // the download itself without the class lock
 		} catch (Exception e) {
 			if (WebUtils.isWebUnavailable(e))
 				MagicLogger.log("Currency rates not refreshed: " + e.getMessage()); // keep the cached ones
 			else
 				MagicLogger.log(e);
 		}
+	}
+
+	private static synchronized void applyEuroBankRates(String res) throws IOException {
+		Date date = Calendar.getInstance().getTime();
+		try (BufferedReader st = FileUtils.openBufferedReader(res)) {
+			String line;
+			while ((line = st.readLine()) != null) {
+				Matcher matcher = ratePattern.matcher(line);
+				if (matcher.find()) {
+					String cur = matcher.group(1);
+					String srate = matcher.group(2);
+					double rate = Double.parseDouble(srate);
+					saveRate(EUR, cur, rate, date);
+				}
+			}
+		}
+		lastRatesFetch = System.currentTimeMillis();
+		save(); // so that the next start, even offline, has them
 	}
 
 	private static void saveRate(String from, String to, Double rate, Date date) {

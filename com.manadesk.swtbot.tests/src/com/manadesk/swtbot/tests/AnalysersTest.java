@@ -8,15 +8,18 @@
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - static members accessed in a static way (compilation warnings)
+ *     Rémi Dutil (2026) - testManaFollowsACardChange: the page was emptied when a card changed
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
 import static org.junit.Assert.assertEquals;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 
 import org.eclipse.swtbot.eclipse.finder.widgets.SWTBotView;
 import org.eclipse.swtbot.swt.finder.junit.SWTBotJunit4ClassRunner;
+import org.eclipse.swtbot.swt.finder.waits.DefaultCondition;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTree;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTreeItem;
 import org.junit.BeforeClass;
@@ -27,6 +30,9 @@ import org.junit.runner.RunWith;
 
 import com.manadesk.swtbot.model.SWTBotMagicView;
 import com.reflexit.magiccards.core.DataManager;
+import com.reflexit.magiccards.core.model.IMagicCard;
+import com.reflexit.magiccards.core.model.MagicCardField;
+import com.reflexit.magiccards.core.model.MagicCardPhysical;
 import com.reflexit.magiccards.core.model.nav.CardCollection;
 import com.reflexit.magiccards.core.model.nav.ModelRoot;
 import com.reflexit.magiccards.ui.dnd.CopySupport;
@@ -97,6 +103,52 @@ public class AnalysersTest extends AbstractSwtBotTest {
 		SWTBotTreeItem node = two.getNode("Jund Hackblade");
 		assertEquals("2", node.cell(1));
 		assertEquals("33.3%", node.cell(2));
+	}
+
+	@Test
+	public void testManaFollowsACardChange() {
+		SWTBotView deckView = bot.viewByTitle("imported");
+		deckView.bot().cTabItem("Mana").activate();
+		SWTBotTree tree = bot.tree(0);
+		waitForManaCurveCount(tree, "6");
+		setCount("Jund Hackblade", 3);
+		try {
+			waitForManaCurveCount(tree, "7");
+		} finally {
+			setCount("Jund Hackblade", 2); // the other tests share this deck
+		}
+		waitForManaCurveCount(tree, "6");
+	}
+
+	/** Changes the number of copies in the deck, as an edit in another view does. */
+	private static void setCount(String name, int count) {
+		CardCollection col = DataManager.getInstance().getModelRoot().findCardCollectionById("imported");
+		for (IMagicCard card : col.getStore()) {
+			if (card instanceof MagicCardPhysical && name.equals(card.getName())) {
+				((MagicCardPhysical) card).setCount(count);
+				DataManager.getInstance().update(card, Collections.singleton(MagicCardField.COUNT));
+				return;
+			}
+		}
+		throw new AssertionError(name + " is not in the deck");
+	}
+
+	/** Waits until the first row of the tree is "Mana Curve" with that many cards. */
+	private static void waitForManaCurveCount(final SWTBotTree tree, final String expected) {
+		bot.waitUntil(new DefaultCondition() {
+			private String row;
+
+			@Override
+			public boolean test() throws Exception {
+				row = tree.rowCount() == 0 ? "no row" : tree.cell(0, 0) + " " + tree.cell(0, 1);
+				return row.equals("Mana Curve " + expected);
+			}
+
+			@Override
+			public String getFailureMessage() {
+				return "the Mana tab shows '" + row + "' instead of 'Mana Curve " + expected + "'";
+			}
+		});
 	}
 
 	@Test

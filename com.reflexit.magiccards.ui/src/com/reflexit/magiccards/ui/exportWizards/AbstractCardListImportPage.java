@@ -156,6 +156,9 @@
  *     Rémi Dutil (2026) - reworded a comment naming the deleted Scryfall page importer
  *     Rémi Dutil (2026) - removed commented-out code
  *     Rémi Dutil (2026) - F1 opens a help entry that exists
+ *     Rémi Dutil (2026) - the format detection stops when the wizard is closed ("Widget is disposed"),
+ *                         when Next was pressed (it parsed the list again under the preview or the
+ *                         import) and when "Empty" is chosen (it greyed the Name field for a moment)
  */
 package com.reflexit.magiccards.ui.exportWizards;
 
@@ -169,6 +172,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BooleanSupplier;
 
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
@@ -1151,7 +1155,33 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 		fileText.getDisplay().timerExec(400, detectPending);
 	}
 
+	/**
+	 * Runs this on the UI thread, for the end of a background job: not when the control is (or is by then)
+	 * disposed, nor when the result is no longer wanted (asked on the UI thread, just before).
+	 */
+	static void runWhileOpen(Display display, Control control, BooleanSupplier wanted, Runnable runnable) {
+		if (control == null || display.isDisposed())
+			return;
+		display.syncExec(() -> {
+			if (!control.isDisposed() && wanted.getAsBoolean())
+				runnable.run();
+		});
+	}
+
+	/**
+	 * Whether the detection may still act: this page is the one shown (the next page parses the list itself, and
+	 * Finish imports it) and there is a list to import. Choosing a source, or coming back, detects again.
+	 */
+	private boolean isDetectionWanted() {
+		return !isEmptyMode() && getContainer() != null && getContainer().getCurrentPage() == this;
+	}
+
 	protected void autoDetectFormat() {
+		if (!isDetectionWanted())
+			return;
+		// taken now, on the UI thread: the wizard can be closed before the detection ends
+		final Control page = getControl();
+		final Display display = Display.getCurrent();
 		new Job("Detecting format") {
 			@Override
 			protected IStatus run(IProgressMonitor monitor) {
@@ -1183,7 +1213,7 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 					return Status.OK_STATUS;
 				if (type != reportType) {
 					ReportType type2 = type;
-					Display.getDefault().syncExec(() -> selectReportType(type2));
+					runWhileOpen(display, page, () -> isDetectionWanted(), () -> selectReportType(type2));
 				}
 				// re-parse so the preview reflects the newly detected/captured
 				// content - even when the detected format is UNCHANGED from
@@ -1193,12 +1223,12 @@ public abstract class AbstractCardListImportPage extends WizardDataTransferPage 
 				// re-parsed, or the wizard is left showing the PREVIOUS
 				// parse's stale "Found 0 record(s)" message - previously this
 				// whole re-parse was skipped whenever the type didn't change
-				performImport(true);
+				runWhileOpen(display, page, () -> isDetectionWanted(), () -> performImport(true));
 				// refresh the displayed message AFTER the re-parse actually
 				// updated importData - previously this ran BEFORE performImport(true)
 				// (inside the same syncExec as selectReportType above), so it
 				// always showed the PREVIOUS parse's counts, never the new one
-				Display.getDefault().syncExec(() -> updatePageCompletion());
+				runWhileOpen(display, page, () -> isDetectionWanted(), () -> updatePageCompletion());
 				return Status.OK_STATUS;
 			}
 		}.schedule();

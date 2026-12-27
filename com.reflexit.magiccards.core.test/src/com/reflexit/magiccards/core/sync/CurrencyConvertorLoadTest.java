@@ -8,13 +8,17 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - display currency choice and rate precedence tests
+ *     Rémi Dutil (2026) - conversions during a slow download of the rates
  *******************************************************************************/
 package com.reflexit.magiccards.core.sync;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.Currency;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import junit.framework.TestCase;
 
@@ -75,5 +79,33 @@ public class CurrencyConvertorLoadTest extends TestCase {
 
 	public void testSameCurrencyIsOne() {
 		assertEquals(1.0, rate("USD", "USD"), 0.0);
+	}
+
+	/** The user interface converts every price it shows: it must never wait for the server. */
+	public void testConvertsWhileTheRatesAreDownloading() throws Exception {
+		load("ISK_TRY|0.25\n");
+		CountDownLatch downloading = new CountDownLatch(1);
+		CountDownLatch answer = new CountDownLatch(1);
+		Thread update = new Thread(() -> CurrencyConvertor.update(true, () -> {
+			downloading.countDown();
+			answer.await(20, TimeUnit.SECONDS);
+			throw new SocketTimeoutException("test: no answer"); // so that no rate is changed or saved
+		}));
+		CountDownLatch converted = new CountDownLatch(1);
+		Thread convert = new Thread(() -> {
+			rate("ISK", "TRY");
+			CurrencyConvertor.canConvert("ISK", "TRY");
+			converted.countDown();
+		});
+		update.start();
+		try {
+			assertTrue(downloading.await(10, TimeUnit.SECONDS));
+			convert.start();
+			assertTrue("a conversion waited for the download", converted.await(5, TimeUnit.SECONDS));
+		} finally {
+			answer.countDown();
+			update.join(10000);
+		}
+		assertEquals(0.25, rate("ISK", "TRY"), 1e-9); // a failed download keeps the known rates
 	}
 }

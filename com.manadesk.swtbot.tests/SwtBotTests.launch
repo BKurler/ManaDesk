@@ -18,6 +18,11 @@
     <listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_TYPES">
         <listEntry value="1"/>
     </listAttribute>
+    <mapAttribute key="org.eclipse.debug.core.environmentVariables">
+        <mapEntry key="GDK_BACKEND" value="x11"/>
+        <mapEntry key="WEBKIT_DISABLE_COMPOSITING_MODE" value="1"/>
+        <mapEntry key="WEBKIT_DISABLE_DMABUF_RENDERER" value="1"/>
+    </mapAttribute>
     <stringAttribute key="org.eclipse.jdt.junit.CONTAINER" value=""/>
     <booleanAttribute key="org.eclipse.jdt.junit.KEEPRUNNING_ATTR" value="false"/>
     <stringAttribute key="org.eclipse.jdt.junit.TESTNAME" value=""/>
@@ -26,7 +31,7 @@
     <stringAttribute key="org.eclipse.jdt.launching.PROJECT_ATTR" value="com.manadesk.swtbot.tests"/>
     <stringAttribute key="org.eclipse.jdt.launching.PROGRAM_ARGUMENTS" value="-os ${target.os} -ws ${target.ws} -arch ${target.arch} -nl ${target.nl} -consoleLog -testApplication com.reflexit.magiccards_rcp.application"/>
     <stringAttribute key="org.eclipse.jdt.launching.SOURCE_PATH_PROVIDER" value="org.eclipse.pde.ui.workbenchClasspathProvider"/>
-    <stringAttribute key="org.eclipse.jdt.launching.VM_ARGUMENTS" value="-Xms256m -Xmx1024m -Djunit.testing=true"/>
+    <stringAttribute key="org.eclipse.jdt.launching.VM_ARGUMENTS" value="-Xms256m -Xmx1024m -Djunit.testing=true -Djava.awt.headless=false"/>
     <stringAttribute key="pde.version" value="3.3"/>
     <booleanAttribute key="run_in_ui_thread" value="false"/>
     <booleanAttribute key="show_selected_only" value="false"/>

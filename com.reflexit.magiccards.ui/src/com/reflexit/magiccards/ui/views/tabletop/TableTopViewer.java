@@ -10,6 +10,7 @@
  *     Rémi Dutil (2026) - the cards of the table include the shared stack
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - findItem(): the search of the default menu item, testable on every platform
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.tabletop;
 
@@ -180,8 +181,12 @@ public class TableTopViewer extends StructuredViewer implements IMagicViewer {
 	}
 
 	private void markDefaultItem(Menu menu) {
-		String wanted = defaultActionText == null ? null : defaultActionText.get();
-		MenuItem found = null;
+		// does nothing on Linux: SWT has no default menu item on GTK
+		menu.setDefaultItem(findItem(menu, defaultActionText == null ? null : defaultActionText.get()));
+	}
+
+	/** The item with this text, whatever its mnemonic (&) and its shortcut (after a tab), or null. */
+	static MenuItem findItem(Menu menu, String wanted) {
 		if (wanted != null) {
 			for (MenuItem item : menu.getItems()) {
 				String t = item.getText();
@@ -189,12 +194,11 @@ public class TableTopViewer extends StructuredViewer implements IMagicViewer {
 				if (tab >= 0)
 					t = t.substring(0, tab);
 				if (t.replace("&", "").equals(wanted.replace("&", ""))) {
-					found = item;
-					break;
+					return item;
 				}
 			}
 		}
-		menu.setDefaultItem(found);
+		return null;
 	}
 
 	@Override

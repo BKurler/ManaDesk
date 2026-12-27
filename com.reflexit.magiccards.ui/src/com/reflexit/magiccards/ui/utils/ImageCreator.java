@@ -14,6 +14,8 @@
  *                         the card's rounding is cut (Scryfall image rules).
  *     Rémi Dutil (2026) - removed unused private code and added serialVersionUID (warnings)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - the set icon loader stops when ManaDesk is closed, instead
+ *                         of creating a second Display on its own thread
  */
 package com.reflexit.magiccards.ui.utils;
 
@@ -40,6 +42,7 @@ import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.ui.PlatformUI;
 
 import com.reflexit.magiccards.core.FileUtils;
 import com.reflexit.magiccards.core.model.Edition;
@@ -330,9 +333,9 @@ public final class ImageCreator {
 					return;
 				}
 
-				Display display = Display.getDefault();
-				if (display == null || display.isDisposed())
-					return;
+				Display display = getWorkbenchDisplay();
+				if (display == null)
+					return; // ManaDesk is closing
 
 				ImageRegistry reg = MagicUIActivator.getDefault().getImageRegistry();
 				if (reg.get(key) != null)
@@ -351,7 +354,7 @@ public final class ImageCreator {
 				refreshSetIconViewer(edition);
 
 			} catch (Exception e) {
-				if (MagicUIActivator.getDefault() == null)
+				if (MagicUIActivator.getDefault() == null || getWorkbenchDisplay() == null)
 					return; // ManaDesk closed while this icon was loading - nothing to report
 				System.err.println("Error loading set icon: " + e.getMessage());
 			} finally {
@@ -389,6 +392,18 @@ public final class ImageCreator {
 		}
 	}
 
+	/**
+	 * The display of the running workbench, or null when ManaDesk is closing. For
+	 * background threads: Display.getDefault() creates a new Display, owned by the
+	 * calling thread, once the real one is disposed.
+	 */
+	static Display getWorkbenchDisplay() {
+		if (!PlatformUI.isWorkbenchRunning())
+			return null;
+		Display display = PlatformUI.getWorkbench().getDisplay();
+		return display == null || display.isDisposed() ? null : display;
+	}
+
 	private StructuredViewer setIconViewer;
 
 	public void setSetIconViewer(StructuredViewer viewer) {
@@ -404,7 +419,11 @@ public final class ImageCreator {
 		if (c == null || c.isDisposed())
 			return;
 
-		Display.getDefault().asyncExec(() -> {
+		Display display = getWorkbenchDisplay();
+		if (display == null)
+			return;
+
+		display.asyncExec(() -> {
 			if (!c.isDisposed()) {
 				v.update(element, null); // now valid
 			}

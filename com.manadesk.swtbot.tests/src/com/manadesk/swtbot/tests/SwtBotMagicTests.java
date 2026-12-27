@@ -10,6 +10,7 @@
  *     Rémi Dutil (2026) - renamed Magic Assistant references to ManaDesk
  *     Rémi Dutil (2026) - AddCommandsTest (Insert and Add to Active Collection)
  *     Rémi Dutil (2026) - DrawPageTableTest (game type asked first, End Turn for the active player)
+ *     Rémi Dutil (2026) - BrowseWebsiteLiveTest (moved from the UI tests), last: it is long and needs the internet
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -56,6 +57,7 @@ import com.reflexit.magiccards.ui.MagicUIActivator;
 		CardFollowingViewsTest.class, //
 		RcpMenusTest.class, //
 		MonetizationTest.class, //
+		BrowseWebsiteLiveTest.class, //
 })
 public class SwtBotMagicTests {
 	{
