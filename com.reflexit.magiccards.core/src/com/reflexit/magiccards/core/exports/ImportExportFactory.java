@@ -18,6 +18,7 @@
  *                         formats first, then other applications' formats,
  *                         then the formats added by the user
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - getListExportTypes(): the formats needing the list's own columns are only there
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -130,9 +131,20 @@ public class ImportExportFactory {
 	 * The export formats, in the order every export list shows them: ManaDesk's
 	 * own and Print formats first (in their registration order), then the
 	 * formats of other applications, then the formats added by the user (both
-	 * alphabetical).
+	 * alphabetical). Without the formats that need the columns of a list on
+	 * screen, see {@link #getListExportTypes()}.
 	 */
 	public static Collection<ReportType> getExportTypes() {
+		Collection<ReportType> res = getListExportTypes();
+		res.removeIf(type -> {
+			IExportDelegate<?> delegate = type.getExportDelegate();
+			return delegate != null && delegate.isScreenColumns();
+		});
+		return res;
+	}
+
+	/** All the export formats: for a deck's Export tab, and for the Exporters preference page. */
+	public static Collection<ReportType> getListExportTypes() {
 		ArrayList<ReportType> res = new ArrayList<ReportType>();
 		for (Iterator<?> iterator = types.values().iterator(); iterator.hasNext();) {
 			ReportType type = (ReportType) iterator.next();

@@ -7,6 +7,9 @@
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - removed commented-out code
  *     Rémi Dutil (2026) - F1 opens the help of this window
+ *     Rémi Dutil (2026) - lists the Columns CSV formats, with their fixed example
+ *     Rémi Dutil (2026) - hardcoded formats marked "(Hardcoded)"; "Configure..." also shows their settings
+ *     Rémi Dutil (2026) - the page keeps its help context, so the help panel is not empty
  */
 
 package com.reflexit.magiccards.ui.preferences;
@@ -36,6 +39,8 @@ import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.IWorkbenchPreferencePage;
 
 import com.reflexit.magiccards.core.DataManager;
+import com.reflexit.magiccards.core.exports.ExporterSettings;
+import com.reflexit.magiccards.core.exports.IExportDelegate;
 import com.reflexit.magiccards.core.exports.ImportExportFactory;
 import com.reflexit.magiccards.core.exports.ReportType;
 import com.reflexit.magiccards.core.model.IMagicCard;
@@ -85,7 +90,7 @@ public class ExportersPreferencePage extends FieldEditorPreferencePage implement
 			protected boolean removeElements(String[] selection) {
 				if (selection.length == 0)
 					return false;
-				ReportType type = ImportExportFactory.getByLabel(selection[0]);
+				ReportType type = ExporterSettings.byListLabel(selection[0]);
 				if (type.isCustom()) {
 					try {
 						type.delete();
@@ -104,22 +109,23 @@ public class ExportersPreferencePage extends FieldEditorPreferencePage implement
 				String[] selection = list.getSelection();
 				boolean custom = true;
 				for (String string : selection) {
-					ReportType type = ImportExportFactory.getByLabel(string);
+					ReportType type = ExporterSettings.byListLabel(string);
 					if (!type.isCustom())
 						custom = false;
 				}
-				getEditButton().setEnabled(selection.length == 1 && custom);
+				getEditButton().setEnabled(selection.length == 1);
 				getRemoveButton().setEnabled(selection.length > 0 && custom);
 				updatePreview(selection);
 			}
 		};
+		((StringListFieldEditor) listEditor).getEditButton().setText("Configure...");
 		IPreferenceStore store = getPreferenceStore();
-		Collection<ReportType> types = ImportExportFactory.getExportTypes();
+		Collection<ReportType> types = ImportExportFactory.getListExportTypes();
 		String ids[] = new String[types.size()];
 		int i = 0;
 		for (Iterator<?> iterator = types.iterator(); iterator.hasNext(); i++) {
 			ReportType reportType = (ReportType) iterator.next();
-			ids[i] = reportType.getLabel();
+			ids[i] = ExporterSettings.listLabel(reportType);
 		}
 		String value = createList(ids);
 		store.setDefault(listEditor.getPreferenceName(), value);
@@ -136,10 +142,12 @@ public class ExportersPreferencePage extends FieldEditorPreferencePage implement
 	}
 
 	protected String editType(String string) {
-		ReportType type = ImportExportFactory.getByLabel(string);
-		if (!type.isCustom())
-			return string;
+		ReportType type = ExporterSettings.byListLabel(string);
 		EditExporterDialog dialog = new EditExporterDialog(previewText.getShell(), type);
+		if (!type.isCustom()) {
+			dialog.open(); // read only
+			return string;
+		}
 		if (dialog.open() == Window.OK) {
 			type = dialog.getReportType();
 		}
@@ -177,14 +185,20 @@ public class ExportersPreferencePage extends FieldEditorPreferencePage implement
 		if (selection.length == 0) {
 			previewText.setText("");
 		} else {
-			ReportType type = ImportExportFactory.getByLabel(selection[0]);
-			String text;
-			try {
-				text = exportDeck(new NullProgressMonitor(), type, true, true);
-			} catch (Exception e) {
-				text = "Error: " + e;
-			}
-			previewText.setText(text);
+			ReportType type = ExporterSettings.byListLabel(selection[0]);
+			previewText.setText(exampleOf(type));
+		}
+	}
+
+	/** The output of a format on a few example cards, or the reason there is none. */
+	public static String exampleOf(ReportType type) {
+		try {
+			IExportDelegate<?> delegate = type.getExportDelegate();
+			// no list here to take the columns from: that format shows its fixed example
+			return delegate != null && delegate.isScreenColumns() ? delegate.getExample()
+					: exportDeck(new NullProgressMonitor(), type, true, true);
+		} catch (Exception e) {
+			return "Error: " + e;
 		}
 	}
 
@@ -226,5 +240,12 @@ public class ExportersPreferencePage extends FieldEditorPreferencePage implement
 	@Override
 	public void performHelp() {
 		HelpContexts.show(this);
+	}
+
+	@Override
+	public void setVisible(boolean visible) {
+		super.setVisible(visible);
+		if (visible)
+			HelpContexts.attachPage(this);
 	}
 }

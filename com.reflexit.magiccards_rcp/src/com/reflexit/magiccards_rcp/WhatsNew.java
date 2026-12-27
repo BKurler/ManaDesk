@@ -65,6 +65,7 @@
  *     Rémi Dutil (2026) - F1 opens the help of this window
  *     Rémi Dutil (2026) - "Sanctioned play readiness", "Copy limit" and "Deck colors" entries
  *     Rémi Dutil (2026) - What's New entries: Printings spelling, Buyer tree, solo End Turn, export columns
+ *     Rémi Dutil (2026) - What's New entry: export the columns you see
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -421,7 +422,24 @@ final class WhatsNew {
 			new Feature(3, MINOR, CARDS, "Printings count spelled right", "The line above the Printings view now says"
 					+ " \"different versions\".", null),
 			new Feature(3, MINOR, CARDS, "Exports follow the chosen format", "The columns of an export are those of its"
-					+ " format, wherever you export from. The columns shown in your lists no longer change them.", null),
+					+ " format, wherever you export from. The columns shown in your lists no longer change them, except"
+					+ " with the Columns CSV formats.",
+					null),
+			new Feature(3, MINOR, DECKS, "Export the columns you see", "A deck's or collection's Export tab has two new"
+					+ " formats, ManaDesk Columns CSV and Columns CSV Semicolon. They export the lines and columns of"
+					+ " your Cards tab, without the sideboard or extra list. The tab now opens with ManaDesk Full CSV.",
+					null),
+			new Feature(3, MINOR, GENERAL, "See how a format is set up", "In the Card Export preferences, the formats"
+					+ " built into ManaDesk are marked (Hardcoded). Configure... (formerly Edit...) shows their settings"
+					+ " too. The dialog keeps one size, and its preview updates by itself, so the Preview button is gone."
+					+ " Header is greyed out for the separated methods, which do not use it."
+					+ " The field chooser has a title and shows the type of each field."
+					+ " The format of a new exporter is empty (fields separated by spaces), and an empty value no longer"
+					+ " gives an error.",
+					null),
+			new Feature(3, MINOR, GENERAL, "Help beside Preferences and wizards", "The help panel of the Preferences and"
+					+ " wizard windows now explains the page you are on, instead of asking you to click on a workbench part.",
+					null),
 			new Feature(3, MINOR, TABS, "Buyer tree", "Decks and Collections are at the top of the Buyer's tree,"
 					+ " without My Cards above them.", null),
 			new Feature(3, MINOR, DECKS, "Draw: End Turn when playing alone", "Alone, End Turn now starts your next turn:"

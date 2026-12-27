@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - the page keeps its help context, so the help panel is not empty
  *******************************************************************************/
 package com.reflexit.magiccards.ui.preferences;
 
@@ -16,6 +17,7 @@ import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.IWorkbenchPreferencePage;
 
 import com.reflexit.magiccards.ui.MagicUIActivator;
+import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 /** "View: Card Navigator": what the tree shows after a deck's name. */
 public class CardNavigatorViewPreferencePage extends FieldEditorPreferencePage implements IWorkbenchPreferencePage {
@@ -35,5 +37,17 @@ public class CardNavigatorViewPreferencePage extends FieldEditorPreferencePage i
 	@Override
 	public void init(IWorkbench workbench) {
 		// nothing to prepare
+	}
+
+	@Override
+	public void setVisible(boolean visible) {
+		super.setVisible(visible);
+		if (visible)
+			HelpContexts.attachPage(this);
+	}
+
+	@Override
+	public void performHelp() {
+		HelpContexts.show(this);
 	}
 }

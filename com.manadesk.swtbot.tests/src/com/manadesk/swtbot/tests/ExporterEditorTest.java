@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - Configure..., hardcoded formats opened read only, no more Preview button
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -28,11 +29,12 @@ import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import com.reflexit.magiccards.core.exports.ExporterSettings;
 import com.reflexit.magiccards.core.exports.ImportExportFactory;
 import com.reflexit.magiccards.core.exports.ReportType;
 
 /**
- * Window > Preferences > Card Export: the user defines his own export format (New..., Edit..., Remove) with the
+ * Window > Preferences > Card Export: the user defines his own export format (New..., Configure..., Remove) with the
  * Exporter editor dialog, its live preview and its validation. Runs as a JUnit Plug-in Test (SwtBotTests.launch),
  * in the {@link SwtBotMagicTests} suite.
  */
@@ -69,7 +71,7 @@ public class ExporterEditorTest extends AbstractSwtBotTest {
 		return dialog.bot().textWithLabel(label);
 	}
 
-	/** New... defines a format: the preview follows, OK adds it to the list; Edit... opens it; Remove deletes it. */
+	/** New... defines a format: the preview follows, OK adds it to the list; Configure... opens it; Remove deletes it. */
 	@Test
 	public void testCreateEditAndRemoveAnExporter() {
 		SWTBotShell prefs = openPreferencePage("Card Export");
@@ -84,8 +86,6 @@ public class ExporterEditorTest extends AbstractSwtBotTest {
 			for (String item : method.items()) {
 				method.setSelection(item);
 				bot.sleep(200);
-				dialog.bot().button("Preview").click();
-				bot.sleep(300);
 				String preview = dialog.bot().textInGroup("Preview").getText();
 				// a new format has no fields yet, so "Error: ..." is a legitimate preview: only the refresh is checked
 				assertNotNull("a preview for the method '" + item + "'", preview);
@@ -96,11 +96,11 @@ public class ExporterEditorTest extends AbstractSwtBotTest {
 			assertTrue("the new format is listed: " + Arrays.asList(list.getItems()),
 					Arrays.asList(list.getItems()).contains(NAME));
 
-			// Edit... on a custom format opens the editor with its name
+			// Configure... on a custom format opens the editor with its name
 			list.select(NAME);
 			bot.sleep(200);
-			clickAsync(prefs.bot().button("Edit..."));
-			SWTBotShell edit = bot.shell("Edit Exporter");
+			clickAsync(prefs.bot().button("Configure..."));
+			SWTBotShell edit = bot.shell("Configure Exporter");
 			edit.activate();
 			assertEquals(NAME, nameField(edit, "Name").getText());
 			edit.bot().button("Cancel").click();
@@ -147,7 +147,7 @@ public class ExporterEditorTest extends AbstractSwtBotTest {
 		}
 	}
 
-	/** A built-in format cannot be edited or removed. */
+	/** A hardcoded format is shown read only and cannot be removed. */
 	@Test
 	public void testBuiltInExporterIsProtected() {
 		SWTBotShell prefs = openPreferencePage("Card Export");
@@ -156,12 +156,19 @@ public class ExporterEditorTest extends AbstractSwtBotTest {
 			String builtIn = null;
 			for (ReportType type : ImportExportFactory.getExportTypes())
 				if (!type.isCustom() && builtIn == null)
-					builtIn = type.getLabel();
+					builtIn = ExporterSettings.listLabel(type);
 			list.select(builtIn);
 			bot.sleep(300);
-			assertFalse("Edit... is disabled for '" + builtIn + "'", prefs.bot().button("Edit...").isEnabled());
+			assertTrue("Configure... is enabled for '" + builtIn + "'", prefs.bot().button("Configure...").isEnabled());
 			assertFalse("Remove is disabled for '" + builtIn + "'", prefs.bot().button("Remove").isEnabled());
 			assertTrue("an example of the output is shown", prefs.bot().textInGroup("Example").getText().length() > 0);
+
+			clickAsync(prefs.bot().button("Configure..."));
+			SWTBotShell dialog = bot.shell("Configure Exporter");
+			dialog.activate();
+			assertFalse("the settings cannot be changed", dialog.bot().comboBox().isEnabled());
+			dialog.bot().button("Cancel").click();
+			bot.waitUntil(Conditions.shellCloses(dialog), 10000);
 		} finally {
 			if (prefs.isOpen())
 				prefs.bot().button("Cancel").click();

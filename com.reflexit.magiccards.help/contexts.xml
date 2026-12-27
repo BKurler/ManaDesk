@@ -11,6 +11,7 @@
  *                         the rewritten help pages; added Collector, Gallery,
  *                         Instances, Rulings, Proxier and Buyer
  *     Rémi Dutil (2026) - F1 in dialogs, wizards and preference pages; the gallery's Selection view
+ *     Rémi Dutil (2026) - each preference page explains its own settings
 -->
 <contexts>
    <context id="viewmagicdb">
@@ -148,28 +149,59 @@
       <topic href="html/transfer/export.html" label="Exporting and printing"/>
    </context>
    <context id="prefs">
-      <description>ManaDesk preferences.</description>
-      <topic href="html/reference/preferences.html" label="Preferences"/>
-   </context>
-   <context id="prefsgroups">
-      <description>Your own card groups.</description>
-      <topic href="html/reference/preferences.html" label="Preferences"/>
+      <description>Choose what this view shows. <b>Show quick filter</b> is the search bar above the list. Under <b>Visible Columns and Order</b>, check the columns to show and move them with <b>Up</b> and <b>Down</b>. <b>Restore Defaults</b> also puts the grouping and sort order back (for a deck or collection page: every deck or collection).</description>
+      <topic href="html/reference/preferences.html#views" label="View preferences"/>
       <topic href="html/reference/columns.html" label="Columns"/>
    </context>
+   <context id="prefsmain">
+      <description>ManaDesk's general settings: update and new card checks at startup, card prices and currency, card images, grid lines, the order of the set lists, digital cards and the workspace dialog. The pages below it in the list set up each view, the export formats, the backup folder, custom groups and web favorites.</description>
+      <topic href="html/reference/preferences.html#main" label="ManaDesk preferences"/>
+   </context>
+   <context id="prefscolumns">
+      <description>Under <b>Visible Columns and Order</b>, check the columns this view shows and move them with <b>Up</b> and <b>Down</b>. <b>Restore Defaults</b> puts them back.</description>
+      <topic href="html/reference/preferences.html#columnsonly" label="Printings and Instances preferences"/>
+      <topic href="html/reference/columns.html" label="Columns"/>
+   </context>
+   <context id="prefscollector">
+      <description>What the Collector view shows: the quick filter, its columns and their order, whether proxies (P) count in completion, counts and value, and whether finishes (F) are counted separately.</description>
+      <topic href="html/reference/preferences.html#collector" label="Collector preferences"/>
+      <topic href="html/collection/collector.html" label="Collector"/>
+      <topic href="html/reference/columns.html" label="Columns"/>
+   </context>
+   <context id="prefsgallery">
+      <description><b>Show quick filter</b> shows or hides the filter bar above the card images.</description>
+      <topic href="html/reference/preferences.html#gallery" label="Gallery preferences"/>
+      <topic href="html/find/gallery.html" label="The Gallery"/>
+   </context>
+   <context id="prefsnavigator">
+      <description>What the Card Navigator writes after a deck's name: its colors, and its legality and sanctioned play readiness.</description>
+      <topic href="html/reference/preferences.html#navigator" label="Card Navigator preferences"/>
+      <topic href="html/decks/legality.html" label="Legality and deck colors"/>
+   </context>
+   <context id="prefsgeneral">
+      <description>Run long tasks in the background without a progress window, open items with a single click, and show the memory used at the bottom of the window.</description>
+      <topic href="html/reference/preferences.html#general" label="General preferences"/>
+   </context>
+   <context id="prefsgroups">
+      <description>Your own grouping combinations for the Group By menu. <b>New...</b> and <b>Edit...</b> open <b>Choose Groups</b>: check the fields to group by and set their order.</description>
+      <topic href="html/reference/preferences.html#groups" label="Custom Groups"/>
+      <topic href="html/find/browse.html" label="Grouping and sorting"/>
+   </context>
    <context id="prefsexporters">
-      <description>Your own export formats.</description>
+      <description>The export formats, with an example of each. <b>New...</b> creates your own; <b>Configure...</b> shows the settings of any format. The ones marked (Hardcoded) cannot be changed.</description>
       <topic href="html/transfer/custom_export.html" label="Custom export formats"/>
-      <topic href="html/reference/preferences.html" label="Preferences"/>
+      <topic href="html/reference/preferences.html#export" label="Card Export preferences"/>
    </context>
    <context id="prefsfiles">
-      <description>Where ManaDesk keeps its files.</description>
+      <description><b>Backup</b> is the folder your backups are written to.</description>
+      <topic href="html/reference/preferences.html#files" label="File Locations"/>
+      <topic href="html/data/backup.html" label="Backups"/>
       <topic href="html/data/workspace.html" label="The workspace"/>
-      <topic href="html/reference/preferences.html" label="Preferences"/>
    </context>
    <context id="prefsweb">
-      <description>Your favourite deck websites.</description>
+      <description>The deck websites listed when you import a deck from a website.</description>
+      <topic href="html/reference/preferences.html#web" label="Web Favorites"/>
       <topic href="html/transfer/import_website.html" label="Importing from a website"/>
-      <topic href="html/reference/preferences.html" label="Preferences"/>
    </context>
    <context id="viewselection">
       <description>The cards selected in the Gallery.</description>

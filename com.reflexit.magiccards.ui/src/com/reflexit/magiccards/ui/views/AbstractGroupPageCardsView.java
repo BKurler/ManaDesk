@@ -15,6 +15,7 @@
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - refreshPrices(): also recomputes a tab that is not a
  *                         card list (a deck's Info tab, ...)
+ *     Rémi Dutil (2026) - getMainShownColumnFields(), for the export of the shown columns
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -33,6 +34,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.IViewSite;
 import org.eclipse.ui.PartInitException;
 
+import com.reflexit.magiccards.core.model.abs.ICardField;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.MagicCard;
 import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
@@ -222,6 +224,14 @@ public abstract class AbstractGroupPageCardsView extends AbstractCardsView {
 		IViewPage main = getMainPage();
 		if (main instanceof IMagicCardListControl)
 			return ((IMagicCardListControl) main).getElementPreferenceStore();
+		return null;
+	}
+
+	/** The columns the main (first) page shows, or null if it has none - for a deck's Export tab. */
+	public ICardField[] getMainShownColumnFields() {
+		IViewPage main = getMainPage();
+		if (main instanceof AbstractMagicCardsListControl)
+			return ((AbstractMagicCardsListControl) main).getShownColumnFields();
 		return null;
 	}
 

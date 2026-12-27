@@ -36,6 +36,8 @@
  *     Rémi Dutil (2026) - registered AbstractPriceProviderGetSizeTest
  *     Rémi Dutil (2026) - removed WorkspaceUrlConversionTest (its subject, the legacy workspace file code, is gone)
  *     Rémi Dutil (2026) - registered DeckMaterializerTest
+ *     Rémi Dutil (2026) - registered ColumnsCsvExportDelegateTest
+ *     Rémi Dutil (2026) - registered ExporterSettingsTest
  */
 
 package com.reflexit.magiccards.core.test;
@@ -167,6 +169,8 @@ public class AllLocalTests {
 		suite.addTestSuite(com.reflexit.magiccards.core.exports.ImportLanguageResolveTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.exports.LanguageMarkTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.exports.ExportTypeOrderTest.class);
+		suite.addTest(new JUnit4TestAdapter(com.reflexit.magiccards.core.exports.ColumnsCsvExportDelegateTest.class));
+		suite.addTestSuite(com.reflexit.magiccards.core.exports.ExporterSettingsTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.exports.ReportTypeDelegateLoadingTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.sync.CurrencyConvertorLoadTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.sync.GatherHelperTest.class);

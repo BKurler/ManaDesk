@@ -72,7 +72,7 @@ images of that window here, retake them with the same setup and overwrite the fi
 | 50 | `print_proxies.png` | transfer/export | Export wizard with **Print Proxies HTML Mobile** selected: the rendered preview (card images) | A few cards in a deck or collection |
 | 50b | `print_sideboard_list.png` | transfer/export | Export wizard with **Print Sideboard List** selected: the rendered preview (card-sized sideboard list) | A deck with a sideboard (and an extra list, "Include extra" checked) |
 | 51 | `card_export_prefs.png` | transfer/custom_export | Preferences ▸ Card Export | — |
-| 52 | `edit_exporter.png` | transfer/custom_export | Edit Exporter dialog with live preview | — |
+| 52 | `edit_exporter.png` | transfer/custom_export | Configure Exporter dialog with live preview | — |
 | 53 | `prices_prefs.png` | database/prices, reference/preferences | ManaDesk preferences page (price source, set order, …) | — |
 | 53b | `card_navigator_prefs.png` | reference/preferences | Preferences ▸ View: Card Navigator | Both options checked |
 | 54 | `file_locations_prefs.png` | data/workspace | Preferences ▸ File Locations | — |
@@ -227,7 +227,11 @@ The files to import are in `screenshots-workspace/import/`.
 Required: the new **View: Card Navigator** page is missing from the tree in the first two pictures.
 Window > Preferences > **ManaDesk Preferences** expanded, so **View: Card Navigator** shows in the tree.
 
-- [ ] **[!]** `card_export_prefs.png` - **Card Export** page, one exporter selected, its example visible.
+- [ ] **[!]** `card_export_prefs.png` - **Card Export** page, **ManaDesk Full CSV (Hardcoded)** selected, its
+  example visible. **Show:** the whole window, with the **Configure...** button.
+- [ ] **[!]** `edit_exporter.png` - On that page press **New...**, then type `%d %s` in **Format**. **Show:**
+  the whole **New Exporter** or **Configure Exporter** dialog of a custom format, C Printf Format,
+  `%d %s`, fields COUNT,NAME, with its preview. Press **Cancel**.
 - [ ] **[!]** `file_locations_prefs.png` - **File Locations** page. Black out the workspace path.
 
 - [ ] **[!]** `card_navigator_prefs.png` (new) - **View: Card Navigator** page. **Show:** the whole
@@ -238,6 +242,6 @@ Window > Preferences > **ManaDesk Preferences** expanded, so **View: Card Naviga
 
 Not affected by recent changes: `workspace_dialog`, `db_download_prompt`, `db_update_progress` (need a
 new, empty workspace to retake), `whats_new` (retake at release), `new_collection_wizard`,
-`edit_main_collection`, `edit_exporter`, `prices_prefs`, `report_issue`, `support_dialog`,
+`edit_main_collection`, `prices_prefs`, `report_issue`, `support_dialog`,
 `filter_dialog_basic`, `filter_dialog_text`, `filter_dialog_sets`, `browse_website` (needs a web page),
 `manabox_export` (taken on a phone), `scryfall_db_view`, `gallery_view`.

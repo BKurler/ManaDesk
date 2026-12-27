@@ -18,7 +18,7 @@
 <p>Open <span class="menu">Window &gt; Preferences</span>. ManaDesk's settings are under <b>ManaDesk
 Preferences</b>; the other pages are the standard ones of the window (appearance, keys...).</p>
 
-<h2>ManaDesk Preferences</h2>
+<h2 id="main">ManaDesk Preferences</h2>
 <p class="shot"><img src="../images/prices_prefs.png" alt="Screenshot: the ManaDesk preferences page"></p>
 <table>
 <tr><th>Setting</th><th>Meaning</th></tr>
@@ -33,23 +33,58 @@ Preferences</b>; the other pages are the standard ones of the window (appearance
 <tr><td>Show workspace selection dialog at startup</td><td>Ask which workspace to use at every start (see <a href="../data/workspace.html">Your workspace</a>).</td></tr>
 </table>
 
-<h2>Sub-pages</h2>
-<table>
-<tr><th>Page</th><th>Settings</th></tr>
-<tr><td>View: Scryfall Database, My Cards, Deck, Collection, Collector, Printings, Instances, Gallery</td>
-<td>For each view: the visible columns and their order, and whether to show the quick filter.
-<b>Restore Defaults</b> also puts the view's grouping and sort order back to their defaults. The Collector
-page also has Count Proxies and Count Finishes Separately.</td></tr>
-<tr><td>View: Card Navigator</td><td><b>Show deck colors</b> (see <a href="../decks/legality.html#colors">Deck
-colors</a>) and <b>Show legality and sanctioned play readiness</b> (see
-<a href="../decks/legality.html#readiness">Sanctioned play readiness</a>) after deck names. Both on by default.</td></tr>
-<tr><td>Card Export</td><td>Your custom export formats (see <a href="../transfer/custom_export.html">Custom export formats</a>).</td></tr>
-<tr><td>File Locations</td><td>Where backups are written (see <a href="../data/backup.html">Backups</a>).</td></tr>
-<tr><td>Custom Groups</td><td>Your own grouping combinations for the Group By menu.</td></tr>
-<tr><td>Web Favorites</td><td>The deck websites listed when importing from a website (see <a href="../transfer/import_website.html">Importing from a website</a>).</td></tr>
-</table>
+<h2 id="views">View: Scryfall Database, My Cards, Deck, Collection</h2>
+<ul>
+<li><b>Show quick filter</b>: the search and color filter bar above the view's list.</li>
+<li><b>Visible Columns and Order</b>: check the columns to show; <b>Up</b> and <b>Down</b> move the selected one,
+<b>Select All</b> and <b>Deselect All</b> check or uncheck every column. Type in the box above the list to find a
+column. What each one means: <a href="columns.html">Columns reference</a>.</li>
+<li><b>Restore Defaults</b> puts back the columns and the quick filter, and also the view's default grouping and sort
+order. On the Deck or Collection page, that applies to every deck or every collection.</li>
+</ul>
 
+<h2 id="columnsonly">View: Printings, Instances</h2>
+<p><b>Visible Columns and Order</b> only, used as above.</p>
+
+<h2 id="collector">View: Collector</h2>
+<p><b>Show quick filter</b> and <b>Visible Columns and Order</b>, used as above, and:</p>
+<ul>
+<li><b>Count proxies (P) in completion, counts and value</b>.</li>
+<li><b>Count finishes separately (F)</b>.</li>
+</ul>
+<p>See <a href="../collection/collector.html">Collector</a>.</p>
+
+<h2 id="gallery">View: Gallery</h2>
+<p><b>Show quick filter</b>: the filter bar above the card images (see <a href="../find/gallery.html">The Gallery</a>).</p>
+
+<h2 id="navigator">View: Card Navigator</h2>
+<p><b>Show deck colors</b> (see <a href="../decks/legality.html#colors">Deck colors</a>) and <b>Show legality and
+sanctioned play readiness</b> (see <a href="../decks/legality.html#readiness">Sanctioned play readiness</a>) after deck
+names. Both on by default.</p>
 <p class="shot"><img src="../images/card_navigator_prefs.png" alt="Screenshot: the View: Card Navigator preferences page"></p>
+
+<h2 id="export">Card Export</h2>
+<p>The export formats, with an example of each. <b>New...</b> creates your own, <b>Configure...</b> shows the settings
+of any format; the ones marked <i>(Hardcoded)</i> are built into ManaDesk and cannot be changed (see
+<a href="../transfer/custom_export.html">Custom export formats</a>).</p>
+
+<h2 id="files">File Locations</h2>
+<p><b>Backup</b>: the folder backups are written to (see <a href="../data/backup.html">Backups</a>).</p>
+
+<h2 id="groups">Custom Groups</h2>
+<p>Your own grouping combinations for the Group By menu. <b>New...</b> and <b>Edit...</b> open <b>Choose Groups</b>:
+check the fields to group by and set their order with <b>Up</b> and <b>Down</b>.</p>
+
+<h2 id="web">Web Favorites</h2>
+<p>The deck websites listed when importing from a website (see
+<a href="../transfer/import_website.html">Importing from a website</a>).</p>
+
+<h2 id="general">General</h2>
+<ul>
+<li><b>Always run in background</b>: long tasks do not open a progress window.</li>
+<li><b>Open items with single click</b>: one click opens an item, instead of a double click.</li>
+<li><b>Show heap status</b>: the memory used by ManaDesk, at the bottom of the window.</li>
+</ul>
 
 <p class="seealso">See also: <a href="menus.html">Menus and commands</a> &middot; <a href="columns.html">Columns</a></p>
 </body>

@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - the Export tab opens with ManaDesk Full CSV
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.analyzers;
 
@@ -20,6 +21,7 @@ import java.util.List;
 
 import org.junit.Test;
 
+import com.reflexit.magiccards.core.exports.ImportExportFactory;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.SortOrder;
@@ -88,5 +90,11 @@ public class ExportDeckSortTest {
 	public void testNoSortKeepsTheSectionsInInsertionOrder() {
 		SortOrder order = ExportDeckPage.exportSortOrder("", 3);
 		assertTrue("nothing to sort: main deck, sideboard, extra as added", order.isEmpty());
+	}
+
+	@Test
+	public void testExportTabOpensWithFullCsv() {
+		assertEquals("ManaDesk Full CSV",
+				ExportDeckPage.defaultReportType(ImportExportFactory.getListExportTypes()).getLabel());
 	}
 }
