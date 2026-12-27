@@ -7,9 +7,14 @@
  *     Rémi Dutil (2026) - clickAsync / openPreferencePage helpers
  *     Rémi Dutil (2026) - selectFirstRowInView waits for a row; bringToFront for tests using real input
  *     Rémi Dutil (2026) - the Card Navigator has no "My Cards" level
+ *     Rémi Dutil (2026) - pressRealKeys: on Linux the shortcuts are real key presses
+ *     Rémi Dutil (2026) - activateOnLinux: the tests run while another window has the focus
  */
 package com.manadesk.swtbot.tests;
 
+import java.awt.AWTException;
+import java.awt.Robot;
+import java.awt.event.KeyEvent;
 import java.util.Collection;
 import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.swt.widgets.Button;
@@ -69,6 +74,7 @@ public abstract class AbstractSwtBotTest {
 
 	@Before
 	public void setUp() {
+		activateOnLinux();
 		closeStrayDialogs(); // a dialog left by the previous test would block even the workbench reset
 		bot.resetPrefs();
 		closeStrayDialogs();
@@ -597,6 +603,7 @@ public abstract class AbstractSwtBotTest {
 
 	/** Window > Preferences, with the ManaDesk page of that name selected; the dialog stays open. */
 	protected SWTBotShell openPreferencePage(String pageName) {
+		activateOnLinux();
 		bot.menu("Window").menu("Preferences").click();
 		SWTBotShell dialog = bot.shell("Preferences");
 		dialog.activate();
@@ -797,6 +804,7 @@ public abstract class AbstractSwtBotTest {
 	 * ({@link WidgetNotFoundException}) lists the items of the menu where the path stopped.
 	 */
 	protected SWTBotMenu menuItem(final String top, final String... path) {
+		activateOnLinux();
 		final StringBuilder dump = new StringBuilder();
 		final org.eclipse.swt.widgets.MenuItem[] found = new org.eclipse.swt.widgets.MenuItem[1];
 		UIThreadRunnable.syncExec(new VoidResult() {
@@ -868,13 +876,46 @@ public abstract class AbstractSwtBotTest {
 		});
 	}
 
+	/** {@link #activateOnLinux(org.eclipse.swt.widgets.Shell)} for the application window. */
+	protected static void activateOnLinux() {
+		activateOnLinux(null);
+	}
+
+	/**
+	 * Linux only: when no window of the application is active (another application took the focus), makes this one
+	 * active again. SWT then counts it as active even when the system keeps the focus elsewhere. SWTBot's menus
+	 * and the commands that need the active window fail without it.
+	 *
+	 * @param shell the window to activate, null for the application window
+	 */
+	protected static void activateOnLinux(final org.eclipse.swt.widgets.Shell shell) {
+		if (!"gtk".equals(org.eclipse.swt.SWT.getPlatform()))
+			return;
+		UIThreadRunnable.syncExec(new VoidResult() {
+			@Override
+			public void run() {
+				if (Display.getDefault().getActiveShell() != null)
+					return;
+				trace("no active window: activating it again");
+				org.eclipse.swt.widgets.Shell target = shell != null ? shell
+						: org.eclipse.ui.PlatformUI.getWorkbench().getWorkbenchWindows()[0].getShell();
+				if (!target.isDisposed())
+					target.forceActive();
+			}
+		});
+	}
+
 	/**
 	 * Presses modifier + key like a user. First as a real operating system key event (SWTBot's keyboard); when the
 	 * system refuses it ("Could not post keyevent": locked screen, remote session, another window holding the
 	 * foreground), the same key events are sent inside the application to the focused control, which the
-	 * workbench key bindings handle exactly as they handle a real key press.
+	 * workbench key bindings handle exactly as they handle a real key press. On Linux the keys are pressed with
+	 * {@link #pressRealKeys(int...)}.
 	 */
 	protected void pressShortcut(int modifier, char key) {
+		if (modifier == org.eclipse.swt.SWT.CTRL && Character.isLetter(key)
+				&& pressRealKeys(KeyEvent.VK_CONTROL, KeyEvent.getExtendedKeyCodeForChar(key)))
+			return;
 		try {
 			org.eclipse.swtbot.swt.finder.keyboard.KeyboardFactory.getSWTKeyboard()
 					.pressShortcut(org.eclipse.swtbot.swt.finder.keyboard.Keystrokes.toKeys(modifier, key));
@@ -898,6 +939,36 @@ public abstract class AbstractSwtBotTest {
 				send(focus, org.eclipse.swt.SWT.KeyUp, modifierKey, (char) 0, modifier);
 			}
 		});
+	}
+
+	/**
+	 * Linux only: presses these keys (java.awt.event.KeyEvent codes) together, through the window system like a
+	 * keyboard. SWTBot's own key events are lost there after a drag and drop. The application window must be in
+	 * front. Needs -Djava.awt.headless=false (see SwtBotTests.launch).
+	 *
+	 * @return false when nothing was pressed (not Linux, or no access to the keyboard): use SWTBot's keyboard
+	 */
+	protected static boolean pressRealKeys(int... keyCodes) {
+		if (!"gtk".equals(org.eclipse.swt.SWT.getPlatform()))
+			return false;
+		Robot robot;
+		try {
+			robot = new Robot();
+		} catch (AWTException e) {
+			trace("no real key press (" + e.getMessage() + "): using SWTBot's keyboard");
+			return false;
+		}
+		robot.setAutoDelay(60);
+		int pressed = 0;
+		try {
+			for (; pressed < keyCodes.length; pressed++)
+				robot.keyPress(keyCodes[pressed]);
+		} finally {
+			// never leave a key pressed: it is the real keyboard of the user
+			while (--pressed >= 0)
+				robot.keyRelease(keyCodes[pressed]);
+		}
+		return true;
 	}
 
 	private static void send(Control control, int type, int keyCode, char character, int stateMask) {

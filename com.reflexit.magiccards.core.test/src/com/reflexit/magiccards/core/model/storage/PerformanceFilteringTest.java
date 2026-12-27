@@ -8,6 +8,7 @@
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - testSRGroupping(): the set count is only checked with a large card database
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - clearer message: time taken and limit, in ms
  */
 
 package com.reflexit.magiccards.core.model.storage;
@@ -54,9 +55,9 @@ public class PerformanceFilteringTest extends TestCase {
 	}
 
 	void assertFast(long expected, long actual) {
-		String msg = " expected <" + expected + "> but was <" + actual + ">";
-		System.out.println(getName() + msg);
-		assertTrue("test was slower then expected," + msg, expected >= actual);
+		String msg = "took " + actual + " ms, limit " + expected + " ms";
+		System.out.println(getName() + " " + msg);
+		assertTrue("test was slower than allowed: " + msg, expected >= actual);
 	}
 
 	private long time(Runnable runnable, int samples) {

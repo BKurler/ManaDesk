@@ -8,6 +8,7 @@
  *     Rémi Dutil (2026) - registered DigitalColumnTest, DigitalBlockMessageTest
  *     Rémi Dutil (2026) - registered CardsNavigatorLabelProviderTest
  *     Rémi Dutil (2026) - registered CardsNavigatorContentProviderTest
+ *     Rémi Dutil (2026) - registered CardsNavigatorViewTest
  *     Rémi Dutil (2026) - registered EditCardsPropertiesDialogImageTest
  *     Rémi Dutil (2026) - registered BrowseWebsiteLiveTest, by explicit
  *                         request - unlike every other test here, it needs a
@@ -46,6 +47,7 @@
  *     Rémi Dutil (2026) - registered HelpContextsUiTest
  *     Rémi Dutil (2026) - registered ExportDeckJobTest
  *     Rémi Dutil (2026) - registered ExporterAndPickerDialogsTest
+ *     Rémi Dutil (2026) - registered ImageCreatorDisplayTest, ImportPageClosedTest; moved BrowseWebsiteLiveTest to the SWTBot tests
  */
 
 package com.reflexit.magiccards.ui.tests;
@@ -67,6 +69,7 @@ import com.reflexit.magiccards.ui.dnd.MagicCardTransferTest;
 import com.reflexit.magiccards.ui.gallery.GalleryHtmlBuilderTest;
 import com.reflexit.magiccards.ui.views.nav.MagicDeckTransferTest;
 import com.reflexit.magiccards.ui.utils.ImageCacheTest;
+import com.reflexit.magiccards.ui.utils.ImageCreatorDisplayTest;
 import com.reflexit.magiccards.ui.utils.StatusDotsTest;
 import com.reflexit.magiccards.ui.utils.SymbolRendererTest;
 import com.reflexit.magiccards.ui.utils.UtilsTest;
@@ -81,6 +84,7 @@ import com.reflexit.magiccards.ui.dialogs.ExporterAndPickerDialogsTest;
 import com.reflexit.magiccards.ui.utils.HelpContextsUiTest;
 import com.reflexit.magiccards.ui.views.nav.CardsNavigatorContentProviderTest;
 import com.reflexit.magiccards.ui.views.nav.CardsNavigatorLabelProviderTest;
+import com.reflexit.magiccards.ui.views.nav.CardsNavigatorViewTest;
 import com.reflexit.magiccards.ui.preferences.CurrencyChoicesTest;
 import com.reflexit.magiccards.ui.preferences.DigitalBlockMessageTest;
 import com.reflexit.magiccards.ui.views.RedrawPricesTest;
@@ -95,6 +99,7 @@ import com.reflexit.magiccards.ui.exportWizards.PreviewCommentColumnTest;
 import com.reflexit.magiccards.ui.exportWizards.PreviewPopulatedColumnsTest;
 import com.reflexit.magiccards.ui.exportWizards.PreviewTableViewerSortTest;
 import com.reflexit.magiccards.ui.exportWizards.ImportNameDiagnosisTest;
+import com.reflexit.magiccards.ui.exportWizards.ImportPageClosedTest;
 import com.reflexit.magiccards.ui.view.model.RootTreeViewerContentProviderTest;
 import com.reflexit.magiccards.ui.view.model.TreeViewerContentProviderTest;
 import com.reflexit.magiccards.ui.widgets.ContextAssistTest;
@@ -124,20 +129,19 @@ import com.reflexit.magiccards.ui.jobs.ExportDeckJobTest;
 
 @RunWith(Suite.class)
 @SuiteClasses({ TreeViewerContentProviderTest.class, RootTreeViewerContentProviderTest.class,
-		UnsortedCopyPositionTest.class, ImportNameDiagnosisTest.class, DeclaredLanguageOrderTest.class, ErrorTextOrderTest.class,
+		UnsortedCopyPositionTest.class, ImportNameDiagnosisTest.class, ImportPageClosedTest.class, DeclaredLanguageOrderTest.class, ErrorTextOrderTest.class,
 		MismatchPickTest.class, PreviewTableViewerSortTest.class, PreviewCommentColumnTest.class, PreviewPopulatedColumnsTest.class,
 		PrintOrderSortTest.class,
 		PrintingsColumnCollectionTest.class, InstanceLocationSortTest.class, DeckExportPageSelectionTest.class,
 		EditCardsPropertiesDialogFinishTest.class, EditCardsPropertiesDialogImageTest.class, EditDeckPropertiesDialogBoxedTest.class, MaterializeDeckDialogTest.class, HelpContextsUiTest.class, ExporterAndPickerDialogsTest.class, DeckColumnCollectionTest.class, CollectorColumnCollectionTest.class, InstancesColumnCollectionTest.class, ViewSettingsTest.class, ListViewSettingsTest.class, ContextAssistTest.class,
 		EditionsCompositeFilteredTreeTest.class, SimpleTableViewerNoSorterTest.class, ColumnFieldEditorFilteredTreeTest.class,
 		DigitalColumnTest.class, ForTradeCountColumnTest.class, ForTradeImportNoteTest.class, DigitalBlockMessageTest.class, CardsNavigatorLabelProviderTest.class,
-		CardsNavigatorContentProviderTest.class,
+		CardsNavigatorContentProviderTest.class, CardsNavigatorViewTest.class,
 		GalleryHtmlBuilderTest.class, ProgressColumnTest.class, ContentProvidersTest.class, ColumnCollectionTest.class, UtilsTest.class,
-		ImageCacheTest.class, StatusDotsTest.class, SymbolRendererTest.class, MagicCardTransferTest.class,
+		ImageCacheTest.class, ImageCreatorDisplayTest.class, StatusDotsTest.class, SymbolRendererTest.class, MagicCardTransferTest.class,
 		MagicDeckTransferTest.class,
 		UpdateSiteOverrideTest.class, UnsortActionDefaultOrderTest.class,
 		PreferenceInitializerSaveNowTest.class, ExportDeckSortTest.class, UpdateDbHandlerUpToDateTest.class, KeyBindingsTest.class, ScreenShotRegionTest.class, AddToLibraryHandlerTest.class, CardDescViewReloadTest.class, InPlaceUpdateTest.class, CurrencyChoicesTest.class, RedrawPricesTest.class,
-		TableTopLayoutTest.class, TableTopViewerTest.class, DrawPageRulesTest.class, DrawTableLayoutTest.class, NewGameDialogTest.class, NewGameDeckLabelTest.class, TableTopStackTest.class, TableTopLibrarySearchTest.class, TableTopLayoutStackInvariantsTest.class, TableTopCanvasStackTest.class, TableTopSingleRowTest.class, TableTopHandFitTest.class, TableTopButtonsAlignTest.class, TableTopTurnMarkTest.class, DeckViewFamilyActionsTest.class, DrawPageStackRulesTest.class, LastUsedDestinationTest.class, ExportDeckJobTest.class,
-		BrowseWebsiteLiveTest.class })
+		TableTopLayoutTest.class, TableTopViewerTest.class, DrawPageRulesTest.class, DrawTableLayoutTest.class, NewGameDialogTest.class, NewGameDeckLabelTest.class, TableTopStackTest.class, TableTopLibrarySearchTest.class, TableTopLayoutStackInvariantsTest.class, TableTopCanvasStackTest.class, TableTopSingleRowTest.class, TableTopHandFitTest.class, TableTopButtonsAlignTest.class, TableTopTurnMarkTest.class, DeckViewFamilyActionsTest.class, DrawPageStackRulesTest.class, LastUsedDestinationTest.class, ExportDeckJobTest.class })
 public class AllTests {
 }

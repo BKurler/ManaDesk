@@ -66,6 +66,7 @@
  *     Rémi Dutil (2026) - "Sanctioned play readiness", "Copy limit" and "Deck colors" entries
  *     Rémi Dutil (2026) - What's New entries: Printings spelling, Buyer tree, solo End Turn, export columns
  *     Rémi Dutil (2026) - What's New entry: export the columns you see
+ *     Rémi Dutil (2026) - What's New entries: deck statistics stay up to date, New Deck wizard
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -444,6 +445,11 @@ final class WhatsNew {
 					+ " without My Cards above them.", null),
 			new Feature(3, MINOR, DECKS, "Draw: End Turn when playing alone", "Alone, End Turn now starts your next turn:"
 					+ " it untaps your cards and draws one.", null),
+			new Feature(3, MINOR, DECKS, "Deck statistics stay up to date", "The Mana, Types, Creatures, Colors and"
+					+ " Abilities tabs of a deck no longer become empty when a card or a display preference changes: they"
+					+ " show the change at once.", null),
+			new Feature(3, MINOR, DECKS, "New Deck and Import wizards", "Typing the name right after opening the wizard is no"
+					+ " longer interrupted, and pressing Next quickly no longer disturbs the import.", null),
 			new Feature(3, MINOR, DECKS, "Better copy limit check", "A card's copies in the main deck and sideboard now count"
 					+ " together, and cards like Relentless Rats are no longer reported as too many.", null),
 			new Feature(3, MINOR, DECKS, "Deck colors in the Card Navigator", "Each deck shows its mana colors,"

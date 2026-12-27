@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - Linux: runs while another window has the focus
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -31,6 +32,7 @@ public class PreferencePagesTest extends AbstractSwtBotTest {
 
 	@Test
 	public void testEveryManaDeskPageOpens() {
+		activateOnLinux();
 		bot.menu("Window").menu("Preferences").click();
 		SWTBotShell dialog = bot.shell("Preferences");
 		dialog.activate();
@@ -44,6 +46,7 @@ public class PreferencePagesTest extends AbstractSwtBotTest {
 				SWTBotTreeItem item = root.getNode(page);
 				item.select();
 				bot.sleep(200);
+				activateOnLinux(dialog.widget);
 				// the dialog is still there, and still on top of the workbench
 				assertTrue("the Preferences dialog is open after '" + page + "'", dialog.isOpen());
 				assertEquals("no other dialog opened for '" + page + "'", dialog.getText(), bot.activeShell().getText());

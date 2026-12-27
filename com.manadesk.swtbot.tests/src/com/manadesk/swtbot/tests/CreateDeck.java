@@ -11,10 +11,13 @@
  *     Rémi Dutil (2026) - re-enabled testDandD
  *     Rémi Dutil (2026) - removed commented-out code
  *     Rémi Dutil (2026) - testDandD retries its mouse drag and Delete key while the window is not in front
+ *     Rémi Dutil (2026) - testDandD presses the real Delete key on Linux
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
 import static org.junit.Assert.assertEquals;
+
+import java.awt.event.KeyEvent;
 
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.swt.SWT;
@@ -108,7 +111,8 @@ public class CreateDeck extends AbstractSwtBotTest {
 		for (int attempt = 1; attempt <= 3 && !shellTitles().contains("\"Removal Confirmation\""); attempt++) {
 			bringToFront();
 			selectFirstRowInView(deckView);
-			KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.DELETE);
+			if (!pressRealKeys(KeyEvent.VK_DELETE))
+				KeyboardFactory.getSWTKeyboard().pressShortcut(Keystrokes.DELETE);
 			waitForShell("Removal Confirmation", 3000);
 		}
 		bot.shell("Removal Confirmation").bot().button("Yes").click();

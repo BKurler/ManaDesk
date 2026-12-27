@@ -11,6 +11,7 @@
  *     Rémi Dutil (2026) - removed an unused local variable (pure computation)
  *     Rémi Dutil (2026) - a dragged table row no longer counts the header height twice
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - Linux: the mouse is moved step by step, without blocking the UI thread
  *******************************************************************************/
 package com.manadesk.swtbot.utils;
 
@@ -162,6 +163,10 @@ public class DndUtil {
 	private void doDragAndDrop(final Point source, final Point dest) {
 		try {
 			final Robot awtRobot = new Robot();
+			if ("gtk".equals(SWT.getPlatform())) {
+				doDragAndDropGtk(awtRobot, source, dest);
+				return;
+			}
 			awtRobot.setAutoDelay(DRAG_DELAY);
 			// the x+10 motion is needed to let native functions register a drag
 			// detect. It did not work under Windows
@@ -195,6 +200,35 @@ public class DndUtil {
 		} catch (final AWTException e) {
 			throw new RuntimeException(e);
 		}
+	}
+
+	/**
+	 * The drag on Linux: GTK starts it only when the UI thread handles the mouse moves as they come, so the
+	 * events are sent from the test thread, in small steps like a real mouse.
+	 */
+	private static void doDragAndDropGtk(Robot robot, Point source, Point dest) {
+		robot.setAutoDelay(40);
+		robot.mouseMove(source.x, source.y);
+		SWTUtils.sleep(DRAG_DELAY);
+		robot.mousePress(InputEvent.BUTTON1_DOWN_MASK);
+		try {
+			SWTUtils.sleep(DRAG_DELAY);
+			// past the drag threshold, slowly
+			int startX = source.x + 2 * DRAG_THRESHOLD;
+			moveInSteps(robot, source, new Point(startX, source.y), 6);
+			SWTUtils.sleep(DRAG_DELAY);
+			moveInSteps(robot, new Point(startX, source.y), dest, 15);
+			SWTUtils.sleep(DRAG_DELAY);
+		} finally {
+			// never leave the button pressed: it is the real mouse of the user
+			robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK);
+		}
+		SWTUtils.sleep(DRAG_DELAY);
+	}
+
+	private static void moveInSteps(Robot robot, Point from, Point to, int steps) {
+		for (int i = 1; i <= steps; i++)
+			robot.mouseMove(from.x + (to.x - from.x) * i / steps, from.y + (to.y - from.y) * i / steps);
 	}
 
 	/**

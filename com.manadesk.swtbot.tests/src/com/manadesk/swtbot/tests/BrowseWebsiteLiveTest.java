@@ -261,12 +261,21 @@
  *     Rémi Dutil (2026) - removed testMoxfieldFlavorNamedCardLink: its Moxfield
  *                         deck was deleted and no replacement deck is known yet.
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - testTappedOutCommanderRenderedAsImage: retries the
+ *                         capture (the page may still be loading), and looks
+ *                         for the commander's full name
+ *     Rémi Dutil (2026) - shows a blank page before each site: a test no longer
+ *                         passes on the previous site's page
+ *     Rémi Dutil (2026) - moved from the UI tests to the SWTBot suite (long, and
+ *                         needs the internet); works on a temporary copy of the
+ *                         card database, since the whole application is open
  *******************************************************************************/
-package com.reflexit.magiccards.ui.tests;
+package com.manadesk.swtbot.tests;
 
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
+import java.nio.file.Files;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.eclipse.swt.SWT;
@@ -286,18 +295,6 @@ import com.reflexit.magiccards.core.exports.DeckTextExtractor;
 import com.reflexit.magiccards.ui.dialogs.BrowseWebsiteDialog;
 
 public class BrowseWebsiteLiveTest {
-	/** FileUtils.getMagicCardsDir() falls back to {@code <user.home>/ManaDesk}
-	 *  whenever the running OSGi instance has no osgi.instance.area set - a
-	 *  PDE "JUnit Plug-in Test" launch doesn't always set that the way a full
-	 *  RCP application launch does, so this test was silently reading (and,
-	 *  since syncInitDb() -&gt; reconcile() updates each DB card's OWN_COUNT
-	 *  from whatever Collections/Decks sit alongside it, potentially writing
-	 *  into) a months-stale, unrelated default folder instead of the user's
-	 *  actual dev database - the same one this whole feature's earlier manual
-	 *  BrowseWebsiteDialog testing, and every other Eclipse launch in this
-	 *  project, already uses by convention. Pinned explicitly here (only if
-	 *  not already set - an explicit -Dma.magiccards.area on the launch
-	 *  itself still wins) so this test's data source is never an accident. */
 	/** The dev runtime workspace (the magic.product launch's -data, i.e.
 	 *  ${workspace_loc}/../runtime-magic.product): C:/Dev on Windows, the
 	 *  home directory elsewhere. A Windows path on Linux silently resolves
@@ -308,33 +305,28 @@ public class BrowseWebsiteLiveTest {
 
 	private static final String DEFAULT_MAGICCARDS_DIR = RUNTIME_DIR + "/magiccards";
 
-	/** A real, PERSISTENT WebView2 profile (cookies, local storage - so a
-	 *  first-visit consent wall only ever has to be cleared once, not on
-	 *  every run) instead of an anonymous ephemeral one. Deliberately the
-	 *  SAME path MAApplication.start() pins for the real, running ManaDesk
-	 *  application (".metadata/.plugins/" + DataManager.ID + "/browser-
-	 *  profile", under the workspace root) rather than a test-exclusive
-	 *  folder, hardcoded here rather than resolved via
-	 *  FileUtils.getWorkspaceFile(...) for the same reason as
-	 *  DEFAULT_MAGICCARDS_DIR above: this launch type's own workspace/state-
-	 *  area resolution isn't reliable, so both must be pinned to the one,
-	 *  real dev workspace explicitly. This means the test genuinely reuses
-	 *  whatever the real app already has signed into a site - which is the
-	 *  point (real decks are commonly behind a login) - so this folder can
-	 *  accumulate real browser data over time; the WebView2 SDK surface
-	 *  bound by this SWT version doesn't expose a way to programmatically
-	 *  disable password autosave (confirmed by inspecting the actual SWT jar
-	 *  bundled with this project), so --disable-save-password-bubble below
-	 *  is defense-in-depth only, not a guarantee - never save a password
-	 *  through this profile regardless. Wired to SWT's real, documented
-	 *  property for this - org.eclipse.swt.browser.Edge.DATA_DIR_PROP. */
-	private static final String BROWSER_PROFILE_DIR = RUNTIME_DIR + "/.metadata/.plugins/com.reflexit.magiccards.core/browser-profile";
+	private static final String AREA_PROPERTY = "ma.magiccards.area";
+	private static final String DB_FOLDER = "MagicDBScry";
+
+	/** The temporary copy of the card database, deleted at the end. */
+	private static File copyDir;
+	/** Where the application had its cards before this class, and the property that said so (may be null). */
+	private static File previousDir;
+	private static String previousArea;
 
 	/** How long to wait between innerText re-checks after navigating - matches
 	 *  BrowseWebsiteDialog's own live card-count polling interval, since some
 	 *  sites (TCGplayer, a real capture showed) keep filling in the decklist
 	 *  via XHR/fetch well after the initial page load event fires. */
 	private static final int POLL_MS = 1500;
+
+	/** How many times the image-alt capture is tried, {@link #POLL_MS} apart. */
+	private static final int MAX_ALT_CAPTURES = 10;
+
+	private static final String BLANK_PAGE = "about:blank";
+	/** How long the blank page may take to replace the previous site. */
+	private static final int BLANK_TIMEOUT_MS = 15000;
+
 	/** How many times to re-check before giving up on a site - roughly 60s of
 	 *  settle time per favorite. Raised from 15 (22.5s): a real run showed
 	 *  TCGplayer/Moxfield/deckbox.org plateauing at a small, unchanging
@@ -392,72 +384,37 @@ public class BrowseWebsiteLiveTest {
 	private static Shell shell;
 	private static Browser browser;
 
-	/** Pins the shared card-database directory and browser profile (only if
-	 *  not already set by the launch itself), waits for the local card
-	 *  database to load (most sites' parsing depends on DeckTextExtractor's
-	 *  database cross-check), and creates the one Display/Shell/Browser every
-	 *  per-site @Test method below shares. An Assume failure here (database
-	 *  empty, or WebView2 unavailable) skips the WHOLE class, same as it
-	 *  previously skipped the one bundled test method - there is nothing
-	 *  meaningful any individual site check could still verify without
-	 *  either of these. */
+	/** Opens a temporary copy of the developer's card database in the running
+	 *  application (most sites' parsing depends on DeckTextExtractor's database
+	 *  cross-check), and creates the one Shell/Browser every per-site @Test
+	 *  method below shares. An Assume failure here (no database, or no embedded
+	 *  browser) skips the WHOLE class. The real database is only read: the open
+	 *  application could otherwise save into it. */
 	@BeforeClass
 	public static void setUpOnce() throws Exception {
 		startNanos = System.nanoTime();
+		// the folder of the database to copy: -Dma.magiccards.area on the launch wins
+		previousArea = System.getProperty(AREA_PROPERTY);
+		File source = new File(previousArea != null ? previousArea : DEFAULT_MAGICCARDS_DIR, DB_FOLDER);
+		Assume.assumeTrue("no card database to copy in " + source + " - run File > Update Card Database in ManaDesk "
+				+ "first, or point -D" + AREA_PROPERTY + "=<dir> at a folder that has one", source.isDirectory());
+		display = Display.getDefault();
+		previousDir = FileUtils.getMagicCardsDir();
+		copyDir = Files.createTempDirectory("manadesk-live-cards").toFile();
+		trace("copying " + source + " to " + copyDir);
+		FileUtils.copyTree(source, new File(copyDir, DB_FOLDER));
+		// not DataManager.reset(): it would empty the folder first
+		relocate(copyDir);
 
-		// Just setting the system property here is not enough when this class
-		// runs as part of a larger suite (AllTests, where it's last in the
-		// @SuiteClasses list): DataManager.getModelRoot() is a lazily-
-		// initialized, process-wide singleton, locked in by whichever caller -
-		// an earlier test class in the same suite, or the Activator's own
-		// eager "Loading database" startup thread - reaches it FIRST in this
-		// JVM, using whatever ma.magiccards.area resolved to at THAT moment;
-		// setting the property afterward here has no effect on an
-		// already-resolved root. DataManager.relocateTo() forces root back
-		// onto the right directory regardless of who won that race, without
-		// deleting anything under it (unlike DataManager.reset(), which is
-		// built for a disposable test-owned temp dir and would wipe out this
-		// real, populated database).
-		String explicit = System.getProperty("ma.magiccards.area");
-		File magicCardsDir = explicit != null ? new File(explicit) : new File(DEFAULT_MAGICCARDS_DIR);
-		DataManager.getInstance().relocateTo(magicCardsDir);
-		trace("card database directory: " + FileUtils.getMagicCardsDir());
-
-		// org.eclipse.swt.browser.Edge's own DATA_DIR_PROP/BROWSER_ARGS_PROP
-		// constants (confirmed by inspecting the actual SWT jar this project
-		// bundles - they're package-private, so the literal property names are
-		// used here instead of a compile-time reference). --disable-save-
-		// password-bubble is a real, long-standing Chromium switch (used by
-		// browser-automation frameworks for exactly this) - defense in depth,
-		// not a substitute for never actually logging into anything here.
-		if (System.getProperty("org.eclipse.swt.browser.EdgeDataDir") == null)
-			System.setProperty("org.eclipse.swt.browser.EdgeDataDir", BROWSER_PROFILE_DIR);
-		if (System.getProperty("org.eclipse.swt.browser.EdgeArgs") == null)
-			System.setProperty("org.eclipse.swt.browser.EdgeArgs", "--disable-save-password-bubble");
-		trace("browser profile directory: " + System.getProperty("org.eclipse.swt.browser.EdgeDataDir"));
-
-		// DeckTextExtractor's database cross-check (needed by most sites' real
-		// shape - Archidekt/deckstats.net/TCGplayer/deckbox.org all rely on it
-		// for their bare/trailing-qty matches) is silently a no-op if the local
-		// card database was never loaded. waitForInit() only reads whatever is
-		// ALREADY on disk under this run's magiccards dir (no network call, no
-		// "download the database?" prompt) - if that dir has never had a
-		// database downloaded into it (a fresh/separate JUnit test workspace
-		// most likely does), this reports 0 cards and skips rather than
-		// reporting confusing, misleading site failures.
 		trace("waiting for the local card database to finish loading...");
 		boolean dbReady = DataManager.getInstance().waitForInit(30);
 		int dbSize = DataManager.getInstance().getMagicDBStore().getCards().size();
 		trace("card database: " + (dbReady ? "initialized" : "NOT fully initialized after 30s") + ", " + dbSize
 				+ " card(s) loaded");
 		Assume.assumeTrue(
-				"the local card database is empty in this test run's workspace - most sites' parsing depends on "
-						+ "DeckTextExtractor's database cross-check, so this run can't meaningfully check them. "
-						+ "Point this launch's -data (or -Dma.magiccards.area=<dir>) at a workspace/directory that "
-						+ "already has a downloaded card database, or run File ▸ Update Card Database there first.",
+				"the card database in " + source + " is empty: run File > Update Card Database in ManaDesk first",
 				dbSize > 0);
 
-		display = Display.getDefault();
 		AtomicReference<Shell> shellRef = new AtomicReference<>();
 		AtomicReference<Browser> browserRef = new AtomicReference<>();
 		display.syncExec(() -> {
@@ -498,8 +455,23 @@ public class BrowseWebsiteLiveTest {
 
 	@AfterClass
 	public static void tearDownOnce() {
-		if (display != null && shell != null)
+		if (shell != null)
 			display.syncExec(() -> shell.dispose());
+		if (copyDir == null)
+			return;
+		// back to the application's own folder before the copy goes away
+		relocate(previousDir);
+		if (previousArea == null)
+			System.clearProperty(AREA_PROPERTY);
+		else
+			System.setProperty(AREA_PROPERTY, previousArea);
+		FileUtils.deleteTree(copyDir);
+	}
+
+	/** Makes the running application use that card folder; on the UI thread, as its views listen. */
+	private static void relocate(File dir) {
+		display.syncExec(() -> DataManager.getInstance().relocateTo(dir));
+		trace("card database directory: " + FileUtils.getMagicCardsDir());
 	}
 
 	/** Navigates to {@code url} and asserts DeckTextExtractor recognizes a
@@ -595,12 +567,15 @@ public class BrowseWebsiteLiveTest {
 	 *  checkSite() run legitimately still passes (the other ~20 real cards
 	 *  in this deck are ordinary text and clear MIN_MATCHES on their own),
 	 *  without ever proving the commander itself is recoverable. This
-	 *  instead does one settle-wait via the normal (cheap) polling, then a
-	 *  SEPARATE, one-shot read using BrowseWebsiteDialog's own
+	 *  instead does one settle-wait via the normal (cheap) polling, then
+	 *  SEPARATE reads using BrowseWebsiteDialog's own
 	 *  CAPTURE_TEXT_WITH_IMAGE_ALT_SCRIPT (a heavier DOM-clone + image-alt-
 	 *  substitution capture, deliberately not used for polling - see that
 	 *  constant's own header), asserting the commander's name is now
-	 *  present. */
+	 *  present. Read again up to {@link #MAX_ALT_CAPTURES} times: the polling
+	 *  stops at the first few cards, when the page may still be loading. The
+	 *  full name is needed: the deck also has "Xenagos, the Reveler", as
+	 *  ordinary text. */
 	@Test
 	public void testTappedOutCommanderRenderedAsImage() throws InterruptedException {
 		String url = "https://tappedout.net/mtg-decks/17-02-26-godsmack/";
@@ -611,26 +586,70 @@ public class BrowseWebsiteLiveTest {
 				+ "plain innerText (need >= " + DeckTextExtractor.MIN_MATCHES + ")",
 				plain.unique >= DeckTextExtractor.MIN_MATCHES);
 
-		AtomicReference<String> textRef = new AtomicReference<>();
+		String commander = "xenagos, god of revels";
+		boolean commanderRecovered = false;
+		for (int i = 1; i <= MAX_ALT_CAPTURES && !commanderRecovered; i++) {
+			if (i > 1)
+				waitWhileLoading(POLL_MS);
+			String text = captureWithImageAlt();
+			DeckTextExtractor.CardCount withAlt = DeckTextExtractor.countRecognizedCards(text);
+			commanderRecovered = text.toLowerCase(java.util.Locale.ROOT).contains(commander);
+			trace("  image-alt capture " + i + "/" + MAX_ALT_CAPTURES + ": " + text.length() + " char(s), total="
+					+ withAlt.total + " unique=" + withAlt.unique + ", commander present: " + commanderRecovered);
+		}
+		assertTrue("expected the commander (Xenagos, God of Revels - rendered as a pure image on this page) to be "
+				+ "recoverable via its alt/title text", commanderRecovered);
+	}
+
+	/** Waits while the page goes on loading: on the UI thread, a plain sleep would also stop the browser's events. */
+	private static void waitWhileLoading(int ms) throws InterruptedException {
+		if (Display.getCurrent() == null) {
+			Thread.sleep(ms);
+			return;
+		}
+		long end = System.nanoTime() + ms * 1_000_000L;
+		while (System.nanoTime() < end) {
+			if (!display.readAndDispatch())
+				Thread.sleep(10);
+		}
+	}
+
+	/** The page's text with its images replaced by their alt/title text, or "" when the browser gives none. */
+	private static String captureWithImageAlt() {
+		AtomicReference<String> textRef = new AtomicReference<>("");
 		display.syncExec(() -> {
 			try {
 				Object result = browser.evaluate(BrowseWebsiteDialog.CAPTURE_TEXT_WITH_IMAGE_ALT_SCRIPT);
-				if (!(result instanceof String))
+				if (result instanceof String)
+					textRef.set((String) result);
+				else
 					trace("  image-alt capture returned " + (result == null ? "null" : result.getClass().getName()));
-				textRef.set((result instanceof String) ? (String) result : "");
 			} catch (Exception e) {
 				trace("  image-alt capture failed: " + e);
-				textRef.set("");
 			}
 		});
-		String text = textRef.get();
-		trace("  image-alt capture length: " + text.length());
-		DeckTextExtractor.CardCount withAlt = DeckTextExtractor.countRecognizedCards(text);
-		boolean commanderRecovered = text.toLowerCase(java.util.Locale.ROOT).contains("xenagos");
-		trace("  image-alt-substituted RESULT: total=" + withAlt.total + " unique=" + withAlt.unique
-				+ ", 'Xenagos' present: " + commanderRecovered);
-		assertTrue("expected the commander (Xenagos, God of Revels - rendered as a pure image on this page) to be "
-				+ "recoverable via its alt/title text", commanderRecovered);
+		return textRef.get();
+	}
+
+	/** Replaces the previous site by a blank page, and waits until it is really
+	 *  shown: the browser keeps the old page (with its decklist) until the next
+	 *  one answers, and the first poll would count that one's cards. */
+	private void showBlankPage() throws InterruptedException {
+		display.syncExec(() -> browser.setUrl(BLANK_PAGE));
+		AtomicReference<Object> shown = new AtomicReference<>();
+		long end = System.nanoTime() + BLANK_TIMEOUT_MS * 1_000_000L;
+		do {
+			Thread.sleep(200);
+			display.syncExec(() -> {
+				try {
+					// not getUrl(): it can already be the new address while the old page is still there
+					shown.set(browser.evaluate("return window.location.href;"));
+				} catch (Exception e) {
+					shown.set(null); // between two pages
+				}
+			});
+		} while (!BLANK_PAGE.equals(shown.get()) && System.nanoTime() < end);
+		assertTrue("the previous page is still shown: " + shown.get(), BLANK_PAGE.equals(shown.get()));
 	}
 
 	/** Navigates {@code browser} to {@code url} and polls its rendered
@@ -645,6 +664,7 @@ public class BrowseWebsiteLiveTest {
 	private DeckTextExtractor.CardCount loadAndCount(Display display, Browser browser, String url)
 			throws InterruptedException {
 		trace("  navigating to " + url);
+		showBlankPage();
 		display.syncExec(() -> browser.setUrl(url));
 		DeckTextExtractor.CardCount best = DeckTextExtractor.countRecognizedCards("");
 		String lastText = "";
