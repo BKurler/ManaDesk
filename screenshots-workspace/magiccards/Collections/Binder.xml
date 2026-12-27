@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Binder</name>
+  <key>Collections/Binder</key>
+  <comment></comment>
+  <type>collection</type>
+  <properties>
+    <property name="unsorted" value="true"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>341da856-7414-403b-b2e3-4bebd58a5aa4</id>
+        <name>Elvish Archdruid</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>34c3a894-ee75-4db9-a69f-711bb3cc150a</id>
+        <name>Duress</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>3</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>7ac43e16-8b14-46f2-877a-600ea918766b</id>
+        <name>Disenchant</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>2</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>17e2b637-72b1-4457-aaba-66d51107be4c</id>
+        <name>Island</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>5</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>3cee9303-9d65-45a2-93d4-ef4aba59141b</id>
+        <name>Serra Angel</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>1fcff1e0-2745-448d-a27b-e31719e222e9</id>
+        <name>Shivan Dragon</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>548947dc-a5ca-43b5-9531-bcef20fa4ae5</id>
+        <name>Abrade</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>2</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>1918ea65-ab7f-4d40-97fd-a656c892a2a1</id>
+        <name>Reclamation Sage</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>cc8e4563-04bb-46b5-835e-64ba11c0e972</id>
+        <name>Healer's Hawk</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>6859a5ba-1c1c-4631-bba8-f9900b827178</id>
+        <name>Stab</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>3</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>5383f45e-3da2-40fb-beee-801448bbb60f</id>
+        <name>Solemn Simulacrum</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+  </list>
+</cards>

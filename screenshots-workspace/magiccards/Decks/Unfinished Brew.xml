@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Unfinished Brew</name>
+  <key>Decks/Unfinished Brew</key>
+  <comment></comment>
+  <type>deck</type>
+  <properties>
+    <property name="virtual" value="false"/>
+    <property name="format" value="Modern"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>9d795f79-c3a5-4ea1-a5cf-1ce73d6837b6</id>
+        <name>Youthful Valkyrie</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>3cee9303-9d65-45a2-93d4-ef4aba59141b</id>
+        <name>Serra Angel</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>e38dc3b3-1629-491b-8afd-0e7a9a857713</id>
+        <name>Banishing Light</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>4ef17ed4-a9b5-4b8e-b4cb-2ecb7e5898c3</id>
+        <name>Plains</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>20</count>
+      <ownership>true</ownership>
+    </mcp>
+  </list>
+</cards>

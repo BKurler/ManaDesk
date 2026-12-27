@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Goblin Raid</name>
+  <key>Decks/Goblin Raid</key>
+  <comment></comment>
+  <type>deck</type>
+  <properties>
+    <property name="virtual" value="false"/>
+    <property name="format" value="Modern"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>824b2d73-2151-4e5e-9f05-8f63e2bdcaa9</id>
+        <name>Krenko, Mob Boss</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>f9abe517-f601-4784-8d62-2350bd755146</id>
+        <name>Dragon Fodder</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>527dd5d4-5f72-40bb-8a9d-1f5ac3f81e2e</id>
+        <name>Goblin Surprise</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>aec5d380-d354-4750-931a-6c91853e2edc</id>
+        <name>Burst Lightning</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>59fa8e8d-bcb8-47bf-b71a-df11c8d0f2c9</id>
+        <name>Shock</name>
+        <edition>Core Set 2021</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>4409a063-bf2a-4a49-803e-3ce6bd474353</id>
+        <name>Goblin Boarders</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>7d541125-bfb8-4f88-8bf3-ad7b6af7ad1d</id>
+        <name>Lightning Strike</name>
+        <edition>Dominaria United</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>d1296316-7781-4e98-95e6-7020648be6a5</id>
+        <name>Fanatical Firebrand</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>48ace959-66b2-40c8-9bff-fd7ed9c99a82</id>
+        <name>Heartfire Hero</name>
+        <edition>Bloomburrow</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>279df7e2-2a3b-464a-a7df-e91da28e3a8c</id>
+        <name>Mountain</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>24</count>
+      <ownership>true</ownership>
+    </mcp>
+  </list>
+</cards>

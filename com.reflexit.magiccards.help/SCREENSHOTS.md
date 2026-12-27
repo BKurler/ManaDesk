@@ -4,6 +4,8 @@ Every image used by the help pages, with how to capture it. Use it when a window
 images of that window here, retake them with the same setup and overwrite the file.
 
 - Files are in `html/images/`, PNG, referenced by the pages as `../images/<file>`.
+- Capture from the screenshots workspace (launch configuration **Screenshots**, see
+  `screenshots-workspace/README.md`), so the pictures share the same data and layout.
 - Window at a normal size (about 1280x800), default light theme.
 - **Setup** says which data to show; any of your own decks / collections works.
 - Keep each file name: the pages use it.
@@ -75,25 +77,146 @@ images of that window here, retake them with the same setup and overwrite the fi
 | 55 | `report_issue.png` | support/report | Report a Bug or Request a Feature dialog | — |
 | 56 | `support_dialog.png` | support/support | Help ▸ Support ManaDesk | — |
 
-## To retake for the digital cards change
+## Capture checklist
 
-Retake these with **Enable digital cards off** (the default), same setup as above:
+Full pass with the screenshots workspace (launch **Screenshots**), in the order that needs the fewest
+changes of screen. Tick a box when the file is saved. **[!]** = the current picture is wrong today.
 
-| # | File | Why |
-|---|---|---|
-| 1 | `window_overview.png` | Navigator and tab icons: markers moved (Unsorted top left, Read-only bottom right), sideboard / extra rows start with # / ~ |
-| 6 | `status_markers.png` | The markers table itself: Virtual blue bottom left, Boxed black and Unsorted green top left, Read-only red bottom right |
-| 30 | `unsorted_positions.png` | Tab icon of an unsorted collection (green dot now top left) |
-| 32 | `edit_deck_properties.png` | Virtual is now editable while the deck is empty; Default Format is greyed on a sideboard / extra |
-| 42d | `wishlist_collection.png` | Navigator icons (marker positions) |
-| 53 | `prices_prefs.png` | New *Enable digital cards* checkbox |
+### Before you start
 
-Check, and retake only if they show a sideboard / extra row or a read-only / unsorted list: `deck_view_cards.png`,
-`proxier_view.png`, `location_picker.png`, `my_cards_view.png`, `edit_collection_properties.png` (type choices are now
-greyed when the collection is read only or has cards and would change between owned and virtual).
+- Window about 1280x800, default light theme, **Enable digital cards** off (the digital deck and
+  collection still show, with their **D** marker).
+- Save every picture as PNG in `com.reflexit.magiccards.help/html/images/`, same name.
+- Crop to what **Show** says; no desktop or other window around it.
+- No personal path or email in a picture: use `C:\Temp` for output files, black out what remains.
+- Dialogs that change data (move, split, materialize, import, new): press **Cancel** after capturing.
+  After the session, revert the demo data changes you do not want to keep (Git Gui).
+- Open a deck or collection by double-clicking it in the Card Navigator.
 
-## To retake for the Draw table change
+### 1. Window and Navigator
 
-| # | File | Why |
-|---|---|---|
-| 35 | `deck_tab_draw.png` | The Draw tab now shows the cards as images on a table (battlefield, hand, library / graveyard / exile piles): start a New Game, play a card and tap it, and add a couple of counters to a card of the battlefield (right-click, Counters), before capturing |
+- [ ] **[!]** `window_overview.png` - **Open:** Muldrotha Graveyard; click a creature in it. **Show:** the
+  whole window: Card Info (left), the deck tab (top), Scryfall Database (bottom), Card Navigator and
+  Printings (right). In the Navigator: Collections, Decks and Scryfall Database at the top, mana symbols
+  and legality tags after the deck names. Widen the Navigator so no tag is cut.
+- [ ] **[!]** `status_markers.png` - **Show:** the Card Navigator view only, with its title tab, both
+  folders expanded. All markers must be visible: virtual (Izzet Ideas, ToBuy), boxed (Dimir Control),
+  unsorted (Binder), read-only (Archived Flyers), digital (Arena Elves, Arena Collection).
+
+### 2. Deck view (Muldrotha Graveyard)
+
+Capture the deck tab area only: the row of tabs at the top to the row of page tabs at the bottom.
+The page tabs are Cards, Info, Draw, Mana, Types, Creatures, Colors, Abilities, Legality, Accessories, Export.
+
+- [ ] `deck_view_cards.png` - **Cards** page. **Show:** the list with its toolbar; columns Name, Count,
+  Set, Num, O, Proxy, Type.
+- [ ] `deck_tab_info.png` - **Info** page. **Show:** the description box and all the lines, including
+  **Game Changers** and **Mana sources**.
+- [ ] `deck_tab_draw.png` - **Draw** page. Press **New Game**, play a card to the battlefield and tap it,
+  add a couple of counters (right-click the card > Counters). **Show:** also the Card Info view on the
+  left, with battlefield, hand, library and graveyard. Skip if the current picture still matches.
+- [ ] `deck_tab_mana.png` - **Mana** page: the table and the curve chart.
+- [ ] `deck_tab_types.png` - **Types** page: tree with Land expanded, and the pie chart.
+- [ ] `deck_tab_creatures.png` - **Creatures** page: tree expanded one level, and the pie chart.
+- [ ] `deck_tab_colors.png` - **Colors** page: table and pie chart.
+- [ ] `deck_tab_abilities.png` - **Abilities** page: **Keyword Ability** expanded, and the pie chart.
+- [ ] `deck_tab_accessories.png` - **Accessories** page: the list of tokens (Have, Name, Type, Deck
+  Cards); select one token so the cards that need it show on the right.
+- [ ] `deck_tab_export.png` - **Export** page, format **ManaDesk Full CSV**.
+
+### 3. Legality
+
+- [ ] **[!]** `deck_tab_legality.png` - **Open:** Krenko Commander, **Legality** page, format Commander.
+  **Show:** the card list with the illegal card (Llanowar Elves) visible and its error, and the format
+  panel on the right with the **Sanctioned Play** line (it reads `-` for an illegal deck).
+
+### 4. Collections and cards (Rares)
+
+- [ ] `collection_list_columns.png` - **Open:** Rares, **Cards** page. **Show:** columns **O**, **Proxy**,
+  **Finish**, **Condition**, **Num** and **User Price** (right-click a column header to show a missing
+  one), with the foil, proxy and priced copies visible.
+- [ ] `edit_card_dialog.png` - Right-click **Serra Angel** (the foil) > **Edit Card...**. **Show:** the
+  whole dialog, with the card picture loaded.
+- [ ] `edit_collection_properties.png` - Right-click Rares in the Navigator > **Edit Properties...**.
+  **Show:** the whole dialog (Collection Type, Read Only, Unsorted).
+- [ ] `move_to_menu.png` - Select the owned cards, right-click > **Move to...**. **Show:** the menu and
+  its submenu, with some destinations greyed.
+- [ ] `split_dialog.png` - Select **Doubling Season** (a pile of 6), right-click > **Split Pile...** or
+  **Split and Move to...**. **Show:** the dialog titled **Split & Move**, with **Move half**.
+- [ ] `become_own_confirm.png` - **Open:** ToBuy, select one card, **Move to...** > Rares. **Show:** the
+  **Virtual Cards Become Own** message. Press **Cancel**.
+- [ ] `proxy_badge.png` - In Rares click the proxy **Demonic Tutor**. **Show:** the Card Info view, from
+  its title tab to the bottom of the picture, with the red **Proxy** badge.
+
+### 5. Boxed decks and proxies
+
+- [ ] `edit_deck_properties.png` - Right-click Dimir Control > **Edit Properties...**. **Show:** the whole
+  dialog, **Boxed** checked, **Materialize...** and Default Format visible.
+- [ ] `materialize_dialog.png` - In that dialog press **Materialize...**; select **Opt** in the upper list.
+  **Show:** the whole window: the cards of the deck, your copies of Opt below (a proxy among them) and
+  the card picture. **Cancel**.
+- [ ] `proxier_view.png` - **Proxier** tab (bottom zone). Check Boros Proxies and Dimir Control. **Show:**
+  the deck tree, the list with To Print, and the lower table (select a card).
+- [ ] **[!]** `deck_info_proxies.png` - **Open:** Boros Proxies, **Info** page. **Show:** all the lines,
+  with the proxy count, the cost to acquire the rest, **Game Changers** and **Mana sources**.
+- [ ] `collector_count_proxies.png` - **Collector** tab, **Count Proxies** button (the **P**) pressed.
+  **Show:** the toolbar with the button, and the first sets of the table.
+
+### 6. Views
+
+Bottom zone views: capture from the row of view tabs down.
+
+- [ ] `my_cards_view.png` - **My Cards** tab, no filter, or type `el` in the quick filter. **Show:** the
+  toolbar and a good number of rows with varied O, Finish and Proxy values.
+- [ ] `quick_filter.png` - **My Cards** tab, type `serra` in the quick filter. **Show:** the quick filter
+  bar and the few matching rows.
+- [ ] `find_bar.png` - **Open:** Binder, press **Find...** (magnifier), type `s`. **Show:** the tab, the
+  find bar (arrows, W) and the list with a match selected.
+- [ ] `collector_view.png` - **Collector** tab, grouped by set, **Count Proxies** not pressed. **Show:**
+  toolbar and the first sets with their completion.
+- [ ] `unsorted_positions.png` - **Open:** Binder, **Find...** a card in the middle. **Show:** the list in
+  its manual order and the line "Position x of y".
+- [ ] `location_picker.png` - **My Cards** tab, show the **Location** column, click the cell of an owned
+  card, then its **...** button. **Show:** the whole picker with **Include sideboards and extra lists**.
+- [ ] `wishlist_collection.png` - **Open:** ToBuy. **Show:** the Card Navigator with ToBuy selected under
+  Collections, and its card list.
+- [ ] `card_info.png` - In My Cards click **Sol Ring**. **Show:** the Card Info view from top to the
+  legality lines: picture, prices, finishes, traits, **Produces**, store links. Make the view tall.
+- [ ] `printings_view.png` - Sol Ring selected, **Printings** view only, columns Name, Set, Num, price.
+- [ ] `instances_view.png` - Select **Llanowar Elves**, **Instances** view only.
+- [ ] `rulings_view.png` - Select **Muldrotha, the Gravetide**, **Rulings** view only.
+- [ ] `buyer_view.png` - **Buyer** tab, check **ToBuy** and **Krenko Commander**. **Show:** the tree, the
+  To buy list and the store copy panel (**Copy the list for**).
+
+### 7. Import and export
+
+The files to import are in `screenshots-workspace/import/`.
+
+- [ ] `new_deck_wizard.png` - **New Deck**, nothing filled in: **Virtual** checked, **Empty deck**.
+- [ ] `import_source.png` - Copy the text of `short_list.txt`. **New Deck**, name `FromClipboard`, **Import
+  from Clipboard**, format **Freeform Text**. **Show:** the whole page with the "cards found" line.
+- [ ] `import_preview.png` - Same with `list_with_error.txt`, press **Next**. **Show:** the preview with
+  the error row (red). Select it so the explanation below shows.
+- [ ] `import_preview_warnings.png` - **New Collection**, **Import from File**,
+  `manabox_french_card.csv`, format ManaBox CSV, **Next**. **Show:** the language warning and the yellow
+  Language cell.
+- [ ] `export_wizard.png` - Select Muldrotha Graveyard and Selesnya Tokens, **Export**, format **ManaDesk
+  Minimum CSV**, output in `C:\Temp`. **Show:** the whole wizard with its preview.
+- [ ] `print_proxies.png` - Same wizard, **Print Proxies HTML Mobile** on Boros Proxies; wait for the card
+  images in the preview.
+- [ ] `print_sideboard_list.png` - **Print Sideboard List** on Selesnya Tokens, **Include extra** checked.
+
+### 8. Preferences
+
+Window > Preferences > **ManaDesk Preferences** expanded, so **View: Card Navigator** shows in the tree.
+
+- [ ] **[!]** `card_export_prefs.png` - **Card Export** page, one exporter selected, its example visible.
+- [ ] **[!]** `file_locations_prefs.png` - **File Locations** page. Black out the workspace path.
+
+### Keep as they are
+
+Not affected by recent changes: `workspace_dialog`, `db_download_prompt`, `db_update_progress` (need a
+new, empty workspace to retake), `whats_new` (retake at release), `new_collection_wizard`,
+`edit_main_collection`, `edit_exporter`, `prices_prefs`, `report_issue`, `support_dialog`,
+`filter_dialog_basic`, `filter_dialog_text`, `filter_dialog_sets`, `browse_website` (needs a web page),
+`manabox_export` (taken on a phone), `scryfall_db_view`, `gallery_view`.

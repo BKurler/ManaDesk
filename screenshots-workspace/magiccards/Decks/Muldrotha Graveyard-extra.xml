@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Muldrotha Graveyard-extra</name>
+  <key>Decks/Muldrotha Graveyard-extra</key>
+  <comment></comment>
+  <type>deck</type>
+  <properties>
+    <property name="virtual" value="false"/>
+    <property name="format" value="Commander"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>59c2cbd7-79bb-4d93-b2b6-5d3abe88a012</id>
+        <name>Insect</name>
+        <edition>Foundations Tokens</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>d1c0556e-ba3c-4a8e-b704-8eaa7c4dba1c</id>
+        <name>Faerie</name>
+        <edition>Foundations Tokens</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>fc586e46-b7d0-4c84-8678-3542cd390de1</id>
+        <name>Copy</name>
+        <edition>Foundations Tokens</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>6f1077f8-9e2a-4155-a7f0-4604bc0f94e8</id>
+        <name>Food</name>
+        <edition>Foundations Tokens</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>315c45f4-7bc9-45d5-bbf5-2533cf80af60</id>
+        <name>Elf Warrior</name>
+        <edition>Foundations Tokens</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+  </list>
+</cards>

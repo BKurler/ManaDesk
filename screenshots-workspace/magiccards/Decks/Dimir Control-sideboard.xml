@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Dimir Control-sideboard</name>
+  <key>Decks/Dimir Control-sideboard</key>
+  <comment></comment>
+  <type>deck</type>
+  <properties>
+    <property name="virtual" value="true"/>
+    <property name="format" value="Modern"/>
+    <property name="boxed" value="true"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>34c3a894-ee75-4db9-a69f-711bb3cc150a</id>
+        <name>Duress</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>38806934-dd9c-4ad4-a59c-a16dce03a14a</id>
+        <name>Refute</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <proxy>true</proxy>
+    </mcp>
+  </list>
+</cards>

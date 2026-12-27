@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Boros Proxies</name>
+  <key>Decks/Boros Proxies</key>
+  <comment></comment>
+  <type>deck</type>
+  <properties>
+    <property name="virtual" value="true"/>
+    <property name="format" value="Modern"/>
+    <property name="boxed" value="true"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>7d541125-bfb8-4f88-8bf3-ad7b6af7ad1d</id>
+        <name>Lightning Strike</name>
+        <edition>Dominaria United</edition>
+      </card>
+      <count>4</count>
+      <proxy>true</proxy>
+    </mcp>
+    <mcp>
+      <card>
+        <id>3cee9303-9d65-45a2-93d4-ef4aba59141b</id>
+        <name>Serra Angel</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <proxy>true</proxy>
+    </mcp>
+    <mcp>
+      <card>
+        <id>cc8e4563-04bb-46b5-835e-64ba11c0e972</id>
+        <name>Healer's Hawk</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>aec5d380-d354-4750-931a-6c91853e2edc</id>
+        <name>Burst Lightning</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>cd092b14-d72f-4de0-8f19-1338661b9e3b</id>
+        <name>Felidar Savior</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>d1296316-7781-4e98-95e6-7020648be6a5</id>
+        <name>Fanatical Firebrand</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>4ef17ed4-a9b5-4b8e-b4cb-2ecb7e5898c3</id>
+        <name>Plains</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>12</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>279df7e2-2a3b-464a-a7df-e91da28e3a8c</id>
+        <name>Mountain</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>24</count>
+    </mcp>
+  </list>
+</cards>

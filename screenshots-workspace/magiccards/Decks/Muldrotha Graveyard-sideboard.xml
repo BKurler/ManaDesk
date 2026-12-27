@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Muldrotha Graveyard-sideboard</name>
+  <key>Decks/Muldrotha Graveyard-sideboard</key>
+  <comment></comment>
+  <type>deck</type>
+  <properties>
+    <property name="virtual" value="false"/>
+    <property name="format" value="Commander"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>51710b19-68e3-4853-901f-e618bde61161</id>
+        <name>Muldrotha, the Gravetide</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+  </list>
+</cards>
