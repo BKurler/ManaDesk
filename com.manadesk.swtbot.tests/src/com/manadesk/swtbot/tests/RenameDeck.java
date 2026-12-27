@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - the Card Navigator has no "My Cards" level; a deck's label also holds its colors and tags
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -19,6 +20,7 @@ import org.eclipse.swtbot.swt.finder.widgets.SWTBotShell;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTableItem;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTree;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTreeItem;
+import org.eclipse.swtbot.swt.finder.waits.DefaultCondition;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -53,10 +55,9 @@ public class RenameDeck extends AbstractSwtBotTest {
 		SWTBotView navView = bot.viewById(CardsNavigatorView.ID);
 		navView.setFocus();
 		SWTBotTree tree = navView.bot().tree();
-		tree.getTreeItem("My Cards").expand();
-		SWTBotTreeItem decks = tree.getTreeItem("My Cards").getNode("Decks");
+		SWTBotTreeItem decks = tree.getTreeItem("Decks");
 		decks.expand();
-		decks.getNode("bbb (Active)").select();
+		activeDeck(decks, "bbb").select();
 		// F2 is a real OS key event (needs the keyboard focus): run the rename command it triggers
 		runCommandAsync("org.eclipse.ui.edit.rename");
 		SWTBotShell sshell = bot.shell("Rename");
@@ -64,10 +65,33 @@ public class RenameDeck extends AbstractSwtBotTest {
 		bot.text().setText("ccc");
 		bot.button("OK").click();
 		bot.waitUntil(Conditions.shellCloses(sshell), 1000);
-		decks.getNode("ccc (Active)").select();
+		activeDeck(decks, "ccc").select();
 		deckView = bot.deck();
 		deckView.switchPresentation(Presentation.TREE);
 		assertEquals(name, treeCell(getFirstRowInViewTree(deckView), "Name"));
 		assertEquals(type, treeCell(getFirstRowInViewTree(deckView), "Type"));
+	}
+
+	/**
+	 * The node of the active deck of this name, waiting for the tree to show it. Between the name and
+	 * "(Active)" the label also leaves room for the color symbols and may hold legality tags.
+	 */
+	private SWTBotTreeItem activeDeck(SWTBotTreeItem decks, String name) {
+		String[] found = new String[1];
+		bot.waitUntil(new DefaultCondition() {
+			@Override
+			public boolean test() {
+				for (String node : decks.getNodes())
+					if (node.startsWith(name) && node.endsWith("(Active)"))
+						found[0] = node;
+				return found[0] != null;
+			}
+
+			@Override
+			public String getFailureMessage() {
+				return "No active deck '" + name + "' in " + decks.getNodes();
+			}
+		});
+		return decks.getNode(found[0]);
 	}
 }

@@ -9,6 +9,7 @@
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - deck readiness labels follow card and preference changes
  *     Rémi Dutil (2026) - removed commented-out code
  *******************************************************************************/
 
@@ -34,6 +35,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
+import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IMenuListener;
 import org.eclipse.jface.action.IMenuManager;
@@ -61,6 +63,7 @@ import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.ui.IActionBars;
@@ -93,9 +96,11 @@ import com.reflexit.magiccards.ui.commands.EditDeckPropertiesHandler;
 import com.reflexit.magiccards.ui.dialogs.LocationPickerDialog;
 import com.reflexit.magiccards.ui.dnd.MagicCardTransfer;
 import com.reflexit.magiccards.ui.exportWizards.ExportAction;
+import com.reflexit.magiccards.ui.preferences.PreferenceConstants;
 import com.reflexit.magiccards.ui.utils.WaitUtils;
 import com.reflexit.magiccards.ui.views.MagicDbView;
 import com.reflexit.magiccards.ui.views.lib.DeckView;
+import com.reflexit.magiccards.ui.views.lib.LibraryEventListener;
 import com.reflexit.magiccards.ui.views.lib.MyCardsView;
 import com.reflexit.magiccards.ui.wizards.ImportIntoCollectionWizard;
 import com.reflexit.magiccards.ui.wizards.ImportIntoDeckWizard;
@@ -121,6 +126,15 @@ public class CardsNavigatorView extends ViewPart implements ICardEventListener, 
 	private Composite top;
 	private ModelRoot modelRoot;
 	private ICardEventListener modelListener = this;
+	/** Card changes in any list (main, sideboard, extra...) change the decks' colors and readiness. */
+	private final LibraryEventListener cardListener = new LibraryEventListener();
+	private IPropertyChangeListener readinessPreferenceListener;
+	/** One instance: {@code timerExec} then postpones it, so a burst of card events refreshes once. */
+	private final Runnable readinessRefresh = () -> {
+		if (manager.getViewer() != null && !manager.getViewer().getControl().isDisposed())
+			manager.getViewer().refresh(true);
+	};
+	private static final int READINESS_REFRESH_DELAY_MS = 300;
 
 	/**
 	 * The constructor.
@@ -145,6 +159,35 @@ public class CardsNavigatorView extends ViewPart implements ICardEventListener, 
 		hookDoubleClickAction();
 		contributeToActionBars();
 		addDragAndDrop();
+		followReadiness();
+	}
+
+	private void followReadiness() {
+		readinessPreferenceListener = event -> {
+			if (PreferenceConstants.SHOW_DECK_READINESS.equals(event.getProperty())
+					|| PreferenceConstants.SHOW_DECK_COLORS.equals(event.getProperty()))
+				scheduleReadinessRefresh();
+		};
+		MagicUIActivator.getDefault().getPreferenceStore().addPropertyChangeListener(readinessPreferenceListener);
+		cardListener.setEventHandler(event -> {
+			if (isReadinessShown())
+				scheduleReadinessRefresh();
+		});
+		// also refreshes once the card database is loaded: legality is unknown before that
+		cardListener.init(getViewSite(), this::scheduleReadinessRefresh);
+	}
+
+	private boolean isReadinessShown() {
+		IPreferenceStore store = MagicUIActivator.getDefault().getPreferenceStore();
+		return store.getBoolean(PreferenceConstants.SHOW_DECK_READINESS)
+				|| store.getBoolean(PreferenceConstants.SHOW_DECK_COLORS);
+	}
+
+	/** Safe from any thread. */
+	private void scheduleReadinessRefresh() {
+		Display display = PlatformUI.getWorkbench().getDisplay();
+		if (!display.isDisposed())
+			display.asyncExec(() -> display.timerExec(READINESS_REFRESH_DELAY_MS, readinessRefresh));
 	}
 
 	private void addDragAndDrop() {
@@ -156,7 +199,7 @@ public class CardsNavigatorView extends ViewPart implements ICardEventListener, 
 	}
 
 	private void createTable(Composite parent) {
-		this.manager = new CardsNavigatiorManager();
+		this.manager = new CardsNavigatiorManager(true);
 		Control control = this.manager.createContents(parent, SWT.MULTI);
 		((Composite) control).setLayoutData(new GridData(GridData.FILL_BOTH));
 		// ADD the JFace Viewer as a Selection Provider to the View site.
@@ -614,6 +657,8 @@ public class CardsNavigatorView extends ViewPart implements ICardEventListener, 
 	@Override
 	public void dispose() {
 		modelRoot.removeListener(modelListener);
+		cardListener.dispose();
+		MagicUIActivator.getDefault().getPreferenceStore().removePropertyChangeListener(readinessPreferenceListener);
 		this.manager.dispose();
 		PlatformUI.getWorkbench().getThemeManager().removePropertyChangeListener(this);
 		super.dispose();

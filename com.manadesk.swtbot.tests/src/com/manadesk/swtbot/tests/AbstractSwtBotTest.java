@@ -6,6 +6,7 @@
  *     Rémi Dutil (2026) - renamed Magic Assistant references to ManaDesk
  *     Rémi Dutil (2026) - clickAsync / openPreferencePage helpers
  *     Rémi Dutil (2026) - selectFirstRowInView waits for a row; bringToFront for tests using real input
+ *     Rémi Dutil (2026) - the Card Navigator has no "My Cards" level
  */
 package com.manadesk.swtbot.tests;
 
@@ -96,14 +97,14 @@ public abstract class AbstractSwtBotTest {
 
 	// ---- Cards Navigator helpers (the wizards and dialogs of the new decks / collections live in its menus) ----
 
-	/** The node My Cards > path[0] > path[1]... of the Cards Navigator, expanded. */
+	/** The node path[0] > path[1]... of the Cards Navigator ("Decks" or "Collections" first), expanded. */
 	protected SWTBotTreeItem navigatorNode(String... path) {
 		SWTBotView navView = bot.viewById(CardsNavigatorView.ID);
 		navView.setFocus();
-		SWTBotTreeItem node = navView.bot().tree().getTreeItem("My Cards");
+		SWTBotTreeItem node = navView.bot().tree().getTreeItem(path[0]);
 		node.expand();
-		for (String name : path) {
-			node = navigatorChild(node, name);
+		for (int i = 1; i < path.length; i++) {
+			node = navigatorChild(node, path[i]);
 			node.expand();
 		}
 		return node;

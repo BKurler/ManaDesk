@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - the Card Navigator has no "My Cards" level
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -112,9 +113,7 @@ public class NewAndImportDeckTest extends AbstractSwtBotTest {
 		SWTBotView navView = bot.viewById(CardsNavigatorView.ID);
 		navView.setFocus();
 		SWTBotTree tree = navView.bot().tree();
-		SWTBotTreeItem myCards = tree.getTreeItem("My Cards");
-		myCards.expand();
-		SWTBotTreeItem decks = myCards.getNode("Decks");
+		SWTBotTreeItem decks = tree.getTreeItem("Decks");
 		decks.expand();
 		SWTBotTreeItem node = findChildStartingWith(decks, "importTarget");
 		node.select();

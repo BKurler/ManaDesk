@@ -7,11 +7,14 @@
  *
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - the Card Navigator view can leave out the "My Cards" level
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.nav;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.eclipse.jface.viewers.ITreeContentProvider;
@@ -20,8 +23,20 @@ import org.eclipse.jface.viewers.ViewerFilter;
 
 import com.reflexit.magiccards.core.model.nav.CardElement;
 import com.reflexit.magiccards.core.model.nav.CardOrganizer;
+import com.reflexit.magiccards.core.model.nav.ModelRoot;
 
 public class CardsNavigatorContentProvider implements ITreeContentProvider {
+	/** True: Decks and Collections are top-level, their "My Cards" parent is not shown. */
+	private final boolean hideMyCards;
+
+	public CardsNavigatorContentProvider() {
+		this(false);
+	}
+
+	public CardsNavigatorContentProvider(boolean hideMyCards) {
+		this.hideMyCards = hideMyCards;
+	}
+
 	@Override
 	public void dispose() {
 	}
@@ -45,7 +60,11 @@ public class CardsNavigatorContentProvider implements ITreeContentProvider {
 	@Override
 	public Object getParent(Object element) {
 		if (element instanceof CardElement) {
-			return ((CardElement) element).getParent();
+			CardElement parent = ((CardElement) element).getParent();
+			// revealing an element walks up the parents: skip the level that is not shown
+			if (hideMyCards && parent != null && isMyCards(parent))
+				return parent.getParent();
+			return parent;
 		}
 		return null;
 	}
@@ -63,7 +82,25 @@ public class CardsNavigatorContentProvider implements ITreeContentProvider {
 
 	@Override
 	public Object[] getElements(Object inputElement) {
-		return getChildren(inputElement);
+		if (!hideMyCards || !(inputElement instanceof ModelRoot))
+			return getChildren(inputElement);
+		List<Object> elements = new ArrayList<>();
+		for (Object child : getChildren(inputElement)) {
+			if (isMyCards(child)) {
+				for (Object below : getChildren(child))
+					elements.add(below);
+			} else {
+				elements.add(child);
+			}
+		}
+		return elements.toArray();
+	}
+
+	private static boolean isMyCards(Object element) {
+		if (!(element instanceof CardElement))
+			return false;
+		CardElement parent = ((CardElement) element).getParent();
+		return parent instanceof ModelRoot && ((ModelRoot) parent).getMyCardsContainer() == element;
 	}
 
 	public static String FILTER_NON_FOLDERS = "non_folders";

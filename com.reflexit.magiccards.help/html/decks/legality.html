@@ -33,11 +33,44 @@ deck, or later in its properties). It is set on the main deck only: its sideboar
 <li>The line at the top of the tab gives the verdict, on a colored background: <b>green</b> when the deck
 is legal, <b>yellow</b> when it is legal but uses proxies, <b>red</b> when it is not legal.</li>
 <li>Each card shows its status in that format; cards that make the deck illegal stand out.</li>
-<li>The tab also checks the number of copies of each card (basic lands excepted).</li>
+<li>The tab also checks the number of copies of each card (basic lands excepted), counting the main deck and
+the sideboard together. A card whose text allows more copies (Relentless Rats, Seven Dwarves) follows its
+own limit.</li>
 <li>A deck that contains <a href="../plan/proxies.html">proxies</a> gets a warning on a yellow background:
 <i>Using N proxies</i> next to Main Deck (counting the sideboard's proxies too), and <i>Proxy</i> next to each
 proxy card. The status line says it as well. The deck is legal for its card pool, but proxies are not allowed
 in sanctioned play. A real error (pink) always takes the place of the warning.</li>
+</ul>
+
+<h2 id="colors">Deck colors</h2>
+<p>The Card Navigator shows a deck's mana colors right after its name, as symbols: the colors of the mana costs
+in the main deck and the sideboard together. A diamond stands for colorless cards. You can turn them off in
+<span class="menu">Window &gt; Preferences &gt; ManaDesk Preferences &gt; View: Card Navigator</span>.</p>
+
+<h2 id="readiness">Sanctioned play readiness</h2>
+<p>The Card Navigator shows after a deck's name, in short, whether it is legal in its <b>Default Format</b> and
+how ready it is for sanctioned play. The <b>Sanctioned Play</b> line of the Legality tab spells out the readiness
+for the format picked in the list, or <b>-</b> when no level is reached. A deck with no Default Format gets
+nothing in the Navigator.</p>
+<table>
+<tr><th>In the Navigator</th><th>Means</th></tr>
+<tr><td>[Modern &#10007;]</td><td>The deck is not legal in that format, for example a Commander deck without its commander.</td></tr>
+<tr><td>[Modern &#10003;]</td><td>The deck is legal in that format.</td></tr>
+<tr><td>[Modern &#10003; &#9733;]</td><td><b>Main Ready</b>: legal, and the main deck has no proxy. The sideboard still has some.</td></tr>
+<tr><td>[Modern &#10003; &#9733;&#9733;]</td><td><b>Main and Side Ready</b>: legal, with no proxy in the main deck or the sideboard. The extra list is missing cards.</td></tr>
+<tr><td>[Modern &#10003; &#9733;&#9733;&#9733;]</td><td><b>Main, Side and Extra Ready</b>: as above, and the extra list is complete.</td></tr>
+</table>
+<ul>
+<li>Sanctioned events accept no proxies of your own, in any format. Some unsanctioned events do: ask the
+organizer.</li>
+<li>The three <b>Ready</b> levels are for decks you have physically: an
+<a href="../collection/concepts.html#owned-deck">owned deck</a> or a <a href="boxed.html">boxed</a> virtual deck.
+Other decks stop at Legal.</li>
+<li>The <a href="sideboard_extra.html">extra list</a> is complete when it has at least one copy, of any printing,
+of each token, emblem and player marker the deck needs. Proxies are allowed there. A deck that needs none is
+complete, even without an extra list.</li>
+<li>It is updated as you change cards in the main deck, the sideboard or the extra list.</li>
+<li>You can turn it off in the Navigator: <span class="menu">Window &gt; Preferences &gt; ManaDesk Preferences &gt; View: Card Navigator</span>.</li>
 </ul>
 
 <h2>Commander and color identity</h2>

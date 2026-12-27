@@ -7,6 +7,7 @@
  *     Rémi Dutil (2026) - registered CollectorColumnCollectionTest and InstancesColumnCollectionTest
  *     Rémi Dutil (2026) - registered DigitalColumnTest, DigitalBlockMessageTest
  *     Rémi Dutil (2026) - registered CardsNavigatorLabelProviderTest
+ *     Rémi Dutil (2026) - registered CardsNavigatorContentProviderTest
  *     Rémi Dutil (2026) - registered EditCardsPropertiesDialogImageTest
  *     Rémi Dutil (2026) - registered BrowseWebsiteLiveTest, by explicit
  *                         request - unlike every other test here, it needs a
@@ -75,6 +76,7 @@ import com.reflexit.magiccards.ui.dialogs.EditCardsPropertiesDialogImageTest;
 import com.reflexit.magiccards.ui.dialogs.EditDeckPropertiesDialogBoxedTest;
 import com.reflexit.magiccards.ui.dialogs.MaterializeDeckDialogTest;
 import com.reflexit.magiccards.ui.utils.HelpContextsUiTest;
+import com.reflexit.magiccards.ui.views.nav.CardsNavigatorContentProviderTest;
 import com.reflexit.magiccards.ui.views.nav.CardsNavigatorLabelProviderTest;
 import com.reflexit.magiccards.ui.preferences.CurrencyChoicesTest;
 import com.reflexit.magiccards.ui.preferences.DigitalBlockMessageTest;
@@ -125,6 +127,7 @@ import com.reflexit.magiccards.ui.views.LastUsedDestinationTest;
 		EditCardsPropertiesDialogFinishTest.class, EditCardsPropertiesDialogImageTest.class, EditDeckPropertiesDialogBoxedTest.class, MaterializeDeckDialogTest.class, HelpContextsUiTest.class, DeckColumnCollectionTest.class, CollectorColumnCollectionTest.class, InstancesColumnCollectionTest.class, ViewSettingsTest.class, ListViewSettingsTest.class, ContextAssistTest.class,
 		EditionsCompositeFilteredTreeTest.class, SimpleTableViewerNoSorterTest.class, ColumnFieldEditorFilteredTreeTest.class,
 		DigitalColumnTest.class, ForTradeCountColumnTest.class, ForTradeImportNoteTest.class, DigitalBlockMessageTest.class, CardsNavigatorLabelProviderTest.class,
+		CardsNavigatorContentProviderTest.class,
 		GalleryHtmlBuilderTest.class, ProgressColumnTest.class, ContentProvidersTest.class, ColumnCollectionTest.class, UtilsTest.class,
 		ImageCacheTest.class, StatusDotsTest.class, SymbolRendererTest.class, MagicCardTransferTest.class,
 		MagicDeckTransferTest.class,

@@ -43,9 +43,12 @@
  *                         legal, yellow when legal with proxies, green when legal
  *     Rémi Dutil (2026) - a sideboard / extra list uses the main deck's default format (effectiveDefaultFormat)
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - "Sanctioned Play" row: readiness in the format picked in the list;
+ *                         cards over the copy limit across main deck and sideboard are flagged
  */
 package com.reflexit.magiccards.ui.views.analyzers;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -75,6 +78,7 @@ import org.eclipse.swt.widgets.Label;
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.legality.CommanderFormat;
 import com.reflexit.magiccards.core.legality.Format;
+import com.reflexit.magiccards.core.legality.SanctionedPlayReadiness;
 import com.reflexit.magiccards.core.model.CardGroup;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
 import com.reflexit.magiccards.core.model.IMagicCard;
@@ -116,6 +120,9 @@ public class DeckLegalityPage2 extends AbstractDeckListPage {
 	protected TreeViewer tree;
 	private ImageAction refresh;
 	private Composite info;
+	private Label readiness;
+	/** Cards over the format's copy limit (main deck and sideboard together), by name. */
+	private Map<String, String> copyErrors = Collections.emptyMap();
 	private Label total;
 	private Label totalSideboard;
 	private Label colors;
@@ -170,10 +177,13 @@ public class DeckLegalityPage2 extends AbstractDeckListPage {
 
 		comboLegality = createLegalityCombo(info);
 		comboLegality.setLayoutData(GridDataFactory.fillDefaults().span(2, 1).create());
+		readiness = createTextLabel("Sanctioned Play: ",
+				"Sanctioned play readiness: legality first, then no proxy in the main deck, in the sideboard,\n"
+						+ "and an extra list with every token the deck needs (owned or boxed decks only)");
 		total = createTextLabel("Cards: ");
 		totalSideboard = createTextLabel("Cards (Sideboard): ");
 		maxRepeats = createTextLabel("Max Repeats: ",
-				"How many time each card repeats, excluding basic land (for legality purposes)");
+				"How many time each card repeats, excluding basic land and cards a deck can hold more of (for legality purposes)");
 		colors = createTextLabel("Colors: ");
 		colorsSideboard = createTextLabel("Colors (Sideboard): ");
 		rarity = createTextLabel("Rarity: ");
@@ -282,6 +292,11 @@ public class DeckLegalityPage2 extends AbstractDeckListPage {
 
 	private void updateInfo() {
 		stats = new CardStoreUtils.CardStats(getCardStore());
+		SanctionedPlayReadiness.Level level = SanctionedPlayReadiness.of(getCardStore().getLocation(), format);
+		// the readiness only: the format list above already gives the legality
+		String text = level == null ? null : level.readinessText();
+		readiness.setText(text == null ? "-" : text);
+		copyErrors = fstore == null ? Collections.emptyMap() : format.copyErrors(allCards());
 		totalSideboard.setText(String.valueOf(stats.sideboardCount));
 		total.setText(String.valueOf(stats.mainCount));
 		colors.setImage(SymbolRenderer.buildCostImage(stats.mainColors));
@@ -305,6 +320,23 @@ public class DeckLegalityPage2 extends AbstractDeckListPage {
 		}
 		totalDeco.updateVisibility();
 		maxRepeastDeco.updateVisibility();
+	}
+
+	/** The main deck and sideboard cards. */
+	private List<IMagicCard> allCards() {
+		List<IMagicCard> cards = new ArrayList<>();
+		for (Object c : fstore.getCardStore())
+			if (c instanceof IMagicCard)
+				cards.add((IMagicCard) c);
+		return cards;
+	}
+
+	/** The format's error for this row, including too many copies across the main deck and sideboard. */
+	private String cardError(IMagicCard card) {
+		String err = format.validateCardOrGroup(card);
+		if (err == null && !(card instanceof CardGroup) && !card.isBasicLand())
+			err = copyErrors.get(card.getName());
+		return err;
 	}
 
 	/** The commander color identity rule for this deck (main deck vs. its sideboard = commander zone). */
@@ -430,7 +462,7 @@ public class DeckLegalityPage2 extends AbstractDeckListPage {
 			@Override
 			public Color getBackground(Object element) {
 				if (element instanceof IMagicCard) {
-					String err = format.validateCardOrGroup((IMagicCard) element);
+					String err = cardError((IMagicCard) element);
 					if (err != null)
 						return MagicUIActivator.COLOR_PINKINSH;
 				}
@@ -440,8 +472,7 @@ public class DeckLegalityPage2 extends AbstractDeckListPage {
 			@Override
 			public String getToolTipText(Object element) {
 				if (element instanceof IMagicCard) {
-					String err = format.validateCardOrGroup((IMagicCard) element);
-					return err;
+					return cardError((IMagicCard) element);
 				}
 				return super.getToolTipText(element);
 			}
@@ -492,7 +523,7 @@ public class DeckLegalityPage2 extends AbstractDeckListPage {
 			@Override
 			public String getText(Object element) {
 				if (element instanceof IMagicCard) {
-					String err = format.validateCardOrGroup((IMagicCard) element);
+					String err = cardError((IMagicCard) element);
 					if (err == null && isIdentityInvalid(element))
 						err = "Outside the commander's colors (" + identityColors + ")";
 					int n = err == null ? identityInvalidIn(element) : 0;
@@ -511,7 +542,7 @@ public class DeckLegalityPage2 extends AbstractDeckListPage {
 			@Override
 			public Color getBackground(Object element) {
 				if (element instanceof IMagicCard && hasProxyWarning(element)
-						&& format.validateCardOrGroup((IMagicCard) element) == null && identityInvalidIn(element) == 0
+						&& cardError((IMagicCard) element) == null && identityInvalidIn(element) == 0
 						&& !isIdentityInvalid(element))
 					return MagicUIActivator.COLOR_YELLOWISH;
 				return super.getBackground(element);

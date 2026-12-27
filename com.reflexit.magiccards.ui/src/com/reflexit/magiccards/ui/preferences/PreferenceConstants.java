@@ -1,3 +1,14 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - SHOW_DECK_READINESS
+ *     Rémi Dutil (2026) - SHOW_DECK_COLORS
+ *******************************************************************************/
 /*
  * Contributors:
  *     Rémi Dutil (2026) - COLLECTOR_COUNT_PROXIES constant
@@ -31,6 +42,10 @@ public class PreferenceConstants extends CorePreferenceConstants {
 	public static final String SETS_BY_RELEASE_DATE = PREFIX + ".setsByReleaseDate";
 	/** Digital (MTGO / Arena) cards: shown, filterable, allowed in digital decks and collections. Read at startup. */
 	public static final String ENABLE_DIGITAL = PREFIX + ".enableDigital";
+	/** Card Navigator: show a deck's legality and sanctioned play readiness after its name. */
+	public static final String SHOW_DECK_READINESS = PREFIX + ".showDeckReadiness";
+	/** Card Navigator: show a deck's mana colors (sideboard included) after its name. */
+	public static final String SHOW_DECK_COLORS = PREFIX + ".showDeckColors";
 	public static final String LOCAL_SHOW_QUICKFILTER = "quickfilter";
 	public static final String LOCAL_COLUMNS = "columnlayout";
 	public static final String CHECK_FOR_UPDATES = "updates";
