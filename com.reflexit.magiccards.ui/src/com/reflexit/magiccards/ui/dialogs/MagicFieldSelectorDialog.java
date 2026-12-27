@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - removed commented-out code
  *     Rémi Dutil (2026) - F1 opens the help of this window
+ *     Rémi Dutil (2026) - window title; each field shows its type
  *******************************************************************************/
 package com.reflexit.magiccards.ui.dialogs;
 
@@ -46,12 +47,22 @@ public class MagicFieldSelectorDialog extends Dialog {
 		Control area = super.createDialogArea(parent);
 		Composite columns = new Composite((Composite) area, SWT.NONE);
 		columnFieldEditor = new MagicFieldFieldEditor(getPreferenceId(), getLabelText(), columns);
+		columnFieldEditor.setShowTypes(isShowTypes());
 		columnFieldEditor.setPreferenceStore(store);
 		columnFieldEditor.load();
 		GridData listData = new GridData(GridData.FILL_HORIZONTAL);
 		listData.heightHint = 200;
 		columnFieldEditor.getListControl(columns).setLayoutData(listData);
 		return area;
+	}
+
+	/** The type matters to the one who writes a format: %d takes numbers only. */
+	protected boolean isShowTypes() {
+		return true;
+	}
+
+	protected String getTitle() {
+		return "Choose Fields";
 	}
 
 	protected String getPreferenceId() {
@@ -71,6 +82,7 @@ public class MagicFieldSelectorDialog extends Dialog {
 	@Override
 	protected void configureShell(Shell shell) {
 		super.configureShell(shell);
+		shell.setText(getTitle());
 		HelpContexts.attach(shell, this);
 	}
 }

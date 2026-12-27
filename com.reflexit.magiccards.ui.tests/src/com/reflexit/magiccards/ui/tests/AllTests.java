@@ -45,6 +45,7 @@
  *     Rémi Dutil (2026) - registered MaterializeDeckDialogTest
  *     Rémi Dutil (2026) - registered HelpContextsUiTest
  *     Rémi Dutil (2026) - registered ExportDeckJobTest
+ *     Rémi Dutil (2026) - registered ExporterAndPickerDialogsTest
  */
 
 package com.reflexit.magiccards.ui.tests;
@@ -76,6 +77,7 @@ import com.reflexit.magiccards.ui.dialogs.EditCardsPropertiesDialogFinishTest;
 import com.reflexit.magiccards.ui.dialogs.EditCardsPropertiesDialogImageTest;
 import com.reflexit.magiccards.ui.dialogs.EditDeckPropertiesDialogBoxedTest;
 import com.reflexit.magiccards.ui.dialogs.MaterializeDeckDialogTest;
+import com.reflexit.magiccards.ui.dialogs.ExporterAndPickerDialogsTest;
 import com.reflexit.magiccards.ui.utils.HelpContextsUiTest;
 import com.reflexit.magiccards.ui.views.nav.CardsNavigatorContentProviderTest;
 import com.reflexit.magiccards.ui.views.nav.CardsNavigatorLabelProviderTest;
@@ -126,7 +128,7 @@ import com.reflexit.magiccards.ui.jobs.ExportDeckJobTest;
 		MismatchPickTest.class, PreviewTableViewerSortTest.class, PreviewCommentColumnTest.class, PreviewPopulatedColumnsTest.class,
 		PrintOrderSortTest.class,
 		PrintingsColumnCollectionTest.class, InstanceLocationSortTest.class, DeckExportPageSelectionTest.class,
-		EditCardsPropertiesDialogFinishTest.class, EditCardsPropertiesDialogImageTest.class, EditDeckPropertiesDialogBoxedTest.class, MaterializeDeckDialogTest.class, HelpContextsUiTest.class, DeckColumnCollectionTest.class, CollectorColumnCollectionTest.class, InstancesColumnCollectionTest.class, ViewSettingsTest.class, ListViewSettingsTest.class, ContextAssistTest.class,
+		EditCardsPropertiesDialogFinishTest.class, EditCardsPropertiesDialogImageTest.class, EditDeckPropertiesDialogBoxedTest.class, MaterializeDeckDialogTest.class, HelpContextsUiTest.class, ExporterAndPickerDialogsTest.class, DeckColumnCollectionTest.class, CollectorColumnCollectionTest.class, InstancesColumnCollectionTest.class, ViewSettingsTest.class, ListViewSettingsTest.class, ContextAssistTest.class,
 		EditionsCompositeFilteredTreeTest.class, SimpleTableViewerNoSorterTest.class, ColumnFieldEditorFilteredTreeTest.class,
 		DigitalColumnTest.class, ForTradeCountColumnTest.class, ForTradeImportNoteTest.class, DigitalBlockMessageTest.class, CardsNavigatorLabelProviderTest.class,
 		CardsNavigatorContentProviderTest.class,

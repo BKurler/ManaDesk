@@ -7,11 +7,13 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - the fields a saved column layout shows, for the Columns CSV export
  *******************************************************************************/
 
 package com.reflexit.magiccards.ui.tests;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import com.reflexit.magiccards.core.model.MagicCardField;
@@ -65,6 +67,13 @@ public class DeckColumnCollectionTest extends TestCase {
 		List<ICardField> f = fields();
 		assertFalse("Location is always the same value in a single deck/collection tab",
 				f.contains(MagicCardField.LOCATION));
+	}
+
+	/** What the "Columns CSV" export writes: the columns of the saved layout that show, in its order. */
+	public void testSavedLayoutGivesTheShownFieldsInOrder() {
+		ICardField[] shown = cc.getSelectedColumnFields("Set:100,-Card Id:80,Count:45,Name:200");
+		assertEquals(Arrays.asList(MagicCardField.SET, MagicCardField.COUNT, MagicCardField.NAME),
+				Arrays.asList(shown));
 	}
 
 	public void testIdIsThePreferencePageId() {

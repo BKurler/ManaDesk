@@ -13,6 +13,7 @@
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
+ *     Rémi Dutil (2026) - isScreenColumns(): formats whose columns are those of the list on screen
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -79,6 +80,14 @@ public interface IExportDelegate<T> {
 	 * and it can be appended to another printable sheet.
 	 */
 	default boolean isPrintSheet() {
+		return false;
+	}
+
+	/**
+	 * True when the columns are those of the list being exported, given by the screen with {@link #setColumns}.
+	 * Only a screen that shows such a list can export it - see {@link ImportExportFactory#getListExportTypes()}.
+	 */
+	default boolean isScreenColumns() {
 		return false;
 	}
 

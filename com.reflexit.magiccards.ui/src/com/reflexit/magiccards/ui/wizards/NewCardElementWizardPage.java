@@ -8,6 +8,7 @@
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - the page keeps its help context, so the help panel is not empty
  *******************************************************************************/
 
 /*
@@ -247,5 +248,12 @@ public abstract class NewCardElementWizardPage extends WizardPage {
 	@Override
 	public void performHelp() {
 		HelpContexts.show(this);
+	}
+
+	@Override
+	public void setVisible(boolean visible) {
+		super.setVisible(visible);
+		if (visible)
+			HelpContexts.attachPage(this);
 	}
 }

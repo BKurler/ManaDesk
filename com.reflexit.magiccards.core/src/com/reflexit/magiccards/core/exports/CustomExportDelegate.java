@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - no format = the values with a space between them; an empty value no longer fails a number placeholder
  *******************************************************************************/
 
 /*
@@ -18,6 +19,10 @@ package com.reflexit.magiccards.core.exports;
 
 import java.io.OutputStream;
 import java.text.MessageFormat;
+import java.util.Arrays;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import com.reflexit.magiccards.core.MagicException;
 import com.reflexit.magiccards.core.model.IMagicCard;
@@ -85,16 +90,12 @@ public class CustomExportDelegate extends AbstractExportDelegatePerLine<IMagicCa
 		if (ftype != null) {
 			itype = Integer.parseInt(ftype);
 		}
-		if (format == null) {
-			if (isFieldSeparated())
-				format = ",";
-			else
-				format = "%d %s";
-		}
+		if (format == null)
+			format = isFieldSeparated() ? "," : "";
 		// every selected field should appear: if the format has fewer slots than
 		// there are fields, append a slot per extra field so nothing is silently
 		// dropped (a custom format that already covers every field is untouched).
-		if (!isFieldSeparated() && columns != null) {
+		if (!isFieldSeparated() && !format.isEmpty() && columns != null) {
 			int slots = countFormatSlots(format, itype == FORMAT_JAVA);
 			StringBuilder sb = new StringBuilder(format);
 			for (int i = slots; i < columns.length; i++)
@@ -125,6 +126,59 @@ public class CustomExportDelegate extends AbstractExportDelegatePerLine<IMagicCa
 			}
 		}
 		return n;
+	}
+
+	/** A printf placeholder: index, flags, width, precision, conversion. */
+	private static final Pattern PRINTF_SLOT = Pattern
+			.compile("%(\\d+\\$|<)?([-#+ 0,(]*)(\\d+)?(\\.\\d+)?([tT][a-zA-Z]|[a-zA-Z%])");
+	/** A Java message placeholder with a type: {0,number,#}. */
+	private static final Pattern MESSAGE_TYPED_SLOT = Pattern.compile("\\{\\s*(\\d+)\\s*,[^{}]*\\}");
+
+	private static boolean isEmptyValue(Object[] values, int index) {
+		return index >= 0 && index < values.length && "".equals(values[index]);
+	}
+
+	/**
+	 * {@code fmt} for these values: a number placeholder (%d, %.2f...) whose value is empty writes nothing
+	 * (padded to the same width) instead of failing.
+	 */
+	static String printfFormatFor(String fmt, Object[] values) {
+		Matcher m = PRINTF_SLOT.matcher(fmt);
+		StringBuffer res = new StringBuffer();
+		int next = 0;
+		int index = -1;
+		while (m.find()) {
+			String position = m.group(1);
+			String conversion = m.group(5);
+			String slot = m.group();
+			if (!conversion.equals("%") && !conversion.equals("n")) {
+				if (position == null)
+					index = next++;
+				else if (!position.equals("<"))
+					index = Integer.parseInt(position.substring(0, position.length() - 1)) - 1;
+				if ("doxXeEfgGaAtT".indexOf(conversion.charAt(0)) >= 0 && isEmptyValue(values, index)) {
+					String width = m.group(3) == null ? "" : m.group(3);
+					String left = m.group(2).contains("-") && !width.isEmpty() ? "-" : "";
+					slot = "%" + (position == null ? "" : position) + left + width + "s";
+				}
+			}
+			m.appendReplacement(res, Matcher.quoteReplacement(slot));
+		}
+		m.appendTail(res);
+		return res.toString();
+	}
+
+	/** The same for a Java message format: {0,number,#} becomes {0} when there is no value. */
+	static String javaFormatFor(String fmt, Object[] values) {
+		Matcher m = MESSAGE_TYPED_SLOT.matcher(fmt);
+		StringBuffer res = new StringBuffer();
+		while (m.find()) {
+			int index = Integer.parseInt(m.group(1));
+			m.appendReplacement(res,
+					Matcher.quoteReplacement(isEmptyValue(values, index) ? "{" + index + "}" : m.group()));
+		}
+		m.appendTail(res);
+		return res.toString();
 	}
 
 	@Override
@@ -168,15 +222,18 @@ public class CustomExportDelegate extends AbstractExportDelegatePerLine<IMagicCa
 	@Override
 	public void printLine(Object[] values) {
 		String line;
-		if (itype == FORMAT_JAVA) {
+		if (!isFieldSeparated() && (format == null || format.isEmpty())) {
+			// no format given: the values with a space between them
+			line = Arrays.stream(values).map(String::valueOf).collect(Collectors.joining(" "));
+		} else if (itype == FORMAT_JAVA) {
 			try {
-				line = new MessageFormat(format == null ? "" : format).format(values);
+				line = new MessageFormat(javaFormatFor(format, values)).format(values);
 			} catch (RuntimeException e) {
 				line = "<bad format \"" + format + "\": " + e.getMessage() + ">";
 			}
 		} else if (itype == FORMAT_PRINTF) {
 			try {
-				line = String.format(format == null ? "" : format, values);
+				line = String.format(printfFormatFor(format, values), values);
 			} catch (RuntimeException e) {
 				line = "<bad format \"" + format + "\": " + e.getMessage() + ">";
 			}

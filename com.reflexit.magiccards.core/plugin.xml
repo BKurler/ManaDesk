@@ -3,6 +3,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
  *     Rémi Dutil (2026) - "TCGplayer" spelled as the store spells it.
+ *     Rémi Dutil (2026) - "ManaDesk Columns CSV" formats (comma and semicolon).
 -->
 <?eclipse version="3.2"?>
 <plugin>
@@ -193,6 +194,19 @@
             extension="csv"
             id="scsv"
             label="ManaDesk Minimum CSV Semicolon">
+      </deckFormat>
+      <!-- the columns shown by the list: exported from a deck's / collection's Export tab only -->
+      <deckFormat
+            exportDelegate="com.reflexit.magiccards.core.exports.ColumnsCsvExportDelegate"
+            extension="csv"
+            id="colcsv"
+            label="ManaDesk Columns CSV">
+      </deckFormat>
+      <deckFormat
+            exportDelegate="com.reflexit.magiccards.core.exports.ColumnsScsvExportDelegate"
+            extension="csv"
+            id="colscsv"
+            label="ManaDesk Columns CSV Semicolon">
       </deckFormat>
       <deckFormat
             extension="csv"

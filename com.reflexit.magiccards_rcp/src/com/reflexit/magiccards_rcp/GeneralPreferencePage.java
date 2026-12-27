@@ -9,6 +9,7 @@
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - F1 opens the help of this window
+ *     Rémi Dutil (2026) - the page keeps its help context, so the help panel is not empty
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -121,5 +122,12 @@ public class GeneralPreferencePage extends PreferencePage implements IWorkbenchP
 	@Override
 	public void performHelp() {
 		HelpContexts.show(this);
+	}
+
+	@Override
+	public void setVisible(boolean visible) {
+		super.setVisible(visible);
+		if (visible)
+			HelpContexts.attachPage(this);
 	}
 }

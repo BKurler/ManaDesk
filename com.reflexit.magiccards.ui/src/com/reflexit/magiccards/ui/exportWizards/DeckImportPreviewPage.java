@@ -58,6 +58,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - removed the disabled 'Attempt to Auto Fix Errors' button
  *     Rémi Dutil (2026) - F1 opens the help of this window
+ *     Rémi Dutil (2026) - the page keeps its help context, so the help panel is not empty
  */
 
 package com.reflexit.magiccards.ui.exportWizards;
@@ -159,6 +160,7 @@ public class DeckImportPreviewPage extends WizardPage {
 	public void setVisible(boolean visible) {
 		super.setVisible(visible);
 		if (visible == true) {
+			HelpContexts.attachPage(this);
 			reload();
 		} else {
 			DigitalRules.setImportTarget(null);

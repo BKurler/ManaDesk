@@ -108,6 +108,7 @@ $L
  *     Rémi Dutil (2026) - removed the unused selectionListeners comment
  *     Rémi Dutil (2026) - removed a commented-out line
  *     Rémi Dutil (2026) - commented-out code removed; debug output behind a trace flag
+ *     Rémi Dutil (2026) - getShownColumnFields(), for the export of the shown columns
  */
 package com.reflexit.magiccards.ui.views;
 
@@ -624,6 +625,12 @@ public abstract class AbstractMagicCardsListControl extends AbstractViewPage
 	 *  already uses for Collector. */
 	protected MagicColumnCollection createColumnCollection() {
 		return new MagicColumnCollection(getPreferencePageId());
+	}
+
+	/** The fields of the columns this list shows, in their order. */
+	public ICardField[] getShownColumnFields() {
+		return createColumnCollection()
+				.getSelectedColumnFields(getColumnsPreferenceStore().getString(PreferenceConstants.LOCAL_COLUMNS));
 	}
 
 	@Override

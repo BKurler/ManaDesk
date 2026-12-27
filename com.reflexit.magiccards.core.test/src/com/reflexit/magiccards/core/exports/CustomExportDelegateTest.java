@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - tests of the empty values in number placeholders
+ *******************************************************************************/
 package com.reflexit.magiccards.core.exports;
 
 import org.junit.After;
@@ -100,5 +110,23 @@ public class CustomExportDelegateTest extends AbstarctExportTest {
 		assertEquals(4, lines.length);
 		assertEquals("SB: " + card1.getCount() + " " + card1.getName(), lines[1]);
 		assertEquals(card2.getCount() + " " + card2.getName(), lines[2]);
+	}
+
+	@Test
+	public void testEmptyValueInANumberPlaceholderWritesNothing() {
+		Object[] values = { "", "Sol Ring" };
+		assertEquals("[] Sol Ring", String.format(CustomExportDelegate.printfFormatFor("[%d] %s", values), values));
+		assertEquals("[     ] Sol Ring",
+				String.format(CustomExportDelegate.printfFormatFor("[%05.2f] %s", values), values));
+		assertEquals("Sol Ring []", String.format(CustomExportDelegate.printfFormatFor("%2$s [%1$d]", values), values));
+		assertEquals("[] Sol Ring",
+				java.text.MessageFormat.format(CustomExportDelegate.javaFormatFor("[{0,number,#}] {1}", values), values));
+	}
+
+	@Test
+	public void testNumberPlaceholdersWithAValueAreKept() {
+		Object[] values = { 4, "%d" };
+		assertEquals("%d%% %s", CustomExportDelegate.printfFormatFor("%d%% %s", values));
+		assertEquals("{0,number,#} {1}", CustomExportDelegate.javaFormatFor("{0,number,#} {1}", values));
 	}
 }

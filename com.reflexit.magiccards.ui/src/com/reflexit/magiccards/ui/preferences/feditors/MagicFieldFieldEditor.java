@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - can show the type of each field
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.preferences.feditors;
 
 import java.util.LinkedHashMap;
@@ -10,6 +20,7 @@ import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.TableItem;
 
+import com.reflexit.magiccards.core.exports.ExporterSettings;
 import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.abs.ICardField;
 
@@ -24,6 +35,12 @@ public class MagicFieldFieldEditor extends CheckedListEditor {
 	}
 	private Button selectButton;
 	private Button deselectButton;
+	private boolean showTypes;
+
+	/** Each field is followed by the kind of value it holds; set it before loading. */
+	public void setShowTypes(boolean showTypes) {
+		this.showTypes = showTypes;
+	}
 
 	@Override
 	protected void parseString(String stringList) {
@@ -50,7 +67,7 @@ public class MagicFieldFieldEditor extends CheckedListEditor {
 	public TableItem createTreeItem(ICardField field, boolean checked) {
 		TableItem item = new TableItem(this.list, SWT.NONE);
 		item.setData(field);
-		item.setText(field.getLabel());
+		item.setText(showTypes ? field.getLabel() + " (" + ExporterSettings.fieldType(field) + ")" : field.getLabel());
 		item.setChecked(checked);
 		return item;
 	}

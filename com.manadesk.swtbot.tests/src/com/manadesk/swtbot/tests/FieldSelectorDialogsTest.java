@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - picker titles; no more Preview button in the Exporter editor
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -71,6 +72,7 @@ public class FieldSelectorDialogsTest extends AbstractSwtBotTest {
 			clickAsync(editor.bot().button("Change..."));
 			SWTBotShell chooser = topDialog(editor);
 			chooser.activate();
+			assertEquals("Choose Fields", chooser.getText());
 			SWTBotTable table = chooser.bot().table();
 			assertTrue("many card fields are offered: " + table.rowCount(), table.rowCount() > 10);
 
@@ -92,7 +94,6 @@ public class FieldSelectorDialogsTest extends AbstractSwtBotTest {
 			bot.waitUntil(Conditions.shellCloses(chooser), 10000);
 
 			// the exporter's preview still builds with the new fields
-			editor.bot().button("Preview").click();
 			bot.sleep(300);
 			String preview = editor.bot().textInGroup("Preview").getText();
 			assertNotNull("the preview was refreshed (got: " + preview + ")", preview);
@@ -115,6 +116,7 @@ public class FieldSelectorDialogsTest extends AbstractSwtBotTest {
 			clickAsync(prefs.bot().button("New..."));
 			SWTBotShell chooser = topDialog(prefs);
 			chooser.activate();
+			assertEquals("Choose Groups", chooser.getText());
 			SWTBotTable table = chooser.bot().table();
 			assertTrue("fields are offered: " + table.rowCount(), table.rowCount() > 5);
 			table.getTableItem(0).check();

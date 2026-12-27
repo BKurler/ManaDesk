@@ -15,6 +15,8 @@
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed commented-out code
  *     Rémi Dutil (2026) - the export uses the columns of the exporter; removed the column preferences button
+ *     Rémi Dutil (2026) - offers the "Columns CSV" formats, which export the columns the Cards tab shows
+ *                         (its lines only: no sideboard / extra); opens with ManaDesk Full CSV
  */
 
 package com.reflexit.magiccards.ui.views.analyzers;
@@ -133,7 +135,7 @@ public class ExportDeckPage extends AbstractDeckPage {
 	public void createPageContents(Composite area) {
 		typeCombo = new Combo(area, SWT.READ_ONLY | SWT.DROP_DOWN);
 		typeCombo.setLayoutData(GridDataFactory.fillDefaults().align(SWT.BEGINNING, SWT.CENTER).create());
-		Collection<ReportType> types = ImportExportFactory.getExportTypes();
+		Collection<ReportType> types = ImportExportFactory.getListExportTypes();
 		for (ReportType rt : types) {
 			addComboType(rt);
 		}
@@ -187,13 +189,19 @@ public class ExportDeckPage extends AbstractDeckPage {
 		setTopControl();
 	}
 
-	protected void initReportTypes() {
-		Collection<ReportType> types = ImportExportFactory.getExportTypes();
-		for (final ReportType rt : types) {
-			if (rt.getLabel().contains("HTML")) {
-				reportType = rt; // last
-			}
+	/** The format the Export tab opens with. */
+	static final String DEFAULT_FORMAT = "ManaDesk Full CSV";
+
+	static ReportType defaultReportType(Collection<ReportType> types) {
+		for (ReportType rt : types) {
+			if (DEFAULT_FORMAT.equals(rt.getLabel()))
+				return rt;
 		}
+		return types.iterator().next();
+	}
+
+	protected void initReportTypes() {
+		reportType = defaultReportType(ImportExportFactory.getListExportTypes());
 		setReportType(reportType);
 		typeCombo.setText(reportType.getLabel());
 	}
@@ -370,6 +378,12 @@ public class ExportDeckPage extends AbstractDeckPage {
 		return d != null && d.isSideboardOnly();
 	}
 
+	/** A format of the Cards tab's own columns exports its lines only: no list can be added. */
+	private boolean isShownListOnlyExport() {
+		IExportDelegate<?> d = reportType != null ? reportType.getExportDelegate() : null;
+		return d != null && d.isScreenColumns();
+	}
+
 	private boolean isMultiLocationExport() {
 		IExportDelegate<?> d = reportType != null ? reportType.getExportDelegate() : null;
 		return d == null || d.isMultipleLocationSupported();
@@ -411,7 +425,7 @@ public class ExportDeckPage extends AbstractDeckPage {
 		boolean multi = isMultiLocationExport();
 		if (sideboard != null) {
 			sideboard.setEnabled(multi);
-			sideboard.setChecked(includeSideboard);
+			sideboard.setChecked(includeSideboard && !isShownListOnlyExport());
 			if (onSideboard)
 				sideboard.setToolTipText(includeSideboard ? "Exclude the main deck" : "Also include the main deck");
 			else
@@ -419,7 +433,7 @@ public class ExportDeckPage extends AbstractDeckPage {
 		}
 		if (extra != null) {
 			extra.setEnabled(multi);
-			extra.setChecked(includeExtra);
+			extra.setChecked(includeExtra && !isShownListOnlyExport());
 			if (onExtra)
 				extra.setToolTipText(includeExtra ? "Exclude the main deck" : "Also include the main deck");
 			else
@@ -562,7 +576,8 @@ public class ExportDeckPage extends AbstractDeckPage {
 			return "";
 		ByteArrayOutputStream byteSt = new ByteArrayOutputStream();
 		IExportDelegate ex = reportType.getExportDelegate();
-		ex.setColumns(null); // the exporter decides the columns, not the list on screen
+		// the exporter decides the columns, except the formats that export those of the Cards tab
+		ex.setColumns(ex.isScreenColumns() && getDeckView() != null ? getDeckView().getMainShownColumnFields() : null);
 		ex.init(byteSt, includeHeader, fstore);
 		ex.run(null);
 		return byteSt.toString();
