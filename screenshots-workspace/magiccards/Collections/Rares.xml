@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Rares</name>
+  <key>Collections/Rares</key>
+  <comment></comment>
+  <type>collection</type>
+  <list>
+    <mcp>
+      <card>
+        <id>3cee9303-9d65-45a2-93d4-ef4aba59141b</id>
+        <name>Serra Angel</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <finish>foil</finish>
+      <condition>NM</condition>
+      <price>2.5</price>
+    </mcp>
+    <mcp>
+      <card>
+        <id>702c4781-670b-49ae-b511-90ed119841b0</id>
+        <name>Shivan Dragon</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <condition>LP</condition>
+      <comment>From my first booster</comment>
+    </mcp>
+    <mcp>
+      <card>
+        <id>c7a7fe6e-aa5a-4be6-a730-5cfff4fb89e3</id>
+        <name>Llanowar Elves</name>
+        <edition>Tenth Edition</edition>
+      </card>
+      <count>2</count>
+      <ownership>true</ownership>
+      <condition>MP</condition>
+    </mcp>
+    <mcp>
+      <card>
+        <id>3dd5ea51-68f7-4c12-a96b-8caca0d54640</id>
+        <name>Sol Ring</name>
+        <edition>Secret Lair Drop</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <condition>HP</condition>
+      <price>1.25</price>
+    </mcp>
+    <mcp>
+      <card>
+        <id>3009ba46-c9f8-46dc-8ffc-2aa4cef7b17c</id>
+        <name>Demonic Tutor</name>
+        <edition>Strixhaven Mystical Archive</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <proxy>true</proxy>
+    </mcp>
+    <mcp>
+      <card>
+        <id>323db259-d35e-467d-9a46-4adcb2fc107c</id>
+        <name>Opt</name>
+        <edition>Core Set 2021</edition>
+      </card>
+      <count>2</count>
+      <ownership>true</ownership>
+      <proxy>true</proxy>
+    </mcp>
+    <mcp>
+      <card>
+        <id>25f2e4d0-effd-4e83-b7aa-1a0d8f120951</id>
+        <name>Opt</name>
+        <edition>Dominaria</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <finish>foil</finish>
+      <condition>NM</condition>
+    </mcp>
+    <mcp>
+      <card>
+        <id>d88faaa1-eb41-40f7-991c-5c06e1138f3d</id>
+        <name>Think Twice</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>27141cae-3ca1-4a4f-933f-9608bbcf9bd9</id>
+        <name>Krenko, Mob Boss</name>
+        <edition>Commander Masters</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+      <special>signed</special>
+      <condition>NM</condition>
+    </mcp>
+    <mcp>
+      <card>
+        <id>f2c4f80e-84a0-463b-82c3-5c6503809351</id>
+        <name>Doubling Season</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>6</count>
+      <ownership>true</ownership>
+      <condition>NM</condition>
+    </mcp>
+  </list>
+</cards>

@@ -48,6 +48,7 @@
  *     Rémi Dutil (2026) - F1 help context (viewbuyer)
  *     Rémi Dutil (2026) - owned (non-virtual) decks are left out, like boxed ones
  *     Rémi Dutil (2026) - a digital deck or collection is left out (nothing to buy for MTGO / Arena cards)
+ *     Rémi Dutil (2026) - no "My Cards" level above Decks and Collections in the tree
  *******************************************************************************/
 package com.manadesk.monetization;
 
@@ -303,15 +304,15 @@ public class BuyerView extends ViewPart {
 	private void createSourceTree(Composite parent) {
 		Tree tree = new Tree(parent, SWT.CHECK | SWT.BORDER);
 		sourceTree = new CheckboxTreeViewer(tree);
-		sourceTree.setContentProvider(new CardsNavigatorContentProvider());
+		sourceTree.setContentProvider(new CardsNavigatorContentProvider(true)); // Decks and Collections at the top
 		sourceTree.setLabelProvider(new CardsNavigatorLabelProvider());
 		sourceTree.setComparator(new DeckFamilyViewerComparator());
 		sourceTree.addFilter(CardsNavigatorContentProvider.getFilter(CardsNavigatorContentProvider.FILTER_SIDEBOARDS));
 		sourceTree.addFilter(new ViewerFilter() {
 			@Override
 			public boolean select(Viewer viewer, Object parentElement, Object element) {
-				// the input is the model root (so My Cards keeps its own all-decks-and-collections checkbox);
-				// the card database sits under it too but is never something you buy for
+				// the input is the model root: the card database sits under it too but is never something you buy
+				// for
 				if (element == DataManager.getInstance().getModelRoot().getMagicDBContainer())
 					return false;
 				return !(element instanceof CardCollection && isLeftOut((CardCollection) element));

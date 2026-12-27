@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - the Card Navigator has no "My Cards" level
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -62,9 +63,7 @@ public class EnterDeck extends AbstractSwtBotTest {
 		// open main
 		SWTBotView navView = bot.viewById(CardsNavigatorView.ID);
 		navView.setFocus();
-		SWTBotTreeItem myCards = navView.bot().tree().getTreeItem("My Cards");
-		myCards.expand();
-		SWTBotTreeItem decks = myCards.getNode("Collections");
+		SWTBotTreeItem decks = navView.bot().tree().getTreeItem("Collections");
 		decks.expand();
 		try {
 			decks.getNode("Main").doubleClick();

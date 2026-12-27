@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Archived Flyers</name>
+  <key>Decks/Archived Flyers</key>
+  <comment></comment>
+  <type>deck</type>
+  <properties>
+    <property name="virtual" value="true"/>
+    <property name="format" value="Modern"/>
+    <property name="readonly" value="true"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>9d795f79-c3a5-4ea1-a5cf-1ce73d6837b6</id>
+        <name>Youthful Valkyrie</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>cc8e4563-04bb-46b5-835e-64ba11c0e972</id>
+        <name>Healer's Hawk</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>0a1934ab-3171-4fc6-8033-ad998899ba73</id>
+        <name>Vampire Nighthawk</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>baaabd52-3aa9-4e2f-9369-d4db8b405ba8</id>
+        <name>Angel of Finality</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>3cee9303-9d65-45a2-93d4-ef4aba59141b</id>
+        <name>Serra Angel</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>e38dc3b3-1629-491b-8afd-0e7a9a857713</id>
+        <name>Banishing Light</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>4ef17ed4-a9b5-4b8e-b4cb-2ecb7e5898c3</id>
+        <name>Plains</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>36</count>
+    </mcp>
+  </list>
+</cards>

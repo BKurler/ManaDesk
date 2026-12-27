@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Selesnya Tokens</name>
+  <key>Decks/Selesnya Tokens</key>
+  <comment></comment>
+  <type>deck</type>
+  <properties>
+    <property name="virtual" value="false"/>
+    <property name="format" value="Modern"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>6a0b230b-d391-4998-a3f7-7b158a0ec2cd</id>
+        <name>Llanowar Elves</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>940f3989-77cc-49a9-92e0-095a75d80f0f</id>
+        <name>Resolute Reinforcements</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>89d94c28-ea2e-4a3d-935f-6b2d9f2efc7a</id>
+        <name>Dwynen's Elite</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>764a7a53-314e-4b1f-aa33-0f312d06df71</id>
+        <name>Raise the Alarm</name>
+        <edition>Core Set 2020</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>9d795f79-c3a5-4ea1-a5cf-1ce73d6837b6</id>
+        <name>Youthful Valkyrie</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>cd092b14-d72f-4de0-8f19-1338661b9e3b</id>
+        <name>Felidar Savior</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>bd0bf74e-14c1-4428-88d8-2181a080b5d0</id>
+        <name>Giant Growth</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>e38dc3b3-1629-491b-8afd-0e7a9a857713</id>
+        <name>Banishing Light</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>2632a4b2-9ca6-4b67-9a99-14f52ad3dc41</id>
+        <name>Scoured Barrens</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>d232fcc2-12f6-401a-b1aa-ddff11cb9378</id>
+        <name>Forest</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>12</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>4ef17ed4-a9b5-4b8e-b4cb-2ecb7e5898c3</id>
+        <name>Plains</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>12</count>
+      <ownership>true</ownership>
+    </mcp>
+  </list>
+</cards>

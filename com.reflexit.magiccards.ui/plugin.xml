@@ -60,6 +60,12 @@
       </page>
        <page
              category="com.reflexit.magiccards.ui.preferences.MagicPreferencePage"
+             class="com.reflexit.magiccards.ui.preferences.CardNavigatorViewPreferencePage"
+             id="com.reflexit.magiccards.ui.preferences.CardNavigatorViewPreferencePage"
+             name="View: Card Navigator">
+       </page>
+       <page
+             category="com.reflexit.magiccards.ui.preferences.MagicPreferencePage"
              class="com.reflexit.magiccards.ui.preferences.MagicDbViewPreferencePage"
              id="com.reflexit.magiccards.ui.preferences.MagicDbViewPreferencePage"
              name="View: Scryfall Database">

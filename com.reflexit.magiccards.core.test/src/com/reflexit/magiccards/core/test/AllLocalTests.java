@@ -11,6 +11,7 @@
  *     Rémi Dutil (2026) - added the coverage-gap tests (ReportType delegate loading, currency load, GatherHelper, expandGroups, DbFileCardStore.getCards)
  *     Rémi Dutil (2026) - re-enabled a commented-out test
  *     Rémi Dutil (2026) - added SingleFileCardStoragePropertiesTest
+ *     Rémi Dutil (2026) - added SanctionedPlayReadinessTest, SanctionedPlayReadinessDeckTest and CopyLimitTest
  *******************************************************************************/
 
 /*
@@ -219,6 +220,9 @@ public class AllLocalTests {
 		suite.addTestSuite(com.reflexit.magiccards.core.model.MagicCardComparatorFieldsTest.class);
 		// legality and deck accessories
 		suite.addTestSuite(com.reflexit.magiccards.core.legality.FormatValidationTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.legality.CopyLimitTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.legality.SanctionedPlayReadinessTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.legality.SanctionedPlayReadinessDeckTest.class);
 		suite.addTest(new JUnit4TestAdapter(com.reflexit.magiccards.core.model.DeckAccessoriesDbTest.class));
 		suite.addTestSuite(com.reflexit.magiccards.core.model.DeckAccessoriesPopulatorTest.class);
 		// test-data helper: formatter tags in comments

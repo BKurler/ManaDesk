@@ -15,6 +15,7 @@
  *                         not by exact printing: 2 Beast tokens of another set
  *                         already cover a needed Beast - no duplicate line
  *     Rémi Dutil (2026) - plan(): the add/remove decision split from the stores, so it can be tested
+ *     Rémi Dutil (2026) - isComplete(): the extra list holds everything the deck needs (sanctioned play readiness)
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
@@ -100,6 +101,30 @@ public final class DeckAccessoriesPopulator {
 		res[0] = toAdd.size();
 		res[1] = toRemove.size();
 		return res;
+	}
+
+	/**
+	 * Whether the extra list has at least one copy (any printing, proxies included)
+	 * of every token, emblem and player marker the deck needs. A deck that needs
+	 * none is complete, with or without an extra list.
+	 */
+	public static boolean isComplete(Location deckLoc) {
+		DataManager dm = DataManager.getInstance();
+		Location mainLoc = deckLoc.toMainDeck();
+		ICardStore<IMagicCard> extra = dm.getCardStore(mainLoc.toExtra());
+		return covers(extra == null ? null : extra.getCards(), neededCards(dm, mainLoc).keySet());
+	}
+
+	/** Every needed {@link #key} has a listed entry with a count above 0. */
+	static boolean covers(Collection<? extends IMagicCard> listed, Set<String> needed) {
+		Set<String> present = new HashSet<>();
+		if (listed != null) {
+			for (IMagicCard c : listed) {
+				if (!(c instanceof ICardCountable) || ((ICardCountable) c).getCount() > 0)
+					present.add(key(c));
+			}
+		}
+		return present.containsAll(needed);
 	}
 
 	/** What a refresh does to the list: the entries to remove and the needed cards to add (at count 0). */

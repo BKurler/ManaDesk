@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - End Turn also works when playing alone
  *******************************************************************************/
 package com.manadesk.swtbot.tests;
 
@@ -29,7 +30,7 @@ import com.reflexit.magiccards.ui.dnd.CopySupport;
 
 /**
  * The Draw tab flow: the type of game is asked when the tab opens (nothing is dealt before), alone or against another
- * deck; Untap / Upkeep and Draw are always there, End Turn only for the active player. Runs as a JUnit Plug-in Test
+ * deck; Untap / Upkeep and Draw are always there, End Turn for the active player (alone, always). Runs as a JUnit Plug-in Test
  * (SwtBotTests.launch), in the {@link SwtBotMagicTests} suite.
  */
 @RunWith(SWTBotJunit4ClassRunner.class)
@@ -40,7 +41,7 @@ public class DrawPageTableTest extends AbstractSwtBotTest {
 	private static final String MULLIGAN = "Mulligan: shuffle all the cards of the deck and draw 7. The game goes on.";
 	private static final String UNTAP = "Untap / Upkeep: untap everything (any player)";
 	private static final String DRAW = "Draw One";
-	private static final String END_TURN = "End Turn: the other player becomes the active player (the stack must be empty)";
+	private static final String END_TURN = "End Turn: the other player becomes the active player. Alone: next turn, untap and draw (the stack must be empty)";
 	private static final String AGAINST = "Play against another deck (its counters, tokens and markers are shared)";
 
 	@Before
@@ -126,16 +127,18 @@ public class DrawPageTableTest extends AbstractSwtBotTest {
 		assertEquals(null, errorDialogOpen());
 	}
 
-	/** Starting alone from the first dialog deals the hand; there is nobody to pass the turn to. */
+	/** Starting alone from the first dialog deals the hand; End Turn then starts the next turn of the same player. */
 	@Test
-	public void testPlayingAloneHasNoEndTurn() {
+	public void testPlayingAloneCanEndTheTurn() {
 		SWTBotView view = openDrawTab("tableDeck");
 		closeDialog(gameTypeDialog(), "Start");
 		bot.sleep(300);
 		assertTrue(enabled(view, MULLIGAN));
 		assertTrue(enabled(view, UNTAP));
 		assertTrue(enabled(view, DRAW));
-		assertFalse("End Turn is grey when playing alone", enabled(view, END_TURN));
+		assertTrue("End Turn is there when playing alone", enabled(view, END_TURN));
+		press(view, END_TURN);
+		assertTrue("still the only player: the next turn can be ended too", enabled(view, END_TURN));
 	}
 
 	/** Untap / Upkeep and Draw work (and end the mulligan: the game went on). */
@@ -149,7 +152,7 @@ public class DrawPageTableTest extends AbstractSwtBotTest {
 		press(view, UNTAP);
 		press(view, DRAW);
 		assertTrue("still something to draw", enabled(view, DRAW));
-		assertFalse(enabled(view, END_TURN));
+		assertTrue(enabled(view, END_TURN));
 	}
 
 	/** The other decks are listed for a game against one of them. */

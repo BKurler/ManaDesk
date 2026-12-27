@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Goblin Raid-sideboard</name>
+  <key>Decks/Goblin Raid-sideboard</key>
+  <comment></comment>
+  <type>deck</type>
+  <properties>
+    <property name="virtual" value="false"/>
+    <property name="format" value="Modern"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>548947dc-a5ca-43b5-9531-bcef20fa4ae5</id>
+        <name>Abrade</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>eb84b86c-3276-4fc1-a09d-47de388cb729</id>
+        <name>Brazen Scourge</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>44ea09c1-d420-4e99-a968-ade614579287</id>
+        <name>Scorching Dragonfire</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+  </list>
+</cards>

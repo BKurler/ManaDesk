@@ -1,3 +1,14 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - legality and sanctioned play readiness after a deck's name (Card Navigator only)
+ *     Rémi Dutil (2026) - room for the deck's color symbols after its name (painted by the manager)
+ *******************************************************************************/
 /*
  * Contributors:
  *     Rémi Dutil (2026) - status dots on the deck / collection tree icons
@@ -7,21 +18,48 @@
  */
 package com.reflexit.magiccards.ui.views.nav;
 
+import java.util.function.IntUnaryOperator;
+
 import org.eclipse.jface.viewers.IColorProvider;
 import org.eclipse.jface.viewers.LabelProvider;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Image;
 
 import com.reflexit.magiccards.core.DataManager;
+import com.reflexit.magiccards.core.MagicLogger;
+import com.reflexit.magiccards.core.legality.Format;
+import com.reflexit.magiccards.core.legality.SanctionedPlayReadiness;
 import com.reflexit.magiccards.core.model.nav.CardCollection;
 import com.reflexit.magiccards.core.model.nav.CardElement;
 import com.reflexit.magiccards.core.model.nav.CardOrganizer;
 import com.reflexit.magiccards.core.model.nav.CollectionsContainer;
 import com.reflexit.magiccards.core.model.nav.MagicDbContainter;
+import com.reflexit.magiccards.core.model.storage.ICardStore;
+import com.reflexit.magiccards.core.model.utils.CardStoreUtils;
 import com.reflexit.magiccards.ui.MagicUIActivator;
+import com.reflexit.magiccards.ui.preferences.PreferenceConstants;
 import com.reflexit.magiccards.ui.utils.StatusDots;
+import com.reflexit.magiccards.ui.utils.SymbolRenderer;
 
 public class CardsNavigatorLabelProvider extends LabelProvider implements IColorProvider {
+	/** True in the Card Navigator only: the other trees (Proxier, Buyer, filters) show plain names. */
+	private final boolean showReadiness;
+
+	public CardsNavigatorLabelProvider() {
+		this(false);
+	}
+
+	/** Card Navigator only: how many spaces make room for an image of this width. */
+	private IntUnaryOperator spacesFor;
+
+	void setSymbolSpacing(IntUnaryOperator spacesFor) {
+		this.spacesFor = spacesFor;
+	}
+
+	public CardsNavigatorLabelProvider(boolean showReadiness) {
+		this.showReadiness = showReadiness;
+	}
+
 	/**
 	 * The name as the deck tab shows it: a deck's sideboard starts with "#" and its extra list with "~".
 	 * Display only: the trees sort by location (see {@link DeckFamilyViewerComparator}), never by this text.
@@ -41,15 +79,71 @@ public class CardsNavigatorLabelProvider extends LabelProvider implements IColor
 		if (element instanceof CardElement) {
 			String name = prefixed(((CardElement) element).getLabel(), ((CardElement) element).getLocation());
 			String activeDeckId = DataManager.getCardHandler().getActiveDeckId();
-			if (activeDeckId != null && element instanceof CardCollection) {
-				String collId = ((CardCollection) element).getId();
-				if (activeDeckId.equals(collId)) {
-					return name + " (Active)";
-				}
-			}
-			return name;
+			boolean active = activeDeckId != null && element instanceof CardCollection
+					&& activeDeckId.equals(((CardCollection) element).getId());
+			String readiness = showReadiness && element instanceof CardCollection
+					? readiness((CardCollection) element)
+					: null;
+			Image colors = colorsImage(element);
+			if (colors != null)
+				name += " ".repeat(spacesFor.applyAsInt(colors.getBounds().width));
+			return label(name, readiness, active);
 		}
 		return super.getText(element);
+	}
+
+	/** The text before a deck's color symbols: its name as shown. */
+	String nameOf(CardElement element) {
+		return prefixed(element.getLabel(), element.getLocation());
+	}
+
+	/** The mana symbols of a main deck's colors (sideboard included), or {@code null}: nothing to paint. */
+	Image colorsImage(Object element) {
+		if (spacesFor == null || !(element instanceof CardCollection)
+				|| !MagicUIActivator.getDefault().getPreferenceStore().getBoolean(PreferenceConstants.SHOW_DECK_COLORS))
+			return null;
+		CardCollection deck = (CardCollection) element;
+		try {
+			com.reflexit.magiccards.core.model.Location loc = deck.getLocation();
+			if (loc.isSideboard() || loc.isExtra() || !deck.isDeck())
+				return null;
+			ICardStore<?> main = DataManager.getInstance().getCardStore(loc);
+			ICardStore<?> side = DataManager.getInstance().getCardStore(loc.toSideboard());
+			return SymbolRenderer.buildCostImage(CardStoreUtils.buildDeckColors(main, side));
+		} catch (RuntimeException e) {
+			MagicLogger.log(e); // a label must never break the tree
+			return null;
+		}
+	}
+
+	/** "Name [Modern (check) (star)] (Active)". */
+	static String label(String name, String readiness, boolean active) {
+		String res = name;
+		if (readiness != null)
+			res += " [" + readiness + "]";
+		if (active)
+			res += " (Active)";
+		return res;
+	}
+
+	/** The legality and readiness of a main deck in its Default Format, or {@code null}: nothing to show. */
+	private static String readiness(CardCollection deck) {
+		if (!MagicUIActivator.getDefault().getPreferenceStore().getBoolean(PreferenceConstants.SHOW_DECK_READINESS))
+			return null;
+		try {
+			com.reflexit.magiccards.core.model.Location loc = deck.getLocation();
+			if (loc.isSideboard() || loc.isExtra() || !deck.isDeck())
+				return null;
+			String name = deck.getDefaultFormat();
+			if (name == null || name.trim().isEmpty())
+				return null;
+			Format format = Format.valueOf(name);
+			SanctionedPlayReadiness.Level level = SanctionedPlayReadiness.of(loc, format);
+			return level == null ? null : level.symbol(format);
+		} catch (RuntimeException e) {
+			MagicLogger.log(e); // a label must never break the tree
+			return null;
+		}
 	}
 
 	@Override

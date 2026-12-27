@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Trades</name>
+  <key>Collections/Trades</key>
+  <comment></comment>
+  <type>collection</type>
+  <properties>
+    <property name="collectionType" value="FOR_TRADE"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>0a1934ab-3171-4fc6-8033-ad998899ba73</id>
+        <name>Vampire Nighthawk</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>2</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>baaabd52-3aa9-4e2f-9369-d4db8b405ba8</id>
+        <name>Angel of Finality</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>1918ea65-ab7f-4d40-97fd-a656c892a2a1</id>
+        <name>Reclamation Sage</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>3</count>
+      <ownership>true</ownership>
+    </mcp>
+  </list>
+</cards>

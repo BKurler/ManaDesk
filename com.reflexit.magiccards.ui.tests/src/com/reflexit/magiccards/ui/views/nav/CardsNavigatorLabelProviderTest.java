@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - readiness after the name
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.nav;
 
@@ -39,6 +40,18 @@ public class CardsNavigatorLabelProviderTest {
 	public void testADeckOrCollectionIsLeftAlone() {
 		Location deck = Location.createLocation("MyDeck");
 		assertEquals("MyDeck", CardsNavigatorLabelProvider.prefixed("MyDeck", deck));
+	}
+
+	@Test
+	public void testReadinessGoesAfterTheName() {
+		assertEquals("MyDeck [Modern Legal]", CardsNavigatorLabelProvider.label("MyDeck", "Modern Legal", false));
+		assertEquals("MyDeck [Main Ready] (Active)", CardsNavigatorLabelProvider.label("MyDeck", "Main Ready", true));
+	}
+
+	@Test
+	public void testNoReadinessLeavesTheNameAlone() {
+		assertEquals("MyDeck", CardsNavigatorLabelProvider.label("MyDeck", null, false));
+		assertEquals("MyDeck (Active)", CardsNavigatorLabelProvider.label("MyDeck", null, true));
 	}
 
 	@Test

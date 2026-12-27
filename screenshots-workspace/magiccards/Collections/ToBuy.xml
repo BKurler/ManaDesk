@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>ToBuy</name>
+  <key>Collections/ToBuy</key>
+  <comment></comment>
+  <type>collection</type>
+  <properties>
+    <property name="virtual" value="true"/>
+    <property name="collectionType" value="WISH"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>f2c4f80e-84a0-463b-82c3-5c6503809351</id>
+        <name>Doubling Season</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>38806934-dd9c-4ad4-a59c-a16dce03a14a</id>
+        <name>Refute</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>8d8432a7-1c8a-4cfb-947c-ecf9791063eb</id>
+        <name>Sire of Seven Deaths</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>ad2c01d9-8f54-46c0-9dc9-d4d4764ce1c9</id>
+        <name>Hero's Downfall</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>2</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>043b2d30-a40f-4d47-933b-80544512f9c2</id>
+        <name>Rhystic Study</name>
+        <edition>Wilds of Eldraine: Enchanting Tales</edition>
+      </card>
+      <count>1</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>7037f57a-ca89-41bd-bf7f-2f54593c0f48</id>
+        <name>Cyclonic Rift</name>
+        <edition>Secrets of Strixhaven Mystical Archive</edition>
+      </card>
+      <count>1</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>7d541125-bfb8-4f88-8bf3-ad7b6af7ad1d</id>
+        <name>Lightning Strike</name>
+        <edition>Dominaria United</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>3cee9303-9d65-45a2-93d4-ef4aba59141b</id>
+        <name>Serra Angel</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>2</count>
+    </mcp>
+  </list>
+</cards>

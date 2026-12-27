@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Selesnya Tokens-sideboard</name>
+  <key>Decks/Selesnya Tokens-sideboard</key>
+  <comment></comment>
+  <type>deck</type>
+  <properties>
+    <property name="virtual" value="false"/>
+    <property name="format" value="Modern"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>7ac43e16-8b14-46f2-877a-600ea918766b</id>
+        <name>Disenchant</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>3</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>6cc4c21d-9bdc-4490-9203-17f51db0ddd1</id>
+        <name>Snakeskin Veil</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>33b83158-78b4-425e-8379-be3ef038295c</id>
+        <name>Negate</name>
+        <edition>Core Set 2020</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>34c3a894-ee75-4db9-a69f-711bb3cc150a</id>
+        <name>Duress</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+  </list>
+</cards>

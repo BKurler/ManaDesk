@@ -1,0 +1,5 @@
+Name,Set code,Set name,Collector number,Foil,Rarity,Quantity,ManaBox ID,Scryfall ID,Purchase price,Misprint,Altered,Signed,Condition,Language,Proxy,Purchase price currency,Added
+Llanowar Elves,FDN,Foundations,227,normal,common,4,100000,6a0b230b-d391-4998-a3f7-7b158a0ec2cd,0.25,false,false,false,near_mint,en,false,USD,2026-12-26T12:00:00.000Z
+Serra Angel,FDN,Foundations,147,normal,uncommon,1,100001,3cee9303-9d65-45a2-93d4-ef4aba59141b,0.25,false,false,false,near_mint,fr,false,USD,2026-12-26T12:00:00.000Z
+Shivan Dragon,FDN,Foundations,206,foil,uncommon,1,100002,1fcff1e0-2745-448d-a27b-e31719e222e9,0.25,false,false,false,near_mint,en,false,USD,2026-12-26T12:00:00.000Z
+Burst Lightning,FDN,Foundations,192,normal,common,3,100003,aec5d380-d354-4750-931a-6c91853e2edc,0.25,false,false,false,near_mint,en,false,USD,2026-12-26T12:00:00.000Z

@@ -12,11 +12,18 @@
  *                         ordinal 100 instead of 6: they used to land inside
  *                         that chain and inherit Vintage's legality.
  *     Rémi Dutil (2026) - removed the disabled Classic and Freeform formats
+ *     Rémi Dutil (2026) - the copy limit and the restricted rule count a card over the whole deck
+ *                         (main deck and sideboard), not line by line (copyErrors)
+ *     Rémi Dutil (2026) - a card whose text allows more copies (Relentless Rats, Seven Dwarves)
+ *                         follows its own limit (ownCopyLimit)
  */
 package com.reflexit.magiccards.core.legality;
 
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import com.reflexit.magiccards.core.NotNull;
 import com.reflexit.magiccards.core.model.CardGroup;
@@ -174,12 +181,68 @@ public class Format {
 			if (err != null)
 				return err;
 		}
-		for (IMagicCard card : store) {
-			String err = validateCardCount(card);
-			if (err != null)
-				return err;
-		}
+		for (String err : copyErrors(store).values())
+			return err;
 		return null;
+	}
+
+	/**
+	 * The copy limit and the restricted rule, counting a card by name over all the lists given (main deck
+	 * and sideboard: every line and printing adds up). Basic lands have no limit, and a card whose text
+	 * says how many a deck can have follows that instead ({@link #ownCopyLimit}).
+	 *
+	 * @return the error of each card over its limit, by card name, in the order the cards are met
+	 */
+	public Map<String, String> copyErrors(Iterable<? extends IMagicCard> cards) {
+		Map<String, Integer> counts = new LinkedHashMap<>();
+		Map<String, IMagicCard> first = new LinkedHashMap<>();
+		for (IMagicCard card : cards) {
+			if (ownCopyLimit(card) == Integer.MAX_VALUE || !(card instanceof ICardCountable))
+				continue;
+			counts.merge(card.getName(), ((ICardCountable) card).getCount(), Integer::sum);
+			first.putIfAbsent(card.getName(), card);
+		}
+		Map<String, String> errors = new LinkedHashMap<>();
+		for (Map.Entry<String, Integer> e : counts.entrySet()) {
+			String err = validateCopies(first.get(e.getKey()), e.getValue());
+			if (err != null)
+				errors.put(e.getKey(), err);
+		}
+		return errors;
+	}
+
+	private String validateCopies(IMagicCard card, int count) {
+		if (getLegality(card) == Legality.RESTRICTED && count > 1)
+			return "Restricted for " + this + ". Only 1 " + card.getName() + " is allowed";
+		int own = ownCopyLimit(card);
+		if (own < 0)
+			return validateCardCount(count);
+		return count <= own ? null : "Card count is " + count + " expected <= " + own;
+	}
+
+	private static final Pattern OWN_LIMIT = Pattern
+			.compile("A deck can have (any number of|up to (\\w+)) cards named ");
+	private static final String NUMBERS = " one two three four five six seven eight nine ten eleven twelve ";
+
+	/**
+	 * The number of copies the card itself allows, whatever the format: basic lands and cards like
+	 * Relentless Rats have no limit ({@link Integer#MAX_VALUE}), Seven Dwarves allows seven.
+	 *
+	 * @return the limit, or -1 when the format's limit applies
+	 */
+	public static int ownCopyLimit(IMagicCard card) {
+		if (card.isBasicLand())
+			return Integer.MAX_VALUE;
+		String text = card.getOracleText();
+		Matcher m = text == null ? null : OWN_LIMIT.matcher(text);
+		if (m == null || !m.find())
+			return -1;
+		if (m.group(2) == null)
+			return Integer.MAX_VALUE;
+		int at = NUMBERS.indexOf(" " + m.group(2) + " ");
+		if (at < 0)
+			return -1;
+		return NUMBERS.substring(0, at + 1).split(" ").length;
 	}
 
 	public Legality getLegality(IMagicCard card) {
@@ -187,14 +250,11 @@ public class Format {
 	}
 
 	public String validateCardCount(IMagicCard card) {
-		if (card.isBasicLand())
+		if (ownCopyLimit(card) == Integer.MAX_VALUE)
 			return null;
 		if (card instanceof ICardCountable) {
 			int count = ((ICardCountable) card).getCount();
-			Legality leg = getLegality(card);
-			if (leg == Legality.RESTRICTED && count > 1)
-				return "Restricted for " + this + ". Only 1 " + card.getName() + " is allowed";
-			return validateCardCount(count);
+			return validateCopies(card, count);
 		}
 		return null;
 	}

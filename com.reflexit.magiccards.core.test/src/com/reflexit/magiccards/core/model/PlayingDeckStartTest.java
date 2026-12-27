@@ -168,6 +168,39 @@ public class PlayingDeckStartTest {
 	}
 
 	@Test
+	public void testAloneEndTurnStartsTheNextTurn() {
+		deck.setStore(store);
+		MagicCardGame land = deck.getListInZone(Zone.HAND).get(0);
+		deck.toZone(Arrays.asList(land), Zone.BATTLEFIELD);
+		land.setTapped(true);
+		int turn = deck.getTurn();
+		assertTrue(deck.endTurn());
+		assertEquals(turn + 1, deck.getTurn());
+		assertFalse(land.isTapped());
+		assertEquals("one card drawn", 7, deck.countInZone(Zone.HAND));
+		assertEquals(12, deck.countInZone(Zone.LIBRARY));
+	}
+
+	@Test
+	public void testAloneEndTurnWithAnEmptyLibrary() {
+		deck.setStore(store);
+		deck.draw(deck.countInZone(Zone.LIBRARY));
+		int turn = deck.getTurn();
+		assertTrue(deck.endTurn());
+		assertEquals(turn + 1, deck.getTurn());
+		assertEquals(20, deck.countInZone(Zone.HAND));
+	}
+
+	@Test
+	public void testAloneNoEndTurnWhileTheStackIsNotEmpty() {
+		deck.setStore(store);
+		deck.toZone(Arrays.asList(deck.getListInZone(Zone.HAND).get(0)), Zone.STACK);
+		int turn = deck.getTurn();
+		assertFalse(deck.endTurn());
+		assertEquals(turn, deck.getTurn());
+	}
+
+	@Test
 	public void testTheStackIsSharedAndShownOnTheActiveTable() {
 		PlayingDeck a = deck;
 		a.setStore(store);

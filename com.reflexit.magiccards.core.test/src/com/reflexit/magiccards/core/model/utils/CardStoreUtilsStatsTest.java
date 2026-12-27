@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - deck colors
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.utils;
 
@@ -255,5 +256,13 @@ public class CardStoreUtilsStatsTest {
 		assertTrue(CardStoreUtils.printingsByOracleId(all, null).isEmpty());
 		assertTrue(CardStoreUtils.printingsByOracleId(all, "").isEmpty());
 		assertTrue(CardStoreUtils.printingsByOracleId(all, "nope").isEmpty());
+	}
+
+	@Test
+	public void testDeckColorsIncludeTheSideboard() {
+		assertEquals("{U}{R}", CardStoreUtils.buildDeckColors(list(card("Bolt", "Instant", "{R}", 1)),
+				list(card("Opt", "Instant", "{U}", 1))));
+		assertEquals("{R}", CardStoreUtils.buildDeckColors(list(card("Bolt", "Instant", "{R}", 1)), null));
+		assertEquals("", CardStoreUtils.buildDeckColors(null, null));
 	}
 }

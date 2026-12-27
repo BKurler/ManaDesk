@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Krenko Commander-sideboard</name>
+  <key>Decks/Krenko Commander-sideboard</key>
+  <comment></comment>
+  <type>deck</type>
+  <properties>
+    <property name="virtual" value="true"/>
+    <property name="format" value="Commander"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>824b2d73-2151-4e5e-9f05-8f63e2bdcaa9</id>
+        <name>Krenko, Mob Boss</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+    </mcp>
+  </list>
+</cards>

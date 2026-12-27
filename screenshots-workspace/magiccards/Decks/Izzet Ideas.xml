@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Izzet Ideas</name>
+  <key>Decks/Izzet Ideas</key>
+  <comment></comment>
+  <type>deck</type>
+  <properties>
+    <property name="virtual" value="true"/>
+    <property name="format" value="Modern"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>58d26b54-0093-4e90-a2b1-b57c64340f9c</id>
+        <name>Opt</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>59fa8e8d-bcb8-47bf-b71a-df11c8d0f2c9</id>
+        <name>Shock</name>
+        <edition>Core Set 2021</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>aec5d380-d354-4750-931a-6c91853e2edc</id>
+        <name>Burst Lightning</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>d88faaa1-eb41-40f7-991c-5c06e1138f3d</id>
+        <name>Think Twice</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>2569d4f3-55ed-4f99-9592-34c7df0aab72</id>
+        <name>Tolarian Terror</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>33b83158-78b4-425e-8379-be3ef038295c</id>
+        <name>Negate</name>
+        <edition>Core Set 2020</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>dd05c850-f91e-4ffb-b4cc-8418d49dad90</id>
+        <name>Essence Scatter</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>548947dc-a5ca-43b5-9531-bcef20fa4ae5</id>
+        <name>Abrade</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>fb88667d-7088-4889-960f-317486ebe856</id>
+        <name>Swiftwater Cliffs</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>17e2b637-72b1-4457-aaba-66d51107be4c</id>
+        <name>Island</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>12</count>
+    </mcp>
+    <mcp>
+      <card>
+        <id>279df7e2-2a3b-464a-a7df-e91da28e3a8c</id>
+        <name>Mountain</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>12</count>
+    </mcp>
+  </list>
+</cards>

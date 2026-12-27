@@ -1,0 +1,21 @@
+# The ManaDesk workspace used to capture the help pictures (Screenshots.launch).
+# Everything is ignored (card database, pictures, caches, logs, backups) except
+# what makes the pictures look the same from one capture to the next.
+*
+!*/
+!.gitignore
+!README.md
+
+# Demo collections, decks and what is saved next to them
+!magiccards/Collections/**
+!magiccards/Decks/**
+!magiccards/.settings/**
+
+# Preferences, window layout and dialog sizes
+!.metadata/version.ini
+!.metadata/.plugins/org.eclipse.core.runtime/.settings/*.prefs
+!.metadata/.plugins/org.eclipse.e4.workbench/workbench.xmi
+!.metadata/.plugins/org.eclipse.ui.workbench/dialog_settings.xml
+
+# Files to import for the import pictures
+!import/**

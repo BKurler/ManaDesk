@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Selesnya Tokens-extra</name>
+  <key>Decks/Selesnya Tokens-extra</key>
+  <comment></comment>
+  <type>deck</type>
+  <properties>
+    <property name="virtual" value="false"/>
+    <property name="format" value="Modern"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>d093322e-a717-4e2d-8199-fa560792bcf6</id>
+        <name>Soldier</name>
+        <edition>Foundations Tokens</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>315c45f4-7bc9-45d5-bbf5-2533cf80af60</id>
+        <name>Elf Warrior</name>
+        <edition>Foundations Tokens</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+  </list>
+</cards>

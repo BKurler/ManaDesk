@@ -26,6 +26,7 @@
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - removed commented-out code
  *     Rémi Dutil (2026) - F1 opens a help entry that exists
+ *     Rémi Dutil (2026) - the columns are those of the exporter; the Columns box cannot change them
  */
 
 package com.reflexit.magiccards.ui.exportWizards;
@@ -54,7 +55,6 @@ import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.operation.IRunnableContext;
 import org.eclipse.jface.operation.IRunnableWithProgress;
 import org.eclipse.jface.preference.FileFieldEditor;
-import org.eclipse.jface.preference.PreferenceStore;
 import org.eclipse.jface.preference.StringButtonFieldEditor;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.StructuredSelection;
@@ -94,7 +94,6 @@ import com.reflexit.magiccards.core.model.Locations;
 import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.MagicCardFilter;
 import com.reflexit.magiccards.core.model.SortOrder;
-import com.reflexit.magiccards.core.model.abs.ICardField;
 import com.reflexit.magiccards.core.model.nav.CardElement;
 import com.reflexit.magiccards.core.model.nav.CardOrganizer;
 import com.reflexit.magiccards.core.model.nav.ModelRoot;
@@ -104,7 +103,6 @@ import com.reflexit.magiccards.core.model.storage.ILocatable;
 import com.reflexit.magiccards.core.model.storage.MemoryFilteredCardStore;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.dialogs.LocationPickerDialog;
-import com.reflexit.magiccards.ui.dialogs.MagicFieldSelectorDialog;
 import com.reflexit.magiccards.ui.jobs.ExportDeckJob;
 import com.reflexit.magiccards.ui.preferences.feditors.FileSaveFieldEditor;
 import com.reflexit.magiccards.ui.utils.HelpContexts;
@@ -638,36 +636,20 @@ public class DeckExportPage extends WizardDataTransferPage {
 	}
 
 	public void createFieldsControl(Composite area) {
-		final PreferenceStore store = new PreferenceStore();
 		columnsChoiceParent = new Composite(area, SWT.NONE);
 		GridData layoutData = new GridData(GridData.FILL_HORIZONTAL);
 		layoutData.horizontalSpan = ((GridLayout) area.getLayout()).numColumns;
 		columnsChoiceParent.setLayoutData(layoutData);
+		// for information only: the columns are those of the exporter (hardcoded, or the fields of a custom one)
 		columnsChoice = new StringButtonFieldEditor(CustomExportDelegate.ROW_FIELDS, "Columns:",
 				columnsChoiceParent) {
 			@Override
 			protected String changePressed() {
-				new MagicFieldSelectorDialog(getShell(), store).open();
-				String fields = store.getString(CustomExportDelegate.ROW_FIELDS);
-				columns = MagicCardField.toFields(fields, ",");
-				generatePreview();
-				return fields;
+				return null;
 			}
 		};
-		columnsChoice.setTextLimit(60);
-		columnsChoice.setPreferenceStore(store);
-		if (columns != null) {
-			columnsChoice.getTextControl(columnsChoiceParent).setEditable(false);
-			String value = "";
-			for (int i = 0; i < columns.length; i++) {
-				ICardField field = columns[i];
-				if (i != 0)
-					value += ",";
-				value += field.name();
-			}
-			columnsChoice.getPreferenceStore().setValue(CustomExportDelegate.ROW_FIELDS, value);
-		}
-		columnsChoice.load();
+		columnsChoice.getTextControl(columnsChoiceParent).setText("Set by the exporter");
+		columnsChoice.setEnabled(false, columnsChoiceParent);
 	}
 
 	private void addComboType(ReportType rt) {
@@ -825,10 +807,6 @@ public class DeckExportPage extends WizardDataTransferPage {
 				includeSideBoard.setEnabled(delegate.isMultipleLocationSupported());
 				includeExtra.setEnabled(delegate.isMultipleLocationSupported());
 			}
-			// column editing is only meaningful for user-defined custom exporters -
-			// the built-in ("defaults") exporters have a fixed column set
-			columnsChoice.setEnabled(delegate.isColumnChoiceSupported() && reportType.isCustom(),
-					columnsChoiceParent);
 		} else {
 			includeSideBoard.setEnabled(false);
 			includeExtra.setEnabled(false);
@@ -1135,7 +1113,6 @@ public class DeckExportPage extends WizardDataTransferPage {
 		IExportDelegate<?> exportDelegate = reportType.getExportDelegate();
 		boolean sbSupported = exportDelegate.isSideboardSupported();
 		IFilteredCardStore<IMagicCard> filteredLibrary;
-		ICardField[] cols = columns;
 
 		if (combine && decks.size() > 1) {
 			filteredLibrary = buildCombinedStore(decks, sideboard, extra, sbSupported);
@@ -1158,14 +1135,9 @@ public class DeckExportPage extends WizardDataTransferPage {
 		// still clear which deck each card came from. The two per-deck-section
 		// HTML delegates render their own deck headings and opt out.
 		boolean multiDeck = combine && decks.size() > 1 && !exportDelegate.isPrintSheet();
-		new ExportDeckJob(outStream, reportType, header, filteredLibrary, cols)
+		new ExportDeckJob(outStream, reportType, header, filteredLibrary)
 				.setMultiDeck(multiDeck).syncRun();
 	}
 
-	private ICardField[] columns;
 	private Composite columnsChoiceParent;
-
-	public void setColumns(ICardField[] columns2) {
-		this.columns = columns2;
-	}
 }

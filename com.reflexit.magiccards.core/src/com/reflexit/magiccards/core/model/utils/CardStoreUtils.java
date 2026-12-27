@@ -12,6 +12,9 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - removed an unused local variable
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - max repeats of a deck count the main deck and sideboard together
+ *     Rémi Dutil (2026) - repeats leave out the cards whose text allows more copies (Relentless Rats)
+ *     Rémi Dutil (2026) - buildDeckColors(): the colors of a main deck and its sideboard together
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.utils;
 
@@ -28,6 +31,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import com.reflexit.magiccards.core.DataManager;
+import com.reflexit.magiccards.core.legality.Format;
 import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.locale.CardText;
 import com.reflexit.magiccards.core.model.Abilities;
@@ -111,6 +115,18 @@ public final class CardStoreUtils {
 			res += "{" + tag + "}";
 		}
 		return res;
+	}
+
+	/** {@link #buildColors} of a deck: main deck and sideboard together. */
+	public static String buildDeckColors(Iterable<?> main, Iterable<?> sideboard) {
+		List<Object> all = new ArrayList<>();
+		if (main != null)
+			for (Object card : main)
+				all.add(card);
+		if (sideboard != null)
+			for (Object card : sideboard)
+				all.add(card);
+		return buildColors(all);
 	}
 
 	public static ICardGroup buildCreatureGroups(Iterable<?> iterable) {
@@ -597,7 +613,8 @@ public final class CardStoreUtils {
 			for (Object card : store) {
 				if (card instanceof IMagicCard && card instanceof ICardCountable) {
 					IMagicCard mc = (IMagicCard) card;
-					if (mc.getBase().isBasicLand()) {
+					// basic lands, and cards whose text says how many a deck can have
+					if (Format.ownCopyLimit(mc.getBase()) >= 0) {
 						continue;
 					}
 					nameToCount.inc(mc.getName(), ((ICardCountable) mc).getCount());
@@ -637,7 +654,8 @@ public final class CardStoreUtils {
 			mainCount = getCount(mainStore);
 			mainColors = CardStoreUtils.buildColors(mainStore);
 			sideboardColors = CardStoreUtils.buildColors(sideboardStore);
-			maxRepeats = CardStoreUtils.getMaxRepeats(store);
+			// a card's copies in the main deck and the sideboard count together
+			maxRepeats = CardStoreUtils.buildRepeats(sideboardStore, buildRepeats(mainStore, null)).max();
 		}
 	}
 }

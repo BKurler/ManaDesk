@@ -1,3 +1,14 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - sanctioned play readiness shown by default
+ *     Rémi Dutil (2026) - deck colors shown by default
+ *******************************************************************************/
 /*
  * Contributors:
  *     Rémi Dutil (2026) - updated for ManaDesk creation and Eclipse 2.0 migration
@@ -162,6 +173,8 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 		store.setDefault(PreferenceConstants.SHOW_GRID, false);
 		store.setDefault(PreferenceConstants.SETS_BY_RELEASE_DATE, false); // alphabetical
 		store.setDefault(PreferenceConstants.ENABLE_DIGITAL, false);
+		store.setDefault(PreferenceConstants.SHOW_DECK_READINESS, true);
+		store.setDefault(PreferenceConstants.SHOW_DECK_COLORS, true);
 		store.setDefault(PreferenceConstants.CHECK_FOR_UPDATES, true);
 		store.setDefault(PreferenceConstants.CHECK_FOR_CARDS, false);
 		store.setDefault(PreferenceConstants.CURRENCY, ""); // the price source's own

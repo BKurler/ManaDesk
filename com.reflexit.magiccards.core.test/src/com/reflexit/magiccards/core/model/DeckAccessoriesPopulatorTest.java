@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - covers(): is the extra list complete
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
@@ -44,6 +45,18 @@ public class DeckAccessoriesPopulatorTest extends TestCase {
 		for (MagicCard c : cards)
 			m.put(DeckAccessoriesPopulator.key(c), c);
 		return m;
+	}
+
+	// ---- is the extra list complete
+
+	public void testCompleteNeedsOneCopyOfEachToken() {
+		MagicCard beast = token("Beast", "3", "3");
+		MagicCard treasure = token("Treasure", null, null);
+		java.util.Set<String> needed = needed(beast, treasure).keySet();
+		assertTrue(DeckAccessoriesPopulator.covers(Arrays.asList(entry(beast, 1), entry(treasure, 2)), needed));
+		assertFalse(DeckAccessoriesPopulator.covers(Arrays.asList(entry(beast, 1), entry(treasure, 0)), needed));
+		assertFalse(DeckAccessoriesPopulator.covers(null, needed));
+		assertTrue("nothing needed", DeckAccessoriesPopulator.covers(null, new java.util.HashSet<>()));
 	}
 
 	// ---- which token is the same one

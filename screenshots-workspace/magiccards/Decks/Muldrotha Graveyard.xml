@@ -1,0 +1,661 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Muldrotha Graveyard</name>
+  <key>Decks/Muldrotha Graveyard</key>
+  <comment></comment>
+  <type>deck</type>
+  <properties>
+    <property name="virtual" value="false"/>
+    <property name="format" value="Commander"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>3dd5ea51-68f7-4c12-a96b-8caca0d54640</id>
+        <name>Sol Ring</name>
+        <edition>Secret Lair Drop</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>527c262d-3315-4f7b-9f31-907f6656461c</id>
+        <name>Arcane Signet</name>
+        <edition>MagicFest 2025</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>043b2d30-a40f-4d47-933b-80544512f9c2</id>
+        <name>Rhystic Study</name>
+        <edition>Wilds of Eldraine: Enchanting Tales</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>3009ba46-c9f8-46dc-8ffc-2aa4cef7b17c</id>
+        <name>Demonic Tutor</name>
+        <edition>Strixhaven Mystical Archive</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>7037f57a-ca89-41bd-bf7f-2f54593c0f48</id>
+        <name>Cyclonic Rift</name>
+        <edition>Secrets of Strixhaven Mystical Archive</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>6a0b230b-d391-4998-a3f7-7b158a0ec2cd</id>
+        <name>Llanowar Elves</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>341da856-7414-403b-b2e3-4bebd58a5aa4</id>
+        <name>Elvish Archdruid</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>0a1934ab-3171-4fc6-8033-ad998899ba73</id>
+        <name>Vampire Nighthawk</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>1918ea65-ab7f-4d40-97fd-a656c892a2a1</id>
+        <name>Reclamation Sage</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>d88faaa1-eb41-40f7-991c-5c06e1138f3d</id>
+        <name>Think Twice</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>ad2c01d9-8f54-46c0-9dc9-d4d4764ce1c9</id>
+        <name>Hero's Downfall</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>dd05c850-f91e-4ffb-b4cc-8418d49dad90</id>
+        <name>Essence Scatter</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>33b83158-78b4-425e-8379-be3ef038295c</id>
+        <name>Negate</name>
+        <edition>Core Set 2020</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>6859a5ba-1c1c-4631-bba8-f9900b827178</id>
+        <name>Stab</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>f8d70b3b-f6f9-4b3c-ad70-0ce369e812b5</id>
+        <name>Bite Down</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>6cc4c21d-9bdc-4490-9203-17f51db0ddd1</id>
+        <name>Snakeskin Veil</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>5383f45e-3da2-40fb-beee-801448bbb60f</id>
+        <name>Solemn Simulacrum</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>bcaf4196-6bf3-47fa-b5c7-0e77f45cf820</id>
+        <name>Drake Hatcher</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>b7e47680-18c7-4ffb-aac4-c5db6e7095ba</id>
+        <name>Cephalid Inkmage</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>9b1d5b76-b07e-45c6-800d-4cfce085164f</id>
+        <name>Bigfin Bouncer</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>d9768cc6-8f53-4922-ae32-376a2f32d719</id>
+        <name>Elementalist Adept</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>9273c417-0fcd-4273-b24e-afff76336d0c</id>
+        <name>Erudite Wizard</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>334b5018-2da9-49f1-9d09-83d312ecfb02</id>
+        <name>Archmage of Runes</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>d40c73de-7a5f-46f2-a70b-449bc8ecfe24</id>
+        <name>Infestation Sage</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>9ff79da7-c3f7-4541-87a0-503544c699b5</id>
+        <name>Curator of Destinies</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>20d89cec-528b-4b2a-87db-e11ce0000622</id>
+        <name>Mischievous Mystic</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>da0f147b-95ed-4f32-9b46-6a633ae31976</id>
+        <name>Rune-Sealed Wall</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>36012810-0e83-4640-8ba7-7262229f1b84</id>
+        <name>Clinquant Skymage</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>fbd2422e-8e84-4c39-af29-3b4d38baee63</id>
+        <name>Strix Lookout</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>f2e0f538-5825-47e9-883c-3ec6fd5b25ea</id>
+        <name>Abyssal Harvester</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>fd0eba76-3829-408b-828f-0b223c884728</id>
+        <name>Icewind Elemental</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>c7f2014a-fbc9-447c-a440-e06d01066bb9</id>
+        <name>Aegis Turtle</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>d1f5cab3-3fc0-448d-8252-cd55abf5b596</id>
+        <name>Grappling Kraken</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>790f9433-7565-4f7f-88e8-8af762ea0296</id>
+        <name>Hungry Ghoul</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>909d7778-c7f8-4fa4-89f2-8b32e86e96e4</id>
+        <name>Gutless Plunderer</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>7f1b93ea-1ec1-4010-9343-765742f5088b</id>
+        <name>High Fae Trickster</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>b1daf5bb-c8e9-4e79-a532-ca92a9a885cd</id>
+        <name>Sanguine Syphoner</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>877b6330-2d0b-4f2f-a848-f10b06fb4ef5</id>
+        <name>Infernal Vessel</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>62958fc3-55dc-4b97-a070-490d6ed27820</id>
+        <name>Skyship Buccaneer</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>03a49535-c5f3-4a6f-b333-7ac7bffdc9ae</id>
+        <name>Spectral Sailor</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>b2496c4a-df03-4583-bd76-f98ed5cb61ee</id>
+        <name>Arbiter of Woe</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>917514c0-9cd5-4b97-85b9-c4f753560ad4</id>
+        <name>Vampire Gourmand</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>988c23f6-59fe-49f9-a9ce-9881dccb7033</id>
+        <name>Nine-Lives Familiar</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>470c4d03-340a-4e0e-a59f-f19d05497785</id>
+        <name>Homunculus Horde</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>bd0c12dd-f138-45c0-9614-d83a1d8e8399</id>
+        <name>Vengeful Bloodwitch</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>2903832c-318e-42ab-bf58-c682ec2f7afd</id>
+        <name>Ambush Wolf</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>ce860ed4-a5bd-4347-9eab-dd716ea84db1</id>
+        <name>Bloodthirsty Conqueror</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>4682012c-d7e0-4257-b538-3de497507464</id>
+        <name>Diregraf Ghoul</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>680b7b0c-0e1b-46ce-9917-9fc6e05aa148</id>
+        <name>Apothecary Stomper</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>acf7aafb-931f-49e5-8691-eab8cb34b05e</id>
+        <name>Brineborn Cutthroat</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>0102e0be-5783-4825-9489-713b1b1df0b2</id>
+        <name>Beast-Kin Ranger</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>af6e46b8-62ed-4bca-ba38-a821f225b59f</id>
+        <name>Sphinx of Forgotten Lore</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>de1c8758-ce3d-49cf-8173-c0eb46f5e7bc</id>
+        <name>Burglar Rat</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>a6e8433d-eb2a-43d1-b59b-7d70ff97c8e7</id>
+        <name>Eager Trufflesnout</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>51da4a4b-ea12-4169-a7cf-eb4427f13e84</id>
+        <name>High-Society Hunter</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>5389663a-fe25-41b9-8c92-1f4d7721ffc2</id>
+        <name>Mild-Mannered Librarian</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>067f72c2-ead6-4879-bc9d-696c9f87c0b2</id>
+        <name>Quakestrider Ceratops</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>28e84b1b-1c05-4e1b-93b8-9cc2ca73509d</id>
+        <name>Reassembling Skeleton</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>7054a0d7-396f-40b4-ab24-db591c3b08f0</id>
+        <name>Mossborn Hydra</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>7b3587a9-0667-4d53-807b-c437bcb1d7b3</id>
+        <name>Billowing Shriekmass</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>89d94c28-ea2e-4a3d-935f-6b2d9f2efc7a</id>
+        <name>Dwynen's Elite</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>f50a8dec-b079-4192-9098-6cdc1026c693</id>
+        <name>Spinner of Souls</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>30df3e33-2f17-4067-99f1-5db6b0f41fd4</id>
+        <name>Tragic Banshee</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>5d09a20e-ee6e-44f3-9e86-d35c10e00844</id>
+        <name>Command Tower</name>
+        <edition>Commander Collection: Black</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>dbb0df36-8467-4a41-8e1c-6c3584d4fd10</id>
+        <name>Dismal Backwater</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>dc758e14-d370-45e4-bbc5-938fb4d21127</id>
+        <name>Jungle Hollow</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>42799f51-0f8c-444b-974e-dae281a5c697</id>
+        <name>Thornwood Falls</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>3a0b9356-5b91-4542-8802-f0f7275238e1</id>
+        <name>Evolving Wilds</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>a2a424ea-ef32-4ac5-8f8c-3ea1839f01d4</id>
+        <name>Rogue's Passage</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>1</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>319bc1f0-ee42-44e5-b08b-735613ded2ba</id>
+        <name>Swamp</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>10</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>d232fcc2-12f6-401a-b1aa-ddff11cb9378</id>
+        <name>Forest</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>10</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>17e2b637-72b1-4457-aaba-66d51107be4c</id>
+        <name>Island</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>10</count>
+      <ownership>true</ownership>
+    </mcp>
+  </list>
+</cards>

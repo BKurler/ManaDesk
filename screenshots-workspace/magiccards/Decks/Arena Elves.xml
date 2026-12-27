@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cards>
+  <name>Arena Elves</name>
+  <key>Decks/Arena Elves</key>
+  <comment></comment>
+  <type>deck</type>
+  <properties>
+    <property name="virtual" value="false"/>
+    <property name="format" value="Standard"/>
+    <property name="digital" value="true"/>
+  </properties>
+  <list>
+    <mcp>
+      <card>
+        <id>6a0b230b-d391-4998-a3f7-7b158a0ec2cd</id>
+        <name>Llanowar Elves</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>89d94c28-ea2e-4a3d-935f-6b2d9f2efc7a</id>
+        <name>Dwynen's Elite</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>341da856-7414-403b-b2e3-4bebd58a5aa4</id>
+        <name>Elvish Archdruid</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>592364bf-68b5-4ea0-97d6-c7cadce940fd</id>
+        <name>Thrashing Brontodon</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>bd0bf74e-14c1-4428-88d8-2181a080b5d0</id>
+        <name>Giant Growth</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>6cc4c21d-9bdc-4490-9203-17f51db0ddd1</id>
+        <name>Snakeskin Veil</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>f8d70b3b-f6f9-4b3c-ad70-0ce369e812b5</id>
+        <name>Bite Down</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>1918ea65-ab7f-4d40-97fd-a656c892a2a1</id>
+        <name>Reclamation Sage</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>4</count>
+      <ownership>true</ownership>
+    </mcp>
+    <mcp>
+      <card>
+        <id>d232fcc2-12f6-401a-b1aa-ddff11cb9378</id>
+        <name>Forest</name>
+        <edition>Foundations</edition>
+      </card>
+      <count>28</count>
+      <ownership>true</ownership>
+    </mcp>
+  </list>
+</cards>
