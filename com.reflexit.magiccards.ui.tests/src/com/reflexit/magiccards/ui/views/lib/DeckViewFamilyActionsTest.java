@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - added the tests of when an opening extra list is synced with its deck
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.lib;
 
@@ -20,6 +21,15 @@ public class DeckViewFamilyActionsTest extends TestCase {
 
 	public void testNotOfferedDuringAGame() {
 		assertFalse(DeckView.familyActionEnabled(true, true));
+	}
+
+	public void testAnOpeningExtraListIsSyncedOnceTheDatabaseIsLoaded() {
+		assertTrue(DeckView.canSyncExtra(true, 100));
+	}
+
+	public void testAnOpeningExtraListIsLeftAloneWithoutTheDatabase() {
+		assertFalse(DeckView.canSyncExtra(false, 100));
+		assertFalse(DeckView.canSyncExtra(true, 0));
 	}
 
 	public void testNeverOfferedWhenTheListDoesNotExist() {

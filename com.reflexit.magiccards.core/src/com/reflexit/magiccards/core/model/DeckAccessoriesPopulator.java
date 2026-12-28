@@ -16,12 +16,15 @@
  *                         already cover a needed Beast - no duplicate line
  *     Rémi Dutil (2026) - plan(): the add/remove decision split from the stores, so it can be tested
  *     Rémi Dutil (2026) - isComplete(): the extra list holds everything the deck needs (sanctioned play readiness)
+ *     Rémi Dutil (2026) - replacedBy(): a card coming into an extra list takes the place of the count-0
+ *                         entries of the same token
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -168,6 +171,31 @@ public final class DeckAccessoriesPopulator {
 				plan.add.add(e.getValue());
 		}
 		return plan;
+	}
+
+	/**
+	 * The entries of an accessories list that give their place to the cards coming in: those at count 0 for
+	 * the same token ({@link #key}), whatever the printing.
+	 *
+	 * @param listed   the entries of the list now
+	 * @param incoming the cards about to be added to it
+	 * @param keep     cards that must stay (the ones being moved, when they come from this very list)
+	 */
+	public static List<IMagicCard> replacedBy(Collection<? extends IMagicCard> listed,
+			Collection<? extends IMagicCard> incoming, Collection<? extends IMagicCard> keep) {
+		Set<String> keys = new HashSet<>();
+		for (IMagicCard c : incoming)
+			keys.add(key(c));
+		Map<IMagicCard, Boolean> kept = new IdentityHashMap<>();
+		for (IMagicCard c : keep)
+			kept.put(c, Boolean.TRUE);
+		List<IMagicCard> res = new ArrayList<>();
+		for (IMagicCard c : listed) {
+			if (c instanceof ICardCountable && ((ICardCountable) c).getCount() == 0 && !kept.containsKey(c)
+					&& keys.contains(key(c)))
+				res.add(c);
+		}
+		return res;
 	}
 
 	/**

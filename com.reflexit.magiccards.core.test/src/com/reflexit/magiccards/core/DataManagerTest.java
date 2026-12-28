@@ -11,6 +11,7 @@
  *     Rémi Dutil (2026) - removed commented-out code
  *     Rémi Dutil (2026) - removed the tests of DataManager.materialize(), which is gone
  *     Rémi Dutil (2026) - added testReconcileNotifiesTheCardDatabaseListeners
+ *     Rémi Dutil (2026) - added the extra list tests: a card coming in replaces the count-0 entry
  */
 
 package com.reflexit.magiccards.core;
@@ -90,6 +91,47 @@ public class DataManagerTest extends TestCase {
 			db.removeListener(listener);
 		}
 		assertTrue("no event after reconcile()", events[0] > 0);
+	}
+
+	/** An extra list holding one count-0 entry, set apart by a comment so that adding cannot merge into it. */
+	private CardCollection createExtraWithEmptyEntry() {
+		CardCollection extra = dm.getModelRoot().getDeckContainer()
+				.addDeck(deck2.getLocation().toExtra().getBaseFileName(), false, true);
+		extra.getStorageInfo().setVirtual(true);
+		MagicCardPhysical empty = phyCard(CARD_ID_MYSTICDECREE, extra.getLocation());
+		empty.setComment("empty");
+		empty.setCount(0);
+		dm.add(empty);
+		assertEquals(1, extra.getStore().size());
+		return extra;
+	}
+
+	private static void assertOnlyOneCopy(ICardStore<IMagicCard> store) {
+		assertEquals(1, store.size());
+		assertEquals(1, ((MagicCardPhysical) store.iterator().next()).getCount());
+	}
+
+	public void testAddingToTheExtraListReplacesTheEmptyEntry() {
+		CardCollection extra = createExtraWithEmptyEntry();
+		try {
+			dm.copyCards(Collections.singletonList(card), extra.getStore());
+			assertOnlyOneCopy(extra.getStore());
+		} finally {
+			extra.remove();
+		}
+	}
+
+	public void testMovingToTheExtraListReplacesTheEmptyEntry() {
+		CardCollection extra = createExtraWithEmptyEntry();
+		try {
+			MagicCardPhysical stored = (MagicCardPhysical) deck1.getStore().iterator().next();
+			stored.setOwn(false); // an owned card cannot go to a virtual list
+			dm.moveCards(Collections.singletonList(stored), extra.getStore());
+			assertEquals(0, deck1.getStore().size());
+			assertOnlyOneCopy(extra.getStore());
+		} finally {
+			extra.remove();
+		}
 	}
 
 	public CardCollection createDeck(boolean vir) {

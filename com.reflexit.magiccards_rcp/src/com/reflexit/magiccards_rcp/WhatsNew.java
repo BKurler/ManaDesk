@@ -67,6 +67,9 @@
  *     Rémi Dutil (2026) - What's New entries: Printings spelling, Buyer tree, solo End Turn, export columns
  *     Rémi Dutil (2026) - What's New entry: export the columns you see
  *     Rémi Dutil (2026) - What's New entries: deck statistics stay up to date, New Deck wizard
+ *     Rémi Dutil (2026) - What's New entry: a token added to an extra list replaces its count-0 entry
+ *     Rémi Dutil (2026) - What's New entry: splitting a pile can no longer freeze ManaDesk
+ *     Rémi Dutil (2026) - What's New entry: an extra list is updated when it opens
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -452,6 +455,13 @@ final class WhatsNew {
 					+ " longer interrupted, and pressing Next quickly no longer disturbs the import.", null),
 			new Feature(3, MINOR, DECKS, "Better copy limit check", "A card's copies in the main deck and sideboard now count"
 					+ " together, and cards like Relentless Rats are no longer reported as too many.", null),
+			new Feature(3, MINOR, DECKS, "Tokens in the extra list", "A token you add or move to an extra list now takes"
+					+ " the place of the same token listed at count 0, even from another set.", null),
+			new Feature(3, MINOR, DECKS, "Extra list updated when it opens", "Opening an extra list now does what"
+					+ " Refresh does: adds the missing tokens at count 0 and removes the count-0 lines you don't need.",
+					null),
+			new Feature(3, MINOR, DECKS, "Splitting a pile", "Fixed a rare freeze of ManaDesk when splitting a pile"
+					+ " of cards.", null),
 			new Feature(3, MINOR, DECKS, "Deck colors in the Card Navigator", "Each deck shows its mana colors,"
 					+ " sideboard included, right after its name.", null),
 			new Feature(3, MINOR, DECKS, "More room in the Card Navigator", "Decks and Collections are now at the"

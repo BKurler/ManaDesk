@@ -24,6 +24,7 @@
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - setStore(): the call is kept as a statement (its result was an unused local)
  *     Rémi Dutil (2026) - commented-out code removed; debug output behind a trace flag
+ *     Rémi Dutil (2026) - an extra list is brought up to date with the deck when it opens, as Refresh does
  */
 package com.reflexit.magiccards.ui.views.lib;
 
@@ -116,6 +117,33 @@ public class DeckView extends AbstractMyCardsView {
 			extra.setDeck(getCardCollection());
 		}
 		refreshView();
+		if (deck != null && isExtraTab())
+			syncExtraOnOpen(Location.createLocation(secondaryId));
+	}
+
+	/** Longest wait for the card database before an opening extra list is left as it is. */
+	private static final long DB_LOAD_TIMEOUT_MS = 120_000;
+
+	/** Brings an extra list that opens up to date with its deck, as Refresh does. Called off the UI thread. */
+	private void syncExtraOnOpen(Location loc) {
+		WaitUtils.waitForCondition(DataManager::isDbFullyLoaded, DB_LOAD_TIMEOUT_MS, 200);
+		if (!canSyncExtra(DataManager.isDbFullyLoaded(), DataManager.getInstance().getMagicDBStore().size()))
+			return;
+		WaitUtils.asyncExec(() -> {
+			try {
+				DeckAccessoriesPopulator.refresh(loc);
+			} catch (RuntimeException e) {
+				MagicLogger.log(e); // the list opens as it was
+			}
+		});
+	}
+
+	/**
+	 * Without the whole card database the deck seems to need nothing, and the sync would remove the count-0
+	 * entries: it waits for a loaded, non-empty one.
+	 */
+	static boolean canSyncExtra(boolean dbLoaded, int dbSize) {
+		return dbLoaded && dbSize > 0;
 	}
 
 	@Override
