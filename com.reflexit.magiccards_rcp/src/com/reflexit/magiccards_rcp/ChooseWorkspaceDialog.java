@@ -17,7 +17,9 @@
  *                         dialog at startup" checkbox - the only way back
  *                         once this one's been checked, and previously
  *                         undiscoverable from inside this dialog itself
- *     Rémi Dutil (2026) - F1 opens the help of this window
+ *     Rémi Dutil (2026) - removed the F1 help hook: it loaded the UI
+ *                         plug-in before the workspace was set ("Workspace
+ *                         Cannot Be Created")
  */
 package com.reflexit.magiccards_rcp;
 
@@ -51,7 +53,6 @@ import org.eclipse.swt.widgets.DirectoryDialog;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Monitor;
 import org.eclipse.swt.widgets.Shell;
-import com.reflexit.magiccards.ui.utils.HelpContexts;
 
 /**
  * A dialog that prompts for a directory to use as a workspace.
@@ -194,7 +195,8 @@ public class ChooseWorkspaceDialog extends TitleAreaDialog {
 	@Override
 	protected void configureShell(Shell shell) {
 		super.configureShell(shell);
-		HelpContexts.attach(shell, this);
+		// No UI plug-in code in this dialog (no F1 help either): it opens before the workspace
+		// is set, and loading that plug-in fixes the workspace to its default.
 		shell.setText(MAWorkbenchMessages.ChooseWorkspaceDialog_dialogName);
 	}
 
