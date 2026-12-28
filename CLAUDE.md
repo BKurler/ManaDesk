@@ -160,6 +160,18 @@ Every change must work on all three. In particular:
 - The product ID (`com.reflexit.magiccards_rcp.product`), the RCP feature ID and the update site address are
   what installed copies track: renaming any of them breaks the update for existing users.
 
+## Release check: a first start
+
+- Before publishing a release, unzip its Windows archive to a short path and start `manadesk` **without**
+  `-data`: the "Select a workspace" dialog must open, and OK must open the application. Use an empty temp
+  folder as the workspace, never the real one (the choice is remembered only in that unzipped copy).
+- Nothing else covers this: the Eclipse launch configs and the tests all pass a workspace, so the dialog
+  never opens there.
+- Nothing that runs before the workspace is set (the dialog, `MAApplication` before
+  `checkInstanceLocation()`) may use a UI or core class: loading that plug-in fixes the workspace to its
+  default and choosing one fails ("Workspace Cannot Be Created"). `WorkspaceChooserDependenciesTest`
+  checks the dialog only.
+
 ## What's New and the help - part of every user-visible change
 
 - **What's New**: `com.reflexit.magiccards_rcp/src/com/reflexit/magiccards_rcp/WhatsNew.java`

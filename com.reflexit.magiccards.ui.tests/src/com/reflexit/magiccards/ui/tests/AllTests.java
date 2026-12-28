@@ -48,6 +48,7 @@
  *     Rémi Dutil (2026) - registered ExportDeckJobTest
  *     Rémi Dutil (2026) - registered ExporterAndPickerDialogsTest
  *     Rémi Dutil (2026) - registered ImageCreatorDisplayTest, ImportPageClosedTest; moved BrowseWebsiteLiveTest to the SWTBot tests
+ *     Rémi Dutil (2026) - registered WorkspaceChooserDependenciesTest
  */
 
 package com.reflexit.magiccards.ui.tests;
@@ -142,6 +143,7 @@ import com.reflexit.magiccards.ui.jobs.ExportDeckJobTest;
 		MagicDeckTransferTest.class,
 		UpdateSiteOverrideTest.class, UnsortActionDefaultOrderTest.class,
 		PreferenceInitializerSaveNowTest.class, ExportDeckSortTest.class, UpdateDbHandlerUpToDateTest.class, KeyBindingsTest.class, ScreenShotRegionTest.class, AddToLibraryHandlerTest.class, CardDescViewReloadTest.class, InPlaceUpdateTest.class, CurrencyChoicesTest.class, RedrawPricesTest.class,
-		TableTopLayoutTest.class, TableTopViewerTest.class, DrawPageRulesTest.class, DrawTableLayoutTest.class, NewGameDialogTest.class, NewGameDeckLabelTest.class, TableTopStackTest.class, TableTopLibrarySearchTest.class, TableTopLayoutStackInvariantsTest.class, TableTopCanvasStackTest.class, TableTopSingleRowTest.class, TableTopHandFitTest.class, TableTopButtonsAlignTest.class, TableTopTurnMarkTest.class, DeckViewFamilyActionsTest.class, DrawPageStackRulesTest.class, LastUsedDestinationTest.class, ExportDeckJobTest.class })
+		TableTopLayoutTest.class, TableTopViewerTest.class, DrawPageRulesTest.class, DrawTableLayoutTest.class, NewGameDialogTest.class, NewGameDeckLabelTest.class, TableTopStackTest.class, TableTopLibrarySearchTest.class, TableTopLayoutStackInvariantsTest.class, TableTopCanvasStackTest.class, TableTopSingleRowTest.class, TableTopHandFitTest.class, TableTopButtonsAlignTest.class, TableTopTurnMarkTest.class, DeckViewFamilyActionsTest.class, DrawPageStackRulesTest.class, LastUsedDestinationTest.class, ExportDeckJobTest.class,
+		WorkspaceChooserDependenciesTest.class })
 public class AllTests {
 }
