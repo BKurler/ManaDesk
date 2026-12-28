@@ -12,11 +12,14 @@
  *     Rémi Dutil (2026) - narrower tree levels on Windows
  *     Rémi Dutil (2026) - tags, colors, indent and no "My Cards" level in the Navigator view only,
  *                         not in the selection dialog that shares this tree
+ *     Rémi Dutil (2026) - tooltips on the Navigator's rows (deck readiness)
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.nav;
 
 import org.eclipse.jface.viewers.ColumnViewer;
+import org.eclipse.jface.viewers.ColumnViewerToolTipSupport;
 import org.eclipse.jface.viewers.TreeViewer;
+import org.eclipse.jface.window.ToolTip;
 import java.lang.reflect.Method;
 
 import org.eclipse.swt.SWT;
@@ -58,6 +61,7 @@ public class CardsNavigatiorManager implements IDisposable {
 		if (navigatorView) {
 			showColorSymbols(this.viewer.getTree(), labels);
 			narrowIndent(this.viewer.getTree());
+			ColumnViewerToolTipSupport.enableFor(this.viewer, ToolTip.NO_RECREATE);
 		}
 		this.viewer.setLabelProvider(labels);
 		this.viewer.setUseHashlookup(true);

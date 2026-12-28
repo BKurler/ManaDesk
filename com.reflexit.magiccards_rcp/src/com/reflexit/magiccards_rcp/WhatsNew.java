@@ -467,8 +467,8 @@ final class WhatsNew {
 			new Feature(3, MINOR, DECKS, "More room in the Card Navigator", "Decks and Collections are now at the"
 					+ " top of the tree, without My Cards above them. On Windows, each level is indented less.", null),
 			new Feature(3, MAJOR, DECKS, "Sanctioned play readiness", "The Card Navigator marks each deck as legal or not in"
-					+ " its format, with stars when an owned or boxed deck is ready for sanctioned play. The"
-					+ " Legality tab spells out the readiness.",
+					+ " its format, with a star, or a P when proxies are used, for each part of an owned or boxed deck"
+					+ " ready for sanctioned play. Point at a deck for the details.",
 					null), };
 
 	private WhatsNew() {

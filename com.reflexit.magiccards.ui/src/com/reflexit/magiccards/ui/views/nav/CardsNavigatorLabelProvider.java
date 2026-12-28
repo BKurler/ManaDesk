@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - legality and sanctioned play readiness after a deck's name (Card Navigator only)
  *     Rémi Dutil (2026) - room for the deck's color symbols after its name (painted by the manager)
+ *     Rémi Dutil (2026) - a P mark for parts ready with proxies; tooltip with the readiness details
  *******************************************************************************/
 /*
  * Contributors:
@@ -20,15 +21,14 @@ package com.reflexit.magiccards.ui.views.nav;
 
 import java.util.function.IntUnaryOperator;
 
-import org.eclipse.jface.viewers.IColorProvider;
-import org.eclipse.jface.viewers.LabelProvider;
+import org.eclipse.jface.viewers.ColumnLabelProvider;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Image;
 
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.legality.Format;
-import com.reflexit.magiccards.core.legality.SanctionedPlayReadiness;
+import com.reflexit.magiccards.core.legality.DeckReadiness;
 import com.reflexit.magiccards.core.model.nav.CardCollection;
 import com.reflexit.magiccards.core.model.nav.CardElement;
 import com.reflexit.magiccards.core.model.nav.CardOrganizer;
@@ -41,7 +41,7 @@ import com.reflexit.magiccards.ui.preferences.PreferenceConstants;
 import com.reflexit.magiccards.ui.utils.StatusDots;
 import com.reflexit.magiccards.ui.utils.SymbolRenderer;
 
-public class CardsNavigatorLabelProvider extends LabelProvider implements IColorProvider {
+public class CardsNavigatorLabelProvider extends ColumnLabelProvider {
 	/** True in the Card Navigator only: the other trees (Proxier, Buyer, filters) show plain names. */
 	private final boolean showReadiness;
 
@@ -126,8 +126,22 @@ public class CardsNavigatorLabelProvider extends LabelProvider implements IColor
 		return res;
 	}
 
-	/** The legality and readiness of a main deck in its Default Format, or {@code null}: nothing to show. */
+	/** The readiness details of a main deck, shown over its name. */
+	@Override
+	public String getToolTipText(Object element) {
+		if (!showReadiness || !(element instanceof CardCollection))
+			return null;
+		DeckReadiness readiness = readinessOf((CardCollection) element);
+		return readiness == null ? null : readiness.tooltip();
+	}
+
 	private static String readiness(CardCollection deck) {
+		DeckReadiness readiness = readinessOf(deck);
+		return readiness == null ? null : readiness.symbol();
+	}
+
+	/** The legality and readiness of a main deck in its Default Format, or {@code null}: nothing to show. */
+	private static DeckReadiness readinessOf(CardCollection deck) {
 		if (!MagicUIActivator.getDefault().getPreferenceStore().getBoolean(PreferenceConstants.SHOW_DECK_READINESS))
 			return null;
 		try {
@@ -137,9 +151,7 @@ public class CardsNavigatorLabelProvider extends LabelProvider implements IColor
 			String name = deck.getDefaultFormat();
 			if (name == null || name.trim().isEmpty())
 				return null;
-			Format format = Format.valueOf(name);
-			SanctionedPlayReadiness.Level level = SanctionedPlayReadiness.of(loc, format);
-			return level == null ? null : level.symbol(format);
+			return DeckReadiness.of(loc, Format.valueOf(name));
 		} catch (RuntimeException e) {
 			MagicLogger.log(e); // a label must never break the tree
 			return null;

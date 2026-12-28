@@ -12,6 +12,7 @@
  *     Rémi Dutil (2026) - re-enabled a commented-out test
  *     Rémi Dutil (2026) - added SingleFileCardStoragePropertiesTest
  *     Rémi Dutil (2026) - added SanctionedPlayReadinessTest, SanctionedPlayReadinessDeckTest and CopyLimitTest
+ *     Rémi Dutil (2026) - SanctionedPlayReadiness tests are now DeckReadinessTest and DeckReadinessDeckTest
  *******************************************************************************/
 
 /*
@@ -225,8 +226,8 @@ public class AllLocalTests {
 		// legality and deck accessories
 		suite.addTestSuite(com.reflexit.magiccards.core.legality.FormatValidationTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.legality.CopyLimitTest.class);
-		suite.addTestSuite(com.reflexit.magiccards.core.legality.SanctionedPlayReadinessTest.class);
-		suite.addTestSuite(com.reflexit.magiccards.core.legality.SanctionedPlayReadinessDeckTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.legality.DeckReadinessTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.legality.DeckReadinessDeckTest.class);
 		suite.addTest(new JUnit4TestAdapter(com.reflexit.magiccards.core.model.DeckAccessoriesDbTest.class));
 		suite.addTestSuite(com.reflexit.magiccards.core.model.DeckAccessoriesPopulatorTest.class);
 		// test-data helper: formatter tags in comments

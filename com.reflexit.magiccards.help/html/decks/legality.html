@@ -50,24 +50,30 @@ in the main deck and the sideboard together. A diamond stands for colorless card
 <h2 id="readiness">Sanctioned play readiness</h2>
 <p>The Card Navigator shows after a deck's name, in short, whether it is legal in its <b>Default Format</b> and
 how ready it is for sanctioned play. The <b>Sanctioned Play</b> line of the Legality tab spells out the readiness
-for the format picked in the list, or <b>-</b> when no level is reached. A deck with no Default Format gets
+for the format picked in the list, and which parts use proxies, or <b>-</b> for a deck that gets no marks. A deck with no Default Format gets
 nothing in the Navigator.</p>
 <table>
 <tr><th>In the Navigator</th><th>Means</th></tr>
 <tr><td>[Modern &#10007;]</td><td>The deck is not legal in that format, for example a Commander deck without its commander.</td></tr>
 <tr><td>[Modern &#10003;]</td><td>The deck is legal in that format.</td></tr>
-<tr><td>[Modern &#10003; &#9733;]</td><td><b>Main Ready</b>: legal, and the main deck has no proxy. The sideboard still has some.</td></tr>
-<tr><td>[Modern &#10003; &#9733;&#9733;]</td><td><b>Main and Side Ready</b>: legal, with no proxy in the main deck or the sideboard. The extra list is missing cards.</td></tr>
-<tr><td>[Modern &#10003; &#9733;&#9733;&#9733;]</td><td><b>Main, Side and Extra Ready</b>: as above, and the extra list is complete.</td></tr>
+<tr><td>[Modern &#10003; &#9733;&#9733;&#9733;]</td><td>Ready: the main deck, the sideboard and the extra list are complete, with no proxy.</td></tr>
+<tr><td>[Modern &#10003; P&#9733;&#9733;]</td><td>Complete, but the main deck uses proxies.</td></tr>
+<tr><td>[Modern &#10003; &#9733;P&#9733;]</td><td>Complete, but the sideboard uses proxies.</td></tr>
+<tr><td>[Modern &#10003; &#9733;&#9733;]</td><td>The main deck and sideboard have no proxy. The extra list is missing cards.</td></tr>
 </table>
+<p>The three marks stand, in order, for the main deck, the sideboard and the extra list: &#9733; is ready,
+<b>P</b> is complete but with proxies. The extra list has no mark while it misses a card. Point at a deck in the
+Navigator to see the details: that it is not legal (with the reason, such as a wrong card count), how many
+proxies each part uses (copies and different cards), and how many extra cards are missing.</p>
 <ul>
 <li>Sanctioned events accept no proxies of your own, in any format. Some unsanctioned events do: ask the
 organizer.</li>
-<li>The three <b>Ready</b> levels are for decks you have physically: an
+<li>The marks are for decks you have physically: an
 <a href="../collection/concepts.html#owned-deck">owned deck</a> or a <a href="boxed.html">boxed</a> virtual deck.
-Other decks stop at Legal.</li>
+Other decks show legality only.</li>
 <li>The <a href="sideboard_extra.html">extra list</a> is complete when it has at least one copy, of any printing,
-of each token, emblem and player marker the deck needs. Proxies are allowed there. A deck that needs none is
+of each token, emblem and player marker the deck needs. It gets a <b>P</b> when one of them is there only as a
+proxy. A deck that needs none is
 complete, even without an extra list.</li>
 <li>It is updated as you change cards in the main deck, the sideboard or the extra list.</li>
 <li>You can turn it off in the Navigator: <span class="menu">Window &gt; Preferences &gt; ManaDesk Preferences &gt; View: Card Navigator</span>.</li>
