@@ -45,6 +45,7 @@
  *     Rémi Dutil (2026) - removed commented-out code
  *     Rémi Dutil (2026) - "Sanctioned Play" row: readiness in the format picked in the list;
  *                         cards over the copy limit across main deck and sideboard are flagged
+ *     Rémi Dutil (2026) - the Sanctioned Play row says which parts use proxies
  */
 package com.reflexit.magiccards.ui.views.analyzers;
 
@@ -78,7 +79,7 @@ import org.eclipse.swt.widgets.Label;
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.legality.CommanderFormat;
 import com.reflexit.magiccards.core.legality.Format;
-import com.reflexit.magiccards.core.legality.SanctionedPlayReadiness;
+import com.reflexit.magiccards.core.legality.DeckReadiness;
 import com.reflexit.magiccards.core.model.CardGroup;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
 import com.reflexit.magiccards.core.model.IMagicCard;
@@ -178,8 +179,8 @@ public class DeckLegalityPage2 extends AbstractDeckListPage {
 		comboLegality = createLegalityCombo(info);
 		comboLegality.setLayoutData(GridDataFactory.fillDefaults().span(2, 1).create());
 		readiness = createTextLabel("Sanctioned Play: ",
-				"Sanctioned play readiness: legality first, then no proxy in the main deck, in the sideboard,\n"
-						+ "and an extra list with every token the deck needs (owned or boxed decks only)");
+				"Sanctioned play readiness: legality first, then the main deck, the sideboard and an extra list\n"
+						+ "with every token the deck needs, noting proxies (owned or boxed decks only)");
 		total = createTextLabel("Cards: ");
 		totalSideboard = createTextLabel("Cards (Sideboard): ");
 		maxRepeats = createTextLabel("Max Repeats: ",
@@ -292,7 +293,7 @@ public class DeckLegalityPage2 extends AbstractDeckListPage {
 
 	private void updateInfo() {
 		stats = new CardStoreUtils.CardStats(getCardStore());
-		SanctionedPlayReadiness.Level level = SanctionedPlayReadiness.of(getCardStore().getLocation(), format);
+		DeckReadiness level = DeckReadiness.of(getCardStore().getLocation(), format);
 		// the readiness only: the format list above already gives the legality
 		String text = level == null ? null : level.readinessText();
 		readiness.setText(text == null ? "-" : text);

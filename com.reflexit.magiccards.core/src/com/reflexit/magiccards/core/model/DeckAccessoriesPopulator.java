@@ -15,9 +15,10 @@
  *                         not by exact printing: 2 Beast tokens of another set
  *                         already cover a needed Beast - no duplicate line
  *     Rémi Dutil (2026) - plan(): the add/remove decision split from the stores, so it can be tested
- *     Rémi Dutil (2026) - isComplete(): the extra list holds everything the deck needs (sanctioned play readiness)
+ *     Rémi Dutil (2026) - whether the extra list holds everything the deck needs (sanctioned play readiness)
  *     Rémi Dutil (2026) - replacedBy(): a card coming into an extra list takes the place of the count-0
  *                         entries of the same token
+ *     Rémi Dutil (2026) - coverage(): what the extra list misses or only has as a proxy (readiness marks)
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
@@ -106,28 +107,66 @@ public final class DeckAccessoriesPopulator {
 		return res;
 	}
 
+	/** What the extra list lacks: the needed cards it does not have, and those it has only as proxies. */
+	public static final class Coverage {
+		public final List<String> missing = new ArrayList<>();
+		public final List<String> proxyOnly = new ArrayList<>();
+		/** The copies listed for the {@link #proxyOnly} cards. */
+		public int proxies;
+		/** How many different cards the deck needs. */
+		public int needed;
+	}
+
 	/**
-	 * Whether the extra list has at least one copy (any printing, proxies included)
-	 * of every token, emblem and player marker the deck needs. A deck that needs
-	 * none is complete, with or without an extra list.
+	 * What the extra list lacks of the tokens, emblems and player markers the deck
+	 * needs. Any printing with a count above 0 will do.
 	 */
-	public static boolean isComplete(Location deckLoc) {
+	public static Coverage coverage(Location deckLoc) {
 		DataManager dm = DataManager.getInstance();
 		Location mainLoc = deckLoc.toMainDeck();
 		ICardStore<IMagicCard> extra = dm.getCardStore(mainLoc.toExtra());
-		return covers(extra == null ? null : extra.getCards(), neededCards(dm, mainLoc).keySet());
+		return coverage(extra == null ? null : extra.getCards(), neededCards(dm, mainLoc));
 	}
 
-	/** Every needed {@link #key} has a listed entry with a count above 0. */
-	static boolean covers(Collection<? extends IMagicCard> listed, Set<String> needed) {
+	static Coverage coverage(Collection<? extends IMagicCard> listed, Map<String, IMagicCard> needed) {
 		Set<String> present = new HashSet<>();
+		Set<String> genuine = new HashSet<>();
 		if (listed != null) {
 			for (IMagicCard c : listed) {
-				if (!(c instanceof ICardCountable) || ((ICardCountable) c).getCount() > 0)
-					present.add(key(c));
+				if (c instanceof ICardCountable && ((ICardCountable) c).getCount() <= 0)
+					continue;
+				present.add(key(c));
+				if (!(c instanceof MagicCardPhysical) || !((MagicCardPhysical) c).isProxy())
+					genuine.add(key(c));
 			}
 		}
-		return present.containsAll(needed);
+		Coverage res = new Coverage();
+		res.needed = needed.size();
+		for (Map.Entry<String, IMagicCard> e : needed.entrySet()) {
+			if (!present.contains(e.getKey()))
+				res.missing.add(displayName(e.getValue()));
+			else if (!genuine.contains(e.getKey())) {
+				res.proxyOnly.add(displayName(e.getValue()));
+				res.proxies += copies(listed, e.getKey());
+			}
+		}
+		return res;
+	}
+
+	private static int copies(Collection<? extends IMagicCard> listed, String key) {
+		int count = 0;
+		for (IMagicCard c : listed) {
+			if (key.equals(key(c)))
+				count += c instanceof ICardCountable ? ((ICardCountable) c).getCount() : 1;
+		}
+		return count;
+	}
+
+	/** "Beast 3/3", or the name alone for a card without power and toughness. */
+	private static String displayName(IMagicCard c) {
+		String p = c.getPower() == null ? "" : c.getPower().trim();
+		String t = c.getToughness() == null ? "" : c.getToughness().trim();
+		return p.isEmpty() && t.isEmpty() ? c.getName() : c.getName() + " " + p + "/" + t;
 	}
 
 	/** What a refresh does to the list: the entries to remove and the needed cards to add (at count 0). */

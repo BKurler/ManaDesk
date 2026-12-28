@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - a mark per part, with proxies
  *******************************************************************************/
 package com.reflexit.magiccards.core.legality;
 
@@ -14,7 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.reflexit.magiccards.core.DataManager;
-import com.reflexit.magiccards.core.legality.SanctionedPlayReadiness.Level;
 import com.reflexit.magiccards.core.model.Legality;
 import com.reflexit.magiccards.core.model.LegalityMap;
 import com.reflexit.magiccards.core.model.MagicCard;
@@ -28,7 +28,7 @@ import com.reflexit.unittesting.TestFileUtils;
 import junit.framework.TestCase;
 
 /** Sanctioned play readiness of real deck lists, following card and property changes. Uses the test card database. */
-public class SanctionedPlayReadinessDeckTest extends TestCase {
+public class DeckReadinessDeckTest extends TestCase {
 	private static boolean reset = true;
 	private static int n = 0;
 	private DataManager dm;
@@ -75,41 +75,45 @@ public class SanctionedPlayReadinessDeckTest extends TestCase {
 		return p;
 	}
 
-	private Level level() {
-		return SanctionedPlayReadiness.of(main.getLocation(), Format.MODERN);
+	private String symbol() {
+		return DeckReadiness.of(main.getLocation(), Format.MODERN).symbol();
 	}
+
+	private static final String NOT_LEGAL = "Modern \u2717";
+	private static final String LEGAL = "Modern \u2713";
+	private static final String ALL_READY = LEGAL + " \u2605\u2605\u2605";
 
 	public void testFollowsTheCardsAndTheBox() {
 		add(main, 59, false);
-		assertEquals("one card short", Level.NOT_LEGAL, level());
+		assertEquals("one card short", NOT_LEGAL, symbol());
 
 		add(main, 1, false);
-		assertEquals("virtual, not boxed", Level.LEGAL, level());
+		assertEquals("virtual, not boxed", LEGAL, symbol());
 
 		main.getStorageInfo().setBoxed(true);
-		assertEquals("no token needed, no extra list: complete", Level.ALL_READY, level());
-		assertEquals("asked from the sideboard", Level.ALL_READY,
-				SanctionedPlayReadiness.of(side.getLocation(), Format.MODERN));
+		assertEquals("no token needed, no extra list: complete", ALL_READY, symbol());
+		assertEquals("asked from the sideboard", ALL_READY,
+				DeckReadiness.of(side.getLocation(), Format.MODERN).symbol());
 
 		add(side, 1, true);
-		assertEquals(Level.MAIN_READY, level());
+		assertEquals(LEGAL + " \u2605P\u2605", symbol());
 
 		add(main, 1, true);
-		assertEquals(Level.LEGAL, level());
+		assertEquals(LEGAL + " PP\u2605", symbol());
 	}
 
 	public void testTooManyInTheSideboardIsNotLegal() {
 		add(main, 60, false);
 		add(side, 16, false);
-		assertEquals(Level.NOT_LEGAL, level());
+		assertEquals(NOT_LEGAL, symbol());
 	}
 
 	public void testCopiesInMainAndSideboardAddUp() {
 		add(main, 56, false);
 		addSpell(main, 4);
-		assertEquals(Level.LEGAL, level());
+		assertEquals(LEGAL, symbol());
 		addSpell(side, 1);
-		assertEquals("4 + 1 of the same card", Level.NOT_LEGAL, level());
+		assertEquals("4 + 1 of the same card", NOT_LEGAL, symbol());
 	}
 
 	/** A card with the usual limit of copies, legal in Modern. */
@@ -127,13 +131,14 @@ public class SanctionedPlayReadinessDeckTest extends TestCase {
 
 	public void testCommanderWithoutItsCommanderIsNotLegal() {
 		add(main, 99, false);
-		assertEquals(Level.NOT_LEGAL, SanctionedPlayReadiness.of(main.getLocation(), Format.valueOf("Commander")));
+		assertEquals("Commander \u2717",
+				DeckReadiness.of(main.getLocation(), Format.valueOf("Commander")).symbol());
 	}
 
 	public void testTheDecksCardsAreNotChanged() {
 		add(main, 60, false);
 		add(side, 2, false);
-		level();
+		symbol();
 		List<Integer> counts = new ArrayList<>();
 		for (CardCollection c : new CardCollection[] { main, side })
 			for (Object card : c.getStore())
