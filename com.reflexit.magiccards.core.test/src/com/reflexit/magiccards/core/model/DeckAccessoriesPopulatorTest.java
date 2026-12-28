@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - covers(): is the extra list complete
+ *     Rémi Dutil (2026) - replacedBy(): the count-0 entries an incoming card replaces
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
@@ -164,6 +165,31 @@ public class DeckAccessoriesPopulatorTest extends TestCase {
 		DeckAccessoriesPopulator.Plan plan = DeckAccessoriesPopulator.plan(Arrays.asList(old), needed(fresh), true);
 		assertEquals(Arrays.<IMagicCard> asList(old), plan.remove);
 		assertEquals(Arrays.<IMagicCard> asList(fresh), plan.add);
+	}
+
+	// ---- replaced by a card coming in
+
+	public void testACountZeroEntryOfTheSameTokenIsReplaced() {
+		MagicCardPhysical zero = entry(token("Copy", null, null), 0);
+		assertEquals(Arrays.<IMagicCard> asList(zero), DeckAccessoriesPopulator.replacedBy(Arrays.asList(zero),
+				Arrays.asList(token("Copy", null, null)), new ArrayList<IMagicCard>()));
+	}
+
+	public void testCopiesAndOtherTokensAreNotReplaced() {
+		List<IMagicCard> listed = Arrays.<IMagicCard> asList(entry(token("Copy", null, null), 1),
+				entry(token("Treasure", null, null), 0), entry(token("Beast", "4", "4"), 0));
+		assertTrue(DeckAccessoriesPopulator.replacedBy(listed,
+				Arrays.asList(token("Copy", null, null), token("Beast", "3", "3")), new ArrayList<IMagicCard>())
+				.isEmpty());
+	}
+
+	public void testAKeptEntryIsNotReplaced() {
+		MagicCardPhysical moved = entry(token("Copy", null, null), 0);
+		MagicCardPhysical other = entry(token("Copy", null, null), 0);
+		List<IMagicCard> res = DeckAccessoriesPopulator.replacedBy(Arrays.asList(moved, other), Arrays.asList(moved),
+				Arrays.asList(moved));
+		assertEquals(1, res.size());
+		assertSame(other, res.get(0));
 	}
 
 	// ---- no deck

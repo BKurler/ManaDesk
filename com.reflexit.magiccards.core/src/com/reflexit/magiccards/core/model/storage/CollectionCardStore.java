@@ -5,6 +5,7 @@
  * Contributors: Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - addRightAfter(): the listeners are told after the lock is released (deadlock)
  *******************************************************************************/
 
 /*
@@ -260,7 +261,16 @@ public class CollectionCardStore extends AbstractCardStoreWithStorage<IMagicCard
 	 *
 	 * @return the newly inserted pile
 	 */
-	public synchronized MagicCardPhysical addRightAfter(MagicCardPhysical anchor, int count) {
+	public MagicCardPhysical addRightAfter(MagicCardPhysical anchor, int count) {
+		MagicCardPhysical newPile = insertRightAfter(anchor, count);
+		// never tell the listeners while holding this store's lock: the library listener takes the library's
+		// lock, and the library takes the two in the other order (deadlock)
+		if (isListenerAttached())
+			fireEvent(new CardEvent(this, CardEvent.ADD, newPile));
+		return newPile;
+	}
+
+	private synchronized MagicCardPhysical insertRightAfter(MagicCardPhysical anchor, int count) {
 		MagicCardPhysical newPile = new MagicCardPhysical(anchor, anchor.getLocation());
 		newPile.setCount(count);
 		this.hashpart.storeCard(newPile);
@@ -280,8 +290,6 @@ public class CollectionCardStore extends AbstractCardStoreWithStorage<IMagicCard
 		if (!placed)
 			this.storage.add(newPile);
 		this.storage.autoSave();
-		if (isListenerAttached())
-			fireEvent(new CardEvent(this, CardEvent.ADD, newPile));
 		return newPile;
 	}
 }

@@ -2,6 +2,7 @@
  * Contributors:
  *     Rémi Dutil (2026) - created for the in-place "split" feature
  *     Rémi Dutil (2026) - getLast() and unsorted merge tests
+ *     Rémi Dutil (2026) - added testListenersOfASplitAreToldWithoutTheStoreLock
  */
 package com.reflexit.magiccards.core.model.storage;
 
@@ -96,6 +97,27 @@ public class CollectionCardStoreTest extends TestCase {
 		// both piles are now retrievable under the same card id
 		assertEquals(2, store.getCards(b.getCardId()).size());
 		assertTrue(store.getCards(b.getCardId()).contains(newPile));
+	}
+
+	/** A listener that waits for another thread using the store must not deadlock a split. */
+	public void testListenersOfASplitAreToldWithoutTheStoreLock() {
+		MagicCardPhysical b = add("B", 4);
+		boolean[] readInTime = { false };
+		store.addListener(event -> {
+			Thread other = new Thread(() -> store.getCards(b.getCardId()));
+			other.setDaemon(true);
+			other.start();
+			try {
+				other.join(2000);
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			}
+			readInTime[0] = !other.isAlive();
+		});
+
+		store.addRightAfter(b, 1);
+
+		assertTrue("the store is still locked while its listeners run", readInTime[0]);
 	}
 
 	private MagicCardPhysical pile(MagicCard card) {

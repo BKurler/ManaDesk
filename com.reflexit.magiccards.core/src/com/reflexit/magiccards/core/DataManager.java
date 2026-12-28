@@ -48,6 +48,7 @@
  *     Rémi Dutil (2026) - copyCards()/moveCards(): dropped an unused isUnsorted() read
  *     Rémi Dutil (2026) - removed commented-out code
  *     Rémi Dutil (2026) - removed materialize(), replaced by DeckMaterializer
+ *     Rémi Dutil (2026) - a card added / moved into an extra list replaces the count-0 entries of the same token
  */
 
 package com.reflexit.magiccards.core;
@@ -63,6 +64,7 @@ import java.util.Set;
 
 import com.reflexit.magiccards.core.exports.ImportUtils;
 import com.reflexit.magiccards.core.model.CardGroup;
+import com.reflexit.magiccards.core.model.DeckAccessoriesPopulator;
 import com.reflexit.magiccards.core.model.DigitalRules;
 import com.reflexit.magiccards.core.model.ForTradeRules;
 import com.reflexit.magiccards.core.model.ICardHandler;
@@ -79,6 +81,7 @@ import com.reflexit.magiccards.core.model.abs.ICard;
 import com.reflexit.magiccards.core.model.abs.ICardField;
 import com.reflexit.magiccards.core.model.nav.ModelRoot;
 import com.reflexit.magiccards.core.model.storage.AbstractFilteredCardStore;
+import com.reflexit.magiccards.core.model.storage.AbstractMultiStore;
 import com.reflexit.magiccards.core.model.storage.CollectionCardStore;
 import com.reflexit.magiccards.core.model.storage.ICardStore;
 import com.reflexit.magiccards.core.model.storage.IDbCardStore;
@@ -415,7 +418,7 @@ public class DataManager {
 			}
 			list.add(phi);
 		}
-		boolean res = add(list, store);
+		boolean res = add(list, store, cards);
 		if (res) {
 			Location from = getLocation(cards);
 			if (from != null) { // optimization
@@ -492,6 +495,12 @@ public class DataManager {
 	}
 
 	public boolean add(Collection<? extends IMagicCard> list, ICardStore<IMagicCard> store) {
+		return add(list, store, Collections.<IMagicCard> emptyList());
+	}
+
+	/** @param moved the cards {@code list} was made from, when they are about to leave their list */
+	private boolean add(Collection<? extends IMagicCard> list, ICardStore<IMagicCard> store,
+			Collection<? extends IMagicCard> moved) {
 		for (Object card : list) {
 			String digitalVeto = DigitalRules.addVeto(card, store);
 			if (digitalVeto != null)
@@ -503,9 +512,34 @@ public class DataManager {
 		// a For Trade collection: every card that comes in is for trade
 		for (Object card : list)
 			ForTradeRules.prepare(card, store);
+		removeReplacedAccessories(list, store, moved);
 		boolean res = store.addAll(list);
 		reconcile(list);
 		return res;
+	}
+
+	/**
+	 * Cards coming into a deck's extra list take the place of its count-0 entries of the same token. A store
+	 * of several lists takes each card to the list the card names.
+	 */
+	private void removeReplacedAccessories(Collection<? extends IMagicCard> incoming, ICardStore<IMagicCard> store,
+			Collection<? extends IMagicCard> keep) {
+		Map<Location, List<IMagicCard>> extras = new HashMap<>();
+		for (IMagicCard card : incoming) {
+			Location loc = store.getLocation();
+			if (store instanceof AbstractMultiStore && card instanceof MagicCardPhysical)
+				loc = ((MagicCardPhysical) card).getLocation();
+			if (loc != null && loc.isExtra())
+				extras.computeIfAbsent(loc, k -> new ArrayList<>()).add(card);
+		}
+		for (Map.Entry<Location, List<IMagicCard>> e : extras.entrySet()) {
+			ICardStore<IMagicCard> extra = store instanceof AbstractMultiStore ? getCardStore(e.getKey()) : store;
+			if (extra == null)
+				continue;
+			List<IMagicCard> replaced = DeckAccessoriesPopulator.replacedBy(extra.getCards(), e.getValue(), keep);
+			if (!replaced.isEmpty())
+				remove(replaced, extra);
+		}
 	}
 
 	public void remove(Collection<? extends IMagicCard> list, ICardStore<IMagicCard> store) {
@@ -539,6 +573,8 @@ public class DataManager {
 		if (tradeVeto != null)
 			throw new MagicException(tradeVeto);
 		ForTradeRules.prepare(mcp, store);
+		List<IMagicCard> one = Collections.<IMagicCard> singletonList(mcp);
+		removeReplacedAccessories(one, store, one);
 		boolean res = store.add(mcp);
 		reconcile(mcp);
 		return res;
