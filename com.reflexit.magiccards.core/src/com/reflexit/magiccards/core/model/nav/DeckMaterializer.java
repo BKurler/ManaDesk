@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - the copies a protected (read-only) virtual deck needs cannot be taken
+ *     Rémi Dutil (2026) - a token never stands for the card of the same name
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.nav;
 
@@ -22,6 +23,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.reflexit.magiccards.core.DataManager;
+import com.reflexit.magiccards.core.model.DeckAccessoriesPopulator;
 import com.reflexit.magiccards.core.MagicException;
 import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.model.CardFinish;
@@ -377,9 +379,10 @@ public final class DeckMaterializer {
 		return new Plan(deck, sorted, byCard.values());
 	}
 
-	/** What makes two printings the same card: the name, and power / toughness (tokens share names). */
+	/** What makes two printings the same card: the name, and power / toughness (tokens share names), token or not. */
 	private static String cardKey(MagicCardPhysical card) {
-		return (card.getEnglishName() + '|' + card.getPower() + '|' + card.getToughness())
+		return (card.getEnglishName() + '|' + card.getPower() + '|' + card.getToughness() + '|'
+				+ DeckAccessoriesPopulator.isToken(card))
 				.toLowerCase(java.util.Locale.ROOT);
 	}
 

@@ -57,7 +57,7 @@ images of that window here, retake them with the same setup and overwrite the fi
 | 39 | `deck_tab_legality.png` | decks/legality | Legality tab, a format with an illegal card | e.g. a Commander deck with a color-identity issue |
 | 40 | `deck_tab_accessories.png` | decks/sideboard_extra | Accessories tab | A deck with tokens |
 | 41 | `deck_tab_export.png` | transfer/export | Deck Export tab | — |
-| 42 | `proxier_view.png` | plan/proxier | Proxier view with several decks | Virtual decks that are **not** boxed (boxed and owned decks are not planned) |
+| 42 | `proxier_view.png` | plan/proxier | Proxier view with several decks | Several decks |
 | 42b | `proxy_badge.png` | plan/proxies | Card Info (or Gallery) showing the red Proxy badge | A copy marked as proxy |
 | 42c | `deck_info_proxies.png` | plan/proxies | Deck Info tab: proxy count and cost to replace them | A deck with proxies of cards you do not own |
 | 42d | `wishlist_collection.png` | plan/wishlist | A Wishlist/To Print collection in the Card Navigator and its list | e.g. "ToBuy" |
@@ -165,9 +165,9 @@ The page tabs are Cards, Info, Draw, Mana, Types, Creatures, Colors, Abilities, 
 - [ ] `materialize_dialog.png` - Press **OK** on the confirmation; select **Opt** in the upper list.
   **Show:** the whole window: the cards of the deck, your copies of Opt below (a proxy among them) and
   the card picture. **Cancel**.
-- [ ] `proxier_view.png` - **Proxier** tab (bottom zone). Check Izzet Ideas and Krenko Commander (virtual,
-  not boxed: the Proxier does not plan boxed or owned decks). **Show:** the deck tree, the list with To
-  Print, and the lower table (select a card).
+- [x] `proxier_view.png` - **Proxier** tab (bottom zone). Check Izzet Ideas and Krenko Commander (virtual
+  decks). **Show:** the deck tree with the readiness marks, the list with
+  To Print, and the lower table (select a card).
 - [ ] **[!]** `deck_info_proxies.png` - **Open:** Dimir Control, **Info** page (nothing to change in the
   deck). **Show:** all the lines: **Proxies** 4 / 68 (in red), **...you own** 0 of 4, **Cost to
   acquire the rest** with an amount (4 cards), **Game Changers** and **Mana sources**.
@@ -203,7 +203,7 @@ Bottom zone views: capture from the row of view tabs down.
 - [ ] `printings_view.png` - Sol Ring selected, **Printings** view only, columns Name, Set, Num, price.
 - [ ] `instances_view.png` - Select **Llanowar Elves**, **Instances** view only.
 - [ ] `rulings_view.png` - Select **Muldrotha, the Gravetide**, **Rulings** view only.
-- [ ] `buyer_view.png` - **Buyer** tab, check **ToBuy** and **Krenko Commander**. **Show:** the tree, the
+- [x] `buyer_view.png` - **Buyer** tab, check **ToBuy** and **Krenko Commander**. **Show:** the tree, the
   To buy list and the store copy panel (**Copy the list for**).
 
 ### 7. Import and export

@@ -8,6 +8,7 @@
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - also follow the Buyer view's selection (ICardSelectionView)
  *******************************************************************************/
 
 /*
@@ -49,8 +50,7 @@ import org.eclipse.ui.part.ShowInContext;
 import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.ui.MagicUIActivator;
-import com.reflexit.magiccards.ui.views.AbstractCardsView;
-import com.reflexit.magiccards.ui.views.proxier.ProxierView;
+import com.reflexit.magiccards.ui.views.ICardSelectionView;
 import com.reflexit.magiccards.ui.views.AbstractMagicCardsListControl;
 import com.reflexit.magiccards.ui.views.AbstractSingleControlCardsView;
 import com.reflexit.magiccards.ui.views.IMagicCardListControl;
@@ -187,7 +187,7 @@ public class InstancesView extends AbstractSingleControlCardsView implements ISe
 
 	@Override
 	public void selectionChanged(IWorkbenchPart part, ISelection sel) {
-		if ((part instanceof AbstractCardsView || part instanceof ProxierView) && part != this && !sel.isEmpty()) {
+		if (ICardSelectionView.isCardSource(part) && part != this && !sel.isEmpty()) {
 			((AbstractMagicCardsListControl) this.getMagicControl()).addStoreChangeListener();
 			runLoadJob(sel);
 		}

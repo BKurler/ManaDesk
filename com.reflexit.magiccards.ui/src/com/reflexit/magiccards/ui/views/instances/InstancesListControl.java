@@ -6,6 +6,7 @@
  *     Rémi Dutil (2026) - createColumnCollection(): Instances' own column set
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
+ *     Rémi Dutil (2026) - a card's instances leave out the tokens of its name, and the reverse
  */
 package com.reflexit.magiccards.ui.views.instances;
 
@@ -22,6 +23,7 @@ import org.eclipse.jface.action.IToolBarManager;
 import org.eclipse.swt.widgets.Composite;
 
 import com.reflexit.magiccards.core.DataManager;
+import com.reflexit.magiccards.core.model.DeckAccessoriesPopulator;
 import com.reflexit.magiccards.core.model.GroupOrder;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.Languages.Language;
@@ -256,7 +258,7 @@ public class InstancesListControl extends AbstractMagicCardsListControl {
 		for (Iterator<IMagicCard> iterator = store.iterator(); iterator.hasNext();) {
 			IMagicCard next = iterator.next();
 			try {
-				if (englishName.equals(next.getName())) {
+				if (isInstance(card, englishName, next)) {
 					res.add(next);
 				}
 				language = next.getLanguage();
@@ -291,6 +293,11 @@ public class InstancesListControl extends AbstractMagicCardsListControl {
 			res.addAll(res2);
 		}
 		return res;
+	}
+
+	/** Whether {@code next} is a copy of {@code card}: its name, and not the token of it (or the card of a token). */
+	public static boolean isInstance(IMagicCard card, String englishName, IMagicCard next) {
+		return englishName.equals(next.getName()) && DeckAccessoriesPopulator.isSameCard(card, next);
 	}
 
 	@Override

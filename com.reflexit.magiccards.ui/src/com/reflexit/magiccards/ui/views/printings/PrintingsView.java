@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - also follow the Buyer view's selection (ICardSelectionView)
  *******************************************************************************/
 
 /*
@@ -47,8 +48,7 @@ import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.actions.RefreshAction;
-import com.reflexit.magiccards.ui.views.AbstractCardsView;
-import com.reflexit.magiccards.ui.views.proxier.ProxierView;
+import com.reflexit.magiccards.ui.views.ICardSelectionView;
 import com.reflexit.magiccards.ui.views.AbstractSingleControlCardsView;
 import com.reflexit.magiccards.ui.views.IMagicCardListControl;
 import com.reflexit.magiccards.ui.views.instances.InstancesView;
@@ -158,7 +158,7 @@ public class PrintingsView extends AbstractSingleControlCardsView implements ISe
 
 	@Override
 	public void selectionChanged(IWorkbenchPart part, ISelection sel) {
-		if ((part instanceof AbstractCardsView || part instanceof ProxierView) && part != this && !sel.isEmpty())
+		if (ICardSelectionView.isCardSource(part) && part != this && !sel.isEmpty())
 			runLoadJob(sel);
 	}
 

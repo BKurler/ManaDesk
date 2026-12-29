@@ -50,6 +50,7 @@
  *     Rémi Dutil (2026) - registered ImageCreatorDisplayTest, ImportPageClosedTest; moved BrowseWebsiteLiveTest to the SWTBot tests
  *     Rémi Dutil (2026) - registered WorkspaceChooserDependenciesTest
  *     Rémi Dutil (2026) - registered DeckOverviewColumnsTest
+ *     Rémi Dutil (2026) - CardSelectionSourceTest added
  */
 
 package com.reflexit.magiccards.ui.tests;
@@ -128,6 +129,7 @@ import com.reflexit.magiccards.ui.views.lib.DeckViewFamilyActionsTest;
 import com.reflexit.magiccards.ui.views.analyzers.DrawPageStackRulesTest;
 import com.reflexit.magiccards.ui.views.LastUsedDestinationTest;
 import com.reflexit.magiccards.ui.jobs.ExportDeckJobTest;
+import com.reflexit.magiccards.ui.views.CardSelectionSourceTest;
 
 @RunWith(Suite.class)
 @SuiteClasses({ TreeViewerContentProviderTest.class, RootTreeViewerContentProviderTest.class,
@@ -145,6 +147,7 @@ import com.reflexit.magiccards.ui.jobs.ExportDeckJobTest;
 		UpdateSiteOverrideTest.class, UnsortActionDefaultOrderTest.class,
 		PreferenceInitializerSaveNowTest.class, ExportDeckSortTest.class, UpdateDbHandlerUpToDateTest.class, KeyBindingsTest.class, ScreenShotRegionTest.class, AddToLibraryHandlerTest.class, CardDescViewReloadTest.class, InPlaceUpdateTest.class, CurrencyChoicesTest.class, RedrawPricesTest.class,
 		TableTopLayoutTest.class, TableTopViewerTest.class, DrawPageRulesTest.class, DrawTableLayoutTest.class, NewGameDialogTest.class, NewGameDeckLabelTest.class, TableTopStackTest.class, TableTopLibrarySearchTest.class, TableTopLayoutStackInvariantsTest.class, TableTopCanvasStackTest.class, TableTopSingleRowTest.class, TableTopHandFitTest.class, TableTopButtonsAlignTest.class, TableTopTurnMarkTest.class, DeckViewFamilyActionsTest.class, DrawPageStackRulesTest.class, LastUsedDestinationTest.class, ExportDeckJobTest.class,
-		WorkspaceChooserDependenciesTest.class, com.reflexit.magiccards.ui.views.overview.DeckOverviewColumnsTest.class })
+		WorkspaceChooserDependenciesTest.class, com.reflexit.magiccards.ui.views.overview.DeckOverviewColumnsTest.class,
+ CardSelectionSourceTest.class })
 public class AllTests {
 }

@@ -28,7 +28,9 @@
  *                         syntax is verified - only TCGplayer takes an exact
  *                         printing for now.
  *     Rémi Dutil (2026) - MYTHIC_STORE and IMAGINAIRE (Quebec stores,
- *                         "qty name", English names - verified). *******************************************************************************/
+ *                         "qty name", English names - verified).
+ *     Rémi Dutil (2026) - TCGplayer: a token is asked by product id
+ *******************************************************************************/
 package com.reflexit.magiccards.core.exports;
 
 import java.util.ArrayList;
@@ -68,7 +70,7 @@ public enum BuyListFormat {
 	TCGPLAYER("TCGplayer", true, false) {
 		@Override
 		String line(BuyListLine l, boolean exact) {
-			if (exact && l.getTcgProductId() > 0)
+			if ((exact || l.isByProductId()) && l.getTcgProductId() > 0)
 				return l.getQuantity() + "-" + l.getTcgProductId(); // exact product, no name guessing
 			StringBuilder sb = new StringBuilder().append(l.getQuantity()).append(' ').append(l.getName());
 			if (exact && l.getSetCode() != null) {

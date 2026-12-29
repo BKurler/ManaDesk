@@ -24,10 +24,14 @@ list for your favorite store.</p>
 <h2>How to use it</h2>
 <ol>
 <li>On the left, check the decks and collections to complete (check a folder to take everything in it).
-Boxed decks and <a href="../collection/concepts.html#owned-deck">owned decks</a> aren't listed: their cards
-are already in use. Neither are <a href="../collection/digital.html">digital</a> decks and collections: there is nothing to buy for MTGO or Arena cards.</li>
+A deck ready for sanctioned play shows its <a href="../decks/legality.html">readiness marks</a>; point at
+a deck for the details.
+<a href="../decks/boxed.html">Boxed decks</a> and <a href="../collection/concepts.html#owned-deck">owned
+decks</a> are listed too: check one to see what it still lacks, for example in its extra list (a deck without an
+extra list asks for no tokens). Not listed are <a href="../collection/digital.html">digital</a> decks and collections: there is nothing to buy for MTGO or Arena cards.</li>
 <li>The table lists every card you need, with how many to buy and an estimated price.</li>
-<li>Click a row to see which list needs that card.</li>
+<li>Click a row to see which list needs that card. <b>Card Info</b>, <b>Printings</b>, <b>Instances</b> and
+<b>Rulings</b> show it too.</li>
 <li>At the bottom, choose your store, then <b>Copy</b> the list and paste it into the store's bulk-entry
 box &mdash; or click <b>Open in TCGplayer</b> to open TCGplayer's Mass Entry already filled in.</li>
 </ol>
@@ -36,7 +40,7 @@ box &mdash; or click <b>Open in TCGplayer</b> to open TCGplayer's Mass Entry alr
 <table>
 <tr><th>Column</th><th>Meaning</th></tr>
 <tr><td>Owned / Boxed / Available / Needed</td><td>As in the <a href="proxier.html">Proxier</a>.</td></tr>
-<tr><td><b>To Buy</b></td><td>How many copies to buy.</td></tr>
+<tr><td><b>To Buy</b></td><td>How many copies to buy: Needed minus the copies free for the checked decks (Available, plus what the checked boxed and owned decks already claim).</td></tr>
 <tr><td>Price</td><td>The estimated price, in the store's currency (TCGplayer in US$, Cardmarket in &euro;).</td></tr>
 <tr><td>Note</td><td>A warning when the store has no price for that printing and finish &mdash; it is probably
 not available there.</td></tr>
@@ -55,6 +59,11 @@ printing. Only the stores that can take a specific printing are then offered.</l
 cards to buy. See <a href="wishlist.html">Wishlists and to-print lists</a>.</li>
 <li><b>Refresh</b> &mdash; reload the decks and collections.</li>
 </ul>
+
+<h2>Tokens</h2>
+<p>A token has its own row, apart from the card of the same name, shown as <i>(token)</i>. In the store
+list, TCGplayer is asked for the exact token product. A store that only takes names would send you the card
+instead, so such a token is left out of its list, with a line telling you how many.</p>
 
 <h2>Stores</h2>
 <p>The copy panel prepares the list the way each store's bulk-entry page expects it: TCGplayer (with

@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - a mark per part, proxies and tooltip
+ *     Rémi Dutil (2026) - the "?" mark of cards short of copies
  *******************************************************************************/
 package com.reflexit.magiccards.core.legality;
 
@@ -21,6 +22,7 @@ import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.Location;
 import com.reflexit.magiccards.core.model.MagicCard;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
+import com.reflexit.magiccards.core.model.nav.DeckNeeds;
 
 import junit.framework.TestCase;
 
@@ -148,6 +150,19 @@ public class DeckReadinessTest extends TestCase {
 		assertEquals("Modern: not legal", r.tooltip());
 		r = DeckReadiness.evaluate(Format.MODERN, "Too few cards", true, GENUINE, GENUINE, () -> complete());
 		assertEquals("Modern: not legal\nToo few cards", r.tooltip());
+	}
+
+	public void testACardShortOfCopiesMarksThePartsUsingItWithAQuestionMark() {
+		DeckNeeds.Shortage shortage = new DeckNeeds.Shortage("Shock");
+		shortage.listed = 8;
+		shortage.owned = 4;
+		DeckReadiness r = DeckReadiness.evaluate(Format.MODERN, null, true, cards("Shock", false, 4), GENUINE,
+				() -> complete(), null, () -> Collections.singletonMap("Shock", shortage));
+		assertEquals("Modern \u2713 ?\u2605\u2605", r.symbol());
+		assertEquals("? Not enough copies of: Shock", r.readinessText());
+		assertEquals("Modern: legal\nMain deck: ? not enough copies\nSideboard: \u2605 ready\n"
+				+ "Extra list: \u2605 ready\n? The boxed and owned decks list more copies than you own:\n"
+				+ "  Shock: 8 listed, 4 owned", r.tooltip());
 	}
 
 	public void testNoFormatOrNoDeckHasNoReadiness() {

@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - a token is not counted with the card of the same name
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
@@ -96,9 +97,9 @@ public final class DeckProxies {
 
 		DeckProxies res = new DeckProxies();
 		for (Map.Entry<String, Integer> e : proxyQty.entrySet()) {
-			String name = e.getKey();
+			String name = e.getKey(); // the card name, told apart for a token
 			MagicCardPhysical card = rep.get(name);
-			Need need = new Need(name);
+			Need need = new Need(card.getName());
 			need.proxies = e.getValue();
 			// what exists outside this deck, and what of it can be taken
 			int elsewhere = Math.max(0, ownedAnywhere.applyAsInt(card) - realInDeck.getOrDefault(name, 0));
@@ -131,11 +132,11 @@ public final class DeckProxies {
 			MagicCardPhysical mcp = (MagicCardPhysical) card;
 			if (mcp.isProxy()) {
 				if (mcp.getCount() > 0) {
-					proxyQty.merge(mcp.getName(), mcp.getCount(), Integer::sum);
-					rep.putIfAbsent(mcp.getName(), mcp);
+					proxyQty.merge(DeckAccessoriesPopulator.identity(mcp), mcp.getCount(), Integer::sum);
+					rep.putIfAbsent(DeckAccessoriesPopulator.identity(mcp), mcp);
 				}
 			} else if (inUse || mcp.isOwn()) {
-				realInDeck.merge(mcp.getName(), mcp.getCount(), Integer::sum);
+				realInDeck.merge(DeckAccessoriesPopulator.identity(mcp), mcp.getCount(), Integer::sum);
 			}
 		}
 	}

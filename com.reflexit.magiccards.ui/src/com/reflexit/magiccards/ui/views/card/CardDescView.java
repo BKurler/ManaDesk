@@ -29,6 +29,7 @@
  *     Rémi Dutil (2026) - removed the unreachable editCard() and getUrl()
  *     Rémi Dutil (2026) - removed the unused open field and the unused context-menu methods (the view uses an empty menu)
  *     Rémi Dutil (2026) - commented-out code removed; debug output behind a trace flag
+ *     Rémi Dutil (2026) - also follow the Buyer view's selection (ICardSelectionView)
  */
 
 package com.reflexit.magiccards.ui.views.card;
@@ -89,10 +90,9 @@ import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.preferences.PreferenceConstants;
 import com.reflexit.magiccards.ui.preferences.PreferenceInitializer;
 import com.reflexit.magiccards.ui.utils.WaitUtils;
-import com.reflexit.magiccards.ui.views.AbstractCardsView;
 import com.reflexit.magiccards.ui.views.MagicDbView;
 import com.reflexit.magiccards.ui.views.lib.LibraryEventListener;
-import com.reflexit.magiccards.ui.views.proxier.ProxierView;
+import com.reflexit.magiccards.ui.views.ICardSelectionView;
 
 public class CardDescView extends ViewPart implements ISelectionListener, IShowInTarget, IShowInSource {
 	/** Trace flag: where the UI thread is when a message is set from another thread. */
@@ -438,7 +438,7 @@ public class CardDescView extends ViewPart implements ISelectionListener, IShowI
 	public void selectionChanged(IWorkbenchPart part, ISelection sel) {
 		if (DEBUG && sel != null && !sel.isEmpty())
 			trace("selectionChanged from " + (part == null ? null : part.getClass().getSimpleName()), getCard(sel));
-		if (part instanceof AbstractCardsView || part instanceof ProxierView)
+		if (ICardSelectionView.isCardSource(part))
 			runLoadJob(sel);
 	}
 

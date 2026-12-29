@@ -59,6 +59,7 @@
  *     Rémi Dutil (2026) - removed the disabled 'Attempt to Auto Fix Errors' button
  *     Rémi Dutil (2026) - F1 opens the help of this window
  *     Rémi Dutil (2026) - the page keeps its help context, so the help panel is not empty
+ *     Rémi Dutil (2026) - a name alone picks the card, not the token of that name
  */
 
 package com.reflexit.magiccards.ui.exportWizards;
@@ -97,6 +98,7 @@ import com.reflexit.magiccards.core.exports.ImportData;
 import com.reflexit.magiccards.core.exports.ImportSource;
 import com.reflexit.magiccards.core.exports.ImportUtils;
 import com.reflexit.magiccards.core.model.CollectorNumber;
+import com.reflexit.magiccards.core.model.DeckAccessoriesPopulator;
 import com.reflexit.magiccards.core.model.DigitalRules;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.MagicCard;
@@ -797,9 +799,15 @@ public class DeckImportPreviewPage extends WizardPage {
 		return e == null ? null : e.getReleaseDate();
 	}
 
+	/** The printings of the cards of that name - of the tokens when the name ends in "Token". */
+	private static java.util.List<IMagicCard> cardsFirst(String name, java.util.Collection<IMagicCard> printings) {
+		boolean wantToken = name != null && name.trim().toLowerCase(java.util.Locale.ROOT).endsWith(" token");
+		return DeckAccessoriesPopulator.ofKind(printings, wantToken);
+	}
+
 	/** The lowest collector number in the most recently released set that has this name. */
 	private static MagicCard firstMatch(String name) {
-		java.util.Collection<IMagicCard> printings = dbPrintings(name);
+		java.util.Collection<IMagicCard> printings = cardsFirst(name, dbPrintings(name));
 		if (printings.isEmpty())
 			return null;
 		String bestSet = null;
@@ -1004,7 +1012,10 @@ public class DeckImportPreviewPage extends WizardPage {
 		String num = nz(card.getCollectorId()).trim();
 		String set = nz(card.getSet()).trim();
 		java.util.List<IMagicCard> matches = new java.util.ArrayList<>();
-		for (IMagicCard b : dbPrintings(imp)) {
+		// with no set, a card is meant rather than the token of its name
+		java.util.Collection<IMagicCard> candidates = set.isEmpty() ? cardsFirst(imp, dbPrintings(imp))
+				: dbPrintings(imp);
+		for (IMagicCard b : candidates) {
 			if (!num.isEmpty() && CollectorNumber.compare(num, nz(b.getCollectorId())) != 0)
 				continue;
 			if (!set.isEmpty() && !setsMatch(set, b.getSet()))
@@ -1321,7 +1332,7 @@ public class DeckImportPreviewPage extends WizardPage {
 			return;
 		IMagicCard match = null;
 		int hits = 0;
-		for (IMagicCard base : dbPrintings(card.getName())) {
+		for (IMagicCard base : cardsFirst(card.getName(), dbPrintings(card.getName()))) {
 			if (num.equals(base.getCollectorId())) {
 				hits++;
 				match = base;

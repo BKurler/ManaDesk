@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - readiness after the name
+ *     Rémi Dutil (2026) - the marks alone in the Proxier and Buyer
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.nav;
 
@@ -40,6 +41,13 @@ public class CardsNavigatorLabelProviderTest {
 	public void testADeckOrCollectionIsLeftAlone() {
 		Location deck = Location.createLocation("MyDeck");
 		assertEquals("MyDeck", CardsNavigatorLabelProvider.prefixed("MyDeck", deck));
+	}
+
+	@Test
+	public void testPlanningTreesShowTheMarksOnly() {
+		assertEquals("Modern Legal Ready", CardsNavigatorLabelProvider.tag("Modern Legal Ready", "Ready", false));
+		assertEquals("Ready", CardsNavigatorLabelProvider.tag("Modern Legal Ready", "Ready", true));
+		assertNull(CardsNavigatorLabelProvider.tag("Modern Legal", "", true));
 	}
 
 	@Test

@@ -49,6 +49,12 @@
  *     Rémi Dutil (2026) - owned (non-virtual) decks are left out, like boxed ones
  *     Rémi Dutil (2026) - a digital deck or collection is left out (nothing to buy for MTGO / Arena cards)
  *     Rémi Dutil (2026) - no "My Cards" level above Decks and Collections in the tree
+ *     Rémi Dutil (2026) - boxed and owned decks are listed; the tree shows each deck's readiness
+ *     Rémi Dutil (2026) - Card Info, Printings, Instances and Rulings follow the selected row
+ *     Rémi Dutil (2026) - a token has its own row and is not ordered as the card of the same name
+ *     Rémi Dutil (2026) - narrower tree levels, as in the Card Navigator
+ *     Rémi Dutil (2026) - a Boxed number above what is owned is flagged, with a tooltip saying why
+ *     Rémi Dutil (2026) - Boxed and Available no longer follow the checked decks
  *******************************************************************************/
 package com.manadesk.monetization;
 
@@ -68,6 +74,7 @@ import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.jface.viewers.ArrayContentProvider;
 import org.eclipse.jface.viewers.CheckboxTreeViewer;
 import org.eclipse.jface.viewers.ColumnLabelProvider;
+import org.eclipse.jface.viewers.ColumnViewerToolTipSupport;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.ISelectionChangedListener;
 import org.eclipse.jface.viewers.ISelectionProvider;
@@ -78,6 +85,7 @@ import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.jface.viewers.TableViewerColumn;
 import org.eclipse.jface.viewers.Viewer;
 import org.eclipse.jface.viewers.ViewerFilter;
+import org.eclipse.jface.window.ToolTip;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.SashForm;
 import org.eclipse.swt.custom.ScrolledComposite;
@@ -104,6 +112,7 @@ import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.exports.BuyListFormat;
 import com.reflexit.magiccards.core.exports.BuyListLine;
 import com.reflexit.magiccards.core.model.CardFinish;
+import com.reflexit.magiccards.core.model.DeckAccessoriesPopulator;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.Location;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
@@ -118,6 +127,8 @@ import com.reflexit.magiccards.core.model.storage.ICardStore;
 import com.reflexit.magiccards.core.model.xml.DbPricesMultiFileStore;
 import com.reflexit.magiccards.core.seller.IPriceProvider;
 import com.reflexit.magiccards.core.seller.PriceSources;
+import com.reflexit.magiccards.ui.views.ICardSelectionView;
+import com.reflexit.magiccards.ui.views.nav.CardsNavigatiorManager;
 import com.reflexit.magiccards.ui.views.nav.CardsNavigatorContentProvider;
 import com.reflexit.magiccards.ui.views.nav.CardsNavigatorLabelProvider;
 import com.reflexit.magiccards.ui.views.nav.DeckFamilyViewerComparator;
@@ -127,7 +138,7 @@ import com.reflexit.magiccards.ui.views.nav.DeckFamilyViewerComparator;
  * and calculation ({@link DeckNeeds}), turned towards buying:
  * <ul>
  * <li><b>Left</b>: decks and collections, checkbox to include (a folder
- * cascades); boxed decks are not shown.</li>
+ * cascades), decks with their readiness marks; digital lists are not shown.</li>
  * <li><b>Top-right</b>: one row per card (or exact printing): Owned / Boxed /
  * Available / Needed / <b>To Buy</b>, estimated price (TCGplayer market price
  * from the card database) and a warning when that printing + finish has no
@@ -142,7 +153,7 @@ import com.reflexit.magiccards.ui.views.nav.DeckFamilyViewerComparator;
  * <b>Create Collection</b> makes a new "ToBuy" collection of virtual copies -
  * nothing existing is ever marked.
  */
-public class BuyerView extends ViewPart {
+public class BuyerView extends ViewPart implements ICardSelectionView {
 	public static final String ID = "com.manadesk.monetization.BuyerView";
 
 	/** Where to paste each store's list (bulk-entry pages). */
@@ -182,7 +193,7 @@ public class BuyerView extends ViewPart {
 	/** On by default: a proxy is a card still to buy. */
 	private boolean replaceProxies = true;
 	private boolean onlyToBuy;
-	/** Every eligible source (unboxed decks + collections), in navigator order. */
+	/** Every eligible source (decks + collections), in navigator order. */
 	private final List<CardCollection> sources = new ArrayList<>();
 	private final List<Row> currentRows = new ArrayList<>();
 	private final CopyOnWriteArrayList<ISelectionChangedListener> cardSelectionListeners = new CopyOnWriteArrayList<>();
@@ -304,8 +315,10 @@ public class BuyerView extends ViewPart {
 	private void createSourceTree(Composite parent) {
 		Tree tree = new Tree(parent, SWT.CHECK | SWT.BORDER);
 		sourceTree = new CheckboxTreeViewer(tree);
+		CardsNavigatiorManager.narrowIndent(tree);
 		sourceTree.setContentProvider(new CardsNavigatorContentProvider(true)); // Decks and Collections at the top
-		sourceTree.setLabelProvider(new CardsNavigatorLabelProvider());
+		sourceTree.setLabelProvider(CardsNavigatorLabelProvider.forPlanning()); // readiness marks
+		ColumnViewerToolTipSupport.enableFor(sourceTree, ToolTip.NO_RECREATE);
 		sourceTree.setComparator(new DeckFamilyViewerComparator());
 		sourceTree.addFilter(CardsNavigatorContentProvider.getFilter(CardsNavigatorContentProvider.FILTER_SIDEBOARDS));
 		sourceTree.addFilter(new ViewerFilter() {
@@ -356,9 +369,9 @@ public class BuyerView extends ViewPart {
 		return !isLeftOut(cc);
 	}
 
-	/** Boxed decks and owned (non-virtual) decks: their copies are spoken for, so nothing is bought for them. A digital deck or collection has nothing to buy */
+	/** See {@link DeckNeeds#isPlannable}. */
 	private static boolean isLeftOut(CardCollection cc) {
-		return cc.isBoxed() || cc.isOwnedDeck() || cc.isDigital();
+		return !DeckNeeds.isPlannable(cc);
 	}
 
 	// ------------------------------------------------------- right pane
@@ -419,6 +432,7 @@ public class BuyerView extends ViewPart {
 		gridTable.setLinesVisible(true);
 		gridViewer = new TableViewer(gridTable);
 		gridViewer.setContentProvider(ArrayContentProvider.getInstance());
+		ColumnViewerToolTipSupport.enableFor(gridViewer, ToolTip.NO_RECREATE);
 		gridViewer.addFilter(new ViewerFilter() {
 			@Override
 			public boolean select(Viewer viewer, Object parentElement, Object element) {
@@ -428,7 +442,7 @@ public class BuyerView extends ViewPart {
 		column("Card", 170, null, new RowLabel() {
 			@Override
 			String text(Row r) {
-				return r.cardName;
+				return r.label();
 			}
 		});
 		column("Owned", 80, "Copies owned, whole app - total (genuine/proxy)", new RowLabel() {
@@ -437,10 +451,25 @@ public class BuyerView extends ViewPart {
 				return formatSplit(r.owned);
 			}
 		});
-		column("Boxed", 80, "Copies claimed by already-boxed decks - total (genuine/proxy)", new RowLabel() {
+		column("Boxed", 80, "Copies claimed by every owned and boxed deck - total (genuine/proxy)", new RowLabel() {
 			@Override
 			String text(Row r) {
-				return formatSplit(r.boxed);
+				String text = formatSplit(r.boxed);
+				return DeckNeeds.overBoxedReason(r.owned, r.boxed) == null ? text : text + " ?";
+			}
+
+			@Override
+			public Color getForeground(Object element) {
+				// red text, not a red background: a selected row paints over the background
+				Row r = (Row) element;
+				return DeckNeeds.overBoxedReason(r.owned, r.boxed) == null ? null
+						: Display.getDefault().getSystemColor(SWT.COLOR_DARK_RED);
+			}
+
+			@Override
+			public String getToolTipText(Object element) {
+				Row r = (Row) element;
+				return DeckNeeds.overBoxedReason(r.owned, r.boxed);
 			}
 		});
 		column("Available", 80, "Owned minus Boxed - total (genuine/proxy)", new RowLabel() {
@@ -455,7 +484,8 @@ public class BuyerView extends ViewPart {
 				return String.valueOf(r.wanted);
 			}
 		});
-		column("To Buy", 60, "Needed minus Available (with \"Replace Proxies\": minus genuine copies only)",
+		column("To Buy", 60, "Needed minus the copies free for the checked decks: Available, plus what the checked owned and boxed\n"
+						+ "decks already claim (with \"Replace Proxies\": genuine copies only)",
 				new RowLabel() {
 					@Override
 					String text(Row r) {
@@ -678,12 +708,21 @@ public class BuyerView extends ViewPart {
 		BuyListFormat store = selectedStore();
 		List<BuyListLine> lines = new ArrayList<>();
 		int skipped = 0;
+		int tokensLeftOut = 0;
 		for (Row r : rowsForLists()) {
 			int n = toBuy(r);
 			if (n <= 0 || r.sample == null)
 				continue;
 			if (hasOwnPrices() && skipUnpriced.getSelection() && price(r) <= 0) {
 				skipped++;
+				continue;
+			}
+			if (r.isToken()) {
+				BuyListLine token = BuyListLine.ofToken(r.sample, n, store, exactMatch, isAlsoACard(r.cardName));
+				if (token == null)
+					tokensLeftOut++;
+				else
+					lines.add(token);
 				continue;
 			}
 			lines.add(exactMatch ? BuyListLine.of(r.sample, n)
@@ -734,6 +773,13 @@ public class BuyerView extends ViewPart {
 				hint.setForeground(hint.getDisplay().getSystemColor(SWT.COLOR_DARK_BLUE));
 			}
 		}
+		if (tokensLeftOut > 0) {
+			Label t = new Label(groupsArea, SWT.WRAP);
+			t.setText(tokensLeftOut + " token" + (tokensLeftOut == 1 ? "" : "s") + " left out: " + store.getLabel()
+					+ " would take " + (tokensLeftOut == 1 ? "it" : "them") + " for the card of the same name.");
+			t.setLayoutData(new GridData(SWT.FILL, SWT.TOP, true, false, 3, 1));
+			t.setForeground(t.getDisplay().getSystemColor(SWT.COLOR_DARK_RED));
+		}
 		if (skipped > 0) {
 			Label s = new Label(groupsArea, SWT.WRAP);
 			s.setText(skipped + " card" + (skipped == 1 ? "" : "s") + " left out (no " + priceSourceLabel()
@@ -742,6 +788,13 @@ public class BuyerView extends ViewPart {
 			s.setForeground(s.getDisplay().getSystemColor(SWT.COLOR_DARK_RED));
 		}
 		relayoutCopyPanel();
+	}
+
+	private static boolean isAlsoACard(String name) {
+		for (IMagicCard c : DataManager.getInstance().getMagicDBStore().getCandidates(name))
+			if (!DeckAccessoriesPopulator.isToken(c))
+				return true;
+		return false;
 	}
 
 	/** Longest Mass Entry link offered (TCGplayer itself handles about 8000). */

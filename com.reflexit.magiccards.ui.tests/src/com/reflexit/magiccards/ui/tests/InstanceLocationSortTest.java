@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - a token is not an instance of the card of the same name
  *******************************************************************************/
 
 package com.reflexit.magiccards.ui.tests;
@@ -16,6 +17,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import com.reflexit.magiccards.core.model.MagicCard;
 import com.reflexit.magiccards.ui.views.instances.InstancesListControl;
 
 import junit.framework.TestCase;
@@ -59,5 +61,18 @@ public class InstanceLocationSortTest extends TestCase {
 		List<String> locs = new ArrayList<>(Arrays.asList("Decks/B", null, "Collections/A", null, "Decks/A"));
 		Collections.sort(locs, InstancesListControl::compareLocation);
 		assertEquals(Arrays.asList("Collections/A", "Decks/A", "Decks/B", null, null), locs);
+	}
+
+	public void testTokenIsNotAnInstanceOfTheCard() {
+		MagicCard card = new MagicCard();
+		card.setName("Coruscation Mage");
+		card.setType("Creature - Otter Wizard");
+		MagicCard token = new MagicCard();
+		token.setName("Coruscation Mage");
+		token.setType("Token Creature - Otter Wizard");
+		assertTrue(InstancesListControl.isInstance(card, "Coruscation Mage", card));
+		assertFalse(InstancesListControl.isInstance(card, "Coruscation Mage", token));
+		assertFalse(InstancesListControl.isInstance(token, "Coruscation Mage", card));
+		assertTrue(InstancesListControl.isInstance(token, "Coruscation Mage", token));
 	}
 }
