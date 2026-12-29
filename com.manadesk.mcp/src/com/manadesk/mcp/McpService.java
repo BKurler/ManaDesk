@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - ManaDesk first in the instructions; readable settings for other AI apps
  *******************************************************************************/
 package com.manadesk.mcp;
 
@@ -17,7 +18,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.FrameworkUtil;
@@ -72,9 +72,11 @@ public final class McpService {
 
 	/** What the AI is told about the server. The workspace's folder is not part of it: the AI gets no path to look at. */
 	static String instructions(File workspace) {
-		return "ManaDesk, a Magic: The Gathering collection and deck manager (" + serverName(workspace)
-				+ "). Use only these tools for anything about ManaDesk's decks and cards: do not look for, open or read"
-				+ " ManaDesk's files. The tools only read; they change nothing.";
+		return "ManaDesk, a Magic: The Gathering collection and deck manager (" + serverName(workspace) + "). "
+				+ "Look in ManaDesk first, through these tools, for the user's decks and for card text, legality,"
+				+ " prices and what the user owns. For what ManaDesk does not give, such as why a card is banned, use"
+				+ " the internet. When creating or improving a deck, looking at existing decks online is welcome."
+				+ " Do not look for, open or read ManaDesk's own files. The tools only read; they change nothing.";
 	}
 
 	private static List<McpTool> tools(ListDecksTool.Runner runner) {
@@ -102,22 +104,22 @@ public final class McpService {
 	 * What an AI app needs to reach the server directly, in the "mcpServers" form many of them read. It holds the
 	 * secret key of the workspace.
 	 */
-	@SuppressWarnings("unchecked")
 	public static String otherAppsSettings(File workspace, McpConfig config) {
-		JSONObject headers = new JSONObject();
-		headers.put("Authorization", "Bearer " + config.token);
-		JSONArray allTools = new JSONArray();
-		allTools.add("*");
-		JSONObject entry = new JSONObject();
-		entry.put("type", "http");
-		entry.put("url", "http://127.0.0.1:" + config.port + McpHttpServer.PATH);
-		entry.put("headers", headers);
-		// GitHub Copilot needs the list of tools it may use
-		entry.put("tools", allTools);
-		JSONObject servers = new JSONObject();
-		servers.put(serverName(workspace), entry);
-		JSONObject root = new JSONObject();
-		root.put("mcpServers", servers);
-		return root.toJSONString().replace("\\/", "/");
+		// written line by line: the user reads it, and it keeps this order
+		return "{\n" //
+				+ "  \"mcpServers\": {\n" //
+				+ "    " + quoted(serverName(workspace)) + ": {\n" //
+				+ "      \"type\": \"http\",\n" //
+				+ "      \"url\": " + quoted("http://127.0.0.1:" + config.port + McpHttpServer.PATH) + ",\n" //
+				+ "      \"headers\": { \"Authorization\": " + quoted("Bearer " + config.token) + " },\n" //
+				// GitHub Copilot needs the list of tools it may use
+				+ "      \"tools\": [\"*\"]\n" //
+				+ "    }\n" //
+				+ "  }\n" //
+				+ "}\n";
+	}
+
+	private static String quoted(String value) {
+		return "\"" + JSONObject.escape(value).replace("\\/", "/") + "\"";
 	}
 }

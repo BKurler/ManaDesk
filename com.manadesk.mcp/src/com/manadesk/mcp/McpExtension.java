@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - the extension says that ManaDesk generates its tools
  *******************************************************************************/
 package com.manadesk.mcp;
 
@@ -68,6 +69,8 @@ public final class McpExtension {
 		root.put("author", author);
 		root.put("server", server);
 		root.put("tools", list);
+		// the running ManaDesk gives the tools: it may have more than those listed when the extension was made
+		root.put("tools_generated", Boolean.TRUE);
 		return root.toJSONString();
 	}
 

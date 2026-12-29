@@ -22,11 +22,20 @@ that app, with your own account; ManaDesk has no AI of its own. It is off until 
 for a deck with a default format, why it is not legal. It cannot change anything. What it reads is sent to the AI
 service the app uses.</p>
 
+<p>ManaDesk has been tried and works, on Windows, with these apps:</p>
+<ul>
+<li><a href="#claude">the Claude app</a>;</li>
+<li><a href="#chatgpt">the ChatGPT desktop app</a>;</li>
+<li><a href="#vscode">GitHub Copilot in Visual Studio Code</a>.</li>
+</ul>
+<p>The menus and buttons of these apps belong to their makers and can change. Whichever app you use, ManaDesk must be
+running while you chat.</p>
+
 <h2>Turn it on</h2>
 <p>Open <b>Preferences &gt; ManaDesk Preferences &gt; AI Assistant (MCP)</b>, check <b>Enable the MCP server for this
 workspace</b> and press <b>Apply</b>.</p>
 
-<h2>The Claude app</h2>
+<h2 id="claude">The Claude app</h2>
 <ol>
 <li>Press <b>Create Claude extension...</b> and save the file.</li>
 <li>In the Claude app, open <b>Settings &gt; Desktop app &gt; Extensions &gt; Manage &gt; Advanced settings &gt;
@@ -54,11 +63,49 @@ asks for access to your workspace folder, you can refuse: ManaDesk does not need
 <p>Do this once for each workspace. The file holds the folder of the workspace, not its secret key: make it again if
 you move the workspace. The website claude.ai cannot reach ManaDesk, only the app on your computer can.</p>
 
+<h2 id="chatgpt">The ChatGPT desktop app</h2>
+<p>This is the app on your computer; the ChatGPT website cannot reach ManaDesk.</p>
+<ol>
+<li>In ManaDesk, press <b>Show settings for other AI apps...</b> and keep that window open: each value has a
+<b>Copy</b> button.</li>
+<li>In ChatGPT, open <b>Plugins</b>, the <b>MCPs</b> tab, then <b>Add &gt; Add MCP server</b>.</li>
+<li>Choose the type <b>Streamable HTTP</b> and fill in:
+<table>
+<tr><th>ChatGPT field</th><th>Value in ManaDesk's window</th></tr>
+<tr><td><b>Name</b></td><td>Name</td></tr>
+<tr><td><b>URL</b></td><td>URL</td></tr>
+<tr><td><b>Headers</b>, key</td><td>Header name</td></tr>
+<tr><td><b>Headers</b>, value</td><td>Header value</td></tr>
+</table>
+Leave <b>Bearer token env var</b> and the other fields empty.</li>
+<li>Save, start a new chat and ask, for example, <i>Using ManaDesk, list my decks</i>.</li>
+</ol>
+<p>Do not use the choices that ask for a public <code>https</code> address: ManaDesk answers only on your own computer,
+and you should not open it to the internet.</p>
+
+<h2 id="vscode">GitHub Copilot in Visual Studio Code</h2>
+<p>This is Copilot inside Visual Studio Code, not the Microsoft Copilot app.</p>
+<ol>
+<li>In ManaDesk, press <b>Show settings for other AI apps...</b> and press <b>Copy</b> next to the configuration
+file text.</li>
+<li>In Visual Studio Code, paste into a new file and save it as <code>mcp-config.json</code> in the folder
+<code>.copilot</code> of your user folder. If that file already exists, add only the ManaDesk entry inside its
+<code>mcpServers</code> part.</li>
+<li>Restart Visual Studio Code, open the chat, choose <b>Copilot</b> where the chat asks which assistant runs it, and
+sign in with your GitHub account.</li>
+<li>Ask, for example, <i>List my ManaDesk decks</i>.</li>
+</ol>
+<p>Visual Studio Code asks you to approve what the AI reads, possibly once for each deck. Its approval list lets you
+allow a ManaDesk function from then on.</p>
+
 <h2>Other AI apps</h2>
-<p>An app that supports MCP servers over HTTP can connect to ManaDesk directly. Press <b>Copy settings for other AI
-apps</b> and paste them into the app's MCP configuration file; its own help says where that file is. If the file
-already has an <code>mcpServers</code> part, add only the ManaDesk entry inside it. Some apps name these settings
-differently. The settings hold the secret key of the workspace: do not share them.</p>
+<p>Another app that supports MCP servers over HTTP may connect too. Press <b>Show settings for other AI apps...</b>:
+for an app with a form, copy the values one by one; for an app with a configuration file, use the text at the bottom.
+It is written as GitHub Copilot reads it, so another app may name some settings differently. If that file already has
+an <code>mcpServers</code> part, add only the ManaDesk entry inside it.</p>
+
+<p>The settings hold the secret key of the workspace, hidden until you check <b>Show the key</b>: do not share them.
+If you change the port, give the other apps the new address; the Claude extension finds it by itself.</p>
 
 <h2>Several workspaces</h2>
 <p>Each workspace has its own port and secret key, and appears in the app under its own name, such as

@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - McpSettingsDialogTest
  *******************************************************************************/
 package com.manadesk.mcp.tests;
 
@@ -21,10 +22,11 @@ import com.manadesk.mcp.McpConfigTest;
 import com.manadesk.mcp.McpExtensionTest;
 import com.manadesk.mcp.McpHttpServerTest;
 import com.manadesk.mcp.McpProtocolTest;
+import com.manadesk.mcp.ui.McpSettingsDialogTest;
 
 @RunWith(Suite.class)
 @SuiteClasses({ McpProtocolTest.class, McpHttpServerTest.class, McpConfigTest.class, McpExtensionTest.class,
 		McpBridgeTest.class, ListDecksToolTest.class,
-		GetDeckToolTest.class })
+		GetDeckToolTest.class, McpSettingsDialogTest.class })
 public class AllMcpTests {
 }

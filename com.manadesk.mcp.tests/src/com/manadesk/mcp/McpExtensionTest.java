@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - the extension says that ManaDesk generates its tools
  *******************************************************************************/
 package com.manadesk.mcp;
 
@@ -65,6 +66,13 @@ public class McpExtensionTest extends TestCase {
 			JSONArray args = (JSONArray) ((JSONObject) server.get("mcp_config")).get("args");
 			assertEquals("${__dirname}/" + McpExtension.BRIDGE, args.get(0));
 			assertEquals(workspace.getAbsolutePath(), args.get(1));
+		}
+	}
+
+	public void testTheToolsAreSaidToBeGenerated() throws Exception {
+		try (ZipFile zip = new ZipFile(extension)) {
+			JSONObject manifest = (JSONObject) JSONValue.parse(read(zip, McpExtension.MANIFEST));
+			assertEquals(Boolean.TRUE, manifest.get("tools_generated"));
 		}
 	}
 

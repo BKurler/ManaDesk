@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - the settings for other AI apps are shown instead of copied
  *******************************************************************************/
 package com.manadesk.mcp.ui;
 
@@ -16,9 +17,6 @@ import java.io.IOException;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.preference.PreferencePage;
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.dnd.Clipboard;
-import org.eclipse.swt.dnd.TextTransfer;
-import org.eclipse.swt.dnd.Transfer;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
@@ -41,7 +39,7 @@ public class McpPreferencePage extends PreferencePage implements IWorkbenchPrefe
 	private Label status;
 	private Button newPort;
 	private Button createExtension;
-	private Button copySettings;
+	private Button showSettings;
 
 	@Override
 	public void init(IWorkbench workbench) {
@@ -60,7 +58,7 @@ public class McpPreferencePage extends PreferencePage implements IWorkbenchPrefe
 		status = text(area, "");
 		newPort = button(area, "Use another port", this::changePort);
 		createExtension = button(area, "Create Claude extension...", this::createExtension);
-		copySettings = button(area, "Copy settings for other AI apps", this::copySettings);
+		showSettings = button(area, "Show settings for other AI apps...", this::showSettings);
 		refresh();
 		return area;
 	}
@@ -102,7 +100,7 @@ public class McpPreferencePage extends PreferencePage implements IWorkbenchPrefe
 			status.setText(problem != null ? problem : "Not running.");
 		newPort.setEnabled(config.enabled);
 		createExtension.setEnabled(running);
-		copySettings.setEnabled(running);
+		showSettings.setEnabled(running);
 		status.getParent().layout();
 	}
 
@@ -169,18 +167,9 @@ public class McpPreferencePage extends PreferencePage implements IWorkbenchPrefe
 				+ " have its own access to files, which ManaDesk does not control.");
 	}
 
-	private void copySettings() {
+	private void showSettings() {
 		File workspace = FileUtils.getWorkspace();
-		String settings = McpService.otherAppsSettings(workspace, McpConfig.load(workspace));
-		Clipboard clipboard = new Clipboard(getShell().getDisplay());
-		try {
-			clipboard.setContents(new Object[] { settings }, new Transfer[] { TextTransfer.getInstance() });
-		} finally {
-			clipboard.dispose();
-		}
-		MessageDialog.openInformation(getShell(), "Settings copied",
-				"Paste them into the MCP configuration file of your AI app.\n\n"
-						+ "They hold the secret key of this workspace: do not share them.");
+		new McpSettingsDialog(getShell(), workspace, McpConfig.load(workspace)).open();
 	}
 
 	@Override

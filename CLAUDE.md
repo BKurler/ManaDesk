@@ -203,3 +203,7 @@ Every change must work on all three. In particular:
 - `com.reflexit.magiccards.help` - online help (Eclipse help system).
 - `com.reflexit.magiccards.product` - product, release archives.
 - `com.manadesk.monetization` - support dialog and Buyer view.
+- `com.manadesk.mcp` - MCP server that lets AI apps read the decks; tests in `com.manadesk.mcp.tests`
+  (suite `AllMcpTests`, launcher `AllMcpTests.launch`). Tried with the Claude app (the `.mcpb` extension), the
+  ChatGPT desktop app and GitHub Copilot in VS Code: check all three still connect after changing the protocol,
+  the settings or the bridge.

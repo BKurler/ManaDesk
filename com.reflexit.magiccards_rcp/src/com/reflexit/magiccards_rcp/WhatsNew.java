@@ -345,7 +345,8 @@ final class WhatsNew {
 			// --- since 0.9.9 (announced as "New in ManaDesk 0.9.10")
 			new Feature(3, MAJOR, GENERAL, "Ask an AI app about your decks", "Turn on AI Assistant (MCP) in the"
 					+ " preferences, and an AI app on this computer can read your decks and answer questions about"
-					+ " them. It only reads.", null),
+					+ " them. It only reads. Tried with the Claude app, the ChatGPT desktop app and GitHub Copilot in"
+					+ " Visual Studio Code.", null),
 			new Feature(3, MAJOR, TABS, "My Decks", "All your decks side by side: legality, readiness, the proxies"
 					+ " you can replace with cards you own and what the rest costs to buy, and each deck's value. Choose"
 					+ " the columns in the View: My Decks preferences.", DECK_OVERVIEW_VIEW),
