@@ -9,6 +9,7 @@
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - per-store buy list text (TCGplayer / Cardmarket /
  *                         Card Kingdom / plain), exact printing on and off.
+ *     Rémi Dutil (2026) - a token sharing its name with a card
  *******************************************************************************/
 package com.reflexit.magiccards.core.exports;
 
@@ -169,6 +170,21 @@ public class BuyListFormatTest {
 				new BuyListLine("Manabond", 1, "MB2", null, "208", CardFinish.NONFOIL, 563218),
 				new BuyListLine("Manabond", 2, "MB2", null, "208", CardFinish.NONFOIL, 563218));
 		Assert.assertEquals("3-563218", BuyListFormat.TCGPLAYER.format(l, true));
+	}
+
+	@Test
+	public void tokenNamedLikeACardIsNeverAskedByNameAlone() {
+		com.reflexit.magiccards.core.model.MagicCard token = new com.reflexit.magiccards.core.model.MagicCard();
+		token.setName("Coruscation Mage");
+		// no product id: a names-only store cannot be asked for it
+		Assert.assertNull(BuyListLine.ofToken(token, 1, BuyListFormat.CARD_KINGDOM, false, true));
+		Assert.assertNull(BuyListLine.ofToken(token, 1, BuyListFormat.TCGPLAYER, false, true));
+		// no card of that name: by name, as any card
+		Assert.assertEquals("1 Coruscation Mage", BuyListFormat.CARD_KINGDOM
+				.format(Arrays.asList(BuyListLine.ofToken(token, 1, BuyListFormat.CARD_KINGDOM, false, false)), false));
+		token.set(com.reflexit.magiccards.core.model.MagicCardField.TCGID, "563218");
+		Assert.assertEquals("2-563218", BuyListFormat.TCGPLAYER
+				.format(Arrays.asList(BuyListLine.ofToken(token, 2, BuyListFormat.TCGPLAYER, false, true)), false));
 	}
 
 	@Test

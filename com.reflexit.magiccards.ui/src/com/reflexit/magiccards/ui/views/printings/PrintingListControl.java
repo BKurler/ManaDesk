@@ -9,6 +9,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - fixed the spelling of "different" in the status line
+ *     Rémi Dutil (2026) - the printings of a card leave out the tokens of its name
  */
 package com.reflexit.magiccards.ui.views.printings;
 
@@ -26,6 +27,7 @@ import org.eclipse.jface.action.IToolBarManager;
 import org.eclipse.swt.widgets.Composite;
 
 import com.reflexit.magiccards.core.DataManager;
+import com.reflexit.magiccards.core.model.DeckAccessoriesPopulator;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.MagicCard;
 import com.reflexit.magiccards.core.model.MagicCardField;
@@ -228,7 +230,9 @@ public class PrintingListControl extends AbstractMagicCardsListControl {
 		}
 		Collection<IMagicCard> candidates = store.getCandidates(englishName);
 		LinkedHashSet<IMagicCard> res = new LinkedHashSet<>();
-		res.addAll(candidates);
+		for (IMagicCard candidate : candidates)
+			if (DeckAccessoriesPopulator.isSameCard(card, candidate)) // not the token of the same name
+				res.add(candidate);
 		ArrayList<IMagicCard> res2 = new ArrayList<>();
 		for (Iterator<IMagicCard> iterator = store.iterator(); iterator.hasNext();) {
 			IMagicCard next = iterator.next();

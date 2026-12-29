@@ -12,6 +12,7 @@
  *     Rémi Dutil (2026) - F1 help context (viewrulings)
  *     Rémi Dutil (2026) - refreshes automatically when a new card is selected
  *     Rémi Dutil (2026) - shows the rulings of the card already selected when the view is created
+ *     Rémi Dutil (2026) - also follow the Buyer view's selection (ICardSelectionView)
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.card;
 
@@ -46,8 +47,7 @@ import com.reflexit.magiccards.core.sync.ScryfallRulings;
 import com.reflexit.magiccards.core.sync.WebUtils;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.utils.SymbolRenderer;
-import com.reflexit.magiccards.ui.views.AbstractCardsView;
-import com.reflexit.magiccards.ui.views.proxier.ProxierView;
+import com.reflexit.magiccards.ui.views.ICardSelectionView;
 
 /**
  * A small standalone view that shows a card's Scryfall rulings as formatted HTML.
@@ -115,7 +115,7 @@ public class RulingsView extends ViewPart implements ISelectionListener {
 
 	@Override
 	public void selectionChanged(IWorkbenchPart part, ISelection sel) {
-		if (!(part instanceof AbstractCardsView || part instanceof ProxierView) || part == this)
+		if (!ICardSelectionView.isCardSource(part) || part == this)
 			return;
 		if (!(sel instanceof IStructuredSelection) || sel.isEmpty())
 			return;

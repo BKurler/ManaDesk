@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - a mark per part, with proxies
+ *     Rémi Dutil (2026) - a boxed deck of cards you do not own is "?" until you own them
  *******************************************************************************/
 package com.reflexit.magiccards.core.legality;
 
@@ -34,6 +35,8 @@ public class DeckReadinessDeckTest extends TestCase {
 	private DataManager dm;
 	private CardCollection main;
 	private CardCollection side;
+	/** The collection holding the Forests you own, when a test needs them. */
+	private CardCollection stock;
 
 	@Override
 	protected void setUp() throws Exception {
@@ -55,6 +58,8 @@ public class DeckReadinessDeckTest extends TestCase {
 
 	@Override
 	protected void tearDown() throws Exception {
+		if (stock != null)
+			stock.remove();
 		side.remove();
 		main.remove();
 		super.tearDown();
@@ -75,6 +80,24 @@ public class DeckReadinessDeckTest extends TestCase {
 		return p;
 	}
 
+	/** Puts genuine copies of the test database's Forest into a collection. */
+	private void own(int count) {
+		String id = "ready-owned-" + (++n);
+		MagicCard card = new MagicCard();
+		card.set(MagicCardField.ID, id);
+		card.setName("Forest");
+		card.setType("Basic Land - Forest");
+		card.set(MagicCardField.SET, "Ready Set"); // the database files a card by its set
+		dm.getMagicDBStore().add(card);
+		stock = dm.getModelRoot().getDeckContainer().addDeck("readystock" + n, false, false);
+		stock.getStorageInfo().setVirtual(false);
+		stock.getStorageInfo().setType(IStorageInfo.COLLECTION_TYPE);
+		MagicCardPhysical p = new MagicCardPhysical(dm.getMagicDBStore().getCard(id), stock.getLocation());
+		p.setOwn(true);
+		p.setCount(count);
+		dm.add(p);
+	}
+
 	private String symbol() {
 		return DeckReadiness.of(main.getLocation(), Format.MODERN).symbol();
 	}
@@ -91,6 +114,8 @@ public class DeckReadinessDeckTest extends TestCase {
 		assertEquals("virtual, not boxed", LEGAL, symbol());
 
 		main.getStorageInfo().setBoxed(true);
+		assertEquals("boxed, but you own no Forest", LEGAL + " ?\u2605\u2605", symbol());
+		own(60);
 		assertEquals("no token needed, no extra list: complete", ALL_READY, symbol());
 		assertEquals("asked from the sideboard", ALL_READY,
 				DeckReadiness.of(side.getLocation(), Format.MODERN).symbol());

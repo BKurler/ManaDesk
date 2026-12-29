@@ -12,6 +12,9 @@
  *                         genuineShortfall / per-list breakdown.
  *     Rémi Dutil (2026) - an owned (non-virtual) deck claims its copies.
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - planned boxed / owned decks, extra list cards at count 0
+ *     Rémi Dutil (2026) - a token and the card of the same name
+ *     Rémi Dutil (2026) - shortages of the boxed decks
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.nav;
 
@@ -21,6 +24,8 @@ import java.util.List;
 
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.model.IMagicCard;
+import com.reflexit.magiccards.core.model.MagicCard;
+import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
 import com.reflexit.magiccards.core.model.nav.DeckNeeds.Row;
 import com.reflexit.magiccards.core.model.storage.IStorageInfo;
@@ -141,6 +146,153 @@ public class DeckNeedsTest extends TestCase {
 		assertEquals(free.boxed.genuine + 1, r.boxed.genuine);
 		assertEquals(free.available().genuine, r.available().genuine);
 		assertEquals(free.shortfall(), r.shortfall());
+	}
+
+	public void testCheckedBoxedDeckDoesNotClaimAgainstItself() {
+		add(wantDeck, 2, false, false);
+		add(stock, 2, true, false);
+		Row unboxed = row(Collections.singletonList(wantDeck));
+		wantDeck.getStorageInfo().setBoxed(true);
+		assertTrue(DeckNeeds.isPlannable(wantDeck));
+		Row r = row(Collections.singletonList(wantDeck));
+		// Boxed counts it, checked or not; what it needs does not change
+		assertEquals(unboxed.boxed.genuine + 2, r.boxed.genuine);
+		assertEquals(unboxed.shortfall(), r.shortfall());
+	}
+
+	public void testCheckedOwnedDeckIsCoveredByItsOwnCopies() {
+		boxedDeck = create(true, false);
+		add(boxedDeck, 2, true, false);
+		assertTrue(DeckNeeds.isPlannable(boxedDeck));
+		Row r = row(Collections.singletonList(boxedDeck));
+		assertEquals(2, r.wanted);
+		assertTrue(r.freeForSources().genuine >= 2);
+		assertEquals(0, r.shortfall());
+		assertEquals(0, r.genuineShortfall());
+	}
+
+	public void testExtraCardAtZeroNeedsOneCopy() {
+		CardCollection extra = createExtra();
+		try {
+			add(extra, 0, false, false);
+			add(extra, 0, false, false); // a second empty line of the same card asks for no more
+			Row r = row(Collections.singletonList(wantDeck));
+			assertEquals(1, r.wanted);
+			assertEquals(1, r.perList.values().iterator().next().needed);
+		} finally {
+			extra.remove();
+		}
+	}
+
+	public void testExtraCardAtZeroNextToAHeldCopyAddsNothing() {
+		CardCollection extra = createExtra();
+		try {
+			add(extra, 0, false, false);
+			add(extra, 2, false, false);
+			assertEquals(2, row(Collections.singletonList(wantDeck)).wanted);
+		} finally {
+			extra.remove();
+		}
+	}
+
+	public void testMainDeckCardAtZeroIsIgnored() {
+		add(wantDeck, 0, false, false);
+		assertTrue(DeckNeeds.compute(Collections.singletonList(wantDeck), false).isEmpty());
+	}
+
+	private IMagicCard dbCard(String name, String type, String set) {
+		MagicCard card = new MagicCard();
+		card.set(MagicCardField.ID, "needs-" + name + "-" + set);
+		card.setName(name);
+		card.setType(type);
+		card.set(MagicCardField.SET, set);
+		card.set(MagicCardField.POWER, "1");
+		card.set(MagicCardField.TOUGHNESS, "1");
+		dm.getMagicDBStore().add(card);
+		return dm.getMagicDBStore().getCard("needs-" + name + "-" + set);
+	}
+
+	private void add(CardCollection cc, IMagicCard base, int count, boolean own) {
+		MagicCardPhysical c = new MagicCardPhysical(base, cc.getLocation());
+		c.setOwn(own);
+		c.setCount(count);
+		dm.add(c);
+	}
+
+	public void testTokenIsNotTheCardOfTheSameName() {
+		IMagicCard card = dbCard("Twin Test Mage", "Creature - Otter Wizard", "Twin Set");
+		IMagicCard token = dbCard("Twin Test Mage", "Token Creature - Otter Wizard", "Twin Tokens");
+		add(wantDeck, card, 1, false);
+		add(wantDeck, token, 1, false);
+		add(stock, card, 2, true); // copies of the card only
+		List<Row> rows = DeckNeeds.compute(Collections.singletonList(wantDeck), false);
+		assertEquals(2, rows.size());
+		assertFalse(rows.get(0).isToken());
+		assertEquals(0, rows.get(0).shortfall());
+		assertEquals("Twin Test Mage (token)", rows.get(1).label());
+		assertEquals(0, rows.get(1).owned.total());
+		assertEquals(1, rows.get(1).shortfall());
+		assertEquals(0, ((MagicCard) token).getGenuineOwnTotalAll());
+		assertEquals(2, ((MagicCard) card).getGenuineOwnTotalAll());
+	}
+
+	public void testBoxedDecksListingMoreThanYouOwnAreShort() {
+		IMagicCard card = dbCard("Short Test Mage", "Creature - Otter Wizard", "Short Set");
+		add(stock, card, 2, true);
+		add(wantDeck, card, 2, false);
+		wantDeck.getStorageInfo().setBoxed(true);
+		assertTrue(DeckNeeds.shortages(wantDeck.getStore().getCards()).isEmpty());
+		boxedDeck = create(true, true);
+		add(boxedDeck, card, 1, false);
+		boxedDeck.getStorageInfo().setBoxed(true);
+		// every deck using the card sees the same shortage
+		for (CardCollection deck : Arrays.asList(wantDeck, boxedDeck)) {
+			DeckNeeds.Shortage s = DeckNeeds.shortages(deck.getStore().getCards()).get("Short Test Mage");
+			assertEquals(3, s.listed);
+			assertEquals(2, s.owned);
+		}
+		add(stock, card, 1, true);
+		assertTrue(DeckNeeds.shortages(wantDeck.getStore().getCards()).isEmpty());
+	}
+
+	private static DeckNeeds.Split split(int genuine, int proxy) {
+		DeckNeeds.Split s = new DeckNeeds.Split();
+		s.genuine = genuine;
+		s.proxy = proxy;
+		return s;
+	}
+
+	public void testBoxedIsFlaggedOnlyWhenTheDecksListMoreThanYouOwn() {
+		assertNull(DeckNeeds.overBoxedReason(split(2, 1), split(2, 1)));
+		assertNull(DeckNeeds.overBoxedReason(split(4, 0), split(0, 0)));
+		String reason = DeckNeeds.overBoxedReason(split(2, 0), split(4, 0));
+		assertTrue(reason, reason.contains("Listed: 4 (4/0), owned: 2 (2/0)"));
+		assertNotNull("genuine short, the total is not", DeckNeeds.overBoxedReason(split(0, 4), split(1, 0)));
+		assertNotNull("proxy short", DeckNeeds.overBoxedReason(split(4, 0), split(0, 1)));
+	}
+
+	public void testCheckingADeckChangesNeitherBoxedNorAvailable() {
+		add(wantDeck, 2, false, false);
+		add(stock, 2, true, false);
+		boxedDeck = create(true, true);
+		add(boxedDeck, 3, false, false);
+		boxedDeck.getStorageInfo().setBoxed(true);
+		Row one = row(Collections.singletonList(wantDeck));
+		Row both = row(Arrays.asList(wantDeck, boxedDeck));
+		assertEquals(one.boxed.genuine, both.boxed.genuine);
+		assertEquals(one.available().genuine, both.available().genuine);
+		assertEquals(5, both.wanted);
+		// the checked boxed deck's own claim is free for the two of them
+		assertEquals(Math.max(0, 5 - both.owned.genuine - both.owned.proxy), both.shortfall());
+	}
+
+	private CardCollection createExtra() {
+		CardCollection extra = dm.getModelRoot().getDeckContainer()
+				.addDeck(wantDeck.getLocation().toExtra().getBaseFileName(), false, true);
+		IStorageInfo info = extra.getStorageInfo();
+		info.setVirtual(true);
+		info.setType(IStorageInfo.DECK_TYPE);
+		return extra;
 	}
 
 	public void testByFinishKeepsFoilAndNonFoilApart() {

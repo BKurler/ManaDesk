@@ -13,6 +13,7 @@
  *     Rémi Dutil (2026) - TCGplayer product id of the printing (0 = unknown):
  *                         Mass Entry takes "qty-productId", which avoids
  *                         TCGplayer's own product names entirely (e.g.
+ *     Rémi Dutil (2026) - ofToken(): a token line is never read as the card of the same name
  *                         "Manabond (Future Sight)" for MB2 208). *******************************************************************************/
 package com.reflexit.magiccards.core.exports;
 
@@ -37,6 +38,7 @@ public final class BuyListLine {
 	private final String collectorNumber;
 	private final CardFinish finish;
 	private final int tcgProductId;
+	private final boolean byProductId;
 
 	public BuyListLine(String name, int quantity, String setCode, String setName, String collectorNumber,
 			CardFinish finish) {
@@ -52,11 +54,48 @@ public final class BuyListLine {
 		this.collectorNumber = blankToNull(collectorNumber);
 		this.finish = finish == null ? CardFinish.NONFOIL : finish;
 		this.tcgProductId = Math.max(0, tcgProductId);
+		this.byProductId = false;
+	}
+
+	private BuyListLine(String name, int quantity, String setCode, String setName, String collectorNumber,
+			CardFinish finish, int tcgProductId, boolean byProductId) {
+		this.name = name;
+		this.quantity = quantity;
+		this.setCode = setCode;
+		this.setName = setName;
+		this.collectorNumber = collectorNumber;
+		this.finish = finish;
+		this.tcgProductId = tcgProductId;
+		this.byProductId = byProductId;
 	}
 
 	/** Same line, another quantity. */
 	public BuyListLine withQuantity(int q) {
-		return new BuyListLine(name, q, setCode, setName, collectorNumber, finish, tcgProductId);
+		return new BuyListLine(name, q, setCode, setName, collectorNumber, finish, tcgProductId, byProductId);
+	}
+
+	/**
+	 * The line of a token, which a store must not take for the card of the same name: by TCGplayer
+	 * product id, or by printing where the store takes one, else by name when no card has that name.
+	 *
+	 * @return {@code null} when the store could only be asked for the card instead
+	 */
+	public static BuyListLine ofToken(IMagicCard token, int quantity, BuyListFormat store, boolean exact,
+			boolean nameIsACard) {
+		BuyListLine l = of(token, quantity);
+		if (store == BuyListFormat.TCGPLAYER && l.tcgProductId > 0)
+			return new BuyListLine(l.name, quantity, l.setCode, l.setName, l.collectorNumber, l.finish,
+					l.tcgProductId, true);
+		if (exact && store.supportsPrinting() && l.setCode != null)
+			return l;
+		if (nameIsACard)
+			return null;
+		return exact ? l : new BuyListLine(l.name, quantity, null, null, null, null);
+	}
+
+	/** Ask by product id even without exact printing: the name would mean another card. */
+	boolean isByProductId() {
+		return byProductId;
 	}
 
 	/** The printing of {@code card} (its finish too, for an owned copy). */

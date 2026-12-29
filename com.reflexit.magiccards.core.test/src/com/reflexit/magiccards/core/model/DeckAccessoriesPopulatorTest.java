@@ -11,6 +11,7 @@
  *     Rémi Dutil (2026) - replacedBy(): the count-0 entries an incoming card replaces
  *     Rémi Dutil (2026) - coverage(): missing and proxy only cards, instead of covers()
  *     Rémi Dutil (2026) - coverage(): the cards the deck does not need
+ *     Rémi Dutil (2026) - a real card does not stand for the token of the same name
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
@@ -240,5 +241,27 @@ public class DeckAccessoriesPopulatorTest extends TestCase {
 		assertEquals(0, res[1]);
 		List<IMagicCard> none = new ArrayList<>();
 		assertTrue(DeckAccessoriesPopulator.plan(none, needed(), true).add.isEmpty());
+	}
+
+	public void testChoosingByNamePrefersTheKindAskedFor() {
+		MagicCard token = token("Twin", "1", "1");
+		token.setType("Token Creature - Wizard");
+		MagicCard card = token("Twin", "1", "1");
+		card.setType("Creature - Wizard");
+		List<MagicCard> both = Arrays.asList(token, card);
+		assertEquals(Arrays.asList(card), DeckAccessoriesPopulator.ofKind(both, false));
+		assertEquals(Arrays.asList(token), DeckAccessoriesPopulator.ofKind(both, true));
+		assertEquals("only a token has the name", Arrays.asList(token),
+				DeckAccessoriesPopulator.ofKind(Arrays.asList(token), false));
+	}
+
+	public void testARealCardDoesNotStandForTheToken() {
+		MagicCard token = token("Twin", "1", "1");
+		token.setType("Token Creature - Wizard");
+		MagicCard card = token("Twin", "1", "1");
+		card.setType("Creature - Wizard");
+		assertEquals(Arrays.asList("Twin 1/1"),
+				DeckAccessoriesPopulator.coverage(Arrays.asList(entry(card, 1)), needed(token)).missing);
+		assertFalse(DeckAccessoriesPopulator.isSameCard(card, token));
 	}
 }

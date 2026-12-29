@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - a token is not counted with the card of the same name
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.nav;
 
@@ -20,6 +21,7 @@ import java.util.Set;
 import java.util.function.ToIntFunction;
 
 import com.reflexit.magiccards.core.DataManager;
+import com.reflexit.magiccards.core.model.DeckAccessoriesPopulator;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.Location;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
@@ -123,18 +125,22 @@ public final class ProtectedCopies {
 			collections.add(list.getLocation());
 			for (IMagicCard card : store)
 				if (card instanceof MagicCardPhysical && isRealCopy((MagicCardPhysical) card))
-					have.merge(card.getName(), ((MagicCardPhysical) card).getCount(), Integer::sum);
+					have.merge(DeckAccessoriesPopulator.identity(card), ((MagicCardPhysical) card).getCount(), Integer::sum);
 		}
 		Map<String, Integer> removed = new HashMap<>();
+		Map<String, String> names = new HashMap<>();
 		for (IMagicCard card : cards)
 			if (card instanceof MagicCardPhysical && isRealCopy((MagicCardPhysical) card)
 					&& collections.contains(((MagicCardPhysical) card).getLocation()))
-				removed.merge(card.getName(), lost.applyAsInt((MagicCardPhysical) card), Integer::sum);
+			{
+				names.put(DeckAccessoriesPopulator.identity(card), card.getName());
+				removed.merge(DeckAccessoriesPopulator.identity(card), lost.applyAsInt((MagicCardPhysical) card),
+						Integer::sum);
+			}
 		for (Map.Entry<String, Integer> e : removed.entrySet()) {
-			String name = e.getKey();
-			if (e.getValue() > 0 && need.containsKey(name)
-					&& have.getOrDefault(name, 0) - e.getValue() < need.get(name))
-				return name + " is needed by " + decksListing(name) + " (read only). Unlock the deck first.";
+			String key = e.getKey();
+			if (e.getValue() > 0 && need.containsKey(key) && have.getOrDefault(key, 0) - e.getValue() < need.get(key))
+				return names.get(key) + " is needed by " + decksListing(key) + " (read only). Unlock the deck first.";
 		}
 		return null;
 	}
@@ -143,7 +149,7 @@ public final class ProtectedCopies {
 		return card.isOwn() && !card.isProxy() && card.getCount() > 0;
 	}
 
-	private static String decksListing(String cardName) {
+	private static String decksListing(String key) {
 		List<String> names = new ArrayList<>();
 		for (CardCollection deck : new ArrayList<>(DataManager.getInstance().getModelRoot().getDeckContainer()
 				.getAllElements())) {
@@ -154,7 +160,7 @@ public final class ProtectedCopies {
 				ICardStore<IMagicCard> store = DataManager.getInstance().getCardStore(list);
 				if (store != null && !names.contains(deck.getName()))
 					for (IMagicCard card : store)
-						if (cardName.equals(card.getName())) {
+						if (key.equals(DeckAccessoriesPopulator.identity(card))) {
 							names.add(deck.getName());
 							break;
 						}
@@ -167,7 +173,7 @@ public final class ProtectedCopies {
 		Map<String, Integer> res = new HashMap<>();
 		for (MagicCardPhysical card : cards)
 			if (!card.isProxy() && card.getCount() > 0)
-				res.merge(card.getName(), card.getCount(), Integer::sum);
+				res.merge(DeckAccessoriesPopulator.identity(card), card.getCount(), Integer::sum);
 		return res;
 	}
 }

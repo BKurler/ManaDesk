@@ -73,6 +73,7 @@
  *     Rémi Dutil (2026) - What's New entry: the Deck Overview view
  *     Rémi Dutil (2026) - What's New entry: proxies of boxed decks
  *     Rémi Dutil (2026) - What's New entry: protected decks
+ *     Rémi Dutil (2026) - What's New entry: boxed and owned decks in the Proxier and Buyer
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -348,6 +349,18 @@ final class WhatsNew {
 					+ " cards cannot be taken by another deck: they do not count to replace its proxies, Materialize cannot"
 					+ " choose them, and they cannot be moved from a collection into a"
 					+ " deck, deleted or marked as a proxy. My Decks counts them In r-o decks.", null),
+			new Feature(3, MINOR, DECKS, "Boxed and owned decks in the Proxier and Buyer", "Both can be"
+					+ " checked, to see what they still lack. Decks show their readiness marks, and an extra list card with"
+					+ " a quantity of 0 now counts as one to print or buy. On Windows, their trees indent each level less."
+					+ " Boxed counts every boxed and owned deck, checked or not, and a number above what you own is now red text with a ? that explains itself.", null),
+			new Feature(3, MINOR, CARDS, "Buyer: the selected card", "Select a card in the Buyer: Card Info, Printings,"
+					+ " Instances and Rulings now show it.", null),
+			new Feature(3, MINOR, CARDS, "Tokens are not their cards", "A token and the card of the same name are now"
+					+ " counted apart: in the Proxier and the Buyer, in the number you own, and for proxies to replace. Importing"
+					+ " by name picks the card, and the Printings and Instances views, Set and CollNum keep to the card or the token.", null),
+			new Feature(3, MINOR, DECKS, "Not enough copies", "A boxed or owned deck now shows ? instead of a star"
+					+ " when your boxed and owned decks list more copies of one of its cards than you own. Point at the"
+					+ " deck, or its Playability in My Decks, to see which card.", null),
 			new Feature(3, MINOR, DECKS, "Delete and the Accessories tab", "Delete no longer acts while the"
 					+ " Accessories tab is shown: that tab only lists what the deck needs.", null),
 			new Feature(3, MINOR, DECKS, "Unneeded extra cards", "A deck's extra list is no longer marked ready"

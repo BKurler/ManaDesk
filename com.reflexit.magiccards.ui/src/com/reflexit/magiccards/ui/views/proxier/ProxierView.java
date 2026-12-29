@@ -131,6 +131,12 @@
  *     Rémi Dutil (2026) - F1 help context (viewproxier)
  *     Rémi Dutil (2026) - owned (non-virtual) decks are left out, like boxed ones
  *     Rémi Dutil (2026) - digital decks are left out (nothing to print for MTGO / Arena cards)
+ *     Rémi Dutil (2026) - boxed and owned decks are listed; the tree shows each deck's readiness
+ *     Rémi Dutil (2026) - the card views recognise it through ICardSelectionView
+ *     Rémi Dutil (2026) - a token has its own row
+ *     Rémi Dutil (2026) - narrower tree levels, as in the Card Navigator
+ *     Rémi Dutil (2026) - a flagged Boxed cell is red text with a "?" and a tooltip saying why
+ *     Rémi Dutil (2026) - Boxed and Available no longer follow the checked decks
  */
 package com.reflexit.magiccards.ui.views.proxier;
 
@@ -147,6 +153,7 @@ import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.viewers.ArrayContentProvider;
 import org.eclipse.jface.viewers.CheckboxTreeViewer;
 import org.eclipse.jface.viewers.ColumnLabelProvider;
+import org.eclipse.jface.viewers.ColumnViewerToolTipSupport;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.ISelectionChangedListener;
 import org.eclipse.jface.viewers.ISelectionProvider;
@@ -157,6 +164,7 @@ import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.jface.viewers.TableViewerColumn;
 import org.eclipse.jface.viewers.Viewer;
 import org.eclipse.jface.viewers.ViewerFilter;
+import org.eclipse.jface.window.ToolTip;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.SashForm;
 import org.eclipse.swt.graphics.Color;
@@ -184,6 +192,8 @@ import com.reflexit.magiccards.core.model.nav.DeckNeeds.Row;
 import com.reflexit.magiccards.core.model.nav.DeckNeeds.Split;
 import com.reflexit.magiccards.core.model.storage.ICardStore;
 import com.reflexit.magiccards.ui.MagicUIActivator;
+import com.reflexit.magiccards.ui.views.ICardSelectionView;
+import com.reflexit.magiccards.ui.views.nav.CardsNavigatiorManager;
 import com.reflexit.magiccards.ui.views.nav.CardsNavigatorContentProvider;
 import com.reflexit.magiccards.ui.views.nav.CardsNavigatorLabelProvider;
 import com.reflexit.magiccards.ui.views.nav.DeckFamilyViewerComparator;
@@ -193,15 +203,15 @@ import com.reflexit.magiccards.ui.views.nav.DeckFamilyViewerComparator;
  * This is the grid-layout step only. Three zones:
  * <ul>
  * <li><b>Left</b> (full height): the same Decks tree as the Cards Navigator -
- * checkbox to include a deck; boxed decks excluded entirely rather than shown
- * disabled.</li>
+ * checkbox to include a deck, each with its readiness marks; digital decks are
+ * not shown.</li>
  * <li><b>Top-right</b>: a header showing the total "Proxies to print" across
  * every row, then the pivot grid - Card / Owned / Boxed / Available / Needed
  * / To Print / Set / CollNum, one row per card across every checked deck. No
  * per-deck columns here (a deck name rarely fits a table column header; see
  * the per-deck pane below instead) - these are the pooled sums for the whole
  * checked batch. <b>To Print</b> is the actual result - Needed (raw demand)
- * minus Available (Owned minus Boxed), floored at 0.</li>
+ * minus the copies free for the checked decks (see DeckNeeds), floored at 0.</li>
  * <li><b>Bottom-right</b>: a table listing the selected grid row's breakdown
  * by deck <i>list</i> - Needed / Deck / Set / CollNum, one row per deck list
  * (main, Sideboard or Extra) that needs the card, so a card needed in both a
@@ -223,7 +233,7 @@ import com.reflexit.magiccards.ui.views.nav.DeckFamilyViewerComparator;
  * contested real/existing-proxy copy - is still a separate follow-up step;
  * this view's To-Print number is a pooled total, not a per-deck resolution.
  */
-public class ProxierView extends ViewPart {
+public class ProxierView extends ViewPart implements ICardSelectionView {
 	public static final String ID = ProxierView.class.getName();
 
 	private CheckboxTreeViewer deckTreeViewer;
@@ -246,7 +256,7 @@ public class ProxierView extends ViewPart {
 	 */
 	private boolean exactMatch;
 	/**
-	 * Every eligible (unboxed, main) deck, in navigator order - which of these
+	 * Every eligible (main) deck, in navigator order - which of these
 	 * are actually included in the grid is read from the tree's checked state.
 	 * Rebuilt from scratch every time Refresh runs.
 	 */
@@ -346,7 +356,7 @@ public class ProxierView extends ViewPart {
 		};
 		refresh.setImageDescriptor(MagicUIActivator.getImageDescriptor("icons/clcl16/refresh.gif"));
 		refresh.setToolTipText(
-				"Reload the deck list - picks up boxed-status changes made elsewhere in the app");
+				"Reload the deck list - picks up deck changes made elsewhere in the app");
 		mgr.add(refresh);
 		getViewSite().getActionBars().updateActionBars();
 	}
@@ -356,14 +366,16 @@ public class ProxierView extends ViewPart {
 	private void createLeftPane(Composite parent) {
 		Tree tree = new Tree(parent, SWT.CHECK | SWT.BORDER);
 		deckTreeViewer = new CheckboxTreeViewer(tree);
+		CardsNavigatiorManager.narrowIndent(tree);
 		deckTreeViewer.setContentProvider(new CardsNavigatorContentProvider());
-		deckTreeViewer.setLabelProvider(new CardsNavigatorLabelProvider());
+		deckTreeViewer.setLabelProvider(CardsNavigatorLabelProvider.forPlanning()); // readiness marks
+		ColumnViewerToolTipSupport.enableFor(deckTreeViewer, ToolTip.NO_RECREATE);
 		deckTreeViewer.setComparator(new DeckFamilyViewerComparator()); // folders first, same as the Decks navigator
 		deckTreeViewer.addFilter(CardsNavigatorContentProvider.getFilter(CardsNavigatorContentProvider.FILTER_SIDEBOARDS));
 		deckTreeViewer.addFilter(new ViewerFilter() {
 			@Override
 			public boolean select(Viewer viewer, Object parentElement, Object element) {
-				// boxed decks (and owned, non-virtual ones) are excluded entirely, not shown disabled
+				// digital decks are excluded entirely, not shown disabled
 				return !(element instanceof CardCollection && isLeftOut((CardCollection) element));
 			}
 		});
@@ -382,7 +394,7 @@ public class ProxierView extends ViewPart {
 		rebuildDeckOrder();
 	}
 
-	/** Reloads the tree and drops now-boxed decks - the explicit alternative to auto-refreshing on every change. */
+	/** Reloads the tree and drops now-excluded decks - the explicit alternative to auto-refreshing on every change. */
 	private void refreshDecks() {
 		for (Object o : deckTreeViewer.getCheckedElements()) {
 			if (o instanceof CardCollection && isLeftOut((CardCollection) o))
@@ -411,9 +423,9 @@ public class ProxierView extends ViewPart {
 		return !isLeftOut(cc);
 	}
 
-	/** Boxed decks and owned (non-virtual) decks: their copies are spoken for, so they are not planned. A digital deck has nothing to print. */
+	/** See {@link DeckNeeds#isPlannable}. */
 	private static boolean isLeftOut(CardCollection cc) {
-		return cc.isBoxed() || cc.isOwnedDeck() || cc.isDigital();
+		return !DeckNeeds.isPlannable(cc);
 	}
 
 	// --- right pane: pivot grid on top, per-deck breakdown of the selected row below ---
@@ -437,6 +449,7 @@ public class ProxierView extends ViewPart {
 		gridTable.setLinesVisible(true);
 		gridViewer = new TableViewer(gridTable);
 		gridViewer.setContentProvider(ArrayContentProvider.getInstance());
+		ColumnViewerToolTipSupport.enableFor(gridViewer, ToolTip.NO_RECREATE);
 		gridViewer.addFilter(new ViewerFilter() {
 			@Override
 			public boolean select(Viewer viewer, Object parentElement, Object element) {
@@ -450,12 +463,12 @@ public class ProxierView extends ViewPart {
 		cardCol.setLabelProvider(new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
-				return ((Row) element).cardName;
+				return ((Row) element).label();
 			}
 
 			@Override
 			public String getToolTipText(Object element) {
-				return ((Row) element).cardName;
+				return ((Row) element).label();
 			}
 		});
 
@@ -475,21 +488,27 @@ public class ProxierView extends ViewPart {
 		boxedCol.getColumn().setText("Boxed");
 		boxedCol.getColumn().setWidth(90);
 		boxedCol.getColumn().setToolTipText(
-				"Copies of this card claimed by other already-boxed decks, unavailable to this batch - total (genuine/proxy)");
+				"Copies of this card claimed by every owned and boxed deck - total (genuine/proxy)");
 		boxedCol.setLabelProvider(new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
-				return formatSplit(((Row) element).boxed);
+				Row row = (Row) element;
+				String text = formatSplit(row.boxed);
+				return DeckNeeds.overBoxedReason(row.owned, row.boxed) == null ? text : text + " ?";
 			}
 
 			@Override
-			public Color getBackground(Object element) {
-				// Boxed can never legitimately exceed Owned (a claim needs stock to claim
-				// against) - a red background flags the data inconsistency for follow-up
+			public Color getForeground(Object element) {
+				// red text, not a red background: a selected row paints over the background
 				Row row = (Row) element;
-				boolean overBoxed = row.boxed.total() > row.owned.total() || row.boxed.genuine > row.owned.genuine
-						|| row.boxed.proxy > row.owned.proxy;
-				return overBoxed ? Display.getDefault().getSystemColor(SWT.COLOR_RED) : null;
+				return DeckNeeds.overBoxedReason(row.owned, row.boxed) == null ? null
+						: Display.getDefault().getSystemColor(SWT.COLOR_DARK_RED);
+			}
+
+			@Override
+			public String getToolTipText(Object element) {
+				Row row = (Row) element;
+				return DeckNeeds.overBoxedReason(row.owned, row.boxed);
 			}
 		});
 
@@ -519,7 +538,8 @@ public class ProxierView extends ViewPart {
 		proxyToPrintCol.getColumn().setText("To Print");
 		proxyToPrintCol.getColumn().setWidth(70);
 		proxyToPrintCol.getColumn()
-				.setToolTipText("The actual result: Needed minus Available, floored at 0 - how many new proxies to print");
+				.setToolTipText("How many new proxies to print: Needed minus the copies free for the checked decks (Available,\n"
+						+ "plus what the checked owned and boxed decks already claim)");
 		proxyToPrintCol.setLabelProvider(new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {

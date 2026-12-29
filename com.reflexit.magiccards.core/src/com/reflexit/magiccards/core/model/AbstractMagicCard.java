@@ -15,6 +15,7 @@
  *     Rémi Dutil (2026) - collectorNumberId(): fast parse, no exception / regex (it runs millions of times in a sort)
  *     Rémi Dutil (2026) - removed a misleading comment
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - a token is not counted with the card of the same name
  */
 
 package com.reflexit.magiccards.core.model;
@@ -187,7 +188,7 @@ public abstract class AbstractMagicCard implements ICard, ICardModifiable, IMagi
 		Collection<IMagicCard> cards = db().getCandidates(getName());
 		int sum = 0;
 		for (IMagicCard card : cards) {
-			if (card instanceof MagicCard)
+			if (card instanceof MagicCard && DeckAccessoriesPopulator.isSameCard(this, card))
 				sum += ((MagicCard) card).getOwnCount();
 		}
 		return sum;
@@ -202,7 +203,7 @@ public abstract class AbstractMagicCard implements ICard, ICardModifiable, IMagi
 		Collection<IMagicCard> cards = db().getCandidates(getName());
 		int sum = 0;
 		for (IMagicCard card : cards) {
-			if (card instanceof MagicCard)
+			if (card instanceof MagicCard && DeckAccessoriesPopulator.isSameCard(this, card))
 				sum += ((MagicCard) card).getGenuineOwnCount();
 		}
 		return sum;

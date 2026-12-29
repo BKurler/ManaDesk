@@ -20,6 +20,7 @@
  *                         entries of the same token
  *     Rémi Dutil (2026) - coverage(): what the extra list misses or only has as a proxy (readiness marks)
  *     Rémi Dutil (2026) - coverage() also lists the cards the deck does not need
+ *     Rémi Dutil (2026) - a token is not the card of the same name: isToken(), isSameCard(), identity()
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
@@ -139,11 +140,12 @@ public final class DeckAccessoriesPopulator {
 			for (IMagicCard c : listed) {
 				if (c instanceof ICardCountable && ((ICardCountable) c).getCount() <= 0)
 					continue;
-				present.add(key(c));
-				if (!needed.containsKey(key(c)))
-					useless.put(key(c), displayName(c));
+				String key = listedKey(c, needed);
+				present.add(key);
+				if (!needed.containsKey(key))
+					useless.put(key, displayName(c));
 				if (!(c instanceof MagicCardPhysical) || !((MagicCardPhysical) c).isProxy())
-					genuine.add(key(c));
+					genuine.add(key);
 			}
 		}
 		Coverage res = new Coverage();
@@ -154,16 +156,16 @@ public final class DeckAccessoriesPopulator {
 				res.missing.add(displayName(e.getValue()));
 			else if (!genuine.contains(e.getKey())) {
 				res.proxyOnly.add(displayName(e.getValue()));
-				res.proxies += copies(listed, e.getKey());
+				res.proxies += copies(listed, e.getKey(), needed);
 			}
 		}
 		return res;
 	}
 
-	private static int copies(Collection<? extends IMagicCard> listed, String key) {
+	private static int copies(Collection<? extends IMagicCard> listed, String key, Map<String, IMagicCard> needed) {
 		int count = 0;
 		for (IMagicCard c : listed) {
-			if (key.equals(key(c)))
+			if (key.equals(listedKey(c, needed)))
 				count += c instanceof ICardCountable ? ((ICardCountable) c).getCount() : 1;
 		}
 		return count;
@@ -199,14 +201,14 @@ public final class DeckAccessoriesPopulator {
 		for (IMagicCard c : listed) {
 			int count = c instanceof ICardCountable ? ((ICardCountable) c).getCount() : 1;
 			if (count > 0)
-				present.add(key(c));
+				present.add(listedKey(c, needed));
 			else
 				zero.add(c);
 		}
 		// a count-0 entry goes when the deck no longer needs it, or when the same
 		// token is already listed (e.g. a count-0 line next to your 2 copies)
 		for (IMagicCard c : zero) {
-			String key = key(c);
+			String key = listedKey(c, needed);
 			if (removeUnneeded && (!needed.containsKey(key) || present.contains(key)))
 				plan.remove.add(c);
 			else
@@ -231,17 +233,21 @@ public final class DeckAccessoriesPopulator {
 			Collection<? extends IMagicCard> incoming, Collection<? extends IMagicCard> keep) {
 		Set<String> keys = new HashSet<>();
 		for (IMagicCard c : incoming)
-			keys.add(key(c));
+			keys.add(identityKey(c));
 		Map<IMagicCard, Boolean> kept = new IdentityHashMap<>();
 		for (IMagicCard c : keep)
 			kept.put(c, Boolean.TRUE);
 		List<IMagicCard> res = new ArrayList<>();
 		for (IMagicCard c : listed) {
 			if (c instanceof ICardCountable && ((ICardCountable) c).getCount() == 0 && !kept.containsKey(c)
-					&& keys.contains(key(c)))
+					&& keys.contains(identityKey(c)))
 				res.add(c);
 		}
 		return res;
+	}
+
+	private static String identityKey(IMagicCard c) {
+		return isToken(c) ? "token|" + key(c) : key(c);
 	}
 
 	/**
@@ -254,6 +260,46 @@ public final class DeckAccessoriesPopulator {
 		String p = c.getPower() == null ? "" : c.getPower().trim();
 		String t = c.getToughness() == null ? "" : c.getToughness().trim();
 		return name + "|" + p + "/" + t;
+	}
+
+	/** A token or an emblem: it shares its name with cards, but is not one of them. */
+	public static boolean isToken(IMagicCard c) {
+		String type = c.getType();
+		if (type == null)
+			return false;
+		String t = type.toLowerCase(java.util.Locale.ROOT);
+		return t.contains("token") || t.contains("emblem");
+	}
+
+	/** Whether two cards of the same name are the same card: a token is only the same as a token of its size. */
+	public static boolean isSameCard(IMagicCard a, IMagicCard b) {
+		return isToken(a) == isToken(b) && (!isToken(a) || key(a).equals(key(b)));
+	}
+
+	/**
+	 * The printings to choose from when only a name (and maybe a number) is known: the cards, not the
+	 * tokens of the same name - or the tokens when {@code wantToken}. All of them when none is of that
+	 * kind.
+	 */
+	public static <T extends IMagicCard> List<T> ofKind(Collection<T> printings, boolean wantToken) {
+		List<T> res = new ArrayList<>();
+		for (T c : printings)
+			if (isToken(c) == wantToken)
+				res.add(c);
+		return res.isEmpty() ? new ArrayList<>(printings) : res;
+	}
+
+	/** What copies are counted under: the card name, told apart for a token. */
+	public static String identity(IMagicCard c) {
+		return isToken(c) ? c.getName() + "|token|" + key(c) : c.getName();
+	}
+
+	/** {@link #key} of a listed entry, marked when it is a real card listed where a token is needed. */
+	private static String listedKey(IMagicCard c, Map<String, IMagicCard> needed) {
+		String key = key(c);
+		IMagicCard need = needed.get(key);
+		boolean card = c.getType() != null && !c.getType().trim().isEmpty() && !isToken(c);
+		return need != null && isToken(need) && card ? "card|" + key : key;
 	}
 
 	/** The token / emblem / player-marker cards the deck (main + sideboard) needs, by {@link #key}. */

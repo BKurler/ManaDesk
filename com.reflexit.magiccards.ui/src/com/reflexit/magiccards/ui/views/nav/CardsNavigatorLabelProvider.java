@@ -9,6 +9,8 @@
  *     Rémi Dutil (2026) - legality and sanctioned play readiness after a deck's name (Card Navigator only)
  *     Rémi Dutil (2026) - room for the deck's color symbols after its name (painted by the manager)
  *     Rémi Dutil (2026) - a P mark for parts ready with proxies; tooltip with the readiness details
+ *     Rémi Dutil (2026) - the Proxier and Buyer trees show the readiness too
+ *     Rémi Dutil (2026) - forPlanning(): the Proxier and Buyer show the marks only, without the legality
  *******************************************************************************/
 /*
  * Contributors:
@@ -42,11 +44,23 @@ import com.reflexit.magiccards.ui.utils.StatusDots;
 import com.reflexit.magiccards.ui.utils.SymbolRenderer;
 
 public class CardsNavigatorLabelProvider extends ColumnLabelProvider {
-	/** True in the Card Navigator only: the other trees (Proxier, Buyer, filters) show plain names. */
+	/** True in the Card Navigator, Proxier and Buyer: the other trees (filters) show plain names. */
 	private final boolean showReadiness;
+	/** True in the Proxier and Buyer: the readiness marks alone after a name, no format and legality. */
+	private boolean marksOnly;
 
 	public CardsNavigatorLabelProvider() {
 		this(false);
+	}
+
+	/**
+	 * The Proxier and Buyer trees: the readiness marks after a deck's name, nothing for a deck that has
+	 * none; the tooltip still gives all the details.
+	 */
+	public static CardsNavigatorLabelProvider forPlanning() {
+		CardsNavigatorLabelProvider res = new CardsNavigatorLabelProvider(true);
+		res.marksOnly = true;
+		return res;
 	}
 
 	/** Card Navigator only: how many spaces make room for an image of this width. */
@@ -135,9 +149,16 @@ public class CardsNavigatorLabelProvider extends ColumnLabelProvider {
 		return readiness == null ? null : readiness.tooltip();
 	}
 
-	private static String readiness(CardCollection deck) {
+	private String readiness(CardCollection deck) {
 		DeckReadiness readiness = readinessOf(deck);
-		return readiness == null ? null : readiness.symbol();
+		return readiness == null ? null : tag(readiness.symbol(), readiness.marks(), marksOnly);
+	}
+
+	/** What goes between the brackets: the whole symbol, or the marks alone - {@code null} when there are none. */
+	static String tag(String symbol, String marks, boolean marksOnly) {
+		if (!marksOnly)
+			return symbol;
+		return marks.isEmpty() ? null : marks;
 	}
 
 	/** The legality and readiness of a main deck in its Default Format, or {@code null}: nothing to show. */

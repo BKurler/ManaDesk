@@ -13,6 +13,7 @@
  *     Rémi Dutil (2026) - tags, colors, indent and no "My Cards" level in the Navigator view only,
  *                         not in the selection dialog that shares this tree
  *     Rémi Dutil (2026) - tooltips on the Navigator's rows (deck readiness)
+ *     Rémi Dutil (2026) - narrowIndent() is shared with the Proxier and Buyer trees
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.nav;
 
@@ -78,7 +79,7 @@ public class CardsNavigatiorManager implements IDisposable {
 	 * no API for it, so this sends the tree control's own messages through SWT's internal class. Linux and
 	 * macOS keep their usual indent, as does Windows if this ever stops working.
 	 */
-	private static void narrowIndent(Tree tree) {
+	public static void narrowIndent(Tree tree) {
 		if (!"win32".equals(SWT.getPlatform()))
 			return;
 		final int tvmGetIndent = 0x1106;

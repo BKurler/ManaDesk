@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - the cards of protected decks cannot replace other decks' proxies
+ *     Rémi Dutil (2026) - a token is not counted with the card of the same name
  *******************************************************************************/
 package com.reflexit.magiccards.core.legality;
 
@@ -22,6 +23,7 @@ import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.model.CardGroup;
 import com.reflexit.magiccards.core.model.DeckProxies;
+import com.reflexit.magiccards.core.model.DeckAccessoriesPopulator;
 import com.reflexit.magiccards.core.model.DigitalRules;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.Location;
@@ -196,14 +198,14 @@ public final class DeckOverview {
 				continue;
 			MagicCardPhysical mcp = (MagicCardPhysical) card;
 			if (mcp.isOwn() && !mcp.isProxy() && mcp.getCount() > 0 && !DigitalRules.isInDigitalList(mcp))
-				res.merge(mcp.getName(), mcp.getCount(), Integer::sum);
+				res.merge(DeckAccessoriesPopulator.identity(mcp), mcp.getCount(), Integer::sum);
 		}
 		for (IMagicCard card : inUse) {
 			if (!(card instanceof MagicCardPhysical))
 				continue;
 			MagicCardPhysical mcp = (MagicCardPhysical) card;
 			if (!mcp.isProxy() && mcp.getCount() > 0)
-				res.computeIfPresent(mcp.getName(), (name, n) -> Math.max(0, n - mcp.getCount()));
+				res.computeIfPresent(DeckAccessoriesPopulator.identity(mcp), (name, n) -> Math.max(0, n - mcp.getCount()));
 		}
 		return res;
 	}

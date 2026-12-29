@@ -13,6 +13,7 @@
  *     Rémi Dutil (2026) - a sideboard / extra list uses the main deck's default format (effectiveDefaultFormat)
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - isOwnedDeck() comment: the Proxier and the Buyer list owned decks
  */
 
 package com.reflexit.magiccards.core.model.nav;
@@ -247,7 +248,7 @@ public class CardCollection extends CardElement {
 	/**
 	 * True for a deck that is not virtual: it holds cards you own (moved in from
 	 * a collection), so those copies are spoken for - the Proxier and the Buyer
-	 * leave the deck out and treat its cards like a boxed deck's.
+	 * treat its cards like a boxed deck's.
 	 */
 	public boolean isOwnedDeck() {
 		return isDeck() && !isVirtual();

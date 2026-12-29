@@ -8,6 +8,7 @@
  *     Rémi Dutil (2026) - a copy in a digital / paper list only offers the printings fit for it
  *     Rémi Dutil (2026) - "(coming soon)" after the name of a set not released yet (text and drop list)
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
+ *     Rémi Dutil (2026) - the sets offered leave out the tokens of the card name
  */
 
 package com.reflexit.magiccards.ui.views.columns;
@@ -29,6 +30,7 @@ import org.eclipse.swt.widgets.Listener;
 
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.model.CardGroup;
+import com.reflexit.magiccards.core.model.DeckAccessoriesPopulator;
 import com.reflexit.magiccards.core.model.DigitalRules;
 import com.reflexit.magiccards.core.model.Edition;
 import com.reflexit.magiccards.core.model.Editions;
@@ -190,6 +192,8 @@ public class SetColumn extends AbstractImageColumn implements Listener {
 			Collection<IMagicCard> cards = DataManager.getInstance().getMagicDBStore().getCandidates(card.getName());
 			cards = new java.util.ArrayList<IMagicCard>(cards);
 			cards.removeIf(c -> !DigitalRules.fitsList(c, card.getLocation())); // only printings fit for this list
+			// not the token of the same name (nor the card, for a token)
+			cards.removeIf(c -> !DeckAccessoriesPopulator.isSameCard(card, c));
 			CardList<?> list = new CardList<>(cards);
 			Set<Object> unique = list.getUnique(MagicCardField.SET);
 			unique.add(card.getSet());
@@ -222,7 +226,7 @@ public class SetColumn extends AbstractImageColumn implements Listener {
 						return;
 					// land on the lowest collector number in that set (the "main"
 					// printing, not a showcase / borderless / promo)
-					java.util.List<IMagicCard> printings = Printings.inSet(card.getName(), set, card.getLocation());
+					java.util.List<IMagicCard> printings = Printings.inSet(card, set, card.getLocation());
 					if (!printings.isEmpty()) {
 						card.setMagicCard((MagicCard) printings.get(0));
 						updateOnEdit(getViewer(), card);
