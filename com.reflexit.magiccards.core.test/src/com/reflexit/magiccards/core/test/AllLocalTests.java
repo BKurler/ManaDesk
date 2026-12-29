@@ -39,6 +39,7 @@
  *     Rémi Dutil (2026) - registered DeckMaterializerTest
  *     Rémi Dutil (2026) - registered ColumnsCsvExportDelegateTest
  *     Rémi Dutil (2026) - registered ExporterSettingsTest
+ *     Rémi Dutil (2026) - registered DeckProxiesTest, DeckOverviewTest and DeckOverviewDeckTest
  */
 
 package com.reflexit.magiccards.core.test;
@@ -228,6 +229,9 @@ public class AllLocalTests {
 		suite.addTestSuite(com.reflexit.magiccards.core.legality.CopyLimitTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.legality.DeckReadinessTest.class);
 		suite.addTestSuite(com.reflexit.magiccards.core.legality.DeckReadinessDeckTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.model.DeckProxiesTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.legality.DeckOverviewTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.legality.DeckOverviewDeckTest.class);
 		suite.addTest(new JUnit4TestAdapter(com.reflexit.magiccards.core.model.DeckAccessoriesDbTest.class));
 		suite.addTestSuite(com.reflexit.magiccards.core.model.DeckAccessoriesPopulatorTest.class);
 		// test-data helper: formatter tags in comments

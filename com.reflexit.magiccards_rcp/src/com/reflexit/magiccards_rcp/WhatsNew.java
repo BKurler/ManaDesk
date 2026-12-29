@@ -70,6 +70,9 @@
  *     Rémi Dutil (2026) - What's New entry: a token added to an extra list replaces its count-0 entry
  *     Rémi Dutil (2026) - What's New entry: splitting a pile can no longer freeze ManaDesk
  *     Rémi Dutil (2026) - What's New entry: an extra list is updated when it opens
+ *     Rémi Dutil (2026) - What's New entry: the Deck Overview view
+ *     Rémi Dutil (2026) - What's New entry: proxies of boxed decks
+ *     Rémi Dutil (2026) - What's New entry: protected decks
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -128,6 +131,7 @@ final class WhatsNew {
 
 	private static final String PROXIER_VIEW = "com.reflexit.magiccards.ui.views.proxier.ProxierView";
 	private static final String BUYER_VIEW = "com.manadesk.monetization.BuyerView";
+	private static final String DECK_OVERVIEW_VIEW = "com.reflexit.magiccards.ui.views.overview.DeckOverviewView";
 
 	private static final boolean MAJOR = true;
 	private static final boolean MINOR = false;
@@ -337,6 +341,19 @@ final class WhatsNew {
 			new Feature(2, MINOR, CARDS, "Proxy sort", "Sorting by the Proxy column now lists the genuine copies"
 					+ " first, then the proxies.", null),
 			// --- since 0.9.9 (announced as "New in ManaDesk 0.9.10")
+			new Feature(3, MAJOR, TABS, "My Decks", "All your decks side by side: legality, readiness, the proxies"
+					+ " you can replace with cards you own and what the rest costs to buy, and each deck's value. Choose"
+					+ " the columns in the View: My Decks preferences.", DECK_OVERVIEW_VIEW),
+			new Feature(3, MAJOR, DECKS, "Protect a deck's cards", "Tick Read Only on a boxed or owned deck and its"
+					+ " cards cannot be taken by another deck: they do not count to replace its proxies, Materialize cannot"
+					+ " choose them, and they cannot be moved from a collection into a"
+					+ " deck, deleted or marked as a proxy. My Decks counts them In r-o decks.", null),
+			new Feature(3, MINOR, DECKS, "Delete and the Accessories tab", "Delete no longer acts while the"
+					+ " Accessories tab is shown: that tab only lists what the deck needs.", null),
+			new Feature(3, MINOR, DECKS, "Unneeded extra cards", "A deck's extra list is no longer marked ready"
+					+ " while it holds a card the deck does not need.", null),
+			new Feature(3, MINOR, DECKS, "Proxies of boxed decks", "In the Deck Info tab of a boxed deck, the real"
+					+ " cards already in the deck no longer count as cards that can replace its own proxies. The line \"you own for real\" is now \"you own\".", null),
 			new Feature(3, MINOR, DECKS, "Newest cards first", "In a deck or collection, Sort By now offers"
 					+ " \"Unsorted (oldest first)\" and \"Unsorted (newest first)\": the newest cards at the top."
 					+ " Each list remembers its choice. Everywhere else (Scryfall Database, My Cards, Gallery,"

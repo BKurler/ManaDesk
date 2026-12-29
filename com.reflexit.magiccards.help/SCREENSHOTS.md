@@ -63,6 +63,7 @@ images of that window here, retake them with the same setup and overwrite the fi
 | 42d | `wishlist_collection.png` | plan/wishlist | A Wishlist/To Print collection in the Card Navigator and its list | e.g. "ToBuy" |
 | 42e | `collector_count_proxies.png` | plan/proxies | Collector view with the "Count Proxies" toggle | — |
 | 43 | `buyer_view.png` | plan/buyer | Buyer view with the store copy panel | — |
+| 43b | `my_decks_view.png` | decks/deck_overview | My Decks view | Decks that are legal and not, one with proxies to buy, a boxed one |
 | 44 | `import_source.png` | transfer/import | The **New Deck** wizard, Import from Clipboard selected, Freeform Text format, the "N cards found" line | A short list copied to the clipboard |
 | 45 | `import_preview.png` | transfer/import | Import preview: an error row (red), an auto-filled cell (green), the zone below | A list with one unknown card |
 | 46 | `import_preview_warnings.png` | transfer/import, transfer/manabox | Import preview with the language warning and a yellow Language cell | ManaBox file with a French card, imported into a new collection |
@@ -103,8 +104,9 @@ retake them when you want the whole help to show the same demo data.
 - [ ] **[!]** `window_overview.png` - **Open:** Muldrotha Graveyard; click a creature in it. **Show:** the
   whole window: Card Info (left), the deck tab (top), Scryfall Database (bottom), Card Navigator and
   Printings (right). In the Navigator: Collections, Decks and Scryfall Database at the top, mana symbols
-  and legality tags after the deck names. Widen the Navigator so no tag is cut.
-- [ ] **[!]** `status_markers.png` - **Show:** the Card Navigator view only, with its title tab, both
+  and legality tags after the deck names. Widen the Navigator so no tag is cut. The bottom tabs include
+  **My Decks**, between My Cards and Collector.
+- [ ] `status_markers.png` - **Show:** the Card Navigator view only, with its title tab, both
   folders expanded. All markers must be visible: virtual (Izzet Ideas, ToBuy), boxed (Dimir Control),
   unsorted (Binder), read-only (Archived Flyers), digital (Arena Elves, Arena Collection).
 
@@ -131,7 +133,7 @@ The page tabs are Cards, Info, Draw, Mana, Types, Creatures, Colors, Abilities, 
 
 ### 3. Legality
 
-- [ ] **[!]** `deck_tab_legality.png` - **Open:** Krenko Commander, **Legality** page, format Commander.
+- [ ] `deck_tab_legality.png` - **Open:** Krenko Commander, **Legality** page, format Commander.
   **Show:** the card list with the illegal card (Llanowar Elves) visible and its error, and the format
   panel on the right with the **Sanctioned Play** line (it reads `-` for an illegal deck).
 
@@ -167,7 +169,7 @@ The page tabs are Cards, Info, Draw, Mana, Types, Creatures, Colors, Abilities, 
   not boxed: the Proxier does not plan boxed or owned decks). **Show:** the deck tree, the list with To
   Print, and the lower table (select a card).
 - [ ] **[!]** `deck_info_proxies.png` - **Open:** Dimir Control, **Info** page (nothing to change in the
-  deck). **Show:** all the lines: **Proxies** 4 / 68 (in red), **...you own for real** 0 of 4, **Cost to
+  deck). **Show:** all the lines: **Proxies** 4 / 68 (in red), **...you own** 0 of 4, **Cost to
   acquire the rest** with an amount (4 cards), **Game Changers** and **Mana sources**.
 - [ ] `collector_count_proxies.png` - **Collector** tab, grouped by set in name order, **Count Proxies**
   (the **P**) pressed. No scrolling needed: the end of **Binder** holds proxies from the Heroes of the
@@ -178,6 +180,8 @@ The page tabs are Cards, Info, Draw, Mana, Types, Creatures, Colors, Abilities, 
 
 Bottom zone views: capture from the row of view tabs down.
 
+- [x] `my_decks_view.png` - **My Decks** tab (**Window > Show View** if the layout lacks it). **Show:** the
+  summary line and all the decks with the default columns. (Already saved.)
 - [ ] `my_cards_view.png` - **My Cards** tab, no filter, or type `el` in the quick filter. **Show:** the
   toolbar and a good number of rows with varied O, Finish and Proxy values.
 - [ ] `quick_filter.png` - **My Cards** tab, type `serra` in the quick filter. **Show:** the quick filter
@@ -224,17 +228,17 @@ The files to import are in `screenshots-workspace/import/`.
 
 ### 8. Preferences
 
-Required: the new **View: Card Navigator** page is missing from the tree in the first two pictures.
-Window > Preferences > **ManaDesk Preferences** expanded, so **View: Card Navigator** shows in the tree.
+Required: the new **View: My Decks** page is missing from the tree in the pictures of the whole window.
+Window > Preferences > **ManaDesk Preferences** expanded, so **View: My Decks** shows in the tree.
 
 - [ ] **[!]** `card_export_prefs.png` - **Card Export** page, **ManaDesk Full CSV (Hardcoded)** selected, its
   example visible. **Show:** the whole window, with the **Configure...** button.
-- [ ] **[!]** `edit_exporter.png` - On that page press **New...**, then type `%d %s` in **Format**. **Show:**
+- [ ] `edit_exporter.png` - On that page press **New...**, then type `%d %s` in **Format**. **Show:**
   the whole **New Exporter** or **Configure Exporter** dialog of a custom format, C Printf Format,
   `%d %s`, fields COUNT,NAME, with its preview. Press **Cancel**.
 - [ ] **[!]** `file_locations_prefs.png` - **File Locations** page. Black out the workspace path.
 
-- [ ] **[!]** `card_navigator_prefs.png` (new) - **View: Card Navigator** page. **Show:** the whole
+- [ ] **[!]** `card_navigator_prefs.png` - **View: Card Navigator** page. **Show:** the whole
   Preferences window, the tree with that page selected, **Show deck colors** and **Show legality and
   sanctioned play readiness** both checked.
 

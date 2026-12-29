@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 Rémi Dutil.
+  All rights reserved. This program and the accompanying materials are made
+  available under the terms of the Eclipse Public License v2.0 which accompanies
+  this distribution, and is available at:
+    https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>My Decks</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<h1>My Decks</h1>
+
+<p>The <b>My Decks</b> view lists all your decks side by side, one row per deck, with its sideboard counted
+in. It is a tab between <b>My Cards</b> and <b>Collector</b>; you can also open it with
+<span class="menu">Window &gt; Show View</span>.</p>
+
+<p>The line above the table counts the legal and illegal decks and the proxies of all decks. It also says how many
+cards you would have to buy to replace <b>every proxy of every deck at once</b>. A real card in a collection can
+only replace one of them.</p>
+
+<p class="shot"><img src="../images/my_decks_view.png" alt="Screenshot: the My Decks view"></p>
+
+<h2>Columns</h2>
+<p>These are shown at first:</p>
+<table>
+<tr><th>Column</th><th>Shows</th></tr>
+<tr><td>Deck</td><td>The deck's name, after its folders under Decks: <b>Folder\Deck</b>.</td></tr>
+<tr><td>Ownership, Boxed</td><td>Whether the deck is owned or virtual, and whether it is
+<a href="boxed.html">boxed</a>.</td></tr>
+<tr><td>Format, Legality</td><td>The deck's <a href="legality.html">Default Format</a> and whether the deck is
+legal in it. Both are empty for a deck without a format.</td></tr>
+<tr><td>Playability</td><td>The same marks as in the Card Navigator, for the main deck, the sideboard and the
+extra list: a star when ready, <b>P</b> when ready with proxies. Only for an owned or
+<a href="boxed.html">boxed</a> deck that is legal.</td></tr>
+<tr><td>Proxies</td><td>How many cards of the deck are <a href="../plan/proxies.html">proxies</a>.</td></tr>
+<tr><td>In collection</td><td>Proxies you can replace with a real card (any printing) that no
+<a href="boxed.html">boxed</a> or owned deck is using.</td></tr>
+<tr><td>In other decks</td><td>Proxies you can replace only by taking a real card from another boxed or owned
+deck.</td></tr>
+<tr><td>In r-o decks</td><td>Among the proxies to buy, those you do own a real card for, but a
+<a href="boxed.html#protect">protected</a> deck holds it. Unlock that deck to use it.</td></tr>
+<tr><td>To buy, Cost to buy</td><td>Proxies you own no real card you can take for, and their value at the Online Price. A
+<b>+</b> after the amount means some of them have no price, so the real cost is higher. The amount is for the
+printing and finish of each proxy, which can cost much more than another printing; point at it to see the price of
+each card.</td></tr>
+<tr><td>Price</td><td>The value of the deck, sideboard included, at the Online Price. A <b>+</b> means some cards have no price, so the deck
+is worth more; point at it to see which.</td></tr>
+</table>
+
+<p>The proxy columns are empty for a deck without proxies. <b>In collection</b>, <b>In other decks</b> and
+<b>Cost to buy</b> treat each deck on its own, so two decks can count the same real card. A digital deck has no
+proxy or price figures.</p>
+
+<p>The cards of a <a href="boxed.html#protect">protected</a> deck are not counted for any other deck.</p>
+
+<p>Point at a cell for details, for example the names of the cards to buy.</p>
+
+<h2 id="morecolumns">More columns</h2>
+<p>These are hidden at first; see <a href="#choose">Choosing columns</a>. Most are the facts of a deck's
+<b>Info</b> tab.</p>
+<table>
+<tr><th>Column</th><th>Shows</th></tr>
+<tr><td>You own</td><td>Proxies you can replace with a real card you own: <b>In collection</b> and
+<b>In other decks</b> added up. It is the <b>...you own</b> line of the Info tab.</td></tr>
+<tr><td>User price</td><td>The value of the deck, sideboard included, at your own <b>User Price</b> entries. Empty
+when you have none.</td></tr>
+<tr><td>Protection</td><td><b>Read Only</b> or <b>Writable</b>.</td></tr>
+<tr><td>Digital</td><td>Whether it is a <a href="../collection/digital.html">digital</a> deck.</td></tr>
+<tr><td>Cards, Sideboard</td><td>How many cards the main deck and the sideboard hold.</td></tr>
+<tr><td>Colors, Sideboard colors</td><td>The colors of the main deck and of the sideboard, as letters
+(W, U, B, R, G).</td></tr>
+<tr><td>Avg. mana cost</td><td>The average mana cost of the main deck's spells (lands left out).</td></tr>
+<tr><td>Rarity</td><td>The rarity of the main deck's cards when they all share it, else <b>*</b>.</td></tr>
+<tr><td>Max repeats</td><td>The most copies of one card, main deck and sideboard together, basic lands left
+out.</td></tr>
+<tr><td>Game Changers</td><td>How many Commander Game Changers the main deck holds; point at the cell for their
+names.</td></tr>
+<tr><td>Mana sources</td><td>How many cards of the main deck can produce each mana.</td></tr>
+<tr><td>Folder</td><td>The deck's folders under Decks, on their own.</td></tr>
+<tr><td>Location</td><td>The deck's full place in the Card Navigator.</td></tr>
+<tr><td>Description</td><td>The description written on the Info tab.</td></tr>
+</table>
+
+<h2 id="choose">Choosing columns</h2>
+<p>Press <span class="menu">Preferences...</span> (the gear) in the view, or right-click a column header, to open
+<a href="../reference/preferences.html#columnsonly">View: My Decks</a>. Check the columns to show and order
+them with <b>Up</b> and <b>Down</b>. <b>Restore Defaults</b> goes back to the first set.</p>
+<p>In the view you can also drag a header to move a column, resize it, and click it to sort. ManaDesk remembers
+your choice.</p>
+
+<p>Double-click a deck to open it. <b>Refresh</b> reads the decks again.</p>
+
+<p class="seealso">See also: <a href="deck_view.html">The Deck view</a> &middot;
+<a href="../plan/proxier.html">Proxier</a> &middot; <a href="../plan/buyer.html">Buyer</a></p>
+</body>
+</html>

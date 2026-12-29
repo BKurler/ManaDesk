@@ -39,7 +39,8 @@ first explains what will happen and asks you to confirm:</p>
 <li>The upper table lists the cards of the deck, its sideboard and its extra list. Select one to see, below, <b>every
 copy you own of that card</b> in your collections and owned decks: the printing the deck lists (<i>As listed</i>),
 other finishes and other printings, with the card image. A <b>PROXY</b> is marked as such, and its line is
-coloured. Read-only lists are not used, and a digital deck only takes copies from digital lists.</li>
+coloured. Read-only lists are not used, nor the copies a read-only boxed deck needs (see
+<a href="#protect">Protecting a deck</a>), and a digital deck only takes copies from digital lists.</li>
 <li>Choose how many to take with <b>Add 1</b> / <b>Remove 1</b> / <b>Add All Possible</b>, a double-click, or by
 typing in the <b>Use</b> column. One card can be filled from several printings and several places.</li>
 <li>Where there is nothing to decide, the copies are already chosen. <b>Fill the Rest Automatically</b> takes the
@@ -63,6 +64,22 @@ the copies a boxed deck already uses &mdash; so you know exactly what to print o
 deck without taking this one apart.</p>
 <p>Nothing else changes: the deck can still be edited, and the cards stay in your collections (until you
 <a href="#materialize">materialize</a> the deck).</p>
+
+<h2 id="protect">Protecting a deck</h2>
+<p>To stop other decks from taking the cards of a deck, tick <b>Read Only</b> in its properties. This works for a
+boxed or owned deck, with its sideboard and extra list; a virtual deck that is not boxed holds no real card and
+reserves nothing. The real cards of a protected deck:</p>
+<ul>
+<li>cannot replace the proxies of another deck (<a href="deck_overview.html">My Decks</a> and Deck Info);</li>
+<li>cannot be chosen when you materialize another deck, even while they are still listed in your collections. A
+deck that cannot get all its cards cannot be materialized.</li>
+<li>cannot be moved from a collection into a deck, when that would leave fewer copies than the protected deck
+needs. You can still move them between collections;</li>
+<li>cannot be deleted from your collections below the number the protected deck needs: not by deleting the card,
+lowering its count, or deleting the whole collection (Disband still works);</li>
+<li>cannot be marked as a proxy below that number.</li>
+</ul>
+<p>Unlock the deck to free its cards.</p>
 
 <p class="seealso">See also: <a href="../plan/proxier.html">Proxier</a> &middot; <a href="../plan/buyer.html">Buyer</a></p>
 </body>

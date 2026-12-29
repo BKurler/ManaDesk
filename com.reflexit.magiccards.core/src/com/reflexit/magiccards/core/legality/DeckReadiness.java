@@ -7,6 +7,8 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - isLegal() and marks(), for the Deck Overview view
+ *     Rémi Dutil (2026) - no extra mark while the extra list holds a card the deck does not need
  *******************************************************************************/
 package com.reflexit.magiccards.core.legality;
 
@@ -32,7 +34,8 @@ import com.reflexit.magiccards.core.model.utils.CardStoreUtils;
  * deck that is not legal gets no further. A legal deck you have physically (an
  * owned deck, or a boxed virtual deck) then gets one mark for each of the main
  * deck, the sideboard and the extra list: ready, or ready but with proxies. The
- * extra list gets no mark while it misses something the deck needs.
+ * extra list gets no mark while it misses something the deck needs, or holds a
+ * card the deck does not need.
  */
 public final class DeckReadiness {
 	public enum Mark {
@@ -154,7 +157,7 @@ public final class DeckReadiness {
 	public Mark extra() {
 		if (!tracked())
 			return null;
-		if (!extra.missing.isEmpty())
+		if (!extra.missing.isEmpty() || !extra.unneeded.isEmpty())
 			return Mark.MISSING;
 		return extra.proxies == 0 ? Mark.READY : Mark.PROXY;
 	}
@@ -166,7 +169,16 @@ public final class DeckReadiness {
 		String tag = format.name() + " \u2713";
 		if (!physical)
 			return tag;
-		return tag + " " + main().symbol + side().symbol + extra().symbol;
+		return tag + " " + marks();
+	}
+
+	public boolean isLegal() {
+		return error == null;
+	}
+
+	/** The marks alone (main, side, extra), or "" when the deck gets none. */
+	public String marks() {
+		return !tracked() ? "" : main().symbol + side().symbol + extra().symbol;
 	}
 
 	/** For the Legality tab, or {@code null} when the deck gets no marks. */
@@ -200,6 +212,8 @@ public final class DeckReadiness {
 		if (!extra.missing.isEmpty())
 			res.append("\nExtra list: missing ").append(extra.missing.size())
 					.append(extra.missing.size() == 1 ? " card" : " cards");
+		if (!extra.unneeded.isEmpty())
+			res.append("\nExtra list: not needed by the deck: ").append(String.join(", ", extra.unneeded));
 		if (extra.proxies > 0)
 			res.append("\nExtra list: ").append(proxyText(extra.proxyOnly.size(), extra.proxies));
 		if (extra() == Mark.READY)

@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - the copies a protected (read-only) virtual deck needs cannot be taken
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.nav;
 
@@ -61,6 +62,8 @@ public final class DeckMaterializer {
 		final MagicCardPhysical pile;
 		final CardCollection list;
 		final int available;
+		/** Copies of the pile a protected deck needs: they cannot be taken. */
+		int held;
 		final List<Source> uses = new ArrayList<>();
 
 		Stock(MagicCardPhysical pile, CardCollection list) {
@@ -84,7 +87,7 @@ public final class DeckMaterializer {
 		public final MagicCardPhysical pile;
 		/** The list it is in: a collection, or an owned deck (its sideboard, extra list). */
 		public final CardCollection list;
-		/** Copies in the pile. */
+		/** Copies of the pile that can be taken: those a protected deck needs are not counted. */
 		public final int available;
 		public final Match match;
 		private int chosen;
@@ -93,7 +96,7 @@ public final class DeckMaterializer {
 			this.stock = stock;
 			this.pile = stock.pile;
 			this.list = stock.list;
-			this.available = stock.available;
+			this.available = stock.available - stock.held;
 			this.match = match;
 			stock.uses.add(this);
 		}
@@ -132,6 +135,7 @@ public final class DeckMaterializer {
 		private final List<Source> sources = new ArrayList<>();
 		private int needed;
 		private int readOnlyCopies;
+		private int protectedCopies;
 
 		Requirement(MagicCardPhysical card) {
 			this.card = card;
@@ -162,6 +166,11 @@ public final class DeckMaterializer {
 		/** Owned copies that cannot be taken because their list is read only. */
 		public int getReadOnlyCopies() {
 			return readOnlyCopies;
+		}
+
+		/** Owned copies that cannot be taken because a protected deck needs them. */
+		public int getProtectedCopies() {
+			return protectedCopies;
 		}
 
 		public int getChosen() {
@@ -377,6 +386,8 @@ public final class DeckMaterializer {
 	private static void findSources(CardCollection deck, Map<String, List<Requirement>> byCard) {
 		Location main = deck.getLocation();
 		boolean digital = deck.isDigital();
+		Map<String, List<Stock>> stocks = new LinkedHashMap<>(); // by card, the piles that can be taken
+		Map<String, Integer> locked = new LinkedHashMap<>(); // by card, real copies in read-only collections
 		for (CardCollection list : DataManager.getInstance().getModelRoot().getMyCardsContainer().getAllElements()) {
 			if (list.getLocation().toMainDeck().equals(main))
 				continue; // the deck itself
@@ -394,18 +405,29 @@ public final class DeckMaterializer {
 				List<Requirement> lines = byCard.get(cardKey(pile));
 				if (lines == null)
 					continue;
-				Stock stock = readOnly ? null : new Stock(pile, list);
-				for (Requirement r : lines) {
-					if (readOnly) {
+				if (readOnly) {
+					for (Requirement r : lines)
 						r.readOnlyCopies += pile.getCount();
+					if (!list.isDeck() && !pile.isProxy())
+						locked.merge(cardKey(pile), pile.getCount(), Integer::sum);
+				} else {
+					stocks.computeIfAbsent(cardKey(pile), k -> new ArrayList<>()).add(new Stock(pile, list));
+				}
+			}
+		}
+		if (!digital)
+			holdProtected(ProtectedCopies.cards(main), stocks, locked);
+		for (Map.Entry<String, List<Stock>> e : stocks.entrySet())
+			for (Stock stock : e.getValue())
+				for (Requirement r : byCard.get(e.getKey())) {
+					r.protectedCopies += stock.held;
+					if (stock.held == stock.available)
 						continue;
-					}
+					MagicCardPhysical pile = stock.pile;
 					Match match = !pile.getCardId().equals(r.card.getCardId()) ? Match.OTHER_PRINT
 							: pile.getFinish() != r.finish ? Match.OTHER_FINISH : Match.SAME_PRINT;
 					r.sources.add(new Source(stock, match));
 				}
-			}
-		}
 		// the listed printing first, genuine before proxy, collections before owned decks
 		for (List<Requirement> lines : byCard.values())
 			for (Requirement r : lines)
@@ -413,6 +435,38 @@ public final class DeckMaterializer {
 						.thenComparing(s -> s.pile.isProxy())
 						.thenComparing(s -> s.list.isDeck())
 						.thenComparing(s -> s.list.getLocation().toString(), String.CASE_INSENSITIVE_ORDER));
+	}
+
+	/**
+	 * Holds back the real copies the protected virtual decks list: they are physically in those decks, but recorded
+	 * in your collections. Copies in a read-only collection count first, then the printing and finish the deck lists.
+	 * Proxies are never held, and the cards of an owned deck are already out of reach (it is read only).
+	 */
+	private static void holdProtected(List<MagicCardPhysical> protectedCards, Map<String, List<Stock>> stocks,
+			Map<String, Integer> locked) {
+		for (MagicCardPhysical line : protectedCards) {
+			if (line.isOwn() || line.isProxy() || line.getCount() <= 0)
+				continue;
+			String key = cardKey(line);
+			List<Stock> piles = stocks.get(key);
+			if (piles == null)
+				continue;
+			int fromLocked = Math.min(line.getCount(), locked.getOrDefault(key, 0));
+			locked.merge(key, -fromLocked, Integer::sum);
+			int need = line.getCount() - fromLocked;
+			List<Stock> best = new ArrayList<>(piles);
+			best.sort(Comparator.<Stock> comparingInt(s -> !s.pile.getCardId().equals(line.getCardId()) ? 2
+					: s.pile.getFinish() != line.getFinish() ? 1 : 0).thenComparing(s -> s.list.isDeck()));
+			for (Stock stock : best) {
+				if (need <= 0)
+					break;
+				if (stock.pile.isProxy())
+					continue;
+				int take = Math.min(need, stock.available - stock.held);
+				stock.held += take;
+				need -= take;
+			}
+		}
 	}
 
 	/**

@@ -107,6 +107,7 @@
  *     Rémi Dutil (2026) - removed the disabled group-by and presentation defaults (the Table presentation is the default)
  *     Rémi Dutil (2026) - removed commented-out code
  *     Rémi Dutil (2026) - the display currency defaults to the price source's own
+ *     Rémi Dutil (2026) - Deck Overview view column and sort defaults
  */
 package com.reflexit.magiccards.ui.preferences;
 
@@ -129,6 +130,8 @@ import com.reflexit.magiccards.ui.actions.UnsortAction;
 import com.reflexit.magiccards.ui.gallery.GalleryPreferencePage;
 import com.reflexit.magiccards.ui.views.Presentation;
 import com.reflexit.magiccards.ui.views.instances.InstancesView;
+import com.reflexit.magiccards.ui.views.overview.DeckOverviewColumnCollection;
+import com.reflexit.magiccards.ui.views.overview.DeckOverviewView;
 import com.reflexit.magiccards.ui.views.printings.PrintingsView;
 
 /**
@@ -245,6 +248,11 @@ public class PreferenceInitializer extends AbstractPreferenceInitializer {
 		IPersistentPreferenceStore gallerySettings = getLocalStore(GalleryPreferencePage.getId());
 		gallerySettings.setDefault(PreferenceConstants.LOCAL_SHOW_QUICKFILTER, true);
 		gallerySettings.setDefault(PreferenceConstants.SORT_ORDER, UnsortAction.defaultSortString(DB_DEFAULT_SORT));
+
+		// deck overview - one row per deck
+		IPersistentPreferenceStore overviewSettings = getLocalStore(DeckOverviewView.ID);
+		overviewSettings.setDefault(PreferenceConstants.LOCAL_COLUMNS, DeckOverviewColumnCollection.defaultLayout());
+		overviewSettings.setDefault(PreferenceConstants.SORT_ORDER, "deck:up");
 
 		// printings - card-database columns only; no SORT_ORDER default so the
 		// list stays in oldest-print-first order until the user sorts a column

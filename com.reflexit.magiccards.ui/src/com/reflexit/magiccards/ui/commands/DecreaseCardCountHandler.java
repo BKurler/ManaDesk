@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * Modifications copyright (c) 2026 Rémi Dutil.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License v2.0 which accompanies
+ * this distribution, and is available at:
+ *   https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+ *
+ * Contributors:
+ *     Rémi Dutil (2026) - a protected deck's card cannot be removed
+ *******************************************************************************/
 package com.reflexit.magiccards.ui.commands;
 
 import java.util.ArrayList;
@@ -8,6 +18,7 @@ import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.ui.IWorkbenchWindow;
 
+import com.reflexit.magiccards.core.model.nav.ProtectedCopies;
 import com.reflexit.magiccards.core.MagicException;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.MagicCardField;
@@ -45,6 +56,10 @@ public class DecreaseCardCountHandler extends AbstractCardCommandHandler {
 					toRemove.add(magicCardCopy);
 				}
 			}
+			// together: two piles of one card must not both go when only one is spare
+			veto = ProtectedCopies.removeVeto(toRemove);
+			if (veto != null)
+				throw new MagicException(veto);
 			getDataManager().remove(toRemove, activeDeckHandler);
 		} else {
 			MessageDialog.openError(window.getShell(), "Error", "No active deck");

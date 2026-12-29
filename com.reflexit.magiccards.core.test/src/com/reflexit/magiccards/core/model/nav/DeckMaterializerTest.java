@@ -17,6 +17,7 @@ import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.MagicException;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.Location;
+import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
 import com.reflexit.magiccards.core.model.nav.DeckMaterializer.Plan;
 import com.reflexit.magiccards.core.model.nav.DeckMaterializer.Requirement;
@@ -340,5 +341,98 @@ public class DeckMaterializerTest extends TestCase {
 		Location loc = extra.getLocation();
 		assertEquals(1, cards(extra).size());
 		assertTrue(loc + " entry is Own", cards(extra).get(0).isOwn());
+	}
+
+	public void testTheCopiesOfAProtectedDeckCannotBeTaken() {
+		CardCollection locked = create(true, true);
+		locked.getStorageInfo().setBoxed(true);
+		add(locked, 1, false, null);
+		locked.getStorageInfo().setReadOnly(true);
+		add(deck, 1, false, null);
+		add(binder, 1, true, null);
+
+		Requirement r = only(DeckMaterializer.plan(deck));
+		assertEquals(1, r.getProtectedCopies());
+		assertEquals(1, r.getMissing());
+
+		add(box, 1, true, null); // a second copy: one is free
+		Plan plan = DeckMaterializer.plan(deck);
+		plan.chooseRemaining();
+		assertTrue(plan.isComplete());
+		assertEquals(1, plan.getChosen());
+
+		locked.getStorageInfo().setReadOnly(false); // unlocked: nothing is held
+		assertEquals(0, only(DeckMaterializer.plan(deck)).getProtectedCopies());
+	}
+
+	public void testAProtectedDecksCardCannotBeMovedFromACollectionIntoADeck() {
+		CardCollection locked = create(true, true);
+		locked.getStorageInfo().setBoxed(true);
+		add(locked, 1, false, null);
+		locked.getStorageInfo().setReadOnly(true);
+		CardCollection owned = create(true, false);
+		add(binder, 1, true, null);
+		List<IMagicCard> copy = new ArrayList<>(cards(binder));
+
+		assertNotNull(ProtectedCopies.moveVeto(copy, owned.getStore()));
+		try {
+			dm.moveCards(copy, owned.getStore());
+			fail("the move must be refused");
+		} catch (MagicException e) {
+			assertEquals(1, count(binder, true));
+		}
+		assertNull("between collections", ProtectedCopies.moveVeto(copy, box.getStore()));
+
+		add(box, 1, true, null); // a second copy: one can go
+		assertNull(ProtectedCopies.moveVeto(copy, owned.getStore()));
+		List<IMagicCard> both = new ArrayList<>(copy);
+		both.addAll(cards(box));
+		assertNotNull("but not both", ProtectedCopies.moveVeto(both, owned.getStore()));
+	}
+
+	public void testAProtectedDecksCardCannotBeDeleted() {
+		CardCollection locked = create(true, true);
+		locked.getStorageInfo().setBoxed(true);
+		add(locked, 1, false, null);
+		locked.getStorageInfo().setReadOnly(true);
+		add(binder, 2, true, null);
+		MagicCardPhysical pile = cards(binder).get(0);
+
+		assertNotNull(ProtectedCopies.removeVeto(cards(binder)));
+		assertNull("one is spare", ProtectedCopies.countVeto(cards(binder), 1));
+		assertNotNull(ProtectedCopies.countVeto(cards(binder), 0));
+		dm.setField(pile, MagicCardField.COUNT, 1);
+		try {
+			dm.setField(pile, MagicCardField.COUNT, 0);
+			fail("the last copy must stay");
+		} catch (MagicException e) {
+			assertEquals(1, pile.getCount());
+		}
+
+		locked.getStorageInfo().setReadOnly(false);
+		assertNull(ProtectedCopies.removeVeto(cards(binder)));
+	}
+
+	public void testAProtectedDecksCopyCannotBecomeAProxy() {
+		CardCollection locked = create(true, true);
+		locked.getStorageInfo().setBoxed(true);
+		add(locked, 1, false, null);
+		locked.getStorageInfo().setReadOnly(true);
+		add(binder, 1, true, null);
+		MagicCardPhysical real = cards(binder).get(0);
+		try {
+			dm.setField(real, MagicCardField.PROXY, Boolean.TRUE);
+			fail("the copy must stay real");
+		} catch (MagicException e) {
+			assertFalse(real.isProxy());
+		}
+		MagicCardPhysical fake = new MagicCardPhysical(real, box.getLocation());
+		fake.setProxy(true);
+		dm.add(fake);
+		assertNull("a proxy can always go", ProtectedCopies.removeVeto(cards(box)));
+
+		add(box, 1, true, null); // a second real copy
+		List<IMagicCard> mixed = new ArrayList<>(cards(box));
+		assertNull("the proxy does not count with the spare copy", ProtectedCopies.removeVeto(mixed));
 	}
 }

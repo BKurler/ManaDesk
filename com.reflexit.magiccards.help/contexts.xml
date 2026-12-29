@@ -42,6 +42,11 @@
       <description>Card Info shows the selected card: image, text, prices and legality.</description>
       <topic href="html/find/card_details.html#cardinfo" label="Card details"/>
    </context>
+   <context id="viewdeckoverview">
+      <description>My Decks compares your decks: legality, readiness, proxies and value.</description>
+      <topic href="html/decks/deck_overview.html" label="My Decks"/>
+      <topic href="html/plan/proxies.html" label="Proxies"/>
+   </context>
    <context id="viewcardnav">
       <description>The Card Navigator lists your decks, collections and folders.</description>
       <topic href="html/start/window.html" label="The ManaDesk window"/>
@@ -159,7 +164,7 @@
    </context>
    <context id="prefscolumns">
       <description>Under <b>Visible Columns and Order</b>, check the columns this view shows and move them with <b>Up</b> and <b>Down</b>. <b>Restore Defaults</b> puts them back.</description>
-      <topic href="html/reference/preferences.html#columnsonly" label="Printings and Instances preferences"/>
+      <topic href="html/reference/preferences.html#columnsonly" label="Printings, Instances and My Decks preferences"/>
       <topic href="html/reference/columns.html" label="Columns"/>
    </context>
    <context id="prefscollector">

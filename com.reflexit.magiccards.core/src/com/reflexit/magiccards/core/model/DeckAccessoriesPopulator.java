@@ -19,6 +19,7 @@
  *     Rémi Dutil (2026) - replacedBy(): a card coming into an extra list takes the place of the count-0
  *                         entries of the same token
  *     Rémi Dutil (2026) - coverage(): what the extra list misses or only has as a proxy (readiness marks)
+ *     Rémi Dutil (2026) - coverage() also lists the cards the deck does not need
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
@@ -113,6 +114,8 @@ public final class DeckAccessoriesPopulator {
 		public final List<String> proxyOnly = new ArrayList<>();
 		/** The copies listed for the {@link #proxyOnly} cards. */
 		public int proxies;
+		/** The cards listed (count above 0) that the deck does not need. */
+		public final List<String> unneeded = new ArrayList<>();
 		/** How many different cards the deck needs. */
 		public int needed;
 	}
@@ -131,16 +134,20 @@ public final class DeckAccessoriesPopulator {
 	static Coverage coverage(Collection<? extends IMagicCard> listed, Map<String, IMagicCard> needed) {
 		Set<String> present = new HashSet<>();
 		Set<String> genuine = new HashSet<>();
+		Map<String, String> useless = new LinkedHashMap<>();
 		if (listed != null) {
 			for (IMagicCard c : listed) {
 				if (c instanceof ICardCountable && ((ICardCountable) c).getCount() <= 0)
 					continue;
 				present.add(key(c));
+				if (!needed.containsKey(key(c)))
+					useless.put(key(c), displayName(c));
 				if (!(c instanceof MagicCardPhysical) || !((MagicCardPhysical) c).isProxy())
 					genuine.add(key(c));
 			}
 		}
 		Coverage res = new Coverage();
+		res.unneeded.addAll(useless.values());
 		res.needed = needed.size();
 		for (Map.Entry<String, IMagicCard> e : needed.entrySet()) {
 			if (!present.contains(e.getKey()))
