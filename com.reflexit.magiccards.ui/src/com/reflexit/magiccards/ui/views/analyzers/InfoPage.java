@@ -17,11 +17,16 @@
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed the disabled Edit button (the properties dialog opens from the text area)
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - the proxy figures come from DeckProxies, shared with the Deck Overview view
+ *     Rémi Dutil (2026) - the real cards of a boxed or owned deck cannot replace its own proxies
+ *     Rémi Dutil (2026) - the cards of a protected (read-only) deck cannot replace the proxies of another
+ *     Rémi Dutil (2026) - shorter "you own" label
  */
 package com.reflexit.magiccards.ui.views.analyzers;
 
 import java.text.DecimalFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import org.eclipse.jface.dialogs.MessageDialog;
@@ -46,15 +51,16 @@ import org.eclipse.swt.widgets.Text;
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.model.CardGroup;
 import com.reflexit.magiccards.core.model.CollectionType;
+import com.reflexit.magiccards.core.model.DeckProxies;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.Location;
 import com.reflexit.magiccards.core.model.MagicCardField;
-import com.reflexit.magiccards.core.model.MagicCardPhysical;
 import com.reflexit.magiccards.core.model.DigitalRules;
 import com.reflexit.magiccards.core.model.DigitalSupport;
 import com.reflexit.magiccards.core.model.OwnershipRules;
 import com.reflexit.magiccards.core.model.abs.ICard;
 import com.reflexit.magiccards.core.model.nav.CardCollection;
+import com.reflexit.magiccards.core.model.nav.ProtectedCopies;
 import com.reflexit.magiccards.core.model.storage.ICardStore;
 import com.reflexit.magiccards.core.model.storage.IStorageInfo;
 import com.reflexit.magiccards.core.model.utils.CardStoreUtils;
@@ -164,7 +170,7 @@ public class InfoPage extends AbstractDeckPage implements IDeckPage {
 				"Cost of a deck using Online Price column," + " in brackets cost of a deck using User Price column");
 		proxies = createTextLabel("Proxies: ",
 				"How many cards in this deck are proxies - not paper-legal for sanctioned play until replaced");
-		proxiesOwned = createTextLabel("  ...you own for real: ",
+		proxiesOwned = createTextLabel("  ...you own: ",
 				"Proxy cards you already own a genuine copy of somewhere in your collection (any printing) -\n"
 						+ "swap those in and no purchase is needed. The rest still have to be acquired.");
 		proxyCost = createTextLabel("Cost to acquire the rest: ",
@@ -397,7 +403,6 @@ public class InfoPage extends AbstractDeckPage implements IDeckPage {
 		manaSources.setText(sources.length() == 0 ? "-" : sources.toString());
 	}
 
-	@SuppressWarnings("unchecked")
 	private void updateProxyStats(ICardStore<IMagicCard> mainStore, ICardStore<IMagicCard> sideboardStore) {
 		if (storageInfo != null && storageInfo.isDigital()) {
 			// a digital deck has no proxies to replace and nothing to buy
@@ -407,29 +412,16 @@ public class InfoPage extends AbstractDeckPage implements IDeckPage {
 			proxyCost.setText("-");
 			return;
 		}
-		// proxy quantity per card NAME, a representative copy for pricing, and the
-		// real (non-proxy, owned) copies of that name already sitting in this deck
-		java.util.Map<String, Integer> proxyQty = new java.util.LinkedHashMap<>();
-		java.util.Map<String, MagicCardPhysical> rep = new java.util.HashMap<>();
-		java.util.Map<String, Integer> realInDeck = new java.util.HashMap<>();
-		int proxyCount = 0;
-		for (ICardStore<IMagicCard> s : new ICardStore[] { mainStore, sideboardStore }) {
-			if (s == null)
-				continue;
-			for (IMagicCard card : s) {
-				if (!(card instanceof MagicCardPhysical))
-					continue;
-				MagicCardPhysical mcp = (MagicCardPhysical) card;
-				String name = mcp.getName();
-				if (mcp.isProxy()) {
-					proxyCount += mcp.getCount();
-					proxyQty.merge(name, mcp.getCount(), Integer::sum);
-					rep.putIfAbsent(name, mcp);
-				} else if (mcp.isOwn()) {
-					realInDeck.merge(name, mcp.getCount(), Integer::sum);
-				}
-			}
-		}
+		// storageInfo is the current tab's, which can be the sideboard: the deck's state is the main deck's
+		IStorageInfo deck = OwnershipRules.getStorageInfo(mainStore);
+		boolean inUse = deck != null && IStorageInfo.DECK_TYPE.equals(deck.getType())
+				&& DeckProxies.usesItsCopies(deck.isVirtual(), deck.isBoxed());
+		// the copies of the other protected decks cannot be taken
+		Map<String, Integer> locked = ProtectedCopies.byName(mainStore.getLocation());
+		DeckProxies stats = DeckProxies.of(mainStore, sideboardStore,
+				card -> card.getBase().getGenuineOwnTotalAll(), name -> 0, card -> card.getDbPrice(), inUse,
+				name -> locked.getOrDefault(name, 0));
+		int proxyCount = stats.proxies();
 		int total = getCount(mainStore) + getCount(sideboardStore);
 		if (proxyCount == 0) {
 			proxies.setText("none");
@@ -439,31 +431,16 @@ public class InfoPage extends AbstractDeckPage implements IDeckPage {
 			return;
 		}
 
-		int covered = 0;
-		double cost = 0;
-		for (java.util.Map.Entry<String, Integer> e : proxyQty.entrySet()) {
-			int need = e.getValue();
-			MagicCardPhysical mcp = rep.get(e.getKey());
-			// real copies of this card owned anywhere (any printing), minus the
-			// ones already committed to this same deck as real cards
-			int spareReal = Math.max(0,
-					mcp.getBase().getGenuineOwnTotalAll() - realInDeck.getOrDefault(e.getKey(), 0));
-			int cov = Math.min(need, spareReal);
-			covered += cov;
-			int toBuy = need - cov;
-			float unit = mcp.getDbPrice();
-			if (toBuy > 0 && unit > 0)
-				cost += unit * toBuy;
-		}
-		int toAcquire = proxyCount - covered;
+		int toAcquire = stats.toBuy();
 
 		proxies.setText(proxyCount + " / " + total + (toAcquire > 0 ? "  (not paper-legal until replaced)"
 				: "  (swap in your real copies - nothing to buy)"));
 		proxies.setForeground(Display.getDefault().getSystemColor(toAcquire > 0 ? SWT.COLOR_RED : SWT.COLOR_DARK_GREEN));
-		proxiesOwned.setText(covered + " of " + proxyCount);
+		proxiesOwned.setText(stats.owned() + " of " + proxyCount);
 		String sym = CurrencyConvertor.getCurrency().getSymbol();
-		proxyCost.setText(sym + " " + INFO_DECIMAL.format(toAcquire == 0 ? 0.0 : cost) + "  (" + toAcquire + " card"
-				+ (toAcquire == 1 ? "" : "s") + " to buy)");
+		proxyCost.setText(sym + " " + INFO_DECIMAL.format(stats.cost()) + "  (" + toAcquire + " card"
+				+ (toAcquire == 1 ? "" : "s") + " to buy"
+				+ (stats.inReadOnly() > 0 ? ", " + stats.inReadOnly() + " of them in read-only decks" : "") + ")");
 	}
 
 	private String computeFormattedPrice(CardGroup group, ColumnFormatter fmt) {

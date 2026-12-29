@@ -10,6 +10,7 @@
  *     Rémi Dutil (2026) - covers(): is the extra list complete
  *     Rémi Dutil (2026) - replacedBy(): the count-0 entries an incoming card replaces
  *     Rémi Dutil (2026) - coverage(): missing and proxy only cards, instead of covers()
+ *     Rémi Dutil (2026) - coverage(): the cards the deck does not need
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
@@ -85,6 +86,17 @@ public class DeckAccessoriesPopulatorTest extends TestCase {
 		assertEquals(0, c.needed);
 		assertTrue(c.missing.isEmpty());
 		assertTrue(c.proxyOnly.isEmpty());
+	}
+
+	public void testCoverageListsTheCardsTheDeckDoesNotNeed() {
+		MagicCard beast = token("Beast", "3", "3");
+		MagicCard bear = token("Bear", "2", "2");
+		MagicCard treasure = token("Treasure", null, null);
+		DeckAccessoriesPopulator.Coverage c = DeckAccessoriesPopulator
+				.coverage(Arrays.asList(entry(beast, 1), entry(bear, 1), entry(bear, 2), entry(treasure, 0)),
+						needed(beast));
+		assertEquals("listed once; a count-0 line is not there", Arrays.asList("Bear 2/2"), c.unneeded);
+		assertTrue(c.missing.isEmpty());
 	}
 
 	// ---- which token is the same one

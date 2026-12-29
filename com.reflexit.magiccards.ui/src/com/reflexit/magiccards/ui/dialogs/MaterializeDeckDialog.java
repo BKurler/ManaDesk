@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - F1 opens the help of this window
+ *     Rémi Dutil (2026) - the copies a protected (read-only) deck needs are shown as unavailable
  *******************************************************************************/
 package com.reflexit.magiccards.ui.dialogs;
 
@@ -341,8 +342,7 @@ public class MaterializeDeckDialog extends TitleAreaDialog {
 		} else {
 			String none = "";
 			if (r.getSources().isEmpty())
-				none = " - none"
-						+ (r.getReadOnlyCopies() > 0 ? " (" + r.getReadOnlyCopies() + " in read-only lists)" : "");
+				none = " - none" + unavailable(r);
 			copiesGroup.setText("Your copies of " + r.card.getName() + none);
 			copies.setInput(r.getSources().toArray());
 			if (!r.getSources().isEmpty())
@@ -477,11 +477,20 @@ public class MaterializeDeckDialog extends TitleAreaDialog {
 		return chosen == needed ? text + " Ready to materialize." : text;
 	}
 
+	/** Why there are copies that cannot be chosen, or "". */
+	private static String unavailable(Requirement r) {
+		List<String> why = new ArrayList<>();
+		if (r.getReadOnlyCopies() > 0)
+			why.add(r.getReadOnlyCopies() + " in read-only lists");
+		if (r.getProtectedCopies() > 0)
+			why.add(r.getProtectedCopies() + " protected by read-only decks");
+		return why.isEmpty() ? "" : " (" + String.join(", ", why) + ")";
+	}
+
 	static String status(Requirement r) {
 		int missing = r.getMissing();
 		if (missing > 0)
-			return "Missing " + missing
-					+ (r.getReadOnlyCopies() > 0 ? " (" + r.getReadOnlyCopies() + " in read-only lists)" : "");
+			return "Missing " + missing + unavailable(r);
 		if (r.isComplete())
 			return "Ready";
 		return "Choose " + (r.getNeeded() - r.getChosen()) + " more";

@@ -7,10 +7,12 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - Deck Overview in the main zone; a view's new place follows the default tab order
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.eclipse.e4.ui.model.application.ui.MElementContainer;
@@ -32,12 +34,14 @@ import com.reflexit.magiccards.core.model.nav.CardCollection;
 
 import com.reflexit.magiccards.ui.PerspectiveFactoryMagic;
 import com.reflexit.magiccards.ui.gallery.GalleryView;
+import com.reflexit.magiccards.ui.utils.TabOrder;
 import com.reflexit.magiccards.ui.views.MagicDbView;
 import com.reflexit.magiccards.ui.views.card.RulingsView;
 import com.reflexit.magiccards.ui.views.collector.CollectorView;
 import com.reflexit.magiccards.ui.views.instances.InstancesView;
 import com.reflexit.magiccards.ui.views.lib.DeckView;
 import com.reflexit.magiccards.ui.views.lib.MyCardsView;
+import com.reflexit.magiccards.ui.views.overview.DeckOverviewView;
 import com.reflexit.magiccards.ui.views.printings.PrintingsView;
 
 /**
@@ -45,7 +49,7 @@ import com.reflexit.magiccards.ui.views.printings.PrintingsView;
  * <ul>
  * <li>decks / collections together (the "up" stack);</li>
  * <li>Rulings, Printings, Instances together (the "right" stack);</li>
- * <li>Scryfall Database, My Cards, Collector, Gallery, Proxier, Buyer together
+ * <li>Scryfall Database, My Cards, Deck Overview, Collector, Gallery, Proxier, Buyer together
  * (the "main" stack).</li>
  * </ul>
  * Eclipse opens a view in the place reserved for it in the saved layout; a view
@@ -82,8 +86,8 @@ public final class ViewZones {
 	private static final Zone[] ZONES = {
 			new Zone("up", null, true, DeckView.ID),
 			new Zone("right", PrintingsView.ID, false, PrintingsView.ID, InstancesView.ID, RulingsView.ID),
-			new Zone("main", MagicDbView.ID, false, MagicDbView.ID, MyCardsView.ID, CollectorView.ID, GalleryView.ID,
-					PROXIER_VIEW, BUYER_VIEW) };
+			new Zone("main", MagicDbView.ID, false, MagicDbView.ID, MyCardsView.ID, DeckOverviewView.ID,
+					CollectorView.ID, GalleryView.ID, PROXIER_VIEW, BUYER_VIEW) };
 
 	private ViewZones() {
 	}
@@ -111,7 +115,7 @@ public final class ViewZones {
 					applyMulti(ms, persp, stack, zone.viewIds[0]);
 				else
 					for (String viewId : zone.viewIds)
-						applySingle(ms, ps, persp, stack, viewId);
+						applySingle(ms, ps, persp, stack, zone.viewIds, viewId);
 			}
 		} catch (RuntimeException e) {
 			Activator.log(e);
@@ -161,7 +165,7 @@ public final class ViewZones {
 
 	/** One place per view: create it (closed) when missing, move it back when elsewhere. */
 	private static void applySingle(EModelService ms, EPartService ps, MPerspective persp, MPartStack stack,
-			String viewId) {
+			String[] zoneViewIds, String viewId) {
 		if (PlatformUI.getWorkbench().getViewRegistry().find(viewId) == null)
 			return; // not installed (e.g. the monetization plug-in)
 		List<MPlaceholder> found = ms.findElements(persp, viewId, MPlaceholder.class);
@@ -169,7 +173,10 @@ public final class ViewZones {
 			MPlaceholder ph = ps.createSharedPart(viewId, false);
 			if (ph != null) {
 				ph.setToBeRendered(false); // a closed view: opening it shows it here
-				stack.getChildren().add(ph);
+				List<String> tabs = new ArrayList<>();
+				for (MUIElement child : stack.getChildren())
+					tabs.add(child.getElementId());
+				stack.getChildren().add(TabOrder.insertionIndex(Arrays.asList(zoneViewIds), tabs, viewId), ph);
 			}
 			return;
 		}

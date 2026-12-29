@@ -16,6 +16,7 @@
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed the disabled 'Edit card printing instead' link
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - a count cannot drop below what a protected deck needs, nor its copy become a proxy
  */
 
 package com.reflexit.magiccards.ui.dialogs;
@@ -34,6 +35,7 @@ import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.preference.PreferenceStore;
 import org.eclipse.swt.widgets.Shell;
 
+import com.reflexit.magiccards.core.model.nav.ProtectedCopies;
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.model.CardCondition;
 import com.reflexit.magiccards.core.model.CardFinish;
@@ -104,6 +106,13 @@ public class EditMagicCardPhysicalDialog extends EditCardsPropertiesDialog {
 			MessageDialog.openError(getShell(), "For Trade", veto);
 			return;
 		}
+		if (Boolean.parseBoolean(store.getString(EditCardsPropertiesDialog.PROXY_FIELD))) {
+			veto = ProtectedCopies.removeVeto(cards);
+			if (veto != null) {
+				MessageDialog.openError(getShell(), "Proxy", veto);
+				return;
+			}
+		}
 		super.okPressed();
 		new Job("Updating edited cards") {
 			@Override
@@ -162,7 +171,7 @@ public class EditMagicCardPhysicalDialog extends EditCardsPropertiesDialog {
 			if (veto != null)
 				return veto;
 		}
-		return null;
+		return ProtectedCopies.countVeto(cards, next);
 	}
 
 	private void editCard(MagicCardPhysical card, PreferenceStore store, boolean update, Set<ICardField> fieldSet) {

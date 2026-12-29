@@ -7,6 +7,7 @@
  *
  * Contributors:
  *    Alena Laskavaia - initial API and implementation
+ *     Rémi Dutil (2026) - a refused drop says why
  *******************************************************************************/
 package com.reflexit.magiccards.ui.views.nav;
 
@@ -79,7 +80,7 @@ public class MagicNavDropAdapter extends ViewerDropAdapter implements DropTarget
 					return DM.copyCards(list, sto);
 			} catch (MagicException e) {
 				MessageDialog.openError(PlatformUI.getWorkbench().getDisplay().getActiveShell(), "Error",
-						"Cannot perform this operation");
+						"Cannot perform this operation: " + e.getMessage());
 				return false;
 			} catch (Exception e) {
 				MagicUIActivator.log(e);

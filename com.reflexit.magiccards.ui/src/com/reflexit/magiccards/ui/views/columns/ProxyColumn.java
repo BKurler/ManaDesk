@@ -15,12 +15,14 @@
  *                         uniformly-genuine collapsed group. Now checks the
  *                         element directly instead of going through the
  *                         export-oriented field value.
+ *     Rémi Dutil (2026) - a protected deck's copy cannot be marked as a proxy
  */
 package com.reflexit.magiccards.ui.views.columns;
 
 import java.util.Collections;
 import java.util.Set;
 
+import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.viewers.CellEditor;
 import org.eclipse.jface.viewers.ColumnViewer;
 import org.eclipse.jface.viewers.ComboBoxCellEditor;
@@ -28,6 +30,7 @@ import org.eclipse.jface.viewers.EditingSupport;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Composite;
 
+import com.reflexit.magiccards.core.model.nav.ProtectedCopies;
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
@@ -107,6 +110,11 @@ public class ProxyColumn extends GenColumn {
 				MagicCardPhysical card = (MagicCardPhysical) element;
 				if (card.isProxy() == next)
 					return;
+				String veto = next ? ProtectedCopies.removeVeto(Collections.singletonList(card)) : null;
+				if (veto != null) {
+					MessageDialog.openError(viewer.getControl().getShell(), "Proxy", veto);
+					return;
+				}
 				card.setProxy(next);
 				Set<MagicCardField> of = Collections.singleton(MagicCardField.PROXY);
 				DataManager.getInstance().update(card, of);

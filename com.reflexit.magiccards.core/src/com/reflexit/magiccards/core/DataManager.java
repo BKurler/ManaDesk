@@ -14,6 +14,7 @@
  *     Rémi Dutil (2026) - move(): a failed add puts the card back in its list
  *     Rémi Dutil (2026) - removed a leftover XXX mark
  *     Rémi Dutil (2026) - syncInitDb(): prices are announced once, by initialize()
+ *     Rémi Dutil (2026) - a move that would take a protected deck's card out of the collections is refused
  *******************************************************************************/
 
 /*
@@ -49,6 +50,7 @@
  *     Rémi Dutil (2026) - removed commented-out code
  *     Rémi Dutil (2026) - removed materialize(), replaced by DeckMaterializer
  *     Rémi Dutil (2026) - a card added / moved into an extra list replaces the count-0 entries of the same token
+ *     Rémi Dutil (2026) - a count cannot drop below what a protected deck needs, nor its copy become a proxy
  */
 
 package com.reflexit.magiccards.core;
@@ -79,6 +81,7 @@ import com.reflexit.magiccards.core.model.OwnershipRules;
 import com.reflexit.magiccards.core.model.Predicate;
 import com.reflexit.magiccards.core.model.abs.ICard;
 import com.reflexit.magiccards.core.model.abs.ICardField;
+import com.reflexit.magiccards.core.model.nav.ProtectedCopies;
 import com.reflexit.magiccards.core.model.nav.ModelRoot;
 import com.reflexit.magiccards.core.model.storage.AbstractFilteredCardStore;
 import com.reflexit.magiccards.core.model.storage.AbstractMultiStore;
@@ -394,6 +397,9 @@ public class DataManager {
 	boolean moveCards(Collection<? extends IMagicCard> cards, ICardStore<IMagicCard> store, Location to) {
 		if (store == null)
 			throw new NullPointerException();
+		String protectedVeto = ProtectedCopies.moveVeto(cards, store);
+		if (protectedVeto != null)
+			throw new MagicException(protectedVeto);
 		boolean virtual = store.isVirtual();
 		ArrayList<IMagicCard> list = new ArrayList<>(cards.size());
 		for (Object card2 : cards) {
@@ -673,6 +679,13 @@ public class DataManager {
 			ICardStore<?> where = cardStore != null ? cardStore : getCardStore(mc.getLocation());
 			String veto = OwnershipRules.countChangeVeto(where, ((Number) oldValue).intValue(),
 					((Number) newValue).intValue());
+			if (veto == null)
+				veto = ProtectedCopies.countVeto(Collections.singletonList(mc), ((Number) newValue).intValue());
+			if (veto != null)
+				throw new MagicException(veto);
+		}
+		if (field == MagicCardField.PROXY && newValue != null && Boolean.parseBoolean(newValue.toString())) {
+			String veto = ProtectedCopies.removeVeto(Collections.singletonList(mc));
 			if (veto != null)
 				throw new MagicException(veto);
 		}

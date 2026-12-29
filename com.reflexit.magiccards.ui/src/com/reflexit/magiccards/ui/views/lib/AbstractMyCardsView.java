@@ -52,6 +52,9 @@
  *                         destination, and as a Move to one for virtual cards
  *     Rémi Dutil (2026) - isCopyOnly() / copyMenuLabel() / fillCopyContextAction(): a view that copies but cannot edit (the Collector)
  *     Rémi Dutil (2026) - the export no longer takes the columns of the list
+ *     Rémi Dutil (2026) - splitting off a protected deck's card to a deck is refused before the split
+ *     Rémi Dutil (2026) - a protected deck's card cannot be deleted
+ *     Rémi Dutil (2026) - nothing can be deleted from the Accessories tab
  */
 
 package com.reflexit.magiccards.ui.views.lib;
@@ -80,6 +83,7 @@ import org.eclipse.ui.IViewSite;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
 
+import com.reflexit.magiccards.core.model.nav.ProtectedCopies;
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.MagicException;
 import com.reflexit.magiccards.core.model.IMagicCard;
@@ -91,6 +95,7 @@ import com.reflexit.magiccards.core.model.events.ICardEventListener;
 import com.reflexit.magiccards.core.model.nav.CardCollection;
 import com.reflexit.magiccards.core.model.storage.ICardStore;
 import com.reflexit.magiccards.core.model.storage.IFilteredCardStore;
+import com.reflexit.magiccards.ui.views.analyzers.AccessoriesPage;
 import com.reflexit.magiccards.ui.MagicUIActivator;
 import com.reflexit.magiccards.ui.actions.DeleteCardAction;
 import com.reflexit.magiccards.ui.dialogs.CardFilterDialog;
@@ -323,6 +328,10 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 				ICardStore<?> destStore = DataManager.getCardHandler().getCardCollectionFilteredStore(id).getCardStore();
 				if (!OwnershipConfirmation.confirmMove(getShell(), Collections.singletonList(pile), destStore))
 					return;
+				// before the split, which would stay even when the move is refused
+				String veto = ProtectedCopies.moveVeto(pile, move, destStore);
+				if (veto != null)
+					throw new MagicException(veto);
 				List<IMagicCard> toMove = DM.splitCards(Collections.singletonList((IMagicCard) pile), move);
 				if (toMove.isEmpty())
 					return;
@@ -512,6 +521,12 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 	}
 
 	protected void removeSelected() {
+		// the Accessories tab lists what the deck needs, not its cards
+		if (getActivePage() instanceof AccessoriesPage) {
+			MessageDialog.openInformation(getShell(), "Delete", "The Accessories tab only lists what the deck needs:"
+					+ " nothing can be deleted from it. Delete cards in the Cards tab, or in the deck's extra list.");
+			return;
+		}
 		if (warnIfSourceReadOnly())
 			return;
 		ICardStore<?> cardStore = getFilteredStore().getCardStore();
@@ -523,6 +538,8 @@ public abstract class AbstractMyCardsView extends AbstractGroupPageCardsView imp
 			return;
 		// an owned deck: cards only leave it by being moved out
 		String veto = OwnershipRules.removeVeto(cardStore);
+		if (veto == null) // nor a copy a protected deck needs
+			veto = ProtectedCopies.removeVeto(DataManager.expandGroups(sel.toList()));
 		if (veto != null) {
 			MessageDialog.openError(getShell(), "Delete", veto);
 			return;

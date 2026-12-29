@@ -16,12 +16,14 @@
  *                         non-virtual list); virtual cards are deleted.
  *                         The confirmation names the right kind ("collection"
  *                         / "deck") and its typos are fixed.
+ *     Rémi Dutil (2026) - a collection holding a protected deck's cards cannot be deleted
  */
 package com.reflexit.magiccards.ui.commands;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 
 import org.eclipse.core.commands.AbstractHandler;
 import org.eclipse.core.commands.ExecutionEvent;
@@ -34,6 +36,7 @@ import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.handlers.HandlerUtil;
 
+import com.reflexit.magiccards.core.model.nav.ProtectedCopies;
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.Location;
@@ -147,7 +150,7 @@ public class DeleteHandler extends AbstractHandler {
 						for (CardElement rel : el.getRelatedElements())
 							disbandle(rel);
 				}
-			} else if (result == 1) { // remove
+			} else if (result == 1 && !refuseProtected(toBeRemoved)) { // remove
 				for (CardElement el : toBeRemoved) {
 					remove(el);
 					if (!el.getLocation().isSideboard() && !el.getLocation().isExtra())
@@ -159,6 +162,21 @@ public class DeleteHandler extends AbstractHandler {
 			if (storage != null)
 				storage.endSuppressSave();
 		}
+	}
+
+	/** Deleting a collection must not delete the copies a protected deck needs. */
+	private static boolean refuseProtected(List<CardElement> toBeRemoved) {
+		List<IMagicCard> lost = new ArrayList<>();
+		for (CardElement el : toBeRemoved)
+			if (el instanceof CardCollection && !isDeck(el)) {
+				((CardCollection) el).open();
+				for (IMagicCard card : ((CardCollection) el).getStore())
+					lost.add(card);
+			}
+		String veto = ProtectedCopies.removeVeto(lost);
+		if (veto != null)
+			MessageDialog.openInformation(getShell(), "Cannot Remove", veto);
+		return veto != null;
 	}
 
 	private static boolean isDeck(CardElement el) {

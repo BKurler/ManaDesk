@@ -41,6 +41,7 @@
    <topic label="Building Decks" href="html/decks/create_deck.html">
       <topic label="Creating a Deck" href="html/decks/create_deck.html"/>
       <topic label="The Deck View" href="html/decks/deck_view.html"/>
+      <topic label="My Decks" href="html/decks/deck_overview.html"/>
       <topic label="Formats and Legality" href="html/decks/legality.html"/>
       <topic label="Sideboard, Extra List and Accessories" href="html/decks/sideboard_extra.html"/>
       <topic label="Boxed Decks" href="html/decks/boxed.html"/>

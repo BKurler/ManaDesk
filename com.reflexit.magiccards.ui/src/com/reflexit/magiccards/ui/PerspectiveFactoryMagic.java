@@ -18,6 +18,7 @@
  *                         "right" (it already has its view there); zones are
  *                         kept by ViewZones (rcp)
  *     Rémi Dutil (2026) - removed the shortcuts to the deleted booster pack wizards
+ *     Rémi Dutil (2026) - Deck Overview view in "main", between My Cards and Collector
  */
 package com.reflexit.magiccards.ui;
 
@@ -47,6 +48,7 @@ import com.reflexit.magiccards.ui.views.instances.InstancesView;
 import com.reflexit.magiccards.ui.views.lib.DeckView;
 import com.reflexit.magiccards.ui.views.lib.MyCardsView;
 import com.reflexit.magiccards.ui.views.nav.CardsNavigatorView;
+import com.reflexit.magiccards.ui.views.overview.DeckOverviewView;
 import com.reflexit.magiccards.ui.views.printings.PrintingsView;
 import com.reflexit.magiccards.ui.views.proxier.ProxierView;
 import com.reflexit.magiccards.ui.wizards.NewCardCollectionWizard;
@@ -73,6 +75,7 @@ public class PerspectiveFactoryMagic implements IPerspectiveFactory {
 		right.addView(RulingsView.ID);
 		main.addView(MagicDbView.ID);
 		main.addView(MyCardsView.ID);
+		main.addView(DeckOverviewView.ID);
 		main.addView(CollectorView.ID);
 		main.addView(GalleryView.ID);
 		main.addView(ProxierView.ID);
@@ -85,6 +88,7 @@ public class PerspectiveFactoryMagic implements IPerspectiveFactory {
 		layout.addShowViewShortcut(MagicDbView.ID);
 		layout.addShowViewShortcut(CardsNavigatorView.ID);
 		layout.addShowViewShortcut(MyCardsView.ID);
+		layout.addShowViewShortcut(DeckOverviewView.ID);
 		layout.addShowViewShortcut(GalleryView.ID);
 		layout.addShowViewShortcut(ProxierView.ID);
 		layout.addNewWizardShortcut(NewDeckWizard.ID);
