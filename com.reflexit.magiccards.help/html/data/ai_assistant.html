@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 Rémi Dutil.
+  All rights reserved. This program and the accompanying materials are made
+  available under the terms of the Eclipse Public License v2.0 which accompanies
+  this distribution, and is available at:
+    https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>Asking an AI app about your decks</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<h1>Asking an AI app about your decks</h1>
+
+<p>ManaDesk can let an AI app on your computer read your decks, through the Model Context Protocol (MCP). You chat in
+that app, with your own account; ManaDesk has no AI of its own. It is off until you turn it on.</p>
+
+<p>The app can list your decks and read the cards of one: main deck and sideboard, what you own of each card, and,
+for a deck with a default format, why it is not legal. It cannot change anything. What it reads is sent to the AI
+service the app uses.</p>
+
+<h2>Turn it on</h2>
+<p>Open <b>Preferences &gt; ManaDesk Preferences &gt; AI Assistant (MCP)</b>, check <b>Enable the MCP server for this
+workspace</b> and press <b>Apply</b>.</p>
+
+<h2>The Claude app</h2>
+<ol>
+<li>Press <b>Create Claude extension...</b> and save the file.</li>
+<li>In the Claude app, open <b>Settings &gt; Desktop app &gt; Extensions &gt; Manage &gt; Advanced settings &gt;
+Install Extension...</b> and choose that file.</li>
+<li>Start a new chat and ask, for example, <i>List my ManaDesk decks</i>.</li>
+</ol>
+<h3>The warning Claude shows</h3>
+<p>When you install it, Claude warns that the extension gets access to everything on your computer. An extension
+installed from a file holds a small program that runs on your computer with your own rights, like any program you
+install, and ManaDesk cannot limit that or change the message. So install only an extension that you made yourself
+with ManaDesk.</p>
+<p>What the ManaDesk extension does is much narrower:</p>
+<ul>
+<li>its program reads <code>mcp/mcp.properties</code> in your workspace (the port and secret key) and talks to ManaDesk
+on your own computer;</li>
+<li>through it, the AI can only ask for your decks and their cards;</li>
+<li>ManaDesk answers only requests with the right key, and changes nothing.</li>
+</ul>
+<p>To check the program yourself, rename a copy of the file to end in <code>.zip</code> and open
+<code>server/bridge.js</code> with a text editor.</p>
+<p><b>The AI app's own access to files is separate.</b> Some apps, or some kinds of chat in them, can read files on your
+computer when you allow it. ManaDesk cannot control that. It asks the AI to use only its own functions, but if the app
+asks for access to your workspace folder, you can refuse: ManaDesk does not need it.</p>
+
+<p>Do this once for each workspace. The file holds the folder of the workspace, not its secret key: make it again if
+you move the workspace. The website claude.ai cannot reach ManaDesk, only the app on your computer can.</p>
+
+<h2>Other AI apps</h2>
+<p>An app that supports MCP servers over HTTP can connect to ManaDesk directly. Press <b>Copy settings for other AI
+apps</b> and paste them into the app's MCP configuration file; its own help says where that file is. If the file
+already has an <code>mcpServers</code> part, add only the ManaDesk entry inside it. Some apps name these settings
+differently. The settings hold the secret key of the workspace: do not share them.</p>
+
+<h2>Several workspaces</h2>
+<p>Each workspace has its own port and secret key, and appears in the app under its own name, such as
+<code>manadesk-manadeskworkspace</code>. ManaDesk must be running with that workspace while you chat.</p>
+<p>If you copied a workspace, both copies have the same port: turn on the second one and press <b>Use another
+port</b>.</p>
+
+<p class="seealso">See also: <a href="workspace.html">Your workspace</a></p>
+</body>
+</html>

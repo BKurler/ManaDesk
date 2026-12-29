@@ -208,6 +208,11 @@
       <topic href="html/reference/preferences.html#web" label="Web Favorites"/>
       <topic href="html/transfer/import_website.html" label="Importing from a website"/>
    </context>
+   <context id="prefsmcp">
+      <description>Lets an AI app on this computer read your decks. <b>Enable</b> it, then create the Claude extension or copy the settings for another app.</description>
+      <topic href="html/data/ai_assistant.html" label="Asking an AI app about your decks"/>
+      <topic href="html/reference/preferences.html#mcp" label="AI Assistant preferences"/>
+   </context>
    <context id="viewselection">
       <description>The cards selected in the Gallery.</description>
       <topic href="html/find/gallery.html" label="The Gallery"/>

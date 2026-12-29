@@ -74,6 +74,7 @@
  *     Rémi Dutil (2026) - What's New entry: proxies of boxed decks
  *     Rémi Dutil (2026) - What's New entry: protected decks
  *     Rémi Dutil (2026) - What's New entry: boxed and owned decks in the Proxier and Buyer
+ *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Ask an AI app about your decks" entry
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -342,6 +343,9 @@ final class WhatsNew {
 			new Feature(2, MINOR, CARDS, "Proxy sort", "Sorting by the Proxy column now lists the genuine copies"
 					+ " first, then the proxies.", null),
 			// --- since 0.9.9 (announced as "New in ManaDesk 0.9.10")
+			new Feature(3, MAJOR, GENERAL, "Ask an AI app about your decks", "Turn on AI Assistant (MCP) in the"
+					+ " preferences, and an AI app on this computer can read your decks and answer questions about"
+					+ " them. It only reads.", null),
 			new Feature(3, MAJOR, TABS, "My Decks", "All your decks side by side: legality, readiness, the proxies"
 					+ " you can replace with cards you own and what the rest costs to buy, and each deck's value. Choose"
 					+ " the columns in the View: My Decks preferences.", DECK_OVERVIEW_VIEW),

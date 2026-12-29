@@ -1,0 +1,16 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: ManaDesk AI Assistant (MCP)
+Bundle-SymbolicName: com.manadesk.mcp;singleton:=true
+Bundle-Version: 0.9.9.qualifier
+Bundle-Vendor: Rémi Dutil
+Require-Bundle: org.eclipse.ui,
+ org.eclipse.core.runtime,
+ com.reflexit.magiccards.core,
+ com.reflexit.magiccards.ui
+Import-Package: com.sun.net.httpserver
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-ActivationPolicy: lazy
+Export-Package: com.manadesk.mcp,
+ com.manadesk.mcp.ui
+Automatic-Module-Name: com.manadesk.mcp

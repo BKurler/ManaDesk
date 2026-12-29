@@ -1,0 +1,10 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: ManaDesk AI Assistant (MCP) Test
+Bundle-SymbolicName: com.manadesk.mcp.tests
+Bundle-Version: 0.9.9.qualifier
+Bundle-Vendor: Rémi Dutil
+Fragment-Host: com.manadesk.mcp
+Require-Bundle: com.reflexit.unittesting
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Automatic-Module-Name: com.manadesk.mcp.tests
