@@ -22,6 +22,7 @@
  *                         <DB>/*.xml; isEmpty()/loadedSetCount() count set files
  *                         on disk (not the map, which reconcile() inflates)
  *     Rémi Dutil (2026) - getHiddenSets(): only digital sets are hidden (sets can no longer be hidden)
+ *     Rémi Dutil (2026) - the other faces of a card are not looked up by name
  */
 
 package com.reflexit.magiccards.core.model.xml;
@@ -40,6 +41,7 @@ import java.util.TreeSet;
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.MagicException;
 import com.reflexit.magiccards.core.MagicLogger;
+import com.reflexit.magiccards.core.model.CardFaces;
 import com.reflexit.magiccards.core.model.DigitalSupport;
 import com.reflexit.magiccards.core.model.Edition;
 import com.reflexit.magiccards.core.model.Editions;
@@ -118,6 +120,9 @@ public class DbMultiFileCardStore extends AbstractMultiStore<IMagicCard> impleme
 				}
 			} else
 				hash.put(id, card);
+			// the other faces of a card are never found by name
+			if (CardFaces.isBackFace(card))
+				return conflict;
 			// map for name
 			Object sibCard = primeMap.get(card.getName());
 			if (sibCard == null)

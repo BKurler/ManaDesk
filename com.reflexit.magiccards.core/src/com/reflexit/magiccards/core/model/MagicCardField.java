@@ -91,12 +91,14 @@
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed commented-out code
  *     Rémi Dutil (2026) - a card with 0 copies is not collected
+ *     Rémi Dutil (2026) - the combined fields read every face of a card
  */
 package com.reflexit.magiccards.core.model;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 
 import com.reflexit.magiccards.core.DataManager;
@@ -1109,47 +1111,7 @@ public enum MagicCardField implements ICardField {
 	TYPE_COMBINED(null) {
 		@Override
 		public Object getM(MagicCard card) {
-			StringBuilder sb = new StringBuilder();
-
-			// Front TYPE
-			Object frontType = card.get(TYPE);
-			if (frontType != null)
-				sb.append(frontType.toString());
-
-			// Front ENGLISH_TYPE
-			Object frontEng = card.get(ENGLISH_TYPE);
-			if (frontEng != null) {
-				if (sb.length() > 0)
-					sb.append("\n");
-				sb.append(frontEng.toString());
-			}
-
-			// Flip TYPE + ENGLISH_TYPE
-			String flipId = card.getFlipId();
-			if (flipId != null && !flipId.isEmpty()) {
-				ICardStore<IMagicCard> store = DataManager.getInstance().getMagicDBStore();
-				if (store != null) {
-					IMagicCard flip = store.getCard(flipId);
-					if (flip != null) {
-
-						Object flipType = flip.get(TYPE);
-						if (flipType != null) {
-							if (sb.length() > 0)
-								sb.append("\n");
-							sb.append(flipType.toString());
-						}
-
-						Object flipEng = flip.get(ENGLISH_TYPE);
-						if (flipEng != null) {
-							if (sb.length() > 0)
-								sb.append("\n");
-							sb.append(flipEng.toString());
-						}
-					}
-				}
-			}
-
-			return sb.toString();
+			return joinFaces(card, TYPE, ENGLISH_TYPE);
 		}
 
 		@Override
@@ -1258,31 +1220,7 @@ public enum MagicCardField implements ICardField {
 	COLOR_COMBINED(null) {
 		@Override
 		public Object getM(MagicCard card) {
-			StringBuilder sb = new StringBuilder();
-
-			// front color
-			Object front = card.get(COLOR);
-			if (front != null)
-				sb.append(front.toString());
-
-			// flip color
-			String flipId = card.getFlipId();
-			if (flipId != null && !flipId.isEmpty()) {
-				ICardStore<IMagicCard> store = DataManager.getInstance().getMagicDBStore();
-				if (store != null) {
-					IMagicCard flip = store.getCard(flipId);
-					if (flip != null) {
-						Object flipColor = flip.get(COLOR);
-						if (flipColor != null) {
-							if (sb.length() > 0)
-								sb.append("\n");
-							sb.append(flipColor.toString());
-						}
-					}
-				}
-			}
-
-			return sb.toString();
+			return joinFaces(card, COLOR);
 		}
 
 		@Override
@@ -1309,31 +1247,7 @@ public enum MagicCardField implements ICardField {
 												// value on either face
 		@Override
 		public Object getM(MagicCard card) {
-			StringBuilder sb = new StringBuilder();
-
-			// front identity
-			Object front = card.get(COLOR_IDENTITY_EXTENDED);
-			if (front != null)
-				sb.append(front.toString());
-
-			// flip identity
-			String flipId = card.getFlipId();
-			if (flipId != null && !flipId.isEmpty()) {
-				ICardStore<IMagicCard> store = DataManager.getInstance().getMagicDBStore();
-				if (store != null) {
-					IMagicCard flip = store.getCard(flipId);
-					if (flip != null) {
-						Object flipIden = flip.get(COLOR_IDENTITY_EXTENDED);
-						if (flipIden != null) {
-							if (sb.length() > 0)
-								sb.append("\n");
-							sb.append(flipIden.toString());
-						}
-					}
-				}
-			}
-
-			return sb.toString();
+			return joinFaces(card, COLOR_IDENTITY_EXTENDED);
 		}
 
 		@Override
@@ -1353,29 +1267,7 @@ public enum MagicCardField implements ICardField {
 	ORACLE_COMBINED(null) {
 		@Override
 		public Object getM(MagicCard card) {
-			StringBuilder sb = new StringBuilder();
-
-			Object front = card.get(ORACLE);
-			if (front != null)
-				sb.append(front.toString());
-
-			String flipId = card.getFlipId();
-			if (flipId != null && !flipId.isEmpty()) {
-				ICardStore<IMagicCard> store = DataManager.getInstance().getMagicDBStore();
-				if (store != null) {
-					IMagicCard flip = store.getCard(flipId);
-					if (flip != null) {
-						Object flipText = flip.get(ORACLE);
-						if (flipText != null) {
-							if (sb.length() > 0)
-								sb.append("\n");
-							sb.append(flipText.toString());
-						}
-					}
-				}
-			}
-
-			return sb.toString();
+			return joinFaces(card, ORACLE);
 		}
 
 		@Override
@@ -1978,6 +1870,25 @@ public enum MagicCardField implements ICardField {
 		tag = javaField;
 		phys = physical;
 		aggregator = getAggregator();
+	}
+
+	/** The values of the fields on every face of the card, one per line, the shown face first. */
+	private static String joinFaces(MagicCard card, ICardField... fields) {
+		List<IMagicCard> faces = new ArrayList<>();
+		faces.add(card);
+		faces.addAll(CardFaces.otherFaces(card));
+		StringBuilder sb = new StringBuilder();
+		for (IMagicCard face : faces) {
+			for (ICardField field : fields) {
+				Object value = face.get(field);
+				if (value == null)
+					continue;
+				if (sb.length() > 0)
+					sb.append("\n");
+				sb.append(value.toString());
+			}
+		}
+		return sb.toString();
 	}
 
 	public ICardVisitor getAggregator() {

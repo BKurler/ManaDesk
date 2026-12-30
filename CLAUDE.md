@@ -181,8 +181,18 @@ Every change must work on all three. In particular:
   `FEATURES_VERSION` by one, add the release heading to `RELEASES`, use that number
   as `since`. A task is not done without its entry (ask for the heading if unknown).
 - **Help**: `com.reflexit.magiccards.help/html/**`. Update the pages a change
-  touches; list the screenshots that must be recaptured
-  (`com.reflexit.magiccards.help/SCREENSHOTS.md`).
+  touches. A task is not done without its screenshot check (below).
+- **Screenshots** (`com.reflexit.magiccards.help/SCREENSHOTS.md`), for every user-visible change:
+  - Open the pictures that may show what changed (`html/images/`): don't answer from memory or from the
+    checklist alone. A change often shows outside its own page: a new preference page is missing from the tree
+    in every picture of the whole Preferences window; a new view or tab, from the pictures showing the tabs;
+    Card Info appears in several pictures.
+  - Mark each out-of-date picture **RETAKE** in `SCREENSHOTS.md`, in both places: its row in **All pictures**
+    and its entry in **How to capture each picture**, with why. The entry must be complete on its own. No
+    separate to-do list. Remove the marks of pictures already retaken.
+  - A new window, page or view gets its own picture: add the `<img>` to its help page, then its row and its
+    capture entry, both marked **NEW** (the user takes the picture).
+  - In the hand-off, list the pictures to take or retake, or say that you checked and none changed.
 - Document only features that are enabled in the app today.
 - Do not promote other tools or apps: for an import/export format of another
   app, say "already using it? import easily", one help page per supported app.

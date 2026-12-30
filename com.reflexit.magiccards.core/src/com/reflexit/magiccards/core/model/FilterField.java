@@ -63,6 +63,7 @@
  *                         for the "field is 0, fall back to the other price"
  *                         pattern PRICE mirrors.
  *     Rémi Dutil (2026) - COLOR_PRODUCED: the mana a card can produce (ColorTypes.PRODUCED_ID)
+ *     Rémi Dutil (2026) - the filters look at every face of a card
  */
 
 package com.reflexit.magiccards.core.model;
@@ -74,6 +75,7 @@ import java.util.regex.Pattern;
 
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.model.abs.ICardField;
+import com.reflexit.magiccards.core.model.expr.AnyFaceExpr;
 import com.reflexit.magiccards.core.model.expr.BinaryExpr;
 import com.reflexit.magiccards.core.model.expr.CardFieldExpr;
 import com.reflexit.magiccards.core.model.expr.Expr;
@@ -274,10 +276,11 @@ public enum FilterField {
 				return BinaryExpr.textSearch(ff.getField(), value)
 						.or(BinaryExpr.textSearch(MagicCardField.ENGLISH_NAME, value));
 			case CARD_TYPE:
-				return BinaryExpr.textSearch(ff.getField(), value);
+				return AnyFaceExpr.textSearch(ff.getField(), value);
 			case TYPE_LINE:
 				return BinaryExpr.textSearch(MagicCardField.TYPE_COMBINED, value);
 			case ARTIST:
+				return AnyFaceExpr.textSearch(ff.getField(), value);
 			case COMMENT:
 			case SPECIAL:
 				return BinaryExpr.textSearch(ff.getField(), value);
@@ -299,7 +302,7 @@ public enum FilterField {
 				Expr flipNotNull = BinaryExpr.fieldEquals(MagicCardField.CMC_FLIP, null).not();
 
 				// flip comparison guarded by flipNotNull
-				Expr flip = BinaryExpr.fieldRange(MagicCardField.CMC_FLIP, value).and(flipNotNull);
+				Expr flip = new AnyFaceExpr(BinaryExpr.fieldRange(MagicCardField.CMC_FLIP, value).and(flipNotNull));
 
 				return front.or(flip);
 			}
@@ -311,7 +314,7 @@ public enum FilterField {
 				Expr flipNotNull = BinaryExpr.fieldEquals(MagicCardField.POWER_FLIP, null).not();
 
 				// flip comparison guarded by flipNotNull
-				Expr flip = BinaryExpr.fieldRange(MagicCardField.POWER_FLIP, value).and(flipNotNull);
+				Expr flip = new AnyFaceExpr(BinaryExpr.fieldRange(MagicCardField.POWER_FLIP, value).and(flipNotNull));
 
 				return front.or(flip);
 			}
@@ -323,7 +326,7 @@ public enum FilterField {
 				Expr flipNotNull = BinaryExpr.fieldEquals(MagicCardField.TOUGHNESS_FLIP, null).not();
 
 				// flip comparison guarded by flipNotNull
-				Expr flip = BinaryExpr.fieldRange(MagicCardField.TOUGHNESS_FLIP, value).and(flipNotNull);
+				Expr flip = new AnyFaceExpr(BinaryExpr.fieldRange(MagicCardField.TOUGHNESS_FLIP, value).and(flipNotNull));
 
 				return front.or(flip);
 			}
@@ -338,19 +341,19 @@ public enum FilterField {
 				if (value.equals("Multi-Color")) {
 					return fieldEquals(MagicCardField.CTYPE, "multi")
 							.or(fieldEquals(MagicCardField.CTYPE, "multi-hybrid"))
-							.or(fieldEquals(MagicCardField.CTYPE_FLIP, "multi"))
-							.or(fieldEquals(MagicCardField.CTYPE_FLIP, "multi-hybrid"));
+							.or(new AnyFaceExpr(fieldEquals(MagicCardField.CTYPE_FLIP, "multi")
+									.or(fieldEquals(MagicCardField.CTYPE_FLIP, "multi-hybrid"))));
 				} else if (value.equals("Mono-Color")) {
 					return fieldEquals(MagicCardField.CTYPE, "colorless").or(fieldEquals(MagicCardField.CTYPE, "mono"))
 							.or(fieldEquals(MagicCardField.CTYPE, "mono-hybrid")
-									.or(fieldEquals(MagicCardField.CTYPE_FLIP, "colorless"))
-									.or(fieldEquals(MagicCardField.CTYPE_FLIP, "mono"))
-									.or(fieldEquals(MagicCardField.CTYPE_FLIP, "mono-hybrid")));
+									.or(new AnyFaceExpr(fieldEquals(MagicCardField.CTYPE_FLIP, "colorless")
+											.or(fieldEquals(MagicCardField.CTYPE_FLIP, "mono"))
+											.or(fieldEquals(MagicCardField.CTYPE_FLIP, "mono-hybrid")))));
 				} else if ((value.equals("Hybrid"))) {
 					return fieldEquals(MagicCardField.CTYPE, "multi-hybrid")
 							.or(fieldEquals(MagicCardField.CTYPE, "mono-hybrid"))
-							.or(fieldEquals(MagicCardField.CTYPE_FLIP, "multi-hybrid"))
-							.or(fieldEquals(MagicCardField.CTYPE_FLIP, "mono-hybrid"));
+							.or(new AnyFaceExpr(fieldEquals(MagicCardField.CTYPE_FLIP, "multi-hybrid")
+									.or(fieldEquals(MagicCardField.CTYPE_FLIP, "mono-hybrid"))));
 
 				} else if ((en = Colors.getInstance().getEncodeByName(value)) != null) {
 					return BinaryExpr.fieldMatches(MagicCardField.COLOR_COMBINED, en);

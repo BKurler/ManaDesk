@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - token identity also uses the keyword abilities Scryfall lists
+ *     Rémi Dutil (2026) - reads the rules text of every face
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
@@ -291,12 +292,8 @@ public final class DeckAccessories {
 		MagicCard mc = c instanceof MagicCard ? (MagicCard) c
 				: c instanceof MagicCardPhysical ? ((MagicCardPhysical) c).getCard() : null;
 		if (mc != null && db != null) {
-			String flip = mc.getFlipId();
-			if (flip != null && !flip.isEmpty()) {
-				IMagicCard back = db.getCard(flip);
-				if (back != null)
-					o = o + " . " + nz(back.getOracleText());
-			}
+			for (IMagicCard face : CardFaces.otherFaces(mc, db::getCard))
+				o = o + " . " + nz(face.getOracleText());
 		}
 		return o;
 	}

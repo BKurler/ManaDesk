@@ -7,9 +7,12 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - describes every face of a multi-faced card
  *******************************************************************************/
 package com.manadesk.mcp;
 
+import org.json.simple.JSONArray;
+import java.util.List;
 import java.util.Collection;
 import java.util.Currency;
 import java.util.Map;
@@ -124,14 +127,21 @@ final class CardInfo {
 		return json;
 	}
 
-	/** The second face of a two-faced card, whose rules are not in the front one's. */
+	/** The other faces of a multi-faced card, whose rules are not in the front one's. */
 	@SuppressWarnings("unchecked")
 	static void putBackFace(JSONObject json, IMagicCard card) {
 		if (card.getFlipId() == null || isBackFace(card))
 			return;
-		IMagicCard back = DataManager.getInstance().getMagicDBStore().getCard(card.getFlipId());
-		if (back != null)
-			json.put("backFace", describeFace(back));
+		List<IMagicCard> faces = CardFaces.otherFaces(card);
+		if (faces.isEmpty())
+			return;
+		json.put("backFace", describeFace(faces.get(0)));
+		if (faces.size() > 1) {
+			JSONArray more = new JSONArray();
+			for (IMagicCard face : faces.subList(1, faces.size()))
+				more.add(describeFace(face));
+			json.put("moreFaces", more);
+		}
 	}
 
 	/** The rules of the second face of a card. */

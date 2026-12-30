@@ -20,6 +20,7 @@
  *     Rémi Dutil (2026) - removed the unused image scaling fields (imageUpdatePending, MIN_DISPLAY_WIDTH, SCALE_THRESHOLD_PX, IMAGE_BORDER)
  *     Rémi Dutil (2026) - removed the unused DEBUG flag
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - the name is bold; only the shown face's part of it
  */
 
 package com.reflexit.magiccards.ui.views.card;
@@ -52,6 +53,7 @@ import org.eclipse.swt.widgets.Text;
 
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.MagicLogger;
+import com.reflexit.magiccards.core.model.CardFaces;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.MagicCardField;
 import com.reflexit.magiccards.core.model.storage.ICardStore;
@@ -390,7 +392,7 @@ class CardDescComposite extends Composite {
 		}
 
 		// 2. Existing text formatting, wrapped in a block
-		String text = getCardDataText(card);
+		String text = boldName(card, getCardDataText(card));
 		text = text.replaceAll("\n", "<br/>\n");
 
 		sb.append("<div class='cardtext'>");
@@ -401,6 +403,14 @@ class CardDescComposite extends Composite {
 		sb.append("<p/>");
 
 		return sb.toString();
+	}
+
+	/** The card data with its name in bold: for a card of several faces, only the shown one's part. */
+	private static String boldName(IMagicCard card, String data) {
+		if (card.getName() == null)
+			return data;
+		int[] part = CardFaces.shownNamePart(card);
+		return data.substring(0, part[0]) + "<b>" + data.substring(part[0], part[1]) + "</b>" + data.substring(part[1]);
 	}
 
 	public String getCollectorNumber(IMagicCard card) {

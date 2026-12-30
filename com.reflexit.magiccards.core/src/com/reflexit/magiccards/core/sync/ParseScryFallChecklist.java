@@ -89,6 +89,8 @@
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed an unused local variable
  *     Rémi Dutil (2026) - TCGplayer price line marked "US$"; PARSER_VERSION 10
+ *     Rémi Dutil (2026) - one card per face, any number of them, chained by flip id; PARSER_VERSION 11
+ *     Rémi Dutil (2026) - the other faces no longer have the layout after their name
  */
 
 package com.reflexit.magiccards.core.sync;
@@ -122,6 +124,7 @@ import org.json.simple.parser.ParseException;
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.FileUtils;
 import com.reflexit.magiccards.core.MagicLogger;
+import com.reflexit.magiccards.core.model.CardFaces;
 import com.reflexit.magiccards.core.model.CardFinish;
 import com.reflexit.magiccards.core.model.CardTraits;
 import com.reflexit.magiccards.core.model.Colors;
@@ -154,7 +157,7 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 	 * file is enough, since parseBulkGrouped() always re-derives every card's
 	 * fields from scratch regardless of whether the raw JSON changed.
 	 */
-	public static final int PARSER_VERSION = 10;
+	public static final int PARSER_VERSION = 11;
 
 	/** A card's TCGplayer page, from its TCGplayer product id. */
 	public static final String TCGPLAYER_PRODUCT_URL = "https://www.tcgplayer.com/product/";
@@ -710,6 +713,19 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 		return null;
 	}
 
+	/** The Multiverse ids of the card, the face's own first; empty when Scryfall gave none. */
+	private static String multiverseLine(JSONArray gids, int face) {
+		if (gids == null || gids.isEmpty())
+			return "";
+		StringBuilder sb = new StringBuilder("MID: ");
+		for (int i = 0; i < gids.size(); i++) {
+			if (i > 0)
+				sb.append(" // ");
+			sb.append(gids.get((face + i) % gids.size()));
+		}
+		return sb.append("<br>").toString();
+	}
+
 	private void parseRecord(JSONObject elem, ILoadCardHander handler) {
 		if (elem == null)
 			return;
@@ -732,13 +748,10 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 		// Skip some languages for now
 		// We could improve this later
 		// We have a card we support, let check the info
-		MagicCard frontCard = new MagicCard();
-		MagicCard backCard = new MagicCard();
 
-		// How many cards a record makes is read from the data, not from the layout name: a card
-		// with two or more faces is a front and a back, anything else is one card. A layout that
-		// Scryfall adds tomorrow therefore needs no code here; the layout is only a label (the
-		// back card's name).
+		// How many cards a record makes is read from the data, not from the layout name: one per
+		// face for a card with two or more faces, anything else is one card. A layout that
+		// Scryfall adds tomorrow therefore needs no code here; every face has the card's name.
 		Object layout = elem.get("layout");
 		String layoutName = layout != null ? layout.toString() : "";
 		JSONArray card_faces = (JSONArray) elem.get("card_faces");
@@ -747,36 +760,24 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 			for (Object f : card_faces)
 				if (f instanceof JSONObject)
 					faces.add((JSONObject) f);
-		if (faces.size() > 2)
-			System.err.println("Card " + elem.get("name") + " has " + faces.size() + " faces (" + layoutName
-					+ "), only the first two are kept");
-		final int count = faces.size() >= 2 ? 2 : 1;
+		final int count = Math.max(1, faces.size());
 		JSONObject frontFace = faces.isEmpty() ? null : faces.get(0);
-		JSONObject backFace = count == 2 ? faces.get(1) : null;
+		MagicCard[] cards = new MagicCard[count];
+		for (int i = 0; i < count; i++)
+			cards[i] = new MagicCard();
+		MagicCard frontCard = cards[0];
 		noteUnknownValues(elem, faces, layoutName);
 
 		// Read multiverse info, for the ID
 		JSONArray gids = (JSONArray) elem.get("multiverse_ids");
-		String frontMultiverseString = "";
-		String backMultiverseString = "";
 		Object tcgId = elem.get("tcgplayer_id");
 		Object tcgEtchedId = elem.get("tcgplayer_etched_id");
 		Object rulings_uri = elem.get("rulings_uri");
 		String rulingsUriString = "";
 
 		// Always use Scryfall ID
-		frontCard.setCardId(elem.get("id").toString());
-		backCard.setCardId("-" + elem.get("id").toString());
-		if (gids != null && gids.size() == 2) {
-			frontMultiverseString = "MID: " + gids.get(0).toString() + " // " + gids.get(1).toString() + "<br>";
-			backMultiverseString = "MID: " + gids.get(1).toString() + " // " + gids.get(0).toString() + "<br>";
-		} else if (gids != null && gids.size() == 1) {
-			frontMultiverseString = "MID: " + gids.get(0).toString() + "<br>";
-			backMultiverseString = "MID: " + gids.get(0).toString() + "<br>";
-		} else {
-			frontMultiverseString = "";
-			backMultiverseString = "";
-		}
+		for (int i = 0; i < count; i++)
+			cards[i].setCardId(CardFaces.faceId(elem.get("id").toString(), i));
 
 		String languageString = BuildLanguage(elem.get("lang").toString());
 		String finishesString = BuildFinishes((JSONArray) elem.get("finishes"));
@@ -826,26 +827,15 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 		// Physical accessories the card needs (tokens/emblems from all_parts,
 		// counters/dice/markers from the rules text). Same for both faces.
 		String accessories = AccessoryExtractor.extract(elem);
-		if (accessories != null) {
-			frontCard.set(MagicCardField.ACCESSORIES, accessories);
-			backCard.set(MagicCardField.ACCESSORIES, accessories);
-		}
-
 		// Which finishes (nonfoil/foil/etched) this printing supports - same for
-		// both faces, it's a property of the printing, not either face.
+		// every face, it's a property of the printing, not a face.
 		String finishesCsv = finishesCsv((JSONArray) elem.get("finishes"));
-		if (finishesCsv != null) {
-			frontCard.set(MagicCardField.FINISHES, finishesCsv);
-			backCard.set(MagicCardField.FINISHES, finishesCsv);
-		}
 
 		// Scryfall's own list of the card's keyword abilities, ability words and
-		// keyword actions (card level, so the same on both faces)
+		// keyword actions (card level, so the same on every face)
 		String keywords = keywordsString((JSONArray) elem.get("keywords"));
-		frontCard.set(MagicCardField.KEYWORDS, keywords);
-		backCard.set(MagicCardField.KEYWORDS, keywords);
 
-		// More card-level facts from Scryfall (same on both faces). Each is stored only
+		// More card-level facts from Scryfall (same on every face). Each is stored only
 		// when it says something, so most cards carry none of them.
 		String reserved = flagString(elem.get("reserved"));
 		String reprint = flagString(elem.get("reprint"));
@@ -854,20 +844,12 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 				? String.valueOf(((Number) elem.get("edhrec_rank")).intValue())
 				: null;
 		String producedMana = manaCostString((JSONArray) elem.get("produced_mana"));
-		// the same facts as lines of the card text, right under the finishes
-		// how the printing looks (showcase, borderless, full art, a stamp...), its size and watermark:
-		// per face (a watermark can differ), stored as labels of the Traits list
-		java.util.List<String> frontLabels = extraTraitLabels(elem, frontFace);
-		java.util.List<String> backLabels = extraTraitLabels(elem, backFace);
-		frontCard.set(MagicCardField.EXTRA_TRAITS, CardTraits.toStored(frontLabels));
-		backCard.set(MagicCardField.EXTRA_TRAITS, CardTraits.toStored(backLabels));
-		String factsFront = buildFactsText(reserved != null, gameChanger != null, reprint != null, frontLabels,
-				producedMana);
-		String factsBack = buildFactsText(reserved != null, gameChanger != null, reprint != null, backLabels,
-				producedMana);
-		frontCard.set(MagicCardField.ORACLE_ID, oracleIdOf(frontFace, elem));
-		backCard.set(MagicCardField.ORACLE_ID, oracleIdOf(backFace, elem));
-		for (MagicCard c : new MagicCard[] { frontCard, backCard }) {
+		for (MagicCard c : cards) {
+			if (accessories != null)
+				c.set(MagicCardField.ACCESSORIES, accessories);
+			if (finishesCsv != null)
+				c.set(MagicCardField.FINISHES, finishesCsv);
+			c.set(MagicCardField.KEYWORDS, keywords);
 			c.set(MagicCardField.RESERVED, reserved);
 			c.set(MagicCardField.REPRINT, reprint);
 			c.set(MagicCardField.GAME_CHANGER, gameChanger);
@@ -882,26 +864,25 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 		// a DFC/split card, so no per-face recombination is needed here).
 		String colorIdentityOfficial = colorIdentityCostString((JSONArray) elem.get("color_identity"));
 		if (colorIdentityOfficial != null) {
-			frontCard.set(MagicCardField.COLOR_IDENTITY, colorIdentityOfficial);
-			backCard.set(MagicCardField.COLOR_IDENTITY, colorIdentityOfficial);
+			for (MagicCard c : cards)
+				c.set(MagicCardField.COLOR_IDENTITY, colorIdentityOfficial);
 		}
 		// Extended identity: the same plus the colors the card can fetch (see Colors); it is
 		// the whole card's, so the oracle text of every face counts
 		String extendedIdentity = Colors.getExtendedIdentityCost(colorIdentityOfficial, wholeOracle(elem, card_faces));
 
 		// One card per face; a single card reads the card's own fields, a face its own
-		MagicCard[] cards = count == 2 ? new MagicCard[] { frontCard, backCard } : new MagicCard[] { frontCard };
 		// what follows the finishes and the facts is the same for every face
 		String restText = boosterString + scryfallUriString + gathererUriString + tcgUriString + rulingsUriString
 				+ legalitiesText + updateString;
 		for (int i = 0; i < count; i++) {
 			MagicCard c = cards[i];
-			boolean isBack = i == 1;
-			JSONObject face = isBack ? backFace : frontFace;
+			boolean isBack = i > 0;
+			JSONObject face = faces.isEmpty() ? null : faces.get(i);
 			JSONObject src = face != null ? face : elem;
 
 			String name = strOf(elem, "name");
-			c.setName(isBack ? name + " (" + layoutName + ")" : name);
+			c.setName(name);
 			c.setLanguage(languageString);
 			c.setSet(strOf(elem, "set_name"));
 			c.setCost(strOf(src, "mana_cost"));
@@ -914,23 +895,34 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 			c.setOracleText(strOf(src, "oracle_text").replace("|", "&vert;"));
 			c.setArtist(strOf(src, "artist"));
 			String collNumber = strOf(elem, "collector_number");
-			c.setCollNumber(isBack ? collNumber + "b" : collNumber);
+			c.setCollNumber(isBack ? collNumber + (char) ('a' + i) : collNumber);
+			if (isBack)
+				c.set(MagicCardField.SIDE, i);
 
 			String image = imageUrl(face, elem, frontFace);
 			if (image != null)
 				c.set(MagicCardField.IMAGE_URL, image);
 
+			// how the printing looks (showcase, borderless, full art, a stamp...), its size and watermark:
+			// per face (a watermark can differ), stored as labels of the Traits list
+			java.util.List<String> labels = extraTraitLabels(elem, face);
+			c.set(MagicCardField.EXTRA_TRAITS, CardTraits.toStored(labels));
+			c.set(MagicCardField.ORACLE_ID, oracleIdOf(face, elem));
+			// the same facts as lines of the card text, right under the finishes
+			String facts = buildFactsText(reserved != null, gameChanger != null, reprint != null, labels,
+					producedMana);
+
 			// Useful information for collectors
 			// We will use the Text field to store and display that information
-			c.setText(priceString + (isBack ? backMultiverseString : frontMultiverseString) + finishesString
-					+ (isBack ? factsBack : factsFront) + restText);
+			c.setText(priceString + multiverseLine(gids, i) + finishesString + facts + restText);
 			c.set(MagicCardField.LEGALITY, legalitiesString);
 			cacheComputedColors(c, officialColorCost(face, elem), extendedIdentity);
 		}
 
-		if (count == 2) {
-			frontCard.set(MagicCardField.FLIPID, backCard.getCardId());
-			backCard.set(MagicCardField.FLIPID, frontCard.getCardId());
+		// each face flips to the next one, the last one back to the first
+		if (count > 1) {
+			for (int i = 0; i < count; i++)
+				cards[i].set(MagicCardField.FLIPID, cards[(i + 1) % count].getCardId());
 		}
 		if (gids != null && gids.size() > 0) {
 			frontCard.setGathererCardId(gids.get(0).toString());
@@ -940,13 +932,11 @@ public class ParseScryFallChecklist extends AbstractParseJson {
 		} else if (tcgEtchedId != null) {
 			frontCard.setTcgCardId(tcgEtchedId.toString());
 		}
-		for (MagicCard c : cards)
+		for (MagicCard c : cards) {
 			handler.handleCard(c);
-
-		collectSymbols(frontCard.getCost(), frontCard.getName(), costSymbols);
-		collectSymbols(backCard.getCost(), backCard.getName(), costSymbols);
-		collectSymbols(frontCard.getOracleText(), frontCard.getName(), textSymbols);
-		collectSymbols(backCard.getOracleText(), backCard.getName(), textSymbols);
+			collectSymbols(c.getCost(), c.getName(), costSymbols);
+			collectSymbols(c.getOracleText(), c.getName(), textSymbols);
+		}
 
 	}
 

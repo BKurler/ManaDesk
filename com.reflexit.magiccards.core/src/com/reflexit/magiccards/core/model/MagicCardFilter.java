@@ -48,6 +48,7 @@
  *     Rémi Dutil (2026) - removed the disabled 'only last set' code
  *     Rémi Dutil (2026) - setHideBackFaces(): the Collector counts a two-faced card once
  *     Rémi Dutil (2026) - commented-out debug output turned into a trace behind a flag
+ *     Rémi Dutil (2026) - the other faces of a card are left out even with a copy recorded on them
  */
 
 package com.reflexit.magiccards.core.model;
@@ -342,25 +343,13 @@ public class MagicCardFilter implements Cloneable {
 		return groupOrder.isGroupped();
 	}
 
-	/** Leaves out the second face of the two-faced cards, unless a copy is recorded on it. */
+	/** Leaves out the other faces of the multi-faced cards. */
 	public void setHideBackFaces(boolean hide) {
 		this.hideBackFaces = hide;
 	}
 
-	private static boolean isHeld(IMagicCard card) {
-		if (card instanceof MagicCardPhysical)
-			return true;
-		if (card instanceof MagicCard) {
-			for (MagicCardPhysical copy : ((MagicCard) card).getAllPhysicalCards()) {
-				if (copy.isOwn())
-					return true;
-			}
-		}
-		return false;
-	}
-
 	public boolean isFiltered(Object o) {
-		if (hideBackFaces && o instanceof IMagicCard && CardFaces.isHiddenFace((IMagicCard) o, MagicCardFilter::isHeld))
+		if (hideBackFaces && o instanceof IMagicCard && CardFaces.isBackFace((IMagicCard) o))
 			return true;
 		if (this.root == Expr.TRUE)
 			return false;

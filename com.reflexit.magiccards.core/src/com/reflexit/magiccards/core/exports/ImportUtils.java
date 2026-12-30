@@ -32,6 +32,8 @@
  *     Rémi Dutil (2026) - a card imported in English although the file gave another language gets the Special
  *                         tag "lang=French", so the language is not lost
  *     Rémi Dutil (2026) - commented-out debug output turned into a trace behind a flag
+ *     Rémi Dutil (2026) - a file naming another face of a card imports its first face
+ *     Rémi Dutil (2026) - a name ending with a layout note ("(transform)") is matched without it
  */
 
 package com.reflexit.magiccards.core.exports;
@@ -50,6 +52,7 @@ import java.util.regex.Pattern;
 
 import com.reflexit.magiccards.core.DataManager;
 import com.reflexit.magiccards.core.MagicLogger;
+import com.reflexit.magiccards.core.model.CardFaces;
 import com.reflexit.magiccards.core.model.DigitalRules;
 import com.reflexit.magiccards.core.model.Edition;
 import com.reflexit.magiccards.core.model.Editions;
@@ -599,8 +602,13 @@ public class ImportUtils {
 		if (base.getCardId() != null) {
 			ref = (MagicCard) lookupStore.getCard(base.getCardId());
 
-			return ref;
+			return firstFace(ref, lookupStore);
 		}
+
+		// a file from an older version names another face "A // B (transform)": it means "A // B"
+		String name = base.getName();
+		if (name != null && name.contains(" // "))
+			base.setName(CardFaces.withoutLayoutNote(name));
 
 		// Do a ranking search to find the best matching card
 		long maxRank = 0;
@@ -646,7 +654,12 @@ public class ImportUtils {
 			}
 		}
 
-		return ref;
+		return firstFace(ref, lookupStore);
+	}
+
+	/** A file naming another face of a card means the card: its first face. */
+	private static MagicCard firstFace(MagicCard card, ICardStore<?> store) {
+		return (MagicCard) CardFaces.firstFace(card, id -> (IMagicCard) store.getCard(id));
 	}
 
 	public static class LookupHash {

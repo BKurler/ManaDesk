@@ -51,6 +51,7 @@
  *     Rémi Dutil (2026) - removed materialize(), replaced by DeckMaterializer
  *     Rémi Dutil (2026) - a card added / moved into an extra list replaces the count-0 entries of the same token
  *     Rémi Dutil (2026) - a count cannot drop below what a protected deck needs, nor its copy become a proxy
+ *     Rémi Dutil (2026) - a card id of another face resolves to the first face; such copies are moved to it
  */
 
 package com.reflexit.magiccards.core;
@@ -65,6 +66,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.reflexit.magiccards.core.exports.ImportUtils;
+import com.reflexit.magiccards.core.model.CardFaces;
 import com.reflexit.magiccards.core.model.CardGroup;
 import com.reflexit.magiccards.core.model.DeckAccessoriesPopulator;
 import com.reflexit.magiccards.core.model.DigitalRules;
@@ -377,10 +379,10 @@ public class DataManager {
 
 	public IMagicCard resolve(IMagicCard card, ICardStore<?> db) {
 		if (card instanceof MagicCard) {
-			card = (IMagicCard) db.getCard(card.getCardId());
+			card = dbCard(db, card.getCardId());
 			return card;
 		} else if (card instanceof MagicCardPhysical) {
-			IMagicCard base = (IMagicCard) db.getCard(card.getCardId());
+			IMagicCard base = dbCard(db, card.getCardId());
 			if (base != null) {
 				((MagicCardPhysical) card).setMagicCard((MagicCard) base);
 			} else {
@@ -388,6 +390,31 @@ public class DataManager {
 			}
 		}
 		return card;
+	}
+
+	/** The database card of an id; the id of another face of a card gives its first face, the one to collect. */
+	private static IMagicCard dbCard(ICardStore<?> db, String id) {
+		return CardFaces.firstFace((IMagicCard) db.getCard(id), other -> (IMagicCard) db.getCard(other));
+	}
+
+	/**
+	 * Copies recorded on another face of a card (lists made when those faces could be added) move to the first
+	 * face.
+	 *
+	 * @return whether any copy moved
+	 */
+	private static boolean moveToFirstFaces(List<IMagicCard> cards, ICardStore<?> db) {
+		boolean moved = false;
+		for (IMagicCard card : cards) {
+			if (!(card instanceof MagicCardPhysical) || card.getCardId() == null)
+				continue;
+			IMagicCard first = dbCard(db, card.getCardId());
+			if (first != null && !card.getCardId().equals(first.getCardId())) {
+				((MagicCardPhysical) card).setMagicCard((MagicCard) first);
+				moved = true;
+			}
+		}
+		return moved;
 	}
 
 	public boolean moveCards(Collection<IMagicCard> cards1, ICardStore<IMagicCard> sto) {
@@ -767,6 +794,8 @@ public class DataManager {
 		ICardStore<?> db = getMagicDBStore();
 		ICardStore<?> library = getLibraryCardStore();
 		List<IMagicCard> list = new MagicCardList(cards).getList();
+		if (moveToFirstFaces(list, db))
+			library.reindex(); // indexed by card id
 		int total = list.size();
 		int done = 0;
 		for (Object card : list) {
@@ -794,9 +823,10 @@ public class DataManager {
 		String id = mcp.getCardId();
 		if (id == null)
 			return;
-		MagicCard base = (MagicCard) db.getCard(id);
+		MagicCard base = (MagicCard) dbCard(db, id);
 		if (base != null) {
 			mcp.setMagicCard(base);
+			id = mcp.getCardId();
 		} else {
 
 			// A card id Scryfall merged into another one (see ScryfallMigrations): link to
