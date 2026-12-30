@@ -74,6 +74,10 @@
  *     Rémi Dutil (2026) - What's New entry: proxies of boxed decks
  *     Rémi Dutil (2026) - What's New entry: protected decks
  *     Rémi Dutil (2026) - What's New entry: boxed and owned decks in the Proxier and Buyer
+ *     Rémi Dutil (2026) - FEATURES_VERSION 3: "Ask an AI app about your decks" entry
+ *     Rémi Dutil (2026) - What's New entry: the Collector counts two-faced cards once
+ *     Rémi Dutil (2026) - What's New entry: the Collector leaves out cards with 0 copies
+ *     Rémi Dutil (2026) - What's New entry: price totals leave out digital copies
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -342,6 +346,21 @@ final class WhatsNew {
 			new Feature(2, MINOR, CARDS, "Proxy sort", "Sorting by the Proxy column now lists the genuine copies"
 					+ " first, then the proxies.", null),
 			// --- since 0.9.9 (announced as "New in ManaDesk 0.9.10")
+			new Feature(3, MAJOR, GENERAL, "Ask an AI app about your decks", "Turn on AI Assistant (MCP) in the"
+					+ " preferences, and an AI app on this computer can search your cards, read your decks and answer questions about"
+					+ " them. It can also create new virtual decks and wishlists, in your folders and with a note of why, but"
+					+ " never changes what you have, and it reads this help to understand ManaDesk. Tried with the Claude app, the ChatGPT"
+					+ " desktop app and GitHub Copilot in"
+					+ " Visual Studio Code.", null),
+			new Feature(3, MINOR, TABS, "Collector counts two-faced cards once", "The second face of a double-faced,"
+					+ " adventure or split card is no longer counted as a card to collect, so a set can reach 100%.",
+					null),
+			new Feature(3, MINOR, TABS, "Collector leaves out cards you have 0 of", "A card listed with 0 copies no"
+					+ " longer counts in Own Unique or in the completion of its set.", null),
+			new Feature(3, MINOR, TABS, "Price totals leave out digital copies", "In grouped lists, the price total no"
+					+ " longer adds a paper price for the cards of your digital decks and collections.", null),
+			new Feature(3, MINOR, TABS, "Buyer and Proxier count new decks", "Checking a deck created after the view was"
+					+ " opened now shows what it needs, without pressing Refresh first.", null),
 			new Feature(3, MAJOR, TABS, "My Decks", "All your decks side by side: legality, readiness, the proxies"
 					+ " you can replace with cards you own and what the rest costs to buy, and each deck's value. Choose"
 					+ " the columns in the View: My Decks preferences.", DECK_OVERVIEW_VIEW),

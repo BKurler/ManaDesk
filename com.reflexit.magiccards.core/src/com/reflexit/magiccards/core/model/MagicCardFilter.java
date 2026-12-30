@@ -46,6 +46,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed the disabled 'only last set' code
+ *     Rémi Dutil (2026) - setHideBackFaces(): the Collector counts a two-faced card once
  *     Rémi Dutil (2026) - commented-out debug output turned into a trace behind a flag
  */
 
@@ -70,6 +71,7 @@ import com.reflexit.magiccards.core.model.utils.SearchStringTokenizer.SearchToke
 import com.reflexit.magiccards.core.model.utils.SearchStringTokenizer.TokenType;
 
 public class MagicCardFilter implements Cloneable {
+	private boolean hideBackFaces;
 	/** Trace flag: time taken to filter a list of cards. */
 	static boolean TRACE_FILTER = false;
 
@@ -340,7 +342,26 @@ public class MagicCardFilter implements Cloneable {
 		return groupOrder.isGroupped();
 	}
 
+	/** Leaves out the second face of the two-faced cards, unless a copy is recorded on it. */
+	public void setHideBackFaces(boolean hide) {
+		this.hideBackFaces = hide;
+	}
+
+	private static boolean isHeld(IMagicCard card) {
+		if (card instanceof MagicCardPhysical)
+			return true;
+		if (card instanceof MagicCard) {
+			for (MagicCardPhysical copy : ((MagicCard) card).getAllPhysicalCards()) {
+				if (copy.isOwn())
+					return true;
+			}
+		}
+		return false;
+	}
+
 	public boolean isFiltered(Object o) {
+		if (hideBackFaces && o instanceof IMagicCard && CardFaces.isHiddenFace((IMagicCard) o, MagicCardFilter::isHeld))
+			return true;
 		if (this.root == Expr.TRUE)
 			return false;
 		boolean res = !this.root.evaluate(o);

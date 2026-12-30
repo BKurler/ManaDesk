@@ -24,6 +24,7 @@
  *                         in its base's own physical-copies list -
  *                         CardGroupTest#testContractOne caught this as a
  *                         leaf-vs-1-member-group mismatch
+ *     Rémi Dutil (2026) - a card with 0 copies is not collected
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.aggr;
 
@@ -77,6 +78,6 @@ public class FieldOwnUniqueByFinishAggregator extends FieldUniqueByFinishAggrega
 
 	/** Which owned copies fill a finish slot - overridden to exclude proxies. */
 	protected boolean qualifies(MagicCardPhysical p) {
-		return p.isOwn();
+		return p.getOwnCount() > 0;
 	}
 }

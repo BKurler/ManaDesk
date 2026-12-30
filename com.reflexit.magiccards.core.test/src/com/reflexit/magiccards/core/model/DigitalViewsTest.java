@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - added the group totals test
  *******************************************************************************/
 package com.reflexit.magiccards.core.model;
 
@@ -261,6 +262,28 @@ public class DigitalViewsTest extends TestCase {
 	}
 
 	// ----------------------------------------------------------- value columns
+
+	public void testGroupTotalsLeaveOutTheCopiesOfADigitalList() {
+		paper = create(false);
+		digital = create(true);
+		MagicCard base = card("dv-total", "Total Test", null, "true");
+		MagicCardPhysical inDigital = new MagicCardPhysical(base, digital.getLocation());
+		MagicCardPhysical inPaper = new MagicCardPhysical(base, paper.getLocation());
+		inDigital.setCount(25);
+		inPaper.setCount(3);
+		inDigital.setPrice(2f);
+		inPaper.setPrice(2f);
+		DigitalSupport.setEnabled(true);
+		CardGroup group = new CardGroup(MagicCardField.NAME, "Total Test");
+		group.add(inDigital);
+		group.add(inPaper);
+		assertEquals(6f, group.getFloat(MagicCardField.PRICE), 0.001f);
+		DigitalSupport.setEnabled(false);
+		CardGroup off = new CardGroup(MagicCardField.NAME, "Total Test");
+		off.add(inDigital);
+		off.add(inPaper);
+		assertEquals("no list is digital then", 56f, off.getFloat(MagicCardField.PRICE), 0.001f);
+	}
 
 	public void testNoValueForACopyInADigitalListOnlyWhileEnabled() {
 		paper = create(false);

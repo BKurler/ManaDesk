@@ -16,6 +16,7 @@
  *     Rémi Dutil (2026) - removed a misleading comment
  *     Rémi Dutil (2026) - removed commented-out code
  *     Rémi Dutil (2026) - a token is not counted with the card of the same name
+ *     Rémi Dutil (2026) - a card with 0 copies is not collected
  */
 
 package com.reflexit.magiccards.core.model;
@@ -161,12 +162,11 @@ public abstract class AbstractMagicCard implements ICard, ICardModifiable, IMagi
 
 	/**
 	 * Whether at least one owned copy of this card is the real thing (not a
-	 * proxy). Count-independent, so it parallels {@link #isOwn()} - a count-0
-	 * owned pile still says "yes". Base cards ask their physical copies;
+	 * proxy). An owned entry of 0 copies is not one. Base cards ask their physical copies;
 	 * {@link MagicCardPhysical} overrides.
 	 */
 	public boolean hasGenuineOwnedCopy() {
-		return isOwn() && !isProxy();
+		return getOwnCount() > 0 && !isProxy();
 	}
 
 	/** A proxy is a copy you physically have that is not the real card. */

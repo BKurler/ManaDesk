@@ -12,6 +12,7 @@
  *     Rémi Dutil (2026) - removed the tests of DataManager.materialize(), which is gone
  *     Rémi Dutil (2026) - added testReconcileNotifiesTheCardDatabaseListeners
  *     Rémi Dutil (2026) - added the extra list tests: a card coming in replaces the count-0 entry
+ *     Rémi Dutil (2026) - a count-0 entry is no longer expected to be collected
  */
 
 package com.reflexit.magiccards.core;
@@ -509,15 +510,27 @@ public class DataManagerTest extends TestCase {
 	}
 
 	@Test
-	public void testCountZeroOwnedPileDoesNotSkewGenuineUnique() {
-		// a count-0 owned (non-proxy) pile must count the same for own-unique and
-		// genuine-own-unique - toggling "Count Proxies" should not move it
-		MagicCardPhysical zero = phyCard(CARD_ID_MYSTICDECREE, deck2.getLocation());
+	public void testCountZeroOwnedPileIsNotCollected() {
+		// an owned entry of 0 copies is no copy: the card is not collected, with or without "Count Proxies"
+		MagicCard other = null;
+		for (IMagicCard c : dm.getMagicDBStore()) {
+			if (c instanceof MagicCard && !c.getCardId().equals(CARD_ID_MYSTICDECREE)
+					&& ((MagicCard) c).getPhysicalCards().isEmpty()) {
+				other = (MagicCard) c;
+				break;
+			}
+		}
+		assertNotNull(other);
+		MagicCardPhysical zero = new MagicCardPhysical(other, deck2.getLocation());
+		zero.setOwn(true);
 		zero.setCount(0);
 		dm.add(zero);
 		MagicCard base = zero.getBase();
-		assertTrue(base.hasGenuineOwnedCopy());
-		assertEquals(base.getOwnUnique(), base.getGenuineOwnUnique());
+		assertFalse(base.hasGenuineOwnedCopy());
+		assertEquals(0, base.getOwnUnique());
+		assertEquals(0, base.getGenuineOwnUnique());
+		assertEquals(0, base.getInt(MagicCardField.OWN_UNIQUE_BY_FINISH));
+		assertEquals(0, base.getInt(MagicCardField.GENUINE_OWN_UNIQUE_BY_FINISH));
 	}
 
 	@Test

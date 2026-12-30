@@ -80,6 +80,7 @@
  *     Rémi Dutil (2026) - getColumnWidth() override: doubled from
  *                         AbstractImageColumn's inherited 40 - also covers
  *                         Progress4Column, which never had its own override
+ *     Rémi Dutil (2026) - a card with 0 copies is not collected
  */
 package com.reflexit.magiccards.ui.views.collector;
 
@@ -271,7 +272,7 @@ public class ProgressColumn extends AbstractImageColumn {
 		boolean proxies = CollectorView.isCountProxies();
 		java.util.EnumMap<CardFinish, Integer> counts = new java.util.EnumMap<>(CardFinish.class);
 		for (MagicCardPhysical p : card.getPhysicalCards()) {
-			if (p.isOwn() && (proxies || !p.isProxy()))
+			if (p.getOwnCount() > 0 && (proxies || !p.isProxy()))
 				counts.merge(p.getFinish(), p.getCount(), Integer::sum);
 		}
 		return counts;
@@ -301,7 +302,7 @@ public class ProgressColumn extends AbstractImageColumn {
 	 *  not-owned printings. */
 	private boolean hasExcludedProxyOnly(MagicCard card) {
 		for (MagicCardPhysical p : card.getPhysicalCards()) {
-			if (p.isOwn() && p.isProxy())
+			if (p.getOwnCount() > 0 && p.isProxy())
 				return true;
 		}
 		return false;

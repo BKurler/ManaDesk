@@ -90,6 +90,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - a card with 0 copies is not collected
  */
 package com.reflexit.magiccards.core.model;
 
@@ -985,7 +986,7 @@ public enum MagicCardField implements ICardField {
 
 		@Override
 		public Object getM(MagicCardPhysical card) {
-			return card.getUniqueCount();
+			return card.isOwn() && card.getCount() <= 0 ? 0 : card.getUniqueCount();
 		}
 
 		@Override
@@ -1699,7 +1700,7 @@ public enum MagicCardField implements ICardField {
 
 		@Override
 		public Object getM(MagicCardPhysical card) {
-			return card.isOwn() && !card.isProxy() ? 1 : 0;
+			return card.getOwnCount() > 0 && !card.isProxy() ? 1 : 0;
 		}
 
 		@Override
@@ -1716,7 +1717,7 @@ public enum MagicCardField implements ICardField {
 
 		@Override
 		public Object getM(MagicCardPhysical card) {
-			return card.isOwn() && !card.isProxy() ? 100f : 0f;
+			return card.getOwnCount() > 0 && !card.isProxy() ? 100f : 0f;
 		}
 
 		@Override
@@ -1763,7 +1764,7 @@ public enum MagicCardField implements ICardField {
 			// at all. This field means "owned", so it must check isOwn() -
 			// proxies count too, matching GENUINE_OWN_UNIQUE_BY_FINISH's own
 			// leaf (isOwn() && !isProxy()) minus the proxy exclusion.
-			return card.isOwn() ? 1 : 0;
+			return card.getOwnCount() > 0 ? 1 : 0;
 		}
 
 		@Override
@@ -1780,7 +1781,7 @@ public enum MagicCardField implements ICardField {
 
 		@Override
 		public Object getM(MagicCardPhysical card) {
-			return card.isOwn() && !card.isProxy() ? 1 : 0;
+			return card.getOwnCount() > 0 && !card.isProxy() ? 1 : 0;
 		}
 
 		@Override
@@ -1818,7 +1819,7 @@ public enum MagicCardField implements ICardField {
 
 		@Override
 		public Object getM(MagicCardPhysical card) {
-			return card.isOwn() && !card.isProxy() ? 100f : 0f;
+			return card.getOwnCount() > 0 && !card.isProxy() ? 100f : 0f;
 		}
 
 		@Override

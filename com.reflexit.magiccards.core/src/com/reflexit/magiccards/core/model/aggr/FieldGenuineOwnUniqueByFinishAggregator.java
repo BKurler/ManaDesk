@@ -9,6 +9,7 @@
  *     Rémi Dutil - created for ManaDesk: own-unique-by-finish that ignores
  *                  proxy copies, matching FieldGenuineOwnUniqueAggregator's
  *                  relationship to FieldOwnUniqueAggregator
+ *     Rémi Dutil (2026) - a card with 0 copies is not collected
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.aggr;
 
@@ -26,6 +27,6 @@ public class FieldGenuineOwnUniqueByFinishAggregator extends FieldOwnUniqueByFin
 
 	@Override
 	protected boolean qualifies(MagicCardPhysical p) {
-		return p.isOwn() && !p.isProxy();
+		return p.getOwnCount() > 0 && !p.isProxy();
 	}
 }

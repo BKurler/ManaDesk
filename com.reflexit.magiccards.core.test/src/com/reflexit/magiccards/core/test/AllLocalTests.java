@@ -55,6 +55,7 @@ import com.reflexit.magiccards.core.DataManagerTest;
 import com.reflexit.magiccards.core.FileUtilsTest;
 import com.reflexit.magiccards.core.exports.ExportImportSuite;
 import com.reflexit.magiccards.core.model.AbilitiesTest;
+import com.reflexit.magiccards.core.model.CardFacesTest;
 import com.reflexit.magiccards.core.model.CardGroupTest;
 import com.reflexit.magiccards.core.model.DeckAccessoriesTest;
 import com.reflexit.magiccards.core.model.CollectorNumberIdTest;
@@ -117,6 +118,7 @@ public class AllLocalTests {
 		suite.addTestSuite(CardCollectionStoreObjectTest.class);
 		suite.addTestSuite(CollectionStoreTest.class);
 		suite.addTestSuite(MagicCardFilterTest.class);
+		suite.addTestSuite(CardFacesTest.class);
 		suite.addTestSuite(MagicCardImageUrlTest.class);
 		suite.addTestSuite(MagicXmlHandlerTest.class);
 		suite.addTestSuite(DataManagerTest.class);

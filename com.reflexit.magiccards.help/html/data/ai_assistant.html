@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 Rémi Dutil.
+  All rights reserved. This program and the accompanying materials are made
+  available under the terms of the Eclipse Public License v2.0 which accompanies
+  this distribution, and is available at:
+    https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>Asking an AI app about your decks</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<h1>Asking an AI app about your decks</h1>
+
+<p>ManaDesk can let an AI app on your computer search your cards, read your decks and create new ones, through the Model Context Protocol (MCP). You chat in
+that app, with your own account; ManaDesk has no AI of its own. It is off until you turn it on.</p>
+
+<p>The app can search the card database and your own cards with ManaDesk's filter, and tell you where your copies
+are, read your collections and wishlists, check a list before creating it, say what your decks lack and what you miss
+of a set, and compare your decks. It is asked to say what comes from ManaDesk and what comes from the web. It can list your decks and read the cards of one: main deck and sideboard, what you own of each card, and,
+for a deck with a default format, why it is not legal. It can also read this help, including the
+<a href="ai_guide.html">guidance written for it</a>. What it reads is sent to the AI service the app uses.</p>
+
+<h2 id="create">What it can create</h2>
+<ul>
+<li>a new <b>virtual deck</b>, with its sideboard;</li>
+<li>a new <b>wishlist</b> (a virtual collection).</li>
+</ul>
+<p>Either can go in a folder; a folder that does not exist yet is created. Either can be <a
+href="../collection/digital.html">digital</a> (MTGO / Arena) once digital cards are enabled.</p>
+<p>The AI is asked to write a short description of your request into what it creates, so that you know later why it
+is there. You can read and change it with the other properties of the deck or wishlist.</p>
+<p>Ask, for example, <i>Make a copy of my deck Goblins named Goblins 2</i>. The cards are not marked as owned. The AI
+cannot change or delete anything: a name already used in the folder is refused, and if a card is not found nothing is
+created. A copy keeps the printings, proxy marks, finishes, comments and tags, and the extra list, but is not
+boxed. A new deck gets an extra list only if you ask for it. To remove what it created, delete it in ManaDesk as usual.</p>
+<p><b>Some AI apps can also control the programs on your computer.</b> Asked for a change that ManaDesk does not offer,
+such an app may ask to use ManaDesk itself (it may appear as <code>javaw</code> or <code>manadesk</code>). Refuse if you
+do not want the AI to change your decks: ManaDesk asks the AI not to do this, but cannot prevent it.</p>
+
+<p>ManaDesk has been tried and works, on Windows, with these apps:</p>
+<ul>
+<li><a href="#claude">the Claude app</a>;</li>
+<li><a href="#chatgpt">the ChatGPT desktop app</a>;</li>
+<li><a href="#vscode">GitHub Copilot in Visual Studio Code</a>.</li>
+</ul>
+<p>The menus and buttons of these apps belong to their makers and can change. Whichever app you use, ManaDesk must be
+running while you chat.</p>
+
+<h2>Turn it on</h2>
+<p>Open <b>Preferences &gt; ManaDesk Preferences &gt; AI Assistant (MCP)</b>, check <b>Enable the MCP server for this
+workspace</b> and press <b>Apply</b>.</p>
+
+<h2 id="claude">The Claude app</h2>
+<ol>
+<li>Press <b>Create Claude extension...</b> and save the file.</li>
+<li>In the Claude app, open <b>Settings &gt; Desktop app &gt; Extensions &gt; Manage &gt; Advanced settings &gt;
+Install Extension...</b> and choose that file.</li>
+<li>Start a new chat and ask, for example, <i>List my ManaDesk decks</i>.</li>
+</ol>
+<h3>The warning Claude shows</h3>
+<p>When you install it, Claude warns that the extension gets access to everything on your computer. An extension
+installed from a file holds a small program that runs on your computer with your own rights, like any program you
+install, and ManaDesk cannot limit that or change the message. So install only an extension that you made yourself
+with ManaDesk.</p>
+<p>What the ManaDesk extension does is much narrower:</p>
+<ul>
+<li>its program reads <code>mcp/mcp.properties</code> in your workspace (the port and secret key) and talks to ManaDesk
+on your own computer;</li>
+<li>through it, the AI can only ask for your cards and decks and the help, and create new virtual decks and
+wishlists;</li>
+<li>ManaDesk answers only requests with the right key, and never changes or deletes what exists.</li>
+</ul>
+<p>To check the program yourself, rename a copy of the file to end in <code>.zip</code> and open
+<code>server/bridge.js</code> with a text editor.</p>
+<p><b>The AI app's own access to files is separate.</b> Some apps, or some kinds of chat in them, can read files on your
+computer when you allow it. ManaDesk cannot control that. It asks the AI to use only its own functions, but if the app
+asks for access to your workspace folder, you can refuse: ManaDesk does not need it.</p>
+
+<p>Do this once for each workspace. The file holds the folder of the workspace, not its secret key: make it again if
+you move the workspace. The website claude.ai cannot reach ManaDesk, only the app on your computer can.</p>
+
+<h2 id="chatgpt">The ChatGPT desktop app</h2>
+<p>This is the app on your computer; the ChatGPT website cannot reach ManaDesk.</p>
+<ol>
+<li>In ManaDesk, press <b>Show settings for other AI apps...</b> and keep that window open: each value has a
+<b>Copy</b> button.</li>
+<li>In ChatGPT, open <b>Plugins</b>, the <b>MCPs</b> tab, then <b>Add &gt; Add MCP server</b>.</li>
+<li>Choose the type <b>Streamable HTTP</b> and fill in:
+<table>
+<tr><th>ChatGPT field</th><th>Value in ManaDesk's window</th></tr>
+<tr><td><b>Name</b></td><td>Name</td></tr>
+<tr><td><b>URL</b></td><td>URL</td></tr>
+<tr><td><b>Headers</b>, key</td><td>Header name</td></tr>
+<tr><td><b>Headers</b>, value</td><td>Header value</td></tr>
+</table>
+Leave <b>Bearer token env var</b> and the other fields empty.</li>
+<li>Save, start a new chat and ask, for example, <i>Using ManaDesk, list my decks</i>.</li>
+</ol>
+<p>Do not use the choices that ask for a public <code>https</code> address: ManaDesk answers only on your own computer,
+and you should not open it to the internet.</p>
+
+<h2 id="vscode">GitHub Copilot in Visual Studio Code</h2>
+<p>This is Copilot inside Visual Studio Code, not the Microsoft Copilot app.</p>
+<ol>
+<li>In ManaDesk, press <b>Show settings for other AI apps...</b> and press <b>Copy</b> next to the configuration
+file text.</li>
+<li>In Visual Studio Code, paste into a new file and save it as <code>mcp-config.json</code> in the folder
+<code>.copilot</code> of your user folder. If that file already exists, add only the ManaDesk entry inside its
+<code>mcpServers</code> part.</li>
+<li>Restart Visual Studio Code, open the chat, choose <b>Copilot</b> where the chat asks which assistant runs it, and
+sign in with your GitHub account.</li>
+<li>Ask, for example, <i>List my ManaDesk decks</i>.</li>
+</ol>
+<p>Visual Studio Code asks you to approve what the AI reads, possibly once for each deck. Its approval list lets you
+allow a ManaDesk function from then on.</p>
+
+<h2>Other AI apps</h2>
+<p>Another app that supports MCP servers over HTTP may connect too. Press <b>Show settings for other AI apps...</b>:
+for an app with a form, copy the values one by one; for an app with a configuration file, use the text at the bottom.
+It is written as GitHub Copilot reads it, so another app may name some settings differently. If that file already has
+an <code>mcpServers</code> part, add only the ManaDesk entry inside it.</p>
+
+<p>The settings hold the secret key of the workspace, hidden until you check <b>Show the key</b>: do not share them.
+If you change the port, give the other apps the new address; the Claude extension finds it by itself.</p>
+
+<h2>Several workspaces</h2>
+<p>Each workspace has its own port and secret key, and appears in the app under its own name, such as
+<code>manadesk-manadeskworkspace</code>. ManaDesk must be running with that workspace while you chat.</p>
+<p>If you copied a workspace, both copies have the same port: turn on the second one and press <b>Use another
+port</b>.</p>
+
+<p class="seealso">See also: <a href="workspace.html">Your workspace</a></p>
+</body>
+</html>
