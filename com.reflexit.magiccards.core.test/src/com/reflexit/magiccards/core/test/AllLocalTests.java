@@ -40,6 +40,7 @@
  *     Rémi Dutil (2026) - registered ColumnsCsvExportDelegateTest
  *     Rémi Dutil (2026) - registered ExporterSettingsTest
  *     Rémi Dutil (2026) - registered DeckProxiesTest, DeckOverviewTest and DeckOverviewDeckTest
+ *     Rémi Dutil (2026) - registered CardFacesDbTest
  */
 
 package com.reflexit.magiccards.core.test;
@@ -119,6 +120,7 @@ public class AllLocalTests {
 		suite.addTestSuite(CollectionStoreTest.class);
 		suite.addTestSuite(MagicCardFilterTest.class);
 		suite.addTestSuite(CardFacesTest.class);
+		suite.addTestSuite(com.reflexit.magiccards.core.model.CardFacesDbTest.class);
 		suite.addTestSuite(MagicCardImageUrlTest.class);
 		suite.addTestSuite(MagicXmlHandlerTest.class);
 		suite.addTestSuite(DataManagerTest.class);

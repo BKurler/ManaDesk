@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - a card of three faces makes three cards flipping in turn
  *******************************************************************************/
 package com.reflexit.magiccards.core.sync;
 
@@ -312,7 +313,7 @@ public class ScryfallFacesTest extends AbstractMagicTest {
 		MagicCard front = r.get(0);
 		MagicCard back = r.get(1);
 		Assert.assertEquals("the whole card's name", "Front // Back", front.getName());
-		Assert.assertEquals("name and layout", "Front // Back (transform)", back.getName());
+		Assert.assertEquals("the same name on every face", "Front // Back", back.getName());
 		Assert.assertEquals(String.valueOf(c.get("id")), String.valueOf(front.getCardId()));
 		Assert.assertEquals("-" + c.get("id"), String.valueOf(back.getCardId()));
 		Assert.assertEquals("7", front.getCollNumber());
@@ -442,9 +443,9 @@ public class ScryfallFacesTest extends AbstractMagicTest {
 		Assert.assertEquals(5, r.size());
 		Assert.assertEquals("Solo", r.get(0).getName());
 		Assert.assertEquals("Front // Back", r.get(1).getName());
-		Assert.assertEquals("Front // Back (transform)", r.get(2).getName());
+		Assert.assertEquals("Front // Back", r.get(2).getName());
 		Assert.assertEquals("Front // Back", r.get(3).getName());
-		Assert.assertEquals("Front // Back (adventure)", r.get(4).getName());
+		Assert.assertEquals("Front // Back", r.get(4).getName());
 	}
 
 	@Test
@@ -465,7 +466,7 @@ public class ScryfallFacesTest extends AbstractMagicTest {
 		List<MagicCard> r = parse(set, c);
 		Assert.assertEquals(2, r.size());
 		Assert.assertEquals("Front // Back", r.get(0).getName());
-		Assert.assertEquals("Front // Back (some_future_layout)", r.get(1).getName());
+		Assert.assertEquals("Front // Back", r.get(1).getName());
 		Assert.assertEquals(IMG_FRONT, r.get(0).get(MagicCardField.IMAGE_URL));
 		Assert.assertEquals(IMG_BACK, r.get(1).get(MagicCardField.IMAGE_URL));
 	}
@@ -477,18 +478,25 @@ public class ScryfallFacesTest extends AbstractMagicTest {
 			String set = nextSet();
 			List<MagicCard> r = parse(set, faceImageCard(layout, set));
 			Assert.assertEquals(layout, 2, r.size());
-			Assert.assertEquals(layout, "Front // Back (" + layout + ")", r.get(1).getName());
+			Assert.assertEquals(layout, "Front // Back", r.get(1).getName());
 		}
 	}
 
 	@Test
-	public void testMoreThanTwoFacesKeepTheFirstTwo() throws Exception {
+	public void testEveryFaceIsACardAndTheyFlipInTurn() throws Exception {
 		String set = nextSet();
 		JSONObject c = faceImageCard("transform", set);
 		((JSONArray) c.get("card_faces")).add(face("Third", "{W}", "Land"));
 		List<MagicCard> r = parse(set, c);
-		Assert.assertEquals(2, r.size());
+		Assert.assertEquals(3, r.size());
 		Assert.assertEquals("Creature - Werewolf", r.get(1).getType());
+		Assert.assertEquals("Land", r.get(2).getType());
+		Assert.assertEquals("-3-" + c.get("id"), String.valueOf(r.get(2).getCardId()));
+		Assert.assertEquals("7c", r.get(2).getCollNumber());
+		Assert.assertEquals(2, r.get(2).getSide());
+		for (int i = 0; i < 3; i++)
+			Assert.assertEquals(String.valueOf(r.get((i + 1) % 3).getCardId()),
+					String.valueOf(r.get(i).get(MagicCardField.FLIPID)));
 	}
 
 	@Test

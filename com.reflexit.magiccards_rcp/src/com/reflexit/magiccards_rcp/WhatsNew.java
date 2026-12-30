@@ -78,6 +78,7 @@
  *     Rémi Dutil (2026) - What's New entry: the Collector counts two-faced cards once
  *     Rémi Dutil (2026) - What's New entry: the Collector leaves out cards with 0 copies
  *     Rémi Dutil (2026) - What's New entry: price totals leave out digital copies
+ *     Rémi Dutil (2026) - What's New entry: multi-faced cards are listed once
  *******************************************************************************/
 package com.reflexit.magiccards_rcp;
 
@@ -352,8 +353,10 @@ final class WhatsNew {
 					+ " never changes what you have, and it reads this help to understand ManaDesk. Tried with the Claude app, the ChatGPT"
 					+ " desktop app and GitHub Copilot in"
 					+ " Visual Studio Code.", null),
-			new Feature(3, MINOR, TABS, "Collector counts two-faced cards once", "The second face of a double-faced,"
-					+ " adventure or split card is no longer counted as a card to collect, so a set can reach 100%.",
+			new Feature(3, MINOR, TABS, "Multi-faced cards are listed once", "A double-faced, adventure or split card is"
+					+ " one card everywhere: searches and filters look at all its faces, Flip in Card Info turns through them"
+					+ " (the name of the face shown is in bold),"
+					+ " and copies listed on another face move to the first. Update the card database to get every face.",
 					null),
 			new Feature(3, MINOR, TABS, "Collector leaves out cards you have 0 of", "A card listed with 0 copies no"
 					+ " longer counts in Own Unique or in the completion of its set.", null),

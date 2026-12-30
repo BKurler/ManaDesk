@@ -11,6 +11,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - commented-out debug output turned into a trace behind a flag
+ *     Rémi Dutil (2026) - iterator() / size() leave the other faces of a card out
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.xml;
 
@@ -19,9 +20,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.NoSuchElementException;
 
 import com.reflexit.magiccards.core.MagicLogger;
 import com.reflexit.magiccards.core.MagicException;
+import com.reflexit.magiccards.core.model.CardFaces;
 import com.reflexit.magiccards.core.model.DigitalSupport;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.Location;
@@ -89,6 +92,42 @@ public class DbFileCardStore extends AbstractCardStoreWithStorage<IMagicCard> {
 	public boolean doRemoveCard(IMagicCard card) {
 		handler.remove(card);
 		return getStorage().remove(card);
+	}
+
+	/** The cards of the set: the other faces of a card are only reached by their id ({@link #getCard}). */
+	@Override
+	public Iterator<IMagicCard> iterator() {
+		Iterator<IMagicCard> all = super.iterator();
+		return new Iterator<IMagicCard>() {
+			private IMagicCard next;
+
+			@Override
+			public boolean hasNext() {
+				while (next == null && all.hasNext()) {
+					IMagicCard card = all.next();
+					if (!CardFaces.isBackFace(card))
+						next = card;
+				}
+				return next != null;
+			}
+
+			@Override
+			public IMagicCard next() {
+				if (!hasNext())
+					throw new NoSuchElementException();
+				IMagicCard res = next;
+				next = null;
+				return res;
+			}
+		};
+	}
+
+	@Override
+	public int size() {
+		int count = 0;
+		for (Iterator<IMagicCard> it = iterator(); it.hasNext(); it.next())
+			count++;
+		return count;
 	}
 
 	@Override
