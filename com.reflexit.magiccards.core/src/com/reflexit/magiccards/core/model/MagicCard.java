@@ -19,6 +19,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
  *     Rémi Dutil (2026) - removed the Gatherer default image URL: a card only has the image URL stored on it
+ *     Rémi Dutil (2026) - a card with 0 copies is not collected
  */
 package com.reflexit.magiccards.core.model;
 
@@ -663,7 +664,7 @@ public class MagicCard extends AbstractMagicCard implements IMagicCard {
 	@Override
 	public boolean hasGenuineOwnedCopy() {
 		for (MagicCardPhysical p : getPhysicalCards())
-			if (p.isOwn() && !p.isProxy())
+			if (p.getOwnCount() > 0 && !p.isProxy())
 				return true;
 		return false;
 	}

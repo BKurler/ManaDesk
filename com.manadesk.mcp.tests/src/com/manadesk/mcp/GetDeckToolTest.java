@@ -29,6 +29,22 @@ import com.reflexit.magiccards.core.model.MagicCardPhysical;
 import junit.framework.TestCase;
 
 public class GetDeckToolTest extends TestCase {
+	public void testTheCopiesAsManaDeskCountsThem() {
+		GetDeckTool.Usage usage = new GetDeckTool.Usage();
+		usage.genuineOwned = 4;
+		usage.proxyOwned = 2;
+		usage.genuineAvailable = 1;
+		usage.genuineFree = 3;
+		JSONObject deck = GetDeckTool.toJson(Arrays.asList(line("Bolt", 4, Legality.LEGAL)), Collections.emptyList(),
+				null, null, card -> 9, card -> usage);
+		JSONObject bolt = (JSONObject) ((JSONArray) deck.get("mainDeck")).get(0);
+		assertEquals(Integer.valueOf(4), bolt.get("genuineCopiesOwned"));
+		assertEquals(Integer.valueOf(2), bolt.get("proxyCopiesOwned"));
+		assertEquals(Integer.valueOf(1), bolt.get("genuineCopiesAvailable"));
+		assertEquals(Integer.valueOf(0), bolt.get("proxyCopiesAvailable"));
+		assertEquals(Integer.valueOf(3), bolt.get("genuineCopiesFreeForThisDeck"));
+	}
+
 	private static IMagicCard line(String name, int count, Legality legality) {
 		MagicCard base = new MagicCard();
 		base.setName(name);

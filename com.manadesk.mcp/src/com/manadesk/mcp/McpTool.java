@@ -7,12 +7,13 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - tools may create
  *******************************************************************************/
 package com.manadesk.mcp;
 
 import org.json.simple.JSONObject;
 
-/** One function ManaDesk offers to an AI app. Read-only tools only, for now. */
+/** One function ManaDesk offers to an AI app. A tool may read or create, never change what exists. */
 public interface McpTool {
 	String name();
 

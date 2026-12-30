@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - the settings for other AI apps are shown instead of copied
+ *     Rémi Dutil (2026) - the AI can create virtual decks and wishlists
  *******************************************************************************/
 package com.manadesk.mcp.ui;
 
@@ -50,7 +51,7 @@ public class McpPreferencePage extends PreferencePage implements IWorkbenchPrefe
 	protected Control createContents(Composite parent) {
 		Composite area = new Composite(parent, SWT.NONE);
 		area.setLayout(new GridLayout());
-		text(area, "Lets an AI app on this computer read your decks so that you can ask it about them. It can only read: it changes nothing. What it reads is sent to the AI service that app"
+		text(area, "Lets an AI app on this computer read your cards and decks so that you can ask it about them, and create new virtual decks and wishlists. It cannot change or delete anything. What it reads is sent to the AI service that app"
 				+ " uses. ManaDesk must be running while you chat.");
 		enabled = new Button(area, SWT.CHECK);
 		enabled.setText("Enable the MCP server for this workspace");
@@ -163,7 +164,8 @@ public class McpPreferencePage extends PreferencePage implements IWorkbenchPrefe
 				+ "Claude then warns that the extension gets access to everything on your computer: it says so for an"
 				+ " extension you install from a file, which runs as a program on your computer. The one ManaDesk"
 				+ " makes only reads the server settings of this workspace and talks to ManaDesk. Through it, the AI"
-				+ " can only ask for your decks and their cards. The Claude app may"
+				+ " can only ask for your cards and decks, and create new virtual decks and"
+				+ " wishlists. The Claude app may"
 				+ " have its own access to files, which ManaDesk does not control.");
 	}
 

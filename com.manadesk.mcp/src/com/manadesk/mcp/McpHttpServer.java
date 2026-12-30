@@ -30,7 +30,7 @@ import com.sun.net.httpserver.HttpServer;
  */
 public class McpHttpServer {
 	/** Trace flag: each request received and its status. */
-	static boolean TRACE_MCP = true;
+	static boolean TRACE_MCP = false;
 
 	public static final String PATH = "/mcp";
 	private static final int MAX_REQUEST = 1024 * 1024;

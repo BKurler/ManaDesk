@@ -7,30 +7,52 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - collector numbers, and a line for each printing
+ *     Rémi Dutil (2026) - proxies owned, and the copies available, as the Proxier counts them
+ *     Rémi Dutil (2026) - value and missing copies, color identity problems
+ *     Rémi Dutil (2026) - card language, the extra list
  *******************************************************************************/
 package com.manadesk.mcp;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.function.ToIntFunction;
 
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 
 import com.reflexit.magiccards.core.DataManager;
+import com.reflexit.magiccards.core.legality.CommanderFormat;
 import com.reflexit.magiccards.core.legality.DeckReadiness;
 import com.reflexit.magiccards.core.legality.Format;
 import com.reflexit.magiccards.core.model.IMagicCard;
 import com.reflexit.magiccards.core.model.Location;
 import com.reflexit.magiccards.core.model.MagicCardPhysical;
+import com.reflexit.magiccards.core.model.storage.IStorageInfo;
 import com.reflexit.magiccards.core.model.nav.CardCollection;
 import com.reflexit.magiccards.core.model.nav.CardElement;
+import com.reflexit.magiccards.core.model.nav.DeckNeeds;
 import com.reflexit.magiccards.core.model.storage.ICardStore;
 
 /** The {@code get_deck} tool: the cards of one deck, and why it is not legal in its default format. */
 public class GetDeckTool implements McpTool {
+	/** The copies of a card, over all its printings, as ManaDesk counts them. */
+	static class Usage {
+		int genuineOwned;
+		int proxyOwned;
+		/** owned, and in no boxed or owned deck */
+		int genuineAvailable;
+		int proxyAvailable;
+		/** what this deck can use: its own claim is not counted against it */
+		int genuineFree;
+		int proxyFree;
+	}
+
 	private final ListDecksTool.Runner runner;
 
 	public GetDeckTool(ListDecksTool.Runner runner) {
@@ -44,8 +66,10 @@ public class GetDeckTool implements McpTool {
 
 	@Override
 	public String description() {
-		return "The cards of one ManaDesk deck, main deck and sideboard: count, name, mana cost, type, rules text,"
-				+ " set, whether it is a proxy and how many genuine copies the user owns. When the deck has a default"
+		return "The cards of one ManaDesk deck, main deck, sideboard and extra list (tokens and the like): count, name, mana cost, type, rules text,"
+				+ " set, collector number and whether it is a proxy. Also, over all printings of the card, as ManaDesk"
+				+ " counts them: the genuine and proxy copies owned, those available (in no boxed or owned deck) and"
+				+ " those free for this deck. When the deck has a default"
 				+ " format, also whether it is legal in it and, if not, why. Use list_decks for the deck names.";
 	}
 
@@ -85,8 +109,15 @@ public class GetDeckTool implements McpTool {
 		});
 	}
 
-	@SuppressWarnings("unchecked")
-	private static JSONObject read(String name, String folder) {
+	/** The deck of that name, or an exception saying what to give. */
+	static CardCollection find(String name, String folder) {
+		if (folder == null) { // the folder may be written before the name: Modern\Burn
+			List<String> parts = Folders.split(name);
+			if (parts.size() > 1) {
+				name = parts.get(parts.size() - 1);
+				folder = String.join(String.valueOf(Folders.SEPARATOR), parts.subList(0, parts.size() - 1));
+			}
+		}
 		DataManager dm = DataManager.getInstance();
 		CardElement root = dm.getModelRoot().getDeckContainer();
 		List<CardCollection> found = new ArrayList<>();
@@ -106,7 +137,13 @@ public class GetDeckTool implements McpTool {
 		if (found.size() > 1)
 			throw new IllegalArgumentException("several decks are named " + name + ", give the folder: " + folders);
 
-		CardCollection deck = found.get(0);
+		return found.get(0);
+	}
+
+	@SuppressWarnings("unchecked")
+	private static JSONObject read(String name, String folder) {
+		DataManager dm = DataManager.getInstance();
+		CardCollection deck = find(name, folder);
 		Location mainLoc = deck.getLocation();
 		List<IMagicCard> main = cards(dm.getCardStore(mainLoc));
 		List<IMagicCard> side = cards(dm.getCardStore(mainLoc.toSideboard()));
@@ -115,12 +152,85 @@ public class GetDeckTool implements McpTool {
 		DeckReadiness readiness = format == null ? null : DeckReadiness.of(mainLoc, format);
 
 		JSONObject result = toJson(main, side, format, readiness == null || readiness.isLegal() ? null
-				: readiness.tooltip(), card -> card.getBase().getGenuineOwnTotalAll());
+				: readiness.tooltip(), card -> card.getBase().getGenuineOwnTotalAll(), usage(deck));
 		result.put("name", deck.getName());
-		result.put("folder", folders.get(0));
+		List<IMagicCard> extra = cards(dm.getCardStore(mainLoc.toExtra()));
+		if (!extra.isEmpty())
+			result.put("extraList", lines(extra, card -> card.getBase().getGenuineOwnTotalAll(), null));
+		result.put("folder", folderPath(deck, dm.getModelRoot().getDeckContainer()));
+		if (!deck.isDigital()) {
+			putValue(result, deck, main, side);
+			CardInfo.putPriceSource(result);
+		}
+		putDescription(result, deck);
 		result.put("virtual", Boolean.valueOf(deck.isVirtual()));
 		result.put("boxed", Boolean.valueOf(deck.isBoxed()));
+		result.put("digital", Boolean.valueOf(deck.isDigital()));
 		return result;
+	}
+
+	/** Value and what is missing, at the price of the printings the deck lists. */
+	@SuppressWarnings("unchecked")
+	private static void putValue(JSONObject result, CardCollection deck, List<IMagicCard> main,
+			List<IMagicCard> side) {
+		double value = 0;
+		int unpriced = 0;
+		for (List<IMagicCard> part : java.util.Arrays.asList(main, side)) {
+			for (IMagicCard card : part) {
+				if (card.getDbPrice() > 0)
+					value += (double) card.getDbPrice() * copies(card);
+				else
+					unpriced += copies(card);
+			}
+		}
+		int missing = 0;
+		int genuine = 0;
+		double cost = 0;
+		for (DeckNeeds.Row row : DeckNeeds.compute(Collections.singletonList(deck), false)) {
+			missing += row.shortfall();
+			genuine += row.genuineShortfall();
+			cost += (double) Math.max(0, row.sample.getDbPrice()) * row.genuineShortfall();
+		}
+		result.put("value", money(value));
+		result.put("copiesWithoutPrice", Integer.valueOf(unpriced));
+		result.put("copiesMissing", Integer.valueOf(missing));
+		result.put("genuineCopiesMissing", Integer.valueOf(genuine));
+		result.put("costOfGenuineCopiesMissing", money(cost));
+	}
+
+	/** What the user, or whoever created the list, wrote about it. */
+	static void putDescription(JSONObject result, CardCollection list) {
+		IStorageInfo info = list.getStorageInfo();
+		if (info != null)
+			CardInfo.putText(result, "description", info.getComment());
+	}
+
+	static Double money(double value) {
+		return Double.valueOf(Math.round(value * 100) / 100.0);
+	}
+
+	/** The numbers of the Proxier for this deck; none for a digital deck, which uses no paper card. */
+	private static Function<IMagicCard, Usage> usage(CardCollection deck) {
+		if (deck.isDigital())
+			return null;
+		Map<String, DeckNeeds.Row> rows = new HashMap<>();
+		for (DeckNeeds.Row row : DeckNeeds.compute(Collections.singletonList(deck), false))
+			rows.put(DeckNeeds.rowKeyFor(row.sample, false), row);
+		return card -> {
+			DeckNeeds.Row row = card instanceof MagicCardPhysical
+					? rows.get(DeckNeeds.rowKeyFor((MagicCardPhysical) card, false))
+					: null;
+			if (row == null)
+				return null;
+			Usage usage = new Usage();
+			usage.genuineOwned = row.owned.genuine;
+			usage.proxyOwned = row.owned.proxy;
+			usage.genuineAvailable = row.available().genuine;
+			usage.proxyAvailable = row.available().proxy;
+			usage.genuineFree = row.freeForSources().genuine;
+			usage.proxyFree = row.freeForSources().proxy;
+			return usage;
+		};
 	}
 
 	private static String folderPath(CardElement element, CardElement root) {
@@ -149,14 +259,20 @@ public class GetDeckTool implements McpTool {
 	 * @param illegal ManaDesk's own words for why the deck is not legal, or {@code null} when it is legal
 	 * @param owned   the genuine copies the user owns of a card
 	 */
-	@SuppressWarnings("unchecked")
 	static JSONObject toJson(List<IMagicCard> main, List<IMagicCard> side, Format format, String illegal,
 			ToIntFunction<IMagicCard> owned) {
+		return toJson(main, side, format, illegal, owned, null);
+	}
+
+	/** @param usage the copies of a card, or {@code null} when ManaDesk counts none */
+	@SuppressWarnings("unchecked")
+	static JSONObject toJson(List<IMagicCard> main, List<IMagicCard> side, Format format, String illegal,
+			ToIntFunction<IMagicCard> owned, Function<IMagicCard, Usage> usage) {
 		JSONObject result = new JSONObject();
 		result.put("mainDeckCount", Integer.valueOf(count(main)));
 		result.put("sideboardCount", Integer.valueOf(count(side)));
-		result.put("mainDeck", lines(main, owned));
-		result.put("sideboard", lines(side, owned));
+		result.put("mainDeck", lines(main, owned, usage));
+		result.put("sideboard", lines(side, owned, usage));
 		if (format != null) {
 			result.put("format", format.name());
 			result.put("legal", Boolean.valueOf(illegal == null));
@@ -171,7 +287,7 @@ public class GetDeckTool implements McpTool {
 
 	/** Every problem found, not only the first one. */
 	@SuppressWarnings("unchecked")
-	private static JSONArray problems(List<IMagicCard> main, List<IMagicCard> side, Format format) {
+	static JSONArray problems(List<IMagicCard> main, List<IMagicCard> side, Format format) {
 		JSONArray problems = new JSONArray();
 		addProblem(problems, null, format.validateDeckCount(count(main)));
 		addProblem(problems, null, format.validateSideboardCount(count(side)));
@@ -185,6 +301,8 @@ public class GetDeckTool implements McpTool {
 		}
 		byCard.forEach((card, error) -> addProblem(problems, card, error));
 		format.copyErrors(all).forEach((card, error) -> addProblem(problems, card, error));
+		if (format instanceof CommanderFormat && !side.isEmpty()) // the sideboard is the commander zone
+			addProblem(problems, null, CommanderFormat.validateColorIdentity(side, main));
 		return problems;
 	}
 
@@ -205,15 +323,17 @@ public class GetDeckTool implements McpTool {
 		return res;
 	}
 
-	/** One line per card name, genuine and proxy copies apart. */
+	/** One line per printing, genuine and proxy copies apart. */
 	@SuppressWarnings("unchecked")
-	private static JSONArray lines(List<IMagicCard> cards, ToIntFunction<IMagicCard> owned) {
+	private static JSONArray lines(List<IMagicCard> cards, ToIntFunction<IMagicCard> owned,
+			Function<IMagicCard, Usage> usage) {
 		Map<String, JSONObject> lines = new LinkedHashMap<>();
 		for (IMagicCard card : cards) {
 			if (copies(card) <= 0)
 				continue;
 			boolean proxy = card instanceof MagicCardPhysical && ((MagicCardPhysical) card).isProxy();
-			String key = card.getName() + (proxy ? "/proxy" : "");
+			String key = card.getName() + "/" + card.getSet() + "/" + card.getCollectorId() + "/" + card.getLanguage()
+					+ (proxy ? "/proxy" : "") + CardInfo.detailsKey(card);
 			JSONObject line = lines.get(key);
 			if (line != null) {
 				line.put("count", Integer.valueOf((Integer) line.get("count") + copies(card)));
@@ -226,14 +346,30 @@ public class GetDeckTool implements McpTool {
 			putText(line, "type", card.getType());
 			putText(line, "text", card.getOracleText());
 			putText(line, "set", card.getSet());
+			putText(line, "collectorNumber", card.getCollectorId());
+			CardInfo.putCopyDetails(line, card);
+			CardInfo.putBackFace(line, card);
 			if (proxy)
 				line.put("proxy", Boolean.TRUE);
 			line.put("genuineCopiesOwned", Integer.valueOf(owned.applyAsInt(card)));
+			Usage copies = usage == null ? null : usage.apply(card);
+			if (copies != null)
+				putUsage(line, copies);
 			lines.put(key, line);
 		}
 		JSONArray res = new JSONArray();
 		res.addAll(lines.values());
 		return res;
+	}
+
+	@SuppressWarnings("unchecked")
+	private static void putUsage(JSONObject line, Usage usage) {
+		line.put("genuineCopiesOwned", Integer.valueOf(usage.genuineOwned));
+		line.put("proxyCopiesOwned", Integer.valueOf(usage.proxyOwned));
+		line.put("genuineCopiesAvailable", Integer.valueOf(usage.genuineAvailable));
+		line.put("proxyCopiesAvailable", Integer.valueOf(usage.proxyAvailable));
+		line.put("genuineCopiesFreeForThisDeck", Integer.valueOf(usage.genuineFree));
+		line.put("proxyCopiesFreeForThisDeck", Integer.valueOf(usage.proxyFree));
 	}
 
 	@SuppressWarnings("unchecked")

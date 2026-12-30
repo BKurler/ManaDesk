@@ -137,6 +137,7 @@
  *     Rémi Dutil (2026) - narrower tree levels, as in the Card Navigator
  *     Rémi Dutil (2026) - a flagged Boxed cell is red text with a "?" and a tooltip saying why
  *     Rémi Dutil (2026) - Boxed and Available no longer follow the checked decks
+ *     Rémi Dutil (2026) - a deck created after the view opened is counted when checked
  */
 package com.reflexit.magiccards.ui.views.proxier;
 
@@ -692,6 +693,7 @@ public class ProxierView extends ViewPart implements ICardSelectionView {
 	/** Recomputes the pooled-sums rows for the currently-checked decks (shared calculation: {@link DeckNeeds}). */
 	private void rebuildGrid() {
 		List<CardCollection> checked = new ArrayList<>();
+		rebuildDeckOrder(); // the tree also shows the decks created since the view opened
 		for (CardCollection cc : deckOrder) {
 			if (deckTreeViewer.getChecked(cc))
 				checked.add(cc);

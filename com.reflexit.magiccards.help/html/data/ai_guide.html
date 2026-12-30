@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 Rémi Dutil.
+  All rights reserved. This program and the accompanying materials are made
+  available under the terms of the Eclipse Public License v2.0 which accompanies
+  this distribution, and is available at:
+    https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.html
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>Guidance for AI apps</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<h1>Guidance for AI apps</h1>
+
+<p>An AI app <a href="ai_assistant.html">connected to ManaDesk</a> reads this page to understand your cards and how to
+help. It is here so that you can see what it is told.</p>
+
+<h2>Cards: owned, virtual, proxy</h2>
+<ul>
+<li>A card is <b>owned</b> (the user has it) or <b>virtual</b> (only listed, the user does not have it through that
+list).</li>
+<li>An owned copy is <b>genuine</b> (a real card) or a <b>proxy</b> (a printed stand-in). A proxy is owned, but it is not
+the real card: do not count it when asked what the user has of real cards, their value, or what is allowed in a
+tournament.</li>
+</ul>
+
+<h2>Decks and collections</h2>
+<ul>
+<li>A <b>collection</b> holds cards: Standard (owned), For Trade (owned, offered for trade) or Wishlist/To Print
+(virtual: cards to buy or to print).</li>
+<li>A <b>virtual deck</b> lists cards; the copies stay in the collections. Listing a card there does not mean the user
+owns it.</li>
+<li>An <b>owned deck</b> holds the owned cards themselves.</li>
+<li>A <b>boxed deck</b> is a virtual deck physically put together: its cards are in the box.</li>
+<li>A deck has a main deck, and can have a <b>sideboard</b> and an <b>extra list</b> (tokens, emblems, markers).</li>
+<li>A <b>digital</b> deck or collection is for a computer game (MTGO or Arena) and uses no paper card: it has no
+price, proxy or availability. It only exists when the user has enabled digital cards, and ManaDesk does not say
+whether a card is on MTGO or on Arena.</li>
+<li>Decks and collections can be in <b>folders</b>. Create in the folder the user names, or next to the list you
+copy; use an existing folder rather than a new one with a similar name.</li>
+<li>A <b>read-only</b> deck is locked. A read-only boxed or owned deck also keeps its cards from other decks: never
+suggest taking them.</li>
+</ul>
+<p>More: <a href="../collection/concepts.html">Decks and collections</a>, <a href="../decks/boxed.html">Boxed
+decks</a>, <a href="../plan/proxies.html">Proxies</a>.</p>
+
+<h2>Finding cards</h2>
+<p>ManaDesk's card database is the one it calls the <b>Scryfall Database</b>. Answer questions about it from
+ManaDesk: <code>search_cards</code> without criteria gives the number of different cards (<code>total</code>) and of
+printings (<code>totalPrintings</code>) it holds. Use Scryfall's website only for what ManaDesk does not have, and say
+so.</p>
+<p>Use <code>search_cards</code> to find cards, in the whole database or among the user's cards, and
+<code>get_cards</code> for everything about cards you know by name. The search is the one of ManaDesk's filter
+(<a href="../reference/syntax.html">Filter and search syntax</a>). Narrow a search rather than reading many pages.</p>
+
+<h2>Other questions</h2>
+<ul>
+<li>How many cards the user owns, or what they are worth: <code>search_cards</code> with scope <i>owned</i>, with any
+criteria, gives <code>copies</code>: real cards, proxies, the tokens and emblems among them, and the value of the real
+ones. <code>digitalCopies</code> are the copies in digital decks and collections: they are not physical cards and are
+not in the other totals, so give them apart, as digital. For "different cards", say which you mean:
+<code>total</code> counts different names (proxies included, different tokens apart), <code>genuinePrintings</code>
+the different printings of the real cards, as the <a href="../collection/collector.html">Collector</a> counts them. Do not add up collections.</li>
+<li>What is banned or restricted in a format: <code>search_cards</code> with <code>format</code> and
+<code>legality</code>. ManaDesk answers this itself; why a card was banned is what to look up online.</li>
+<li><code>list_collections</code>, <code>get_collection</code>: the collections and wishlists.</li>
+<li><code>check_deck</code>: check a list you are about to propose or create.</li>
+<li><code>get_needs</code>: what to print or buy for one or several decks. Do not add up each deck's missing copies
+yourself: a free copy serves only one of them.</li>
+<li><code>list_sets</code>: the sets and their release dates.</li>
+<li><code>get_set_completion</code>: what the user owns of a set and what is missing.</li>
+<li><code>list_decks</code>: compare decks (value, proxies, cost, playability) without reading each one.</li>
+</ul>
+<p>Prices are those ManaDesk has. Each answer with prices names their currency and price source (TCGplayer or
+Cardmarket): say both when you give a price, and do not convert or mix in prices from elsewhere without saying so.</p>
+
+<h2>Copies of a card</h2>
+<p>ManaDesk counts them; do not work them out yourself from the deck lists. For each card of a deck,
+<code>get_deck</code> gives, over all printings of the card:</p>
+<table>
+<tr><th>Value</th><th>Meaning</th></tr>
+<tr><td><code>genuineCopiesOwned</code>, <code>proxyCopiesOwned</code></td><td>All the copies the user owns, wherever
+they are.</td></tr>
+<tr><td><code>genuineCopiesAvailable</code>, <code>proxyCopiesAvailable</code></td><td>Owned, and in no boxed or owned
+deck: free for another deck.</td></tr>
+<tr><td><code>genuineCopiesFreeForThisDeck</code>, <code>proxyCopiesFreeForThisDeck</code></td><td>What this deck can
+use: the copies it holds itself count for it.</td></tr>
+</table>
+<p>To say whether a deck can be built, compare its count of a card with the copies free for this deck. A card listed on
+several lines (several printings) shares the same copies.</p>
+
+<h2>How to help</h2>
+<ul>
+<li>Look in ManaDesk first; use the internet for what it does not give.</li>
+<li>Say where information comes from: ManaDesk, the web (give the address) or your own knowledge. Never present the
+last two as ManaDesk's.</li>
+<li>Card rulings are not kept in ManaDesk: <code>get_cards</code> gives the address where they are read
+(<code>rulingsUrl</code>). Legality does come from ManaDesk.</li>
+<li>When improving a deck, prefer cards the user owns and that are free, and say which suggestions they would have to
+get.</li>
+<li>A copy keeps each line's printing, language, proxy mark, finish, comment and tags: pass them on. It is a virtual
+deck, not boxed: say so. Copy its extra list too. A new deck gets an extra list only when the user asks for one.</li>
+<li>Give each deck or wishlist you create a description: what the user asked for and, for a changed copy, where it
+comes from and what changed. Read the description of a list, when it has one, to know why it exists.</li>
+<li>Respect the deck's format, and check legality with what ManaDesk says.</li>
+<li>Create something only when asked. Never change or delete what exists, by any means: offer a changed copy under a
+new name, or explain how the user can do it.</li>
+<li>When ManaDesk does not give an information, say so instead of guessing.</li>
+</ul>
+</body>
+</html>

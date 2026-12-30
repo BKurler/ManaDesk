@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
+ *     Rémi Dutil (2026) - trace of the time each tool takes
  *******************************************************************************/
 package com.manadesk.mcp;
 
@@ -26,6 +27,9 @@ import com.reflexit.magiccards.core.MagicLogger;
  * {@code server/discover}. No state is kept between messages.
  */
 public class McpProtocol {
+	/** Trace flag: what each tool was asked, how long it took and the size of its answer. */
+	static boolean TRACE_MCP_TIME = false;
+
 	/** Versions that start with initialize, newest first. */
 	static final String[] INITIALIZE_VERSIONS = { "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05" };
 	/** The version that sends itself with every request. */
@@ -204,10 +208,14 @@ public class McpProtocol {
 
 	@SuppressWarnings("unchecked")
 	private static JSONObject call(McpTool tool, JSONObject arguments) {
+		long start = System.nanoTime();
 		String text;
 		boolean failed = false;
 		try {
 			text = tool.call(arguments);
+			if (TRACE_MCP_TIME)
+				MagicLogger.log("MCP tool " + tool.name() + " " + arguments + ": " + (System.nanoTime() - start) / 1000000
+						+ " ms, " + text.length() + " characters");
 		} catch (Exception e) {
 			MagicLogger.log(e);
 			text = "ManaDesk could not do this: " + (e.getMessage() == null ? e.toString() : e.getMessage());

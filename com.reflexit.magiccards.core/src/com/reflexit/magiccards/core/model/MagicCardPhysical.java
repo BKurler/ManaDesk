@@ -43,6 +43,7 @@
  *                         non-foil copy used to merge into a foil pile of the
  *                         same printing (and the reverse).
  *     Rémi Dutil (2026) - typed generics and added targeted warning suppressions (compilation warnings)
+ *     Rémi Dutil (2026) - a card with 0 copies is not collected
  */
 
 package com.reflexit.magiccards.core.model;
@@ -599,7 +600,7 @@ public class MagicCardPhysical extends AbstractMagicCard implements ICardModifia
 
 	@Override
 	public int getOwnUnique() {
-		if (isOwn())
+		if (getOwnCount() > 0)
 			return 1;
 		return 0;
 	}

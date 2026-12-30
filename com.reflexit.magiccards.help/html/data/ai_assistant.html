@@ -15,12 +15,31 @@
 <body>
 <h1>Asking an AI app about your decks</h1>
 
-<p>ManaDesk can let an AI app on your computer read your decks, through the Model Context Protocol (MCP). You chat in
+<p>ManaDesk can let an AI app on your computer search your cards, read your decks and create new ones, through the Model Context Protocol (MCP). You chat in
 that app, with your own account; ManaDesk has no AI of its own. It is off until you turn it on.</p>
 
-<p>The app can list your decks and read the cards of one: main deck and sideboard, what you own of each card, and,
-for a deck with a default format, why it is not legal. It cannot change anything. What it reads is sent to the AI
-service the app uses.</p>
+<p>The app can search the card database and your own cards with ManaDesk's filter, and tell you where your copies
+are, read your collections and wishlists, check a list before creating it, say what your decks lack and what you miss
+of a set, and compare your decks. It is asked to say what comes from ManaDesk and what comes from the web. It can list your decks and read the cards of one: main deck and sideboard, what you own of each card, and,
+for a deck with a default format, why it is not legal. It can also read this help, including the
+<a href="ai_guide.html">guidance written for it</a>. What it reads is sent to the AI service the app uses.</p>
+
+<h2 id="create">What it can create</h2>
+<ul>
+<li>a new <b>virtual deck</b>, with its sideboard;</li>
+<li>a new <b>wishlist</b> (a virtual collection).</li>
+</ul>
+<p>Either can go in a folder; a folder that does not exist yet is created. Either can be <a
+href="../collection/digital.html">digital</a> (MTGO / Arena) once digital cards are enabled.</p>
+<p>The AI is asked to write a short description of your request into what it creates, so that you know later why it
+is there. You can read and change it with the other properties of the deck or wishlist.</p>
+<p>Ask, for example, <i>Make a copy of my deck Goblins named Goblins 2</i>. The cards are not marked as owned. The AI
+cannot change or delete anything: a name already used in the folder is refused, and if a card is not found nothing is
+created. A copy keeps the printings, proxy marks, finishes, comments and tags, and the extra list, but is not
+boxed. A new deck gets an extra list only if you ask for it. To remove what it created, delete it in ManaDesk as usual.</p>
+<p><b>Some AI apps can also control the programs on your computer.</b> Asked for a change that ManaDesk does not offer,
+such an app may ask to use ManaDesk itself (it may appear as <code>javaw</code> or <code>manadesk</code>). Refuse if you
+do not want the AI to change your decks: ManaDesk asks the AI not to do this, but cannot prevent it.</p>
 
 <p>ManaDesk has been tried and works, on Windows, with these apps:</p>
 <ul>
@@ -51,8 +70,9 @@ with ManaDesk.</p>
 <ul>
 <li>its program reads <code>mcp/mcp.properties</code> in your workspace (the port and secret key) and talks to ManaDesk
 on your own computer;</li>
-<li>through it, the AI can only ask for your decks and their cards;</li>
-<li>ManaDesk answers only requests with the right key, and changes nothing.</li>
+<li>through it, the AI can only ask for your cards and decks and the help, and create new virtual decks and
+wishlists;</li>
+<li>ManaDesk answers only requests with the right key, and never changes or deletes what exists.</li>
 </ul>
 <p>To check the program yourself, rename a copy of the file to end in <code>.zip</code> and open
 <code>server/bridge.js</code> with a text editor.</p>

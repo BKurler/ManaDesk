@@ -55,6 +55,7 @@
  *     Rémi Dutil (2026) - narrower tree levels, as in the Card Navigator
  *     Rémi Dutil (2026) - a Boxed number above what is owned is flagged, with a tooltip saying why
  *     Rémi Dutil (2026) - Boxed and Available no longer follow the checked decks
+ *     Rémi Dutil (2026) - a deck or collection created after the view opened is counted when checked
  *******************************************************************************/
 package com.manadesk.monetization;
 
@@ -908,6 +909,7 @@ public class BuyerView extends ViewPart implements ICardSelectionView {
 
 	private void rebuild() {
 		List<CardCollection> checked = new ArrayList<>();
+		rebuildSourceList(); // the tree also shows what was created since the view opened
 		for (CardCollection cc : sources)
 			if (sourceTree.getChecked(cc))
 				checked.add(cc);

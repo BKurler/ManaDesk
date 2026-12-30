@@ -25,6 +25,7 @@
  *     Rémi Dutil (2026) - a token has its own row, apart from the card of the same name
  *     Rémi Dutil (2026) - shortages(): cards the boxed and owned decks list more of than you own
  *     Rémi Dutil (2026) - Boxed counts every boxed and owned deck, the planned ones too
+ *     Rémi Dutil (2026) - stock(): the copies of any cards, in a deck or not
  *******************************************************************************/
 package com.reflexit.magiccards.core.model.nav;
 
@@ -274,6 +275,26 @@ public final class DeckNeeds {
 				.thenComparing(r -> r.sample == null ? "" : String.valueOf(r.sample.getSet()))
 				.thenComparing(r -> r.finish == null ? 0 : r.finish.ordinal()));
 		return sorted;
+	}
+
+	/**
+	 * The copies owned and boxed of any cards, over all their printings, as {@link #compute} counts them: one row
+	 * per card, by {@link DeckAccessoriesPopulator#identity}. No deck is planned, so nothing is wanted.
+	 */
+	public static Map<String, Row> stock(Iterable<? extends IMagicCard> cards) {
+		Map<String, Row> rows = new LinkedHashMap<>();
+		for (IMagicCard card : cards) {
+			MagicCardPhysical mcp = card instanceof MagicCardPhysical ? (MagicCardPhysical) card
+					: new MagicCardPhysical(card, Location.NO_WHERE);
+			rows.computeIfAbsent(rowKeyFor(mcp, false), k -> {
+				Row row = new Row(mcp.getName());
+				row.sample = mcp;
+				ownedInPaperLists(mcp, false, row.owned);
+				return row;
+			});
+		}
+		addBoxedCounts(rows, false, false, new ArrayList<>());
+		return rows;
 	}
 
 	/** The tokens / cards the extra list of a source holds at least one copy of. */

@@ -8,6 +8,7 @@
  *     Rémi Dutil (2026) - fixed compilation warnings (generics, static access, unused imports)
  *     Rémi Dutil (2026) - typed generics and removed unused code to fix compilation warnings
  *     Rémi Dutil (2026) - removed commented-out code
+ *     Rémi Dutil (2026) - the back face of a two-faced card is not a card to collect
  */
 package com.reflexit.magiccards.ui.views.collector;
 
@@ -135,7 +136,9 @@ public class CollectorListControl extends AbstractMagicCardsListControl {
 
 	@Override
 	public IFilteredCardStore<?> doGetFilteredStore() {
-		return DataManager.getCardHandler().getMagicDBFilteredStoreWorkingCopy();
+		IFilteredCardStore<?> store = DataManager.getCardHandler().getMagicDBFilteredStoreWorkingCopy();
+		store.getFilter().setHideBackFaces(true);
+		return store;
 	}
 
 	/** The Collector starts sorted by set, then collector number (see PreferenceInitializer): that is its "Default order". */

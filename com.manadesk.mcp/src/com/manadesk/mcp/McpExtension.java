@@ -8,6 +8,7 @@
  * Contributors:
  *     Rémi Dutil - created for ManaDesk
  *     Rémi Dutil (2026) - the extension says that ManaDesk generates its tools
+ *     Rémi Dutil (2026) - a test copy is named as such
  *******************************************************************************/
 package com.manadesk.mcp;
 
@@ -61,10 +62,12 @@ public final class McpExtension {
 		JSONObject root = new JSONObject();
 		root.put("manifest_version", "0.3");
 		root.put("name", name);
-		root.put("display_name", "ManaDesk - " + workspace.getAbsoluteFile().getName());
+		boolean test = McpService.isTestCopy();
+		root.put("display_name", (test ? "ManaDesk TEST - " : "ManaDesk - ") + workspace.getAbsoluteFile().getName());
 		// three numbers only, without the build qualifier
 		root.put("version", version.replaceFirst("^(\\d+\\.\\d+\\.\\d+).*", "$1"));
-		root.put("description", "Lets Claude read the decks of the ManaDesk workspace "
+		root.put("description", (test ? McpService.TEST_NOTE : "")
+				+ "Lets Claude read the decks of, and create new ones in, the ManaDesk workspace "
 				+ workspace.getAbsoluteFile().getName() + ". ManaDesk must be running.");
 		root.put("author", author);
 		root.put("server", server);
